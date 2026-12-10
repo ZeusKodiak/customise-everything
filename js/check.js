@@ -1,0 +1,340 @@
+// Self-check, for after any change. Open index.html?check and the result appears at the top of the page
+// (and in the page as #check, so headless Edge's --dump-dom can read it). It opens every tab of every area, draws every
+// choice, every animal in every colour and every monster part, loads every picture, and brings visitors into a room.
+// Normal play skips all this. It never saves (saving is switched off while it runs), so progress on this computer is safe.
+if (location.search.includes("check")) (async () => {
+  const problems = [];
+  Storage.prototype.setItem = () => {};
+  save.people = []; save.editing = -1; save.pets = []; save.editingPet = -1; save.monsters = []; save.editingMonster = -1;
+  save.home = emptyHome(); save.homeRoom = "living";
+  for (const k in SLOTS) if (new Set(SLOTS[k][0]).size !== SLOTS[k][0].length) problems.push(`${k} lists a choice twice`);
+  for (const a in AREAS) for (const [t, s] of Object.entries(AREAS[a].tabs)) if (typeof s === "object") for (const k in s) if (!SLOTS[k]) problems.push(`${a} / ${t} has no slot ${k}`);
+  const shown = new Set(Object.keys(AREAS).flatMap(slotsOf));
+  // (The scene is kept in saved people for the Party Zone, so it has no tab until then.)
+  for (const k in SLOTS) if (!shown.has(k) && k !== "scene") problems.push(`${k} is not in any tab`);
+  // Every choice can be picked somewhere: magic ones in the tower, the rest in the shop.
+  for (const k in SLOTS) for (const v of SLOTS[k][0]) if (k !== "scene" && !Object.keys(AREAS).some(a => slotsOf(a).includes(k) && valuesIn(a, k).includes(v))) problems.push(`${k}:${v} can't be picked anywhere`);
+  for (const s in SCENES) if (!SCENE_NAME[s]) problems.push(`the scene ${s} has no name`);
+  // Every tab of every area, with every button drawn.
+  let buttons = 0;
+  for (const a in AREAS) for (const t in AREAS[a].tabs) {
+    area = a; tab = t;
+    try { render(); buttons += $("options").querySelectorAll(".opt").length; } catch (e) { problems.push(`${a} / ${t}: ${e.message}`); }
+  }
+  // The town: every building is drawn, and every open one leads to a real area.
+  area = "Town";
+  try { render(); } catch (e) { problems.push(`town: ${e.message}`); }
+  for (const b of BUILDINGS) {
+    if (!$("townmap").querySelector(`[data-b="${b.id}"]`)) problems.push(`the ${b.name} is not on the map`);
+    if (!b.soon && !AREAS[b.area]) problems.push(`the ${b.name} leads to ${b.area}, which isn't an area`);
+  }
+  // Every season, path and time of day, and every building in every colour with every extra, while customising.
+  try {
+    townEdit = true;
+    for (const season in SEASONS) for (const paths of Object.keys(PATHS)) { Object.assign(save.town, { season, paths, time: "day" }); townArt(); }
+    for (const time in TIMES) { save.town.time = time; townArt(); }
+    for (const b of BUILDINGS) { for (const c in BCOLOURS) for (const extra in EXTRAS) { save.town.b[b.id] = { wall: c, roof: c, extra }; BUILDING_ART[b.id](); extraArt(b.id); } }
+    // Every choice of every town feature.
+    for (const f in FEATURES) for (const k in FEATURES[f][1]) { save.town.f = { ...FEATURE_START, [f]: k }; townArt(); }
+    save.town.f = { ...FEATURE_START };
+    drawTown(true); if (!$("townpanel").querySelector("[data-tdone]")) problems.push("the town's customise panel didn't open");
+    for (const b of BUILDINGS) { townSel = b.id; drawTown(true); if (!$("bpop")?.querySelector("[data-tb]")) problems.push(`the ${b.name}'s pop-up didn't open`); }
+    townSel = null;
+  } catch (e) { problems.push(`customising the town: ${e.message}`); }
+  townEdit = false; save.town = { season: "summer", paths: "sand", time: "day", b: {}, f: { ...FEATURE_START } }; drawTown();
+  // The layout: nothing that stands on the map is on top of anything else, or in the water.
+  try {
+    const L = townLayout(), boxes = [...BUILDINGS.map(b => [b.name, b.x, b.y, BSHAPE[b.id][0], -BSHAPE[b.id][3]]), ...DECOR.map(d => [d.id, d.x, d.y, ...DECOR_SIZE[d.kind]])];
+    for (const [n, x, y, w, h] of boxes) {
+      for (const [m, x2, y2, w2, h2] of boxes) if (n < m && Math.abs(x - x2) < w + w2 - 10 && y > y2 - h2 + 10 && y2 > y - h + 10) problems.push(`on the map, ${n} and ${m} overlap`);
+      if (inEllipse(x, y, LAKE, 1.05) || near(x, y, L.river, 100)) problems.push(`on the map, ${n} is in the water`);
+    }
+    for (const b of BUILDINGS) if (!L.drives.some(([a]) => a[0] === b.x && a[1] === b.y + 6)) problems.push(`the ${b.name} has no path to its door`);
+    // Every kind of secret draws, and every hiding place is somewhere sensible: on dry land off the roads and
+    // buildings, in the water for water ones, on top of a building for roof ones.
+    for (const k in SECRET_KINDS) { SECRET_ART[k](); if (!SECRET_KINDS[k].at.some(t => SPOTS.some(s => s[2] === t))) problems.push(`${SECRET_KINDS[k].name} has nowhere to hide`); }
+    for (const [x, y, t] of SPOTS) {
+      const wet = inEllipse(x, y, LAKE, .95) || near(x, y, L.river, 70) || inEllipse(x, y, POND, .9), where = `the hiding place at ${x}, ${y}`;
+      if (t === "water" ? !wet : wet) problems.push(`${where} is ${wet ? "" : "not "}in the water`);
+      if (t === "roof") { if (!boxes.some(([, bx, by, w, h]) => Math.abs(x - bx) < w && Math.abs(y - (by - h)) < 260)) problems.push(`${where} isn't on a roof`); continue; }
+      if (L.roads.some(r => near(x, y, r.at, r.w / 2 + 20))) problems.push(`${where} is on a road`);
+      if (boxes.some(([, bx, by, w, h]) => Math.abs(x - bx) < w + 20 && y > by - h - 20 && y < by + 60)) problems.push(`${where} is in a building`);
+    }
+    // A hunt has ten different secrets, each in a place it can be, and the hunts change.
+    const hunts = Array.from({ length: 30 }, newHunt);
+    for (const h of hunts) {
+      if (h.length !== HUNT_SIZE || new Set(h.map(s => s.id)).size !== HUNT_SIZE || new Set(h.map(s => s.x + "," + s.y)).size !== HUNT_SIZE) problems.push("a hunt doesn't have ten different secrets in ten places");
+      for (const s of h) if (!SPOTS.some(([x, y, t]) => x === s.x && y === s.y && SECRET_KINDS[s.id].at.includes(t))) problems.push(`${s.name} was hidden somewhere it can't be`);
+    }
+    if (new Set(hunts.map(h => h.map(s => s.id + s.x).sort().join())).size < 20) problems.push("the secrets hardly change from one game to the next");
+    // Every secret can be found, once; a tap on an everyday building says something.
+    for (const s of SECRETS) { findSecret(s.id); if (!$("townmap").querySelector(`[data-secret="${s.id}"].got`)) problems.push(`finding ${s.name} didn't mark it found`); }
+    if (huntFound.length !== SECRETS.length || !$("secrets").textContent.includes(`${SECRETS.length} / `)) problems.push("the secrets found don't add up");
+    if ($("hunted")?.querySelectorAll(".hsec").length !== SECRETS.length) problems.push("finding every secret doesn't show the celebration with all of them");
+    $("hunted")?.querySelector("[data-yay]")?.click(); if ($("hunted")) problems.push("the secrets celebration doesn't close");
+    for (const d of DECOR) tapDecor(d.id);
+  } catch (e) { problems.push(`the town's layout: ${e.message}`); }
+  huntFound = []; drawTown();
+  for (const a in AREAS) if (!buildingOf(a)) problems.push(`no building leads to ${a}`);
+  // A tap on a building reaches it at every time of day (the sunset and night tints lie over the whole map).
+  area = "Town"; tab = ""; render();
+  for (const t in TIMES) {
+    save.town.time = t; drawTown();
+    const bl = $("townmap").querySelector('[data-b="house"]'), r = bl?.getBoundingClientRect();
+    const hit = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("[data-b]")?.dataset.b;
+    if (hit !== "house") problems.push(`at ${t} a tap on My House doesn't reach it (it hits ${hit || "something else"})`);
+  }
+  save.town.time = "day"; drawTown();
+  // Saving one of each kind, then bringing them into a room that already has a sofa and a rug in the middle:
+  // none of them should land on the sofa, or on each other.
+  save.people = [{ name: "Test", pick: lookOf(DEFAULT, PERSON), id: 1 }];
+  save.pets = [{ name: "Pet", pick: { ...lookOf(DEFAULT, PETSLOTS), psize: "big" }, id: 2 }];
+  save.monsters = [{ name: "Monster", pick: lookOf(DEFAULT, MONSTER), id: 3 }];
+  area = "Home"; tab = "Visitors";
+  here().items = [{ f: "loungeSofa", u: 2.6, v: 2.6, d: 0 }, { f: "rugRectangle", u: 3.2, v: 1.6, d: 0 }].filter(it => FSIZE[it.f]);
+  try { addPerson(1); addPet(2); addMonster(3); } catch (e) { problems.push(`visitors: ${e.message}`); }
+  const guests = here().items.filter(it => !it.f), sofa = here().items.find(it => it.f === "loungeSofa");
+  if (guests.length !== 3) problems.push(`only ${guests.length} of 3 visitors came into the room`);
+  for (const g of guests) if (sofa && onTop(g, sofa, .1)) problems.push(`a visitor landed on the sofa (${JSON.stringify(g)})`);
+  // Each keeps the room its size needs (roomFor: a big pet more than a person) from furniture and from each other.
+  for (const g of guests) for (const o of here().items) if (o.f && !FLAT.includes(o.f) && onTop(g, o, roomFor(g) * .9)) problems.push(`a visitor landed squashed against the ${o.f}`);
+  for (const g of guests) for (const h of guests) if (g !== h && floorGap(g, h) < (roomFor(g) + roomFor(h)) * .9) problems.push("two visitors landed squashed together");
+  // Dropping a visitor on each doorway sends them through to that room, and the middle of the floor is no doorway.
+  ROOMS[save.homeRoom].doors.forEach((to, i) => {
+    const a = i ? toScreen(2.4, 0) : toScreen(0, 3.3), b = i ? toScreen(3.3, 0) : toScreen(0, 2.4), [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 50 * RS];
+    if (doorAt(x, y) !== to) problems.push(`dragging onto the doorway to the ${to} isn't seen (got ${doorAt(x, y)})`);
+    const g = here().items.find(it => !it.f); if (!g) return;
+    try { sendThrough(g, to); } catch (e) { problems.push(`sending a visitor through a doorway: ${e.message}`); }
+    if (here().items.includes(g) || !save.home[to].items.includes(g)) problems.push(`a visitor dropped on the doorway didn't go into the ${to}`);
+  });
+  if (doorAt(...toScreen(2, 2))) problems.push("the middle of the floor counts as a doorway");
+  // Saved monsters keep only choices that exist.
+  if (!save.monsters.every(m => MONSTER.every(k => SLOTS[k][0].includes(m.pick[k])))) problems.push("a saved monster has a choice that doesn't exist");
+  // Every picture, for every option, in every colour it can be drawn in.
+  const srcs = new Set();
+  for (const k in SLOTS) if (SLOTS[k][1]) for (const v of SLOTS[k][0].filter(v => v !== "none")) { const s = SLOTS[k][1](v, DEFAULT); if (s) srcs.add(s); }
+  for (const n in FSIZE) for (const d of DIRS) srcs.add(`${FA}${n}_${d}.png`);
+  // Every animal and the monster are drawn, not pictures: check each one draws in every colour without an error.
+  for (const n of PETS) {
+    if (!ANIMAL[n]) problems.push(`no drawing for the pet ${n}`);
+    else for (const pc of PCOLOURS) try { animalArt(n, pc, true); } catch (e) { problems.push(`${n} in ${pc}: ${e.message}`); }
+  }
+  for (const n in ANIMAL) if (!PETS.includes(n)) problems.push(`${n} is drawn but is not a pet`);
+  for (const k of MONSTER_SLOTS) for (const v of SLOTS[k][0]) try { monsterArt({ ...DEFAULT, [k]: v }); } catch (e) { problems.push(`monster ${k}:${v}: ${e.message}`); }
+  const bad = (await Promise.all([...srcs].map(s => new Promise(r => { const i = new Image(); i.onload = () => r(null); i.onerror = () => r(s); i.src = s; })))).filter(Boolean);
+  bad.forEach(s => problems.push(`missing picture ${s}`));
+  // A party with one of each kind of guest and every effect on: all drawn, inside the stage.
+  save.people = [{ name: "P", pick: lookOf(DEFAULT, PERSON), id: 11 }]; save.pets = [{ name: "Q", pick: lookOf(DEFAULT, PETSLOTS), id: 12 }];
+  save.monsters = [{ name: "M", pick: lookOf(DEFAULT, MONSTER), id: 13 }];
+  save.party = { scene: Object.keys(SCENES)[0], guests: [], fx: PARTY_FX.map(f => f.id) };
+  area = "Party"; tab = "Guests";
+  try { for (const g of ["pid:11", "petid:12", "monid:13"]) { render(); $("options").querySelector(`[data-guest="${g}"]`).click(); } }
+  catch (e) { problems.push(`party: ${e.message}`); }
+  if ($("party").querySelectorAll(".guest").length !== 3) problems.push("not every guest came to the party");
+  for (const el of $("party").querySelectorAll(".guest .hit")) { const r = el.getBoundingClientRect(), s = $("stage").getBoundingClientRect();
+    if (r.left < s.left - 1 || r.right > s.right + 1 || r.bottom > s.bottom + 1) problems.push("a party guest is off the edge"); }
+  partyMusic(false);
+  // The Supermarket: every food in every colour with every topping draws; a food saves; the Feed tab shows who's fed
+  // beside the food, feeding starts, and leaving stops it.
+  try { for (const f of SLOTS.food[0]) for (const c of SLOTS.fcolour[0]) for (const t of SLOTS.ftop[0]) foodArt({ food: f, fcolour: c, ftop: t }); }
+  catch (e) { problems.push(`food drawing: ${e.message}`); }
+  try {
+    area = "Food"; tab = "Food"; save.foods = [{ name: randomName("food"), pick: lookOf(DEFAULT, FOODSLOTS), id: 21 }]; render();
+    if (!$("gallery").querySelector(".foodpic svg")) problems.push("a saved food has no picture on its card");
+    if (!$("market").querySelector("#dish svg")) problems.push("the food isn't on the counter");
+    save.feed = "pid:11"; tab = "Feed"; render();
+    if (!$("market").querySelector(".eater") || !$("options").querySelector("[data-feed]")) problems.push("the Feed tab doesn't show who's being fed");
+    feedNow(); if (!eating) problems.push("feeding didn't start");
+    area = "Pets"; render(); if (eating) problems.push("leaving the Supermarket doesn't stop the eating");
+  } catch (e) { problems.push(`supermarket: ${e.message}`); }
+  stopEating();
+  // The lab: every part on every body draws, a creature saves with a picture on its card, and the stage shows it.
+  try {
+    for (const b of SLOTS.cbody[0]) for (const k of CRITSLOTS) for (const v of SLOTS[k][0]) critterArt({ ...lookOf(DEFAULT, CRITSLOTS), cbody: b, [k]: v });
+    // Every leg starts inside the body, so none floats below a body of any shape.
+    const legSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); document.body.append(legSvg);
+    for (const b of SLOTS.cbody[0]) {
+      const B = CBODY[b]; legSvg.innerHTML = `<path d="${B.d}"/>`;
+      for (const x of new Set([...twoHips(B.hips), ...manyHips(B.hips)])) if (!legSvg.firstChild.isPointInFill(new DOMPoint(x, legTop(B, x)))) problems.push(`a leg doesn't join the ${b} body at x = ${Math.round(x)}`);
+    }
+    legSvg.remove();
+    area = "Lab"; tab = "Head"; save.critters = [{ name: randomName("creature"), pick: { ...lookOf(DEFAULT, CRITSLOTS), cwings: "bat", clegs: "hover" }, id: 31 }]; render();
+    if (!$("gallery").querySelector(".critpic svg")) problems.push("a saved creature has no picture on its card");
+    if (!$("lab").querySelector(".critter svg")) problems.push("the lab doesn't show the creature");
+    if (!/^[A-Z][a-z]+$/.test(randomName("creature"))) problems.push("creature names should be one made-up word");
+  } catch (e) { problems.push(`lab: ${e.message}`); }
+  // The Hypnosis Academy: every way gives swirly eyes and its own effect, waking up ends it, every swirl draws, and leaving stops it.
+  try {
+    area = "Hypno"; tab = "Hypnotise"; render();
+    for (const h of HYPNO) {
+      hypnotise(h.id);
+      if ($("rig").querySelectorAll(".hswirl").length !== 2) problems.push(`${h.name} doesn't give swirly eyes`);
+      if (!$("stage").classList.contains("hyp-" + h.id) || !$("fx").innerHTML) problems.push(`${h.name} has no effect`);
+      wakeUp();
+      if ($("rig").querySelector(".hswirl") || /hyp-/.test($("stage").className)) problems.push(`waking up from ${h.name} doesn't end it`);
+    }
+    for (const id in SWIRLS) { save.hypno.swirl = id; if (!swirlEye(0, 0, 20).includes("<path")) problems.push(`the ${id} swirly eyes don't draw`); }
+    save.hypno.swirl = "classic";
+    hypnotise("wheel"); area = "People"; render();
+    if (hypnoOn || $("rig").querySelector(".hswirl")) problems.push("leaving the Hypnosis Academy doesn't stop the hypnosis");
+  } catch (e) { problems.push(`hypnosis: ${e.message}`); }
+  // The Wedding Chapel: a person, a pet and a troll can each be picked and drawn, a wedding goes in the album, and leaving stops it.
+  try {
+    const keep = { people: save.people, pets: save.pets, monsters: save.monsters, wedding: save.wedding };
+    save.people = [{ name: "Ann", pick: lookOf(DEFAULT, PERSON), id: 9901 }]; save.pets = [{ name: "Rex", pick: lookOf(DEFAULT, PETSLOTS), id: 9902 }];
+    save.monsters = [{ name: "Grub", pick: lookOf(DEFAULT, MONSTER), id: 9903 }]; save.wedding = { pick: [], album: [] };
+    area = "Wedding"; tab = "Couple"; render();
+    for (const pair of [["pid:9901", "petid:9902"], ["petid:9902", "monid:9903"]]) {
+      save.wedding.pick = pair; render();
+      if ($("chapel").querySelectorAll(".partner svg").length < 2) problems.push(`the chapel doesn't show both of ${pair.join(" and ")}`);
+      marry(); addToAlbum(couple());
+    }
+    if (save.wedding.album.length !== 2) problems.push("weddings don't go in the album");
+    // Marrying the same couple again (either way round) replaces their page; the album keeps only the newest pages.
+    save.wedding.pick = ["petid:9902", "pid:9901"]; addToAlbum(couple());
+    if (save.wedding.album.length !== 2 || save.wedding.album[0].a.id !== 9902) problems.push("marrying a couple again adds a second page");
+    { const keep = save.wedding.album.slice();
+      save.wedding.album = Array.from({ length: ALBUM_MAX + 5 }, (_, i) => ({ a: { k: "pid", id: 100 + i, name: "A", pick: {} }, b: { k: "petid", id: 200 + i, name: "B", pick: {} }, when: "" }));
+      addToAlbum(couple()); if (save.wedding.album.length !== ALBUM_MAX) problems.push(`the album keeps ${save.wedding.album.length} pages, not ${ALBUM_MAX}`);
+      save.wedding.album = keep; }
+    // Every animal and troll can wear the veil and bow tie (each animal's eye is found, so they go on its head).
+    for (const n of PETS) { const a = animalArt(n); if (!/fill="#1d1b26"/.test(a) || dressPet(a, n, { head: "veil", body: "bowtie" }).length < a.length + 400) problems.push(`the ${n} can't wear a veil and bow tie`); }
+    { const m = lookOf(DEFAULT, MONSTER), a = monsterArt(m); if (dressTroll(a, m, { head: "veil", body: "bowtie" }).length < a.length + 400) problems.push("trolls can't wear a veil and bow tie"); }
+    // Every wedding outfit draws, and the Outfits tab shows a button for each.
+    const plain = personArt(lookOf(DEFAULT, PERSON)).length;
+    for (const part in WED_FIT) for (const v in WED_FIT[part]) if (v !== "none" && wedArt(lookOf(DEFAULT, PERSON), { [part]: v }).length <= plain) problems.push(`the wedding ${WED_FIT[part][v]} doesn't draw`);
+    save.wedding.pick = ["pid:9901", "monid:9903"]; tab = "Outfits"; render();
+    const nFit = o => Object.values(o).reduce((n, v) => n + Object.keys(v).length, 0);
+    if ($("options").querySelectorAll("[data-fit]").length !== nFit(WED_FIT) + nFit(PET_FIT)) problems.push("the Outfits tab doesn't show every outfit");
+    tab = "Wedding album"; render();
+    if ($("options").querySelectorAll(".wpage").length !== 2) problems.push("the wedding album doesn't show the weddings");
+    marry(); area = "People"; render();
+    if (wedTimers.length || $("chapel").querySelector(".wsay")) problems.push("leaving the chapel doesn't stop the wedding");
+    Object.assign(save, keep);
+  } catch (e) { problems.push(`wedding: ${e.message}`); }
+  // The Rocket Ship: every rocket choice draws, a person, pet and troll can fly in spacesuits, every suit draws,
+  // blast-off shows the countdown and faces in the windows, space has the alien, and leaving ends the trip.
+  try {
+    const keep = { people: save.people, pets: save.pets, monsters: save.monsters, rocket: save.rocket };
+    save.people = [{ name: "Ann", pick: lookOf(DEFAULT, PERSON), id: 9901 }]; save.pets = [{ name: "Rex", pick: lookOf(DEFAULT, PETSLOTS), id: 9902 }];
+    save.monsters = [{ name: "Grub", pick: lookOf(DEFAULT, MONSTER), id: 9903 }];
+    save.rocket = { look: { ...keep.rocket.look }, crew: [], suit: {} };
+    area = "Rocket";
+    for (const t of ["Rocket", "Paint"]) { tab = t; render(); }
+    for (const part in ROCKET) for (const v in ROCKET[part]) rocketArt({ ...save.rocket.look, [part]: v }, { fire: true });
+    tab = "Crew"; render();
+    if ($("options").querySelectorAll("[data-crew]").length !== 3) problems.push("the Crew tab doesn't show everyone");
+    for (const k of ["pid:9901", "petid:9902", "monid:9903", "pid:9901"]) $("options").querySelector(`[data-crew="${k}"]`)?.click();
+    if (save.rocket.crew.join() !== "petid:9902,monid:9903") problems.push("tapping the crew doesn't pick and unpick them");
+    save.rocket.crew = ["pid:9901", "petid:9902", "monid:9903"]; tab = "Spacesuits"; render();
+    if ($("rocketpad").querySelectorAll(".crew svg").length !== 3) problems.push("the launch pad doesn't show the whole crew");
+    const n = Object.values(SUIT).reduce((a, o) => a + Object.keys(o).length, 0) + 2 * Object.keys(PET_SUIT.helmet).length;
+    if ($("options").querySelectorAll("[data-suit]").length !== n) problems.push("the Spacesuits tab doesn't show every suit");
+    const plain = personArt(lookOf(DEFAULT, PERSON)).length;
+    for (const part in SUIT) for (const v in SUIT[part]) if (v !== "none" && suitArt(lookOf(DEFAULT, PERSON), { [part]: v }).length <= plain) problems.push(`the spacesuit's ${SUIT[part][v]} doesn't draw`);
+    for (const p of PETS) bubbleUp("petid", { ...lookOf(DEFAULT, PETSLOTS), pet: p }, { helmet: "bubble" }, petStage({ ...lookOf(DEFAULT, PETSLOTS), pet: p }));
+    blastOff();
+    if (!$("rocketpad").classList.contains("launch") || $("rfx").querySelectorAll(".rcount").length !== 4) problems.push("blasting off doesn't start the countdown");
+    if ($("rship").querySelectorAll(".rfaces").length !== 3) problems.push("the crew aren't in the rocket's windows");
+    toSpace(crew());
+    if (!$("rspace")?.querySelector(".ralien text") || !$("rspace").textContent.includes("SPACE")) problems.push("the trip to space doesn't end with the welcoming alien");
+    area = "People"; render();
+    if (rocketTimers.length || $("rspace")) problems.push("leaving the Rocket Ship doesn't end the trip");
+    rocketSurprise(); if (!save.rocket.crew.length) problems.push("the dice don't pick a crew");
+    Object.assign(save, keep);
+  } catch (e) { problems.push(`rocket ship: ${e.message}`); }
+  // Space: the trip lands on the space map, the Alien Spaceship makes aliens, and the rocket flies home.
+  try {
+    const keep = { pick: { ...save.pick }, aliens: save.aliens, editingAlien: save.editingAlien };
+    for (const b of SLOTS.albody[0]) for (const k of ALIENSLOTS) for (const v of SLOTS[k][0]) alienArt({ ...lookOf(DEFAULT, ALIENSLOTS), albody: b, [k]: v });
+    area = "Rocket"; tab = "Rocket"; render(); toSpace(crew());
+    $("rspace").querySelector("[data-rland]").click();
+    if (world !== "space" || area !== "Town" || !$("townmap").querySelector('[data-b="saucer"]')) problems.push("landing doesn't open the space map");
+    for (const id in SPACE_ART) spaceTap(id);
+    enterBuilding("saucer");
+    if (area !== "Aliens") problems.push("the Alien Spaceship doesn't lead inside");
+    save.aliens = [{ name: randomName("alien"), pick: { ...lookOf(DEFAULT, ALIENSLOTS), allegs: "hover", alextra: "helmet" }, id: 41 }]; save.editingAlien = -1; render();
+    if (!$("ufo").querySelector(".alien svg")) problems.push("the Alien Spaceship doesn't show the alien");
+    if (!$("gallery").querySelector(".alienpic svg")) problems.push("a saved alien has no picture on its card");
+    if (!$("areas").textContent.includes("Space")) problems.push("the way out of the Alien Spaceship doesn't say Space");
+    $("areas").querySelector("[data-town]").click();
+    if (world !== "space" || area !== "Town") problems.push("leaving the Alien Spaceship doesn't go back to space");
+    enterBuilding("ship");
+    if (world !== "town" || !$("townmap").querySelector('[data-b="rocket"]')) problems.push("the rocket in space doesn't fly home");
+    Object.assign(save, keep);
+  } catch (e) { problems.push(`space: ${e.message}`); world = "town"; }
+  // Backing up: a backup file reads back as the same save, other files are refused, and with a file to keep up to date
+  // (a pretend file here, never a real one) a save rewrites it a moment later.
+  try {
+    const b = readBackup(backupText());
+    if (!b || JSON.stringify(b.save) !== JSON.stringify(save) || b.name !== profile.name) problems.push("a backup doesn't read back as the same save");
+    if (readBackup("not a backup") || readBackup(JSON.stringify({ game: "something else", save: {} })) || readBackup(JSON.stringify({ game: BACKUP_GAME }))) problems.push("restoring accepts a file that isn't a backup");
+    {
+      let text = "";
+      const keep = [backupFile, backupState], h = { name: "check.json", createWritable: async () => ({ write: async t => { text = t; }, close: async () => {} }) };
+      backupFile = h; backupState = "on"; const n = backupWrites; save.checkMark = 7; store(); store();
+      await new Promise(r => setTimeout(r, 1600));
+      if (backupWrites !== n + 1 || readBackup(text)?.save.checkMark !== 7) problems.push("saving doesn't keep the backup file up to date (once, a moment later)");
+      delete save.checkMark; [backupFile, backupState] = keep; clearTimeout(backupTimer);
+    }
+  } catch (e) { problems.push(`backup: ${e.message}`); }
+  // The Cinema: every genre and story block draws, the poster names the star, the movie plays its scenes, and leaving stops it.
+  try {
+    const keep = JSON.parse(JSON.stringify(save.cinema));
+    enterBuilding("cinema");
+    if (area !== "Cinema") problems.push("the Cinema doesn't lead inside");
+    save.cinema.stars = save.people.length ? [`pid:${save.people[0].id}`] : [];
+    for (const g in GENRES) { save.cinema.genre = g; for (const part in MPARTS) for (const id in BLOCKS[part]) { save.cinema[part] = id; movieHTML(); } }
+    for (const t of ["Genre", "Beginning", "Middle", "End", "Stars"]) { tab = t; render(); if (!$("options").querySelector("[data-watch]")) problems.push(`the Cinema's ${t} tab has no Watch button`); }
+    if (save.people.length && !$("cinema").querySelector(".mposter").textContent.includes(save.people[0].name)) problems.push("the cinema poster doesn't name the star");
+    watchMovie();
+    if ($("cinema").querySelectorAll(".msc").length !== 5 || !$("cinema").classList.contains("playing")) problems.push("the movie doesn't play a title, three scenes and The End");
+    if (movieLength() > 12) problems.push("the movie is longer than about 10 seconds");
+    area = "Town"; render();
+    if (movieTimers.length) problems.push("leaving the Cinema doesn't stop the movie");
+    save.cinema = keep;
+  } catch (e) { problems.push(`cinema: ${e.message}`); }
+  // A battle in the arena: both fighters drawn, every power used both ways, the loser falls over, and leaving ends it.
+  area = "Hero"; tab = "Battle"; save.battle = { me: 11, foe: "random" }; render();
+  if ($("battle").querySelectorAll(".fighter").length !== 2) problems.push("the battle arena doesn't show two fighters");
+  try {
+    save.powersWon = 0;
+    startBattle(); stopBattle(); startBattle(); battleTimers.forEach(clearTimeout); battleTimers = [];
+    const won = POWERS.filter(p => p.unlock).length;
+    if ($("options").querySelectorAll(".spell.locked").length !== won) problems.push(`the arena should show ${won} locked powers before any win`);
+    for (const p of POWERS) if (BATTLE_POWERS[p.id].dmg) { fight.safe = [0, 0]; battleImpact(0, p.id); battleImpact(1, p.id); fight.hp = [100, 100]; fight.over = null; }
+    for (const p of POWERS) for (const a of [0, 1]) { fight.ready = 0; usePower(a, p.id); battleTimers.forEach(clearTimeout); battleTimers = []; fight.safe = [0, 0]; }
+    for (let n = 0; n < 40 && fight.over == null; n++) battleImpact(0, "laser");
+    if (fight.over !== 1) problems.push("the computer's fighter can't be beaten");
+    if (!$("fighter1").classList.contains("down")) problems.push("the beaten fighter doesn't fall over");
+    battleTimers.forEach(clearTimeout); battleTimers = [];
+    render(); if (!$("battle").querySelector(".winner")) problems.push("nobody is shown as the winner");
+    if (!$("battle").querySelector(".btrophy")) problems.push("the winner gets no trophy");
+    if (save.powersWon !== 1 || !$("options").querySelector(".newpower")) problems.push("winning doesn't unlock the first new power");
+    tab = "Powers"; render();
+    if ($("options").querySelectorAll(".spell.locked").length !== won - 1) problems.push("the Powers tab doesn't show the unlocked power as open");
+    // Healing works only twice a fight, and the computer winning gives nobody a trophy.
+    save.powersWon = 6; tab = "Battle"; startBattle(); battleTimers.forEach(clearTimeout); battleTimers = [];
+    fight.hp[0] = 10; for (let n = 0; n < 3; n++) { fight.ready = 0; usePower(0, "heal"); }
+    if (fight.hp[0] !== 60) problems.push(`healing three times should give 50 health back, not ${fight.hp[0] - 10}`);
+    const before = JSON.stringify(winsOf());
+    for (let n = 0; n < 40 && fight.over == null; n++) battleImpact(1, "laser");
+    battleTimers.forEach(clearTimeout); battleTimers = []; render();
+    if (fight.over !== 0 || JSON.stringify(winsOf()) !== before || $("battle").querySelector(".btrophy")) problems.push("the computer's hero shouldn't win a trophy");
+    tab = "Suit"; render(); if (fight) problems.push("leaving the arena doesn't end the fight");
+  } catch (e) { problems.push(`battle: ${e.message}`); }
+  stopBattle();
+  // Every spell casts without an error (in the tower, with its own timers stopped afterwards).
+  area = "Wizard"; tab = "Spells"; render();
+  for (const s of [...SPELLS, ...POWERS]) try { castSpell(s.id); if (s.swap) $("rig").innerHTML = s.swap(); } catch (e) { problems.push(`spell ${s.id}: ${e.message}`); }
+  spellTimers.forEach(clearTimeout); $("fx").innerHTML = "";
+  area = "Town"; tab = "";
+  render();
+  const el = document.createElement("pre");
+  el.id = "check";
+  el.style.cssText = "position:fixed;left:0;right:0;top:0;margin:0;padding:12px;z-index:99;font:14px monospace;white-space:pre-wrap;" +
+    (problems.length ? "background:#5a1020;color:#fff" : "background:#0d4d3a;color:#fff");
+  el.textContent = problems.length ? `CHECK FAILED (${problems.length})\n` + problems.join("\n")
+    : `CHECK PASSED: town with ${BUILDINGS.length} buildings, ${DECOR.length} everyday buildings and signs, ${Object.keys(SECRET_KINDS).length} kinds of secret in ${SPOTS.length} hiding places, ${Object.keys(AREAS).length} areas, ${buttons} option buttons drawn, ${SPELLS.length} spells, ${POWERS.length} powers, ${PARTY_FX.length} party effects, ${SLOTS.food[0].length} foods, ${HYPNO.length} ways to hypnotise, ${CRITSLOTS.reduce((n, k) => n * SLOTS[k][0].length, 1).toLocaleString()} possible creatures, ${PETS.length} animals, ${Object.keys(SCENES).length} scenes, ${srcs.size} pictures load, visitors land on clear floor.`;
+  document.body.append(el);
+})();

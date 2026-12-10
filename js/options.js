@@ -1,0 +1,142 @@
+// Every choice in the game: the slots, which tabs they sit in, and what is open from the start.
+// slot: [values, thumbnail(value, picks)]. The first value is the starting look.
+const SLOTS = {
+  // The person, drawn in shapes by person.js. Option buttons show the person with that choice (personThumb).
+  skin:    [[...range(1, 8), "alien", "ice", "violet", "gold"], null],
+  nose:    [range(1, 3), null],
+  eyes:    [[...["black", "brown", "blue", "green", "pine"].flatMap(c => [c + "_large"]), ...["black", "brown", "blue", "green", "pine"].map(c => c + "_small"),
+             "cat", "star", "heart", "robot", "closed"], null],
+  brows:   [range(1, 3), null],
+  mouth:   [["happy", "glad", "oh", "straight", "teethupper", "teethlower", "sad", "tongue", "fangs"], null],
+  extra:   [["none", "glasses", "sunglasses", "freckles", "blush", "moustache", "beard", "eyepatch", "mask", "visor"], null],
+  hair:    [["crop", "side", "spiky", "long", "bob", "none", "buzz", "ponytail", "quiff", "bun", "afro", "bunches", "mohawk", "curly", "swept"], null],
+  hairc:   [[...Object.keys(PC.hair), "rainbow"], null],
+  shirt:   [["tee", "stripes", "collar", "hoodie", "star", "jacket", "armour", "superhero"], null],
+  shirtc:  [Object.keys(PC.shirt), null],
+  sleeves: [["long", "short", "shorter"], null],
+  legs:    [["long", "short", "shorter", "skirt"], null],
+  pantsc:  [Object.keys(PC.pants), null],
+  belt:    [["none", "brown", "black", "gold", "utility"], null],
+  shoes:   [["trainers", "boots", "smart", "wellies", "rocket"], null],
+  shoesc:  [Object.keys(PC.shoe), null],
+  hat:     [["none", "cap", "beanie", "crown", "wizard", "party", "tophat", "horns", "halo", "antennae", "bunny", "cat", "viking", "flower"], null],
+  back:    [["none", "backpack", "cape", "angel", "bat", "butterfly", "dragon", "jetpack"], null],
+  tail:    [["none", "cat", "fox", "dragon", "devil", "lightning"], null],
+  held:    [["none", "balloon", "wand", "sword", "icecream", "shield"], null],
+  magicc:  [Object.keys(PC.magic), null],
+  scene:   [Object.keys(SCENES), null],
+  // The monster, drawn in shapes by monster.js. It has its own area (Monsters), apart from the animal pets.
+  mbody:   ["ABCDEF".split(""), null],
+  mbodyc:  [MCOL, null],
+  meyes:   [["human", "cute_dark", "blue", "yellow", "human_green", "human_blue", "human_red", "cute_light", "red", "angry_blue", "angry_green",
+             "angry_red", "psycho_dark", "psycho_light", "closed_happy", "closed_feminine", "dead"], null],
+  meyen:   [["2", "1", "3"], null],
+  mbrows:  [["none", "A", "B", "C"], null],
+  mmouth:  [["A", "closed_happy", "B", "C", "D", "E", "F", "G", "H", "I", "J", "closed_teeth", "closed_fangs", "closed_sad"], null],
+  // "snotty" is a red nose with a drip: snot is a kind of nose, not its own choice
+  mnose:   [["none", "red", "brown", "yellow", "green", "snotty"], null],
+  marms:   ["ABCDE".split(""), null],
+  mlegs:   ["ABCDE".split(""), null],
+  mlimbc:  [MCOL, null],
+  mtop:    [["none", "horn_small", "ear_round", "antenna_small", "horn_large", "ear", "antenna_large", "eye"], null],
+  mtopc:   [MCOL, null],
+  msize:   [Object.keys(PSIZES), null],
+  // Pets: the animals (pets.js).
+  pet:     [PETS, null],
+  pcolour: [PCOLOURS, null],
+  psize:   [Object.keys(PSIZES), null],
+  // The Supermarket's food (food.js draws it): what it is, its colour or flavour ("natural" is its own), toppings, size.
+  food:    [["cake", "cupcake", "icecream", "doughnut", "pizza", "burger", "hotdog", "pancakes", "fruit"], null],
+  fcolour: [["natural", "pink", "chocolate", "vanilla", "mint", "blue", "lemon", "purple", "rainbow"], null],
+  ftop:    [["none", "sprinkles", "cherries", "strawberries", "chocchips", "sweets", "candles", "stars", "cream"], null],
+  fsize:   [["normal", "small", "big"], null],
+  // The Biomedical Research Institute's creatures (critters.js draws them): a part for each place, a pattern and two colours.
+  chead:   [["axolotl", "platypus", "angler", "owl", "chameleon", "shark", "eyeball", "alien"], null],
+  ctop:    [["none", "narwhal", "antlers", "antennae", "fin", "crystals", "propeller"], null],
+  cbody:   [["round", "segments", "fish", "shell", "slime", "crystal"], null],
+  cpattern:[["plain", "spots", "stripes", "scales", "glow"], null],
+  clegs:   [["chicken", "frog", "spider", "tentacles", "springs", "wheels", "hover"], null],
+  ctail:   [["none", "peacock", "scorpion", "curl", "fishtail", "fox", "lightning"], null],
+  cwings:  [["none", "bat", "butterfly", "dragonfly", "feather", "rainbow", "jetpack"], null],
+  ccol:    [["pink", "green", "teal", "blue", "purple", "red", "orange", "yellow", "brown", "grey", "white", "black"], null],
+  ccol2:   [["yellow", "pink", "green", "teal", "blue", "purple", "red", "orange", "brown", "grey", "white", "black"], null],
+  // The Alien Spaceship's aliens (alien.js draws them), out in space.
+  albody:   [["blob", "bean", "brainy", "squat", "jelly"], null],
+  alpattern:[["plain", "spots", "stripes", "stars", "glow", "belly"], null],
+  aleyes:   [["two", "one", "three", "many", "stalks"], null],
+  almouth:  [["smile", "grin", "o", "tongue", "fangs", "zigzag"], null],
+  alant:    [["bobbles", "none", "zap", "curly", "dish", "horns", "light"], null],
+  alarms:   [["noodle", "none", "claws", "tentacles", "robot"], null],
+  allegs:   [["stubby", "tentacles", "springs", "hover", "wheel", "spider"], null],
+  alextra:  [["none", "raygun", "crown", "bowtie", "cape", "visor", "helmet"], null],
+  alcol:    [["green", "lime", "teal", "blue", "purple", "pink", "orange", "red", "yellow", "silver", "white", "black"], null],
+  alcol2:   [["purple", "pink", "yellow", "green", "lime", "teal", "blue", "orange", "red", "silver", "white", "black"], null],
+  // The room: paint, and the furniture tabs from furniture.js. Picking furniture puts a new piece in the room.
+  wall:    [Object.keys(WALLS), null],
+  floor:   [Object.keys(FLOORS), null],
+  ...Object.fromEntries(FURN_SLOTS.map(k => [k, [FURN[k], v => FA + v + "_SE.png"]])),
+};
+const AREAS = {
+  // The People Shop: the everyday look. The magical choices (MAGIC, below) are in the Wizard's Tower instead.
+  People: { tabs: { Body: { skin: "Skin", nose: "Nose" }, Face: { eyes: "Eyes", brows: "Eyebrows", mouth: "Mouth", extra: "Extras" },
+               Hair: { hair: "Style", hairc: "Colour" }, Top: { shirt: "Style", shirtc: "Colour", sleeves: "Sleeves" },
+               Bottoms: { legs: "Length", pantsc: "Colour", belt: "Belt" }, Shoes: { shoes: "Style", shoesc: "Colour" },
+               Hats: { hat: "Hats", magicc: "Colour" }, "Dress-up": { back: "On your back", held: "In your hand", magicc: "Colour" } } },
+  // The Wizard's Tower: the same person, made magical, and spells to cast on them (spells.js).
+  Wizard: { tabs: { "Magic look": { skin: "Magic skin", eyes: "Magic eyes", mouth: "Magic mouth", hairc: "Magic hair" },
+               "Magic hats": { hat: "Magic hats", magicc: "Colour" }, "Wings & tails": { back: "Wings", tail: "Tails" },
+               Wands: { held: "In your hand", magicc: "Colour" }, Spells: "spells" } },
+  // Superhero HQ: the same person as a superhero, and powers to use (also spells.js).
+  Hero: { tabs: { Suit: { shirt: "Suit", shirtc: "Colour", belt: "Belt" }, "Mask & cape": { extra: "Mask", back: "On your back", magicc: "Colour" },
+               Gear: { held: "In your hand", shoes: "Boots", shoesc: "Colour" }, Powers: "powers", Battle: "battle" } },
+  // The Party Zone (party.js): every tab is a panel of its own.
+  Party: { tabs: { Scene: "pscene", Guests: "guests", "Party effects": "pfx" } },
+  // The home: one tab per room (furniture.js ROOMS), each with its own furniture and paint, then the visitors.
+  Home: { tabs: { "Living room": { fliving: "Furniture", wall: "Walls", floor: "Floor" },
+               Bedroom: { fbed: "Furniture", fdesk: "Desk", wall: "Walls", floor: "Floor" },
+               Kitchen: { fkitchen: "Furniture", wall: "Walls", floor: "Floor" }, Bathroom: { fbath: "Furniture", wall: "Walls", floor: "Floor" },
+               Visitors: "people" } },
+  // The Supermarket (food.js): make a food, then feed it to someone in the Feed tab.
+  Food: { tabs: { Food: { food: "Food", fsize: "Size" }, Colour: { fcolour: "Colour or flavour" }, Toppings: { ftop: "Toppings" }, Feed: "feed" } },
+  // The Biomedical Research Institute (critters.js): weird creatures made by joining body parts.
+  Lab: { tabs: { Head: { chead: "Head", ctop: "On top" }, Body: { cbody: "Body", cpattern: "Pattern" }, Legs: { clegs: "Legs" },
+               "Tail & wings": { ctail: "Tail", cwings: "Wings" }, Colours: { ccol: "Main colour", ccol2: "Second colour" } } },
+  // The Hypnosis Academy (hypno.js): hypnotise saved people in different ways, with swirly eyes.
+  Hypno: { tabs: { Hypnotise: "hypno", "Swirly eyes": "swirls" } },
+  // The Wedding Chapel (wedding.js): pick two saved characters and marry them; the album keeps every wedding.
+  Wedding: { tabs: { Couple: "couple", Outfits: "outfits", "Wedding album": "album" } },
+  // The Rocket Ship (rocket.js): customise the rocket, pick a crew, put them in spacesuits and blast off.
+  Rocket: { tabs: { Rocket: "rshape", Paint: "rpaint", Crew: "crew", Spacesuits: "suits" } },
+  // The Cinema (cinema.js): pick a genre and a beginning, middle and end, then watch the movie.
+  Cinema: { tabs: { Genre: "mgenre", Beginning: "mstart", Middle: "mmiddle", End: "mend", Stars: "mstars" } },
+  // The Alien Spaceship (alien.js), on the space map (space.js): make an alien.
+  Aliens: { tabs: { Body: { albody: "Shape", alpattern: "Pattern" }, Face: { aleyes: "Eyes", almouth: "Mouth" }, Antennae: { alant: "On top" },
+               "Arms & legs": { alarms: "Arms", allegs: "Legs" }, Colours: { alcol: "Main colour", alcol2: "Second colour" }, Extras: { alextra: "Extras" } } },
+  Pets: { tabs: { Animal: { pet: "Animal" }, "Colour & size": { pcolour: "Colour", psize: "Size" } } },
+  // The Troll Hole: build a troll (called the monster in the code, and in older saves).
+  Trolls: { tabs: { Body: { mbody: "Shape", mbodyc: "Colour", msize: "Size" },
+               Face: { meyes: "Eyes", meyen: "How many eyes", mbrows: "Eyebrows", mmouth: "Mouth", mnose: "Nose" },
+               "Arms & legs": { marms: "Arms", mlegs: "Legs", mlimbc: "Colour" }, Head: { mtop: "On top", mtopc: "Colour" } } },
+};
+// A tab is either slots or, as a string, a panel drawn by its own file ("people": room.js).
+const slotsOf = a => [...new Set(Object.values(AREAS[a].tabs).filter(t => typeof t === "object").flatMap(Object.keys))];
+// Which room each Home tab shows.
+const ROOM_OF_TAB = Object.fromEntries(Object.entries(ROOMS).map(([r, R]) => [R.name, r]));
+// The buildings where a person is made: the People Shop, the Wizard's Tower and Superhero HQ.
+const PERSON_AREAS = ["People", "Wizard", "Hero"];
+// The slots a saved person, pet or monster keeps. A person keeps what all three buildings offer, and the scene
+// from before scenes moved out (the Party Zone will use them).
+const PERSON = [...new Set([...PERSON_AREAS.flatMap(slotsOf), "scene"])], PETSLOTS = slotsOf("Pets"), MONSTER = slotsOf("Trolls"), FOODSLOTS = slotsOf("Food"), CRITSLOTS = slotsOf("Lab"), ALIENSLOTS = slotsOf("Aliens");
+// The special choices of the Wizard's Tower (MAGIC) and Superhero HQ (HERO): shown in their own building and not in
+// the People Shop. Those buildings also show each slot's first, everyday choice ("none", or the ordinary skin), so it
+// can be taken off again.
+const MAGIC = { skin: ["alien", "ice", "violet", "gold"], eyes: ["cat", "star", "heart", "robot"], mouth: ["fangs"], hairc: ["rainbow"],
+  hat: ["wizard", "halo", "horns", "antennae", "bunny", "cat"], back: ["angel", "bat", "butterfly", "dragon"],
+  tail: SLOTS.tail[0].filter(v => v !== "none"), held: ["wand"] };
+const HERO = { shirt: ["armour", "superhero"], belt: ["utility"], extra: ["mask", "visor"], back: ["cape", "jetpack"], held: ["shield"], shoes: ["rocket"] };
+const SPECIAL = { Wizard: MAGIC, Hero: HERO };
+// The choices of slot k shown in area a.
+const valuesIn = (a, k) => SPECIAL[a] && SPECIAL[a][k] ? SLOTS[k][0].filter((v, i) => SPECIAL[a][k].includes(v) || i === 0)
+  : SPECIAL[a] ? SLOTS[k][0] : SLOTS[k][0].filter(v => !Object.values(SPECIAL).some(L => (L[k] || []).includes(v)));
+
+// Everything is open from the start. (The challenges that used to unlock things are kept in parked/, for later.)

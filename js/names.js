@@ -1,0 +1,77 @@
+// Made-up names for the dice in the name box. Three kinds: plain names, titled names built from two parts
+// ("Captain" + "Sock"), and, for pets, pet-ish names. randomName(word) never gives a name already saved, and
+// doesn't repeat one until it has been through the rest (each pool is a shuffled bag that refills when empty).
+const NAME_FIRST = [
+  // Short and punchy
+  "Zog", "Pip", "Rex", "Jet", "Kit", "Dot", "Fizz", "Moss", "Bean", "Zap", "Bop", "Fen", "Wren", "Ash", "Bo", "Cy", "Dex", "Echo",
+  "Finn", "Gus", "Hux", "Ivy", "Jax", "Kai", "Lux", "Max", "Ned", "Oz", "Pez", "Quin", "Rio", "Sky", "Taz", "Uma", "Vex", "Wiz",
+  "Xan", "Yo-Yo", "Zed", "Ace", "Bix", "Cog", "Dash", "Flick", "Gizmo", "Hop", "Ink", "Jinx", "Koda", "Lark", "Mox", "Nix",
+  // Space and sky
+  "Luna", "Nova", "Comet", "Orbit", "Astro", "Cosmo", "Nebula", "Starla", "Sol", "Vega", "Pluto", "Juno", "Rocket", "Meteor",
+  "Galaxy", "Zenith", "Aurora", "Blaze", "Thunder", "Storm", "Breeze", "Misty", "Rainbow", "Sunny", "Frost", "Hail", "Flash",
+  // Food
+  "Biscuit", "Pickle", "Waffles", "Noodle", "Toast", "Mango", "Muffin", "Nugget", "Pretzel", "Crumpet", "Dumpling", "Sprinkles",
+  "Pancake", "Jellybean", "Cupcake", "Marmite", "Custard", "Peaches", "Pumpkin", "Turnip", "Radish", "Kiwi", "Coconut", "Olive",
+  "Pepper", "Ginger", "Nutmeg", "Cocoa", "Fudge", "Toffee", "Popcorn", "Sherbet", "Wasabi", "Taco", "Burrito", "Gnocchi", "Bagel",
+  "Pudding", "Crouton", "Meatball", "Brownie", "Churro", "Macaroni", "Ravioli", "Lolly", "Gumdrop", "Treacle", "Banoffee",
+  // Nature
+  "Sprout", "Pebble", "Acorn", "Clover", "Fern", "Maple", "Willow", "Hazel", "Basil", "Sage", "Juniper", "Thistle", "Poppy",
+  "Daisy", "Bramble", "Conker", "Puddle", "Boulder", "Cobble", "Twig", "Rowan", "Briar", "Pinecone", "Seaweed", "Coral", "Reef",
+  // Silly sounds
+  "Bubbles", "Ziggy", "Wobble", "Boing", "Squeak", "Zoom", "Kerplunk", "Fizzwick", "Bonk", "Snorkel", "Doodle", "Flapjack",
+  "Gadget", "Widget", "Sprocket", "Bloop", "Zippy", "Wiggles", "Bumble", "Tumble", "Jumble", "Snickers", "Giggles", "Hiccup",
+  "Kazoo", "Banjo", "Tuba", "Bongo", "Pogo", "Scooter", "Skipper", "Yodel", "Wibble", "Flump", "Splodge", "Gloop", "Fluff",
+  // Proper-sounding
+  "Arlo", "Bea", "Cleo", "Dora", "Elsie", "Felix", "Gwen", "Hugo", "Iris", "Jude", "Kip", "Lottie", "Milo", "Nell", "Otis",
+  "Percy", "Rosie", "Stan", "Tilly", "Ursula", "Vince", "Winnie", "Yara", "Zara", "Albie", "Bertie", "Cecil", "Doris", "Ernie",
+  "Florence", "Gordon", "Hattie", "Ivor", "Jasper", "Kenneth", "Lionel", "Mabel", "Norris", "Olga", "Prudence", "Reggie",
+  "Sylvia", "Trevor", "Agatha", "Barnaby", "Clarence", "Dorothy", "Edwin", "Fenella", "Gertrude", "Horace", "Imogen", "Mildred",
+];
+const NAME_TITLE = ["Captain", "Sir", "Lady", "Professor", "Doctor", "Little", "Big", "King", "Queen", "Agent", "Prince",
+  "Princess", "Major", "Granny", "Grandpa", "Uncle", "Auntie", "Baron", "Duchess", "Count", "Mister", "Madam", "Chief",
+  "Admiral", "Detective", "Wizard", "Lord", "Commander", "Sergeant", "Mayor", "Judge", "Coach", "Chef", "Super", "Mega", "Tiny"];
+const NAME_SILLY = ["Sock", "Wobble", "Pants", "Noodle", "Sprinkles", "Biscuit", "Fluffybottom", "Puddle", "Wigglesworth",
+  "Crumpet", "Bumblebee", "Toenail", "Spoon", "Kettle", "Teapot", "Jellyfish", "Cabbage", "Parsnip", "Sausage", "Muffin",
+  "Bubblegum", "Doughnut", "Snail", "Custard", "Gherkin", "Pigeon", "Trousers", "Slipper", "Bobblehat", "Moustache", "Sneeze",
+  "Hiccups", "Bellybutton", "Pickles", "Waffle", "Jelly", "Banana", "Potato", "Turnip", "Scramble", "Fishfinger", "Lightning",
+  "Thunderpants", "Sparkle", "Glitter", "Rainbow", "Rocket", "Comet", "Stardust", "Moonbeam", "Fizzlepop", "Doodle", "Bonkers",
+  "McFluff", "von Wiggle", "Splatt", "Kazoo", "Marmalade", "Pudding", "Crisp", "Nibbles", "Cheesecake", "Pancake", "Lollipop"];
+const NAME_PET = ["Whiskers", "Fluffy", "Patch", "Socks", "Mittens", "Buttons", "Paws", "Snowy", "Shadow", "Smudge", "Tiger",
+  "Bandit", "Biscuit", "Peanut", "Pepper", "Pumpkin", "Coco", "Rolo", "Oreo", "Fudge", "Nibbles", "Squeaky", "Wriggles",
+  "Fuzzy", "Scruffy", "Spot", "Stripes", "Bubbles", "Muffin", "Noodle", "Pickle", "Teddy", "Bear", "Honey", "Ginger", "Toffee",
+  "Marshmallow", "Pudding", "Sprout", "Snowball", "Puffball", "Furball", "Wagner", "Barkley", "Woofles", "Purrcy", "Meowzart",
+  "Hopscotch", "Thumper", "Flopsy", "Waddles", "Quackers", "Hoots", "Squawk", "Nibbler", "Chomper", "Snappy", "Slinky",
+  "Ziggy", "Comet", "Rocket", "Bolt", "Chip", "Dash", "Skippy", "Bounce", "Tumbles", "Snuggles", "Cuddles", "Jellybean",
+  "Wiggly", "Mr Tickles", "Mrs Fluff", "Lord Woofington", "Sir Purrs-a-lot", "Duke Waggles", "Baby Beans", "Toast", "Mochi",
+  "Sushi", "Dumpling", "Tofu", "Wasabi", "Kiwi", "Mango", "Olive", "Pistachio", "Cashew", "Hazelnut", "Acorn", "Conker"];
+
+// Foods: a yummy word and a food word ("Mega Munch"), or a plain food-ish name.
+const NAME_YUM = ["Mega", "Super", "Tasty", "Yummy", "Giant", "Tiny", "Silly", "Crunchy", "Squishy", "Sticky", "Fizzy", "Sparkly", "Rainbow", "Monster", "Deluxe", "Magic", "Double", "Triple", "Wobbly", "Gooey"];
+const NAME_MUNCH = ["Munch", "Treat", "Feast", "Snack", "Delight", "Surprise", "Stack", "Crunch", "Bite", "Nibble", "Wonder", "Dream", "Blast", "Special", "Splodge", "Swirl", "Tower", "Gobble"];
+// Creatures from the lab: a weird start and a weird end joined up ("Glimsnoot", "Zorbsaurus").
+const NAME_WEIRD_A = ["Zorb", "Blib", "Squon", "Gloop", "Fizz", "Wum", "Snor", "Blop", "Quib", "Zib", "Glim", "Nog", "Plim", "Wib", "Frob", "Grub", "Splod", "Mung"];
+const NAME_WEIRD_B = ["bonk", "floop", "wiggle", "snoot", "tron", "opus", "zilla", "nugget", "boing", "squelch", "saurus", "doodle", "wump", "blat", "ington", "flapper"];
+const nameBags = {};
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// The next name from a pool's bag, refilling (and reshuffling) it when it runs out.
+function fromBag(key, make) {
+  if (!nameBags[key]?.length) nameBags[key] = shuffle(make());
+  return nameBags[key].pop();
+}
+const titled = () => NAME_TITLE.flatMap(t => NAME_SILLY.map(s => t + " " + s));   // over 2,000 of them
+// Aliens: "Zorp", "Glorbix", "Quibbletron".
+const NAME_ALIEN_A = ["Zor", "Glor", "Blee", "Xy", "Quib", "Mor", "Splo", "Nub", "Kree", "Yib", "Wub", "Vrex", "Plon", "Zub", "Gleep"];
+const NAME_ALIEN_B = ["p", "bix", "ble", "la", "zor", "ork", "tron", "nk", "doo", "zle", "o", "ax", "ix", "oid"];
+function randomName(word = "person") {
+  const taken = new Set([...save.people, ...save.pets, ...save.monsters, ...(save.foods || []), ...(save.critters || []), ...(save.aliens || [])].map(pp => pp.name.toLowerCase()));
+  for (let tries = 0; tries < 50; tries++) {
+    const r = Math.random();
+    const name = word === "alien" ? fromBag("alien", () => NAME_ALIEN_A.flatMap(a => NAME_ALIEN_B.map(b => a + b)))
+      : word === "creature" ? fromBag("creature", () => NAME_WEIRD_A.flatMap(a => NAME_WEIRD_B.map(b => a + b)))
+      : word === "food" ? fromBag("food", () => NAME_YUM.flatMap(a => NAME_MUNCH.map(b => a + " " + b)))
+      : word === "pet" && r < .5 ? fromBag("pet", () => [...NAME_PET])
+      : r < (word === "pet" ? .75 : word === "troll" ? .3 : .6) ? fromBag("first", () => [...NAME_FIRST]) : fromBag("titled", titled);
+    if (name.length <= 14 && !taken.has(name.toLowerCase())) return name;   // the name box holds 14 letters
+  }
+  return fromBag("first", () => [...NAME_FIRST]);
+}

@@ -1,0 +1,226 @@
+// The screen: drawing, messages, the options panel, saving people, pets and monsters, and the buttons.
+// (There used to be challenges that unlocked things. They are switched off and kept in parked/; everything is open.)
+function draw() {
+  const p = save.pick, inRoom = area === "Home", K = kind();
+  $("stage").classList.toggle("roommode", inRoom);
+  // The Party Zone and the Battle Arena use the wide stage (body.atparty), without Save, New and the gallery.
+  $("stage").classList.toggle("partymode", area === "Party");
+  $("stage").classList.toggle("battlemode", inBattle());
+  $("stage").classList.toggle("foodmode", area === "Food");
+  $("stage").classList.toggle("labmode", area === "Lab");
+  $("stage").classList.toggle("chapelmode", area === "Wedding");
+  $("stage").classList.toggle("rocketmode", area === "Rocket");
+  $("stage").classList.toggle("alienmode", area === "Aliens");
+  $("stage").classList.toggle("cinemamode", area === "Cinema");
+  if (!feeding() && eating) stopEating();
+  stopWedding();   // and any wedding still going
+  stopRocket();    // and any trip to space
+  stopMovie();     // and any movie
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema");
+  stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
+  document.body.classList.toggle("athypno", area === "Hypno");
+  document.body.classList.toggle("atparty", area === "Party" || inBattle());
+  if (area !== "Party") partyMusic(false);
+  if (!inBattle() && fight) stopBattle();   // leaving the arena ends the fight
+  if (area === "Party") return drawParty();
+  if (inBattle()) return drawBattle();
+  if (area === "Food") return drawFood();
+  if (area === "Lab") return drawLab();
+  if (area === "Hypno") return drawHypno();
+  if (area === "Wedding") return drawChapel();
+  if (area === "Rocket") return drawRocket();
+  if (area === "Aliens") return drawAliens();
+  if (area === "Cinema") return drawCinema();
+  if (inRoom) { $("stage").style.background = ""; $("nametag").textContent = ROOMS[save.homeRoom].icon + " " + ROOMS[save.homeRoom].name; drawRoom(); return; }
+  // Each building has its own background: a plain shop, the tower room; the others still show the person's scene.
+  $("stage").style.background = BACKDROPS[area] || SCENES[p.scene];
+  // People: the person on their own. Pets and Trolls: the person beside the pet or troll being made.
+  const buddy = area === "Pets" ? petStage(p) : area === "Trolls" ? monsterStage(p) : "";
+  $("stage").classList.toggle("duo", !!buddy);
+  $("nametag").textContent = save[K.ed] >= 0 ? K.list[save[K.ed]].name : "New " + K.word;
+  $("rig").innerHTML = personArt(p);
+  $("mrig").innerHTML = buddy;
+}
+
+// Messages wait their turn, so two at once are both seen.
+const queue = [];
+function toast(msg, ms = 1800) {
+  queue.push([msg, ms]);
+  if (queue.length === 1) showNext();
+}
+function showNext() {
+  const [msg, ms] = queue[0], t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => { t.classList.remove("show"); setTimeout(() => { queue.shift(); if (queue.length) showNext(); }, 300); }, ms);
+}
+// Paint belongs to the room on the stage; every other choice is part of the look being made.
+const PAINT = ["wall", "floor"];
+const chosen = k => PAINT.includes(k) ? here()[k] : save.pick[k];
+function pick(k, v) {
+  if (FURN_SLOTS.includes(k)) addFurniture(v); else if (PAINT.includes(k)) here()[k] = v; else save.pick[k] = v;
+  store(); render();
+}
+// The monster builder slots (all named m…; the person's "mouth" is not one of them).
+const MONSTER_SLOTS = ["mbody", "mbodyc", "meyes", "meyen", "mbrows", "mmouth", "mnose", "marms", "mlegs", "mlimbc", "mtop", "mtopc"];
+const sizeWord = v => `<span style="font-size:${{ small: 12, normal: 15, big: 20 }[v]}px">${v[0].toUpperCase() + v.slice(1)}</span>`;
+function thumb(k, v) {
+  if (k === "wall" || k === "floor") return roomSwatch(k, v);
+  if (k === "scene") return `<span class="scenethumb" style="background:${SCENES[v]}"></span><span class="scenename">${SCENE_NAME[v]}</span>`;
+  if (k === "pet") return `<span class="athumb">${animalFit({ pet: v, pcolour: "natural" })}</span>`;
+  if (k === "psize" || k === "msize") return sizeWord(v);
+  if (FOODSLOTS.includes(k)) return foodThumb(k, v);
+  if (CRITSLOTS.includes(k)) return critterThumb(k, v);
+  if (ALIENSLOTS.includes(k)) return alienThumb(k, v);
+  if (k === "pcolour") { const p = { ...save.pick, pcolour: v }; return `<span class="athumb ${petClass(p)}">${animalFit(p)}</span>`; }
+  if (MONSTER_SLOTS.includes(k)) return monsterThumb(k, v);   // the monster, drawn with this choice
+  if (v === "none" && k !== "hair") return `<span style="font-size:13px">None</span>`;
+  if (k === "meyen") return `<span style="font-size:15px">${{ 1: "One", 2: "Two", 3: "Three" }[v]}</span>`;
+  if (PART_VIEW[k]) return personThumb(k, v);   // the person, drawn with this choice
+  return `<img src="${SLOTS[k][1]?.(v, { ...save.pick, [k]: v })}" alt="">`;
+}
+function render() {
+  // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
+  document.body.classList.toggle("intown", area === "Town");
+  if (area === "Town") { stopMovie(); return drawTown(); }
+  $("areas").innerHTML = townNav();
+  const TABS = AREAS[area].tabs, K = kind();
+  if (area === "Home" && !TABS[tab]) tab = ROOMS[save.homeRoom].name;   // back into the room you were last in
+  if (!TABS[tab]) tab = Object.keys(TABS)[0];
+  if (area === "Home" && ROOM_OF_TAB[tab] && ROOM_OF_TAB[tab] !== save.homeRoom) { save.homeRoom = ROOM_OF_TAB[tab]; roomSel = null; store(); }
+  $("tabs").innerHTML = Object.keys(TABS).map(t => `<button class="tab${t === tab ? " on" : ""}" data-tab="${t}">${t}</button>`).join("");
+  $("options").innerHTML = typeof TABS[tab] === "string" ? PANELS[TABS[tab]]() : Object.entries(TABS[tab]).map(([k, label]) =>
+    `<h3>${label}</h3><div class="opts">` + valuesIn(area, k).map(v =>
+      `<button class="opt${CRITSLOTS.includes(k) || ALIENSLOTS.includes(k) ? " crit" : ""}${chosen(k) === v && !FURN_SLOTS.includes(k) ? " on" : ""}" data-k="${k}" data-v="${v}">${thumb(k, v)}</button>`).join("") + "</div>").join("");
+  $("galleryTitle").textContent = "My " + K.many;
+  $("newBtn").textContent = "✨ New " + K.word;
+  $("gallery").innerHTML = K.list.map((pp, i) =>
+    `<button class="card${i === save[K.ed] ? " on" : ""}" data-i="${i}" title="${esc(pp.name)}">` + cardPic(K.word, pp.pick) +
+    `<div class="nm">${esc(pp.name)}</div><span class="x" data-del="${i}" title="Remove">✕</span></button>`).join("")
+    || `<div class="empty">No ${K.many} saved yet. Press Save to give this ${K.word} a name.</div>`;
+  draw();
+  fitMonsters();   // monster cards (here and in the Visitors tab) are cropped once they are on the page
+}
+// Tabs that are a panel of their own instead of option buttons: the Visitors (room.js), the Spells and Powers (spells.js).
+const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, "Tap a spell to cast it"), powers: () => spellsPanel(POWERS, "Tap a power to use it"),
+  pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
+  hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
+  mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
+  rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel(), suits: () => suitsPanel() };
+// The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
+const cardPic = (word, p) => word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
+  : word === "troll" ? `<div class="pic petpic">${monsterMini(p)}</div>`
+  : `<div class="pic" style="background:${BACKDROPS.People}"><div>${personArt(p)}</div></div>`;
+
+// Saving, naming and starting again: pets in the Pet Shop, trolls in the Troll Hole, people everywhere else.
+const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots: PETSLOTS, word: "pet", many: "pets", key: "petid" }
+  : area === "Trolls" ? { list: save.monsters, ed: "editingMonster", slots: MONSTER, word: "troll", many: "trolls", key: "monid" }
+  : area === "Lab" ? { list: save.critters, ed: "editingCritter", slots: CRITSLOTS, word: "creature", many: "creatures", key: "critid" }
+  : area === "Aliens" ? { list: save.aliens, ed: "editingAlien", slots: ALIENSLOTS, word: "alien", many: "aliens", key: "alienid" }
+  : area === "Food" ? { list: save.foods, ed: "editingFood", slots: FOODSLOTS, word: "food", many: "food", key: "foodid" }
+  : { list: save.people, ed: "editing", slots: PERSON, word: "person", many: "people", key: "pid" };
+const lookOf = (p, slots) => Object.fromEntries(slots.map(k => [k, p[k]]));
+const isDefault = K => K.slots.every(k => save.pick[k] === DEFAULT[k]);
+$("saveBtn").onclick = () => {
+  const K = kind();
+  if (save[K.ed] < 0 && K.list.length >= 40) return toast(`That's a lot of ${K.many}! Remove one to make room.`, 3000);
+  $("nameTitle").textContent = K.word === "person" ? "What's their name?" : `What's your ${K.word} called?`;
+  $("nameIn").value = save[K.ed] >= 0 ? K.list[save[K.ed]].name : "";
+  $("nameBox").returnValue = "";
+  $("nameBox").showModal();
+  $("nameIn").focus();
+};
+$("dice").onclick = () => { $("nameIn").value = randomName(kind().word); $("nameIn").focus(); };
+$("nameBox").onclose = () => {
+  if ($("nameBox").returnValue !== "ok") return;
+  const K = kind(), name = $("nameIn").value.trim() || randomName(K.word);
+  const one = { name, pick: lookOf(save.pick, K.slots), id: save[K.ed] >= 0 ? K.list[save[K.ed]].id : Date.now() };
+  if (save[K.ed] >= 0) K.list[save[K.ed]] = one;
+  else { K.list.push(one); save[K.ed] = K.list.length - 1; }
+  toast(`💾 Saved ${name}! Here's a new ${K.word} to make.`, 2400);
+  // Then straight on to a new one, so the saved one isn't changed by accident. Tap their card to change them again.
+  K.slots.forEach(k => save.pick[k] = DEFAULT[k]);
+  save[K.ed] = -1;
+  store(); render();
+};
+$("newBtn").onclick = async () => {
+  const K = kind();
+  if (save[K.ed] < 0 && !isDefault(K) && !await ask(`Start a new ${K.word}? This one hasn't been saved.`, `New ${K.word}`, "Keep this one")) return;
+  K.slots.forEach(k => save.pick[k] = DEFAULT[k]);
+  save[K.ed] = -1; tab = "";
+  if (K.word === "person" && !PERSON_AREAS.includes(area)) area = "People";
+  store(); render();
+};
+$("gallery").onclick = async e => {
+  const del = e.target.closest("[data-del]"), card = e.target.closest(".card"), K = kind();
+  if (del) {
+    const i = +del.dataset.del;
+    if (!await ask(`Remove ${K.list[i].name}?`, "Remove")) return;
+    for (const rm in save.home) save.home[rm].items = save.home[rm].items.filter(it => it[K.key] !== K.list[i].id);
+    save.party.guests = save.party.guests.filter(g => g[K.key] !== K.list[i].id);
+    K.list.splice(i, 1);
+    if (save[K.ed] === i) save[K.ed] = -1; else if (save[K.ed] > i) save[K.ed]--;
+  } else if (card) {
+    const i = +card.dataset.i;
+    save[K.ed] = i; tab = "";
+    if (K.word === "person" && !PERSON_AREAS.includes(area) && area !== "Hypno") area = "People";   // the academy just picks who
+    for (const k of K.slots) { const v = K.list[i].pick[k]; save.pick[k] = SLOTS[k][0].includes(v) ? v : DEFAULT[k]; }
+  } else return;
+  store(); render();
+};
+
+// Back out to the map the building stands on: the town, or space (space.js).
+$("areas").onclick = e => { if (e.target.closest("[data-town]")) { world = SPACE_BUILDINGS.includes(buildingOf(area)) ? "space" : "town"; area = "Town"; render(); } };
+$("tabs").onclick = e => { const t = e.target.closest(".tab"); if (t) { tab = t.dataset.tab; render(); } };
+$("options").onclick = e => {
+  const b = e.target.closest(".opt"), guest = e.target.closest("[data-pid]"), pet = e.target.closest("[data-petid]"), mon = e.target.closest("[data-monid]");
+  const spell = e.target.closest("[data-spell]");
+  if (area === "Party" && partyClick(e)) return;
+  if (inBattle() && battleClick(e)) return;
+  if (area === "Food" && foodClick(e)) return;
+  if (area === "Hypno" && hypnoClick(e)) return;
+  if (area === "Wedding") return chapelClick(e);
+  if (area === "Rocket") return rocketClick(e);
+  if (area === "Cinema") return cinemaClick(e);
+  if (b) pick(b.dataset.k, b.dataset.v);
+  else if (spell) castSpell(spell.dataset.spell);
+  else if (guest) addPerson(+guest.dataset.pid);
+  else if (pet) addPet(+pet.dataset.petid);
+  else if (mon) addMonster(+mon.dataset.monid);
+};
+// Reset, for testing: start again from scratch, clearing saved people, pets, monsters and the home.
+// The old save is kept under BACKUP, so it can be brought back.
+$("resetBtn").onclick = async () => {
+  if (!await ask("Start this test profile again from scratch?\n\nAll saved people, pets, trolls and the home will be cleared. A copy of everything is kept, so it can be brought back.", "Start again")) return;
+  try { localStorage.setItem(BACKUP, localStorage.getItem(KEY) || ""); localStorage.removeItem(KEY); } catch (e) {}
+  location.reload();
+};
+// Full screen: the game goes full screen on the first click or tap (browsers only allow it after one, and a page
+// reload such as changing player leaves it, so each page load asks again). The ⛶ button switches it; Esc leaves it.
+// Pictures can't be dragged off the page (dragging in rooms and the town uses the pointer instead).
+addEventListener("dragstart", e => e.preventDefault());
+const isFull = () => !!document.fullscreenElement;
+const goFull = () => { if (!isFull()) document.documentElement.requestFullscreen?.().catch(() => {}); };
+function firstTap(e) { removeEventListener("pointerdown", firstTap, true); if (!e.target.closest?.("#fullBtn")) goFull(); }
+if (!location.search.includes("check")) addEventListener("pointerdown", firstTap, true);
+$("fullBtn").onclick = () => isFull() ? document.exitFullscreen() : goFull();
+// Who is playing. Test profiles show the Reset button; the name button goes back to the title screen to change player.
+document.body.classList.toggle("testing", !!profile.test);
+$("who").textContent = (profile.test ? "🧪 " : "👤 ") + profile.name;
+$("who").onclick = () => location.replace(location.pathname + "?intro=title");
+$("surprise").onclick = () => {
+  // A random look from what this building offers (the People Shop never picks magic, the tower only picks magic).
+  const any = k => { const vs = valuesIn(area, k); save.pick[k] = vs[Math.floor(Math.random() * vs.length)]; };
+  if (area === "Hypno") return hypnoSurprise();
+  if (area === "Wedding") return weddingSurprise();
+  if (area === "Rocket") return rocketSurprise();
+  if (area === "Cinema") return cinemaSurprise();
+  if (area === "Party") partySurprise();
+  else if (inBattle()) battleSurprise();
+  else if (area === "Home") PAINT.forEach(k => { any(k); here()[k] = save.pick[k]; });
+  else { const K = kind(); slotsOf(area).forEach(any); save[K.ed] = -1;
+    while (area === "Lab" && save.pick.ccol2 === save.pick.ccol) any("ccol2");
+    while (area === "Aliens" && save.pick.alcol2 === save.pick.alcol) any("alcol2"); }   // two different colours, so the pattern shows
+  store(); render();
+};
+store(); render();

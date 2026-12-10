@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customise Everything!</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Hide the game until the opening screens are done (intro.js), so it never shows behind them. Same rule as startIntro().
+  const Q0 = new URLSearchParams(location.search);
+  if (!(Q0.has("check") || Q0.has("play") || (Q0.has("area") && !Q0.has("intro")))) document.documentElement.classList.add("intro");
+  // On a screen bigger than the game was laid out for (1480 x 820), zoom everything up to fill it, e.g. full screen.
+  const fit = () => document.documentElement.style.zoom = Math.max(1, Math.min(innerWidth / 1480, innerHeight / 820)).toFixed(3);
+  fit(); addEventListener("resize", fit);
+</script>
+</head>
+<body>
+<header><h1><img src="logo.svg" alt="">Customise <span>Everything!</span></h1><div class="hright"><span class="testtools"><button id="resetBtn" title="Test profile: start again from scratch">↺ Reset</button></span><button id="fullBtn" title="Full screen on or off (Esc also leaves it)">⛶</button><button id="who" title="Change player"></button></div></header>
+<div id="town"><div id="townmap"></div><div class="townhint">Tap a building to go in. Drag to look around the town.</div><div id="secrets"></div><button class="big" id="townEditBtn">🎨 Customise town</button><div id="townpanel"></div></div>
+<main>
+  <div id="left">
+    <div id="stage"><div id="nametag"></div><div id="shadow"></div><div id="mshadow"></div><div id="rig"></div><div id="mrig"></div><div id="room"></div><div id="party"></div><div id="battle"></div><div id="market"></div><div id="lab"></div><div id="chapel"></div><div id="rocketpad"></div><div id="ufo"></div><div id="cinema"></div><div id="fx"></div></div>
+    <div id="buttons"><button class="big go" id="saveBtn">💾 Save</button><button class="big" id="newBtn">✨ New person</button><button class="big" id="surprise">🎲 Surprise me!</button></div>
+    <div id="people"><h4 id="galleryTitle">My people</h4><div id="gallery"></div></div>
+  </div>
+  <div id="panel">
+    <div id="areas"></div>
+    <div id="tabs"></div>
+    <div id="options"></div>
+  </div>
+</main>
+<dialog id="nameBox"><form method="dialog">
+  <h2 id="nameTitle">What's their name?</h2>
+  <div class="row"><input id="nameIn" maxlength="14" autocomplete="off"><button type="button" class="big" id="dice" title="Make up a name">🎲</button></div>
+  <div class="row"><button class="big go" value="ok">Save</button><button class="big" value="cancel" formnovalidate>Cancel</button></div>
+</form></dialog>
+<div id="toast"></div>
+<script src="js/art.js"></script>
+<script src="js/person.js"></script>
+<script src="js/furniture.js"></script>
+<script src="js/animals.js"></script>
+<script src="js/pets.js"></script>
+<script src="js/options.js"></script>
+<script src="js/profiles.js"></script>
+<script src="js/state.js"></script>
+<script src="js/monster.js"></script>
+<script src="js/room.js"></script>
+<script src="js/town.js"></script>
+<script src="js/townplan.js"></script>
+<script src="js/towncustom.js"></script>
+<script src="js/spells.js"></script>
+<script src="js/party.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/food.js"></script>
+<script src="js/critters.js"></script>
+<script src="js/hypno.js"></script>
+<script src="js/wedding.js"></script>
+<script src="js/rocket.js"></script>
+<script src="js/alien.js"></script>
+<script src="js/space.js"></script>
+<script src="js/cinema.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/names.js"></script>
+<script src="js/game.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/check.js"></script>
+</body>
+</html>
