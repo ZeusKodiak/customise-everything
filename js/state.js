@@ -50,17 +50,17 @@ for (const [list, slots] of [[save.people, PERSON], [save.pets, PETSLOTS], [save
   for (const pp of list) { pp.id = pp.id || Date.now() + Math.random(); for (const k of slots) if (!SLOTS[k][0].includes(pp.pick[k])) pp.pick[k] = DEFAULT[k]; }
 let area = new URLSearchParams(location.search).get("area") || "Town", tab = "";   // the game opens on the town map; ?area=Home opens on that area (handy for checking)
 if (!AREAS[area]) area = "Town";
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} if (typeof backupSoon === "function") backupSoon(); };   // backup.js keeps the backup file up to date
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} if (typeof backupSoon === "function") backupSoon(); if (typeof syncSoon === "function") syncSoon(); };   // backup.js keeps the backup file up to date, sync.js the online save
 // Small helpers for the page, used by every file after this one.
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Questions asked inside the page: the browser's own pop-ups take the game out of full screen.
 // ask(question, yes, no) gives a Promise of true or false; with a starting value it asks for a name and
 // gives the typed text, or null for Cancel.
-function ask(question, yes = "Yes", no = "Cancel", value) {
+function ask(question, yes = "Yes", no = "Cancel", value, max = 14) {
   let d = $("askBox");
   if (!d) { d = document.createElement("dialog"); d.id = "askBox"; document.body.append(d); }
-  d.innerHTML = `<form method="dialog"><h2></h2>${value === undefined ? "" : '<div class="row"><input id="askIn" maxlength="14" autocomplete="off"></div>'}
+  d.innerHTML = `<form method="dialog"><h2></h2>${value === undefined ? "" : `<div class="row"><input id="askIn" maxlength="${max}" autocomplete="off"></div>`}
     <div class="row"><button class="big go" value="ok">${esc(yes)}</button><button class="big" value="no" formnovalidate>${esc(no)}</button></div></form>`;
   d.querySelector("h2").textContent = question;
   const input = d.querySelector("#askIn");

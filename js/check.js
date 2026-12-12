@@ -278,6 +278,20 @@ if (location.search.includes("check")) (async () => {
       delete save.checkMark; [backupFile, backupState] = keep; clearTimeout(backupTimer);
     }
   } catch (e) { problems.push(`backup: ${e.message}`); }
+  // Saving online: a player code is tidied as typed, two saves send one save a moment later (to a pretend service, never
+  // the real one), and if another computer saved in between this one sends again on top of it.
+  try {
+    if (syncCode(" tiger rocket_4821 ") !== "TIGER-ROCKET-4821") problems.push("a typed player code isn't tidied");
+    const realFetch = window.fetch, keepWait = syncWait, sent = [];
+    let answers = [];
+    window.fetch = async (url, o) => { const b = JSON.parse(o.body); sent.push({ path: url.slice(SYNC_URL.length), base: b.base, mark: b.save?.checkMark }); const [status, body] = answers.shift() || [200, { ver: b.base + 1 }]; return { status, json: async () => body }; };
+    syncWait = 100; syncCheckLink = { code: "CHECK-CHECK-0000", ver: 3 }; save.checkMark = 8;
+    store(); store(); await new Promise(r => setTimeout(r, 400));
+    if (sent.length !== 1 || sent[0].path !== "/save" || sent[0].base !== 3 || sent[0].mark !== 8 || syncCheckLink.ver !== 4 || syncCheckLink.dirty) problems.push("saving doesn't send one online save a moment later");
+    answers = [[409, { ver: 9 }]]; sent.length = 0; store(); if (sent.length) problems.push("a save that changed nothing is sent online"); save.checkMark = 9; store(); await new Promise(r => setTimeout(r, 400));
+    if (sent.length !== 2 || sent[1].base !== 9 || syncCheckLink.ver !== 10) problems.push("an online save made elsewhere in between isn't saved over");
+    window.fetch = realFetch; syncWait = keepWait; syncCheckLink = null; delete save.checkMark; clearTimeout(syncTimer);
+  } catch (e) { problems.push(`sync: ${e.message}`); }
   // The Cinema: every genre and story block draws, the poster names the star, the movie plays its scenes, and leaving stops it.
   try {
     const keep = JSON.parse(JSON.stringify(save.cinema));

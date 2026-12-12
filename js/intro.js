@@ -48,10 +48,11 @@ function startIntro() {
         ${pet("bunny", "rainbow")}
       </div>
       <div id="players"></div>
+      <div id="sync" class="pback"></div>
       <div id="backup" class="pback"></div>
       <div class="by">A TMSG game</div>
     </div>`;
-    players(); showBackup();
+    players(); showSync(); showBackup();
   };
   // Who is playing: a card per profile (the current one first, with the big Play), then buttons to add one.
   // Test profiles are marked 🧪 and have a ✕ to delete them.
