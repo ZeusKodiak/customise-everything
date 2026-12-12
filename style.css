@@ -1020,3 +1020,8 @@ body.atwed #saveBtn, body.atwed #newBtn, body.atwed #people { display: none; }
 .opt.crit.mblock .scenename { font-size: 12px; margin-top: 3px; }
 .opt.mblock .athumb svg { width: 100%; height: 100%; display: block; }
 .opt.mgenre .athumb { display: flex; align-items: center; justify-content: center; font-size: 36px; font-family: "Segoe UI Emoji", sans-serif; }
+
+/* The title screen's More ▾: Back up and Restore stay tucked away until it's tapped (intro.js). */
+.pback[hidden] { display: none; }
+.pmore { font: inherit; font-size: 13px; color: #8a86b8; background: none; border: none; padding: 2px 8px; margin-top: 2px; cursor: pointer; }
+.pmore:hover { color: #f2f0ff; }

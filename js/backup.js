@@ -86,6 +86,7 @@ function restoreBackup(b) {
 // The backup row on the title screen (#backup, drawn by intro.js), and the 💾 mark on the header's player button.
 function showBackup() {
   const el = $("backup");
+  if (el && backupState === "paused") el.hidden = false;
   if (el) el.innerHTML = `<button data-bk="up">💾 ${backupState === "paused" ? "Turn backup back on" : "Back up"}</button><button data-bk="restore">📂 Restore</button>
     <span class="bkstate ${backupState}">${backupState === "on" ? `Backing up as you play: ${esc(backupFile.name)}` : backupState === "paused" ? "Backup paused: tap to turn it back on" : canAutoBackup ? "Not backed up yet" : ""}</span>`;
 }

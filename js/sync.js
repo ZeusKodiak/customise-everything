@@ -58,9 +58,14 @@ async function startSync() {
     const r = await syncPost("/load", { code: L.code, pin: L.pin });
     if (r.status !== 200) syncState = r.status === 403 || r.status === 404 ? "lost" : "offline";
     else if (r.ver > L.ver && r.save && !L.dirty) { takeOnline(L, r); location.reload(); return; }   // played somewhere else since
-    else syncState = "on";
+    else { syncState = "on"; if (r.name && !profile.test && r.name !== profile.name) { profile.name = String(r.name).slice(0, 14); storeProfiles(); if (typeof showPlayers === "function") showPlayers(); } }   // renamed on another computer
   } catch (e) { syncState = "offline"; }
   showSync();
+}
+// ✎ on the title screen: a profile with a code is renamed online too, so the new name shows on every computer.
+async function syncRename(id, name) {
+  const L = SYNC_CHECK ? syncCheckLink : syncLinks[id]; if (!L) return;
+  try { await syncPost("/rename", { code: L.code, pin: L.pin, name }); } catch (e) {}
 }
 
 // ☁️ Load my progress: type a code (and the PIN, if it has one); this profile becomes that player.

@@ -49,13 +49,15 @@ function startIntro() {
       </div>
       <div id="players"></div>
       <div id="sync" class="pback"></div>
-      <div id="backup" class="pback"></div>
+      <button class="pmore" data-more>More ▾</button>
+      <div id="backup" class="pback" hidden></div>
       <div class="by">A TMSG game</div>
     </div>`;
     players(); showSync(); showBackup();
   };
   // Who is playing: a card per profile (the current one first, with the big Play), then buttons to add one.
   // Test profiles are marked 🧪 and have a ✕ to delete them.
+  // The players' cards; sync.js redraws them when a name changed on another computer (showPlayers).
   const players = () => {
     const list = [profile, ...profiles.list.filter(x => x !== profile)];
     $("players").innerHTML = `<div class="plist">${list.map(x => `<div class="pcard${x.test ? " test" : ""}${x === profile ? " now" : ""}">
@@ -66,18 +68,20 @@ function startIntro() {
       <form class="pnew" hidden><input maxlength="14" placeholder="Name" required><button>Start</button><button type="button" class="pcancel">Cancel</button></form>`;
     $("players").querySelector(".pgo").focus();
   };
+  window.showPlayers = () => { if ($("players")) players(); };
   const go = () => { document.documentElement.classList.remove("intro"); box.classList.add("out"); setTimeout(() => box.remove(), 500); };
   box.addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t || !step) return;
     const form = box.querySelector(".pnew");
-    if (t.dataset.id) { if (!playAs(t.dataset.id)) go(); }
+    if (t.hasAttribute("data-more")) { const b = $("backup"); b.hidden = !b.hidden; t.textContent = b.hidden ? "More ▾" : "Less ▴"; }
+    else if (t.dataset.id) { if (!playAs(t.dataset.id)) go(); }
     else if (t.dataset.del) {
       const x = profiles.list.find(x => x.id === t.dataset.del);
       if (await ask(`Delete the test profile "${x.name}" and everything in it?`, "Delete")) { deleteProfile(x.id); if (x === profile) location.replace(location.pathname + "?intro=title"); else players(); }
     }
     else if (t.dataset.ren) {
       const x = profiles.list.find(x => x.id === t.dataset.ren), name = ((await ask("New name:", "Rename", "Cancel", x.name)) || "").trim().slice(0, 14);
-      if (name) { x.name = name; storeProfiles(); players(); }
+      if (name) { x.name = name; storeProfiles(); players(); syncRename(x.id, name); }
     }
     else if (t.dataset.add) { form.hidden = false; form.dataset.test = t.dataset.add === "test" ? "1" : ""; form.querySelector("input").value = t.dataset.add === "test" ? "Test " + (profiles.list.filter(x => x.test).length + 1) : ""; form.querySelector("input").focus(); }
     else if (t.classList.contains("pcancel")) form.hidden = true;
