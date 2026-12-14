@@ -22,6 +22,7 @@ function draw() {
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
   document.body.classList.toggle("atparty", area === "Party" || inBattle());
+  fit();   // the wide stage needs a different zoom on a small screen (index.html)
   if (area !== "Party") partyMusic(false);
   if (!inBattle() && fight) stopBattle();   // leaving the arena ends the fight
   if (area === "Party") return drawParty();

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Customise Everything!</title>
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
@@ -10,9 +10,21 @@
   // Hide the game until the opening screens are done (intro.js), so it never shows behind them. Same rule as startIntro().
   const Q0 = new URLSearchParams(location.search);
   if (!(Q0.has("check") || Q0.has("play") || (Q0.has("area") && !Q0.has("intro")))) document.documentElement.classList.add("intro");
-  // On a screen bigger than the game was laid out for (1480 x 820), zoom everything up to fill it, e.g. full screen.
-  const fit = () => document.documentElement.style.zoom = Math.max(1, Math.min(innerWidth / 1480, innerHeight / 820)).toFixed(3);
+  // Fitting the game to the screen. It was laid out for a computer (1480 x 820): a bigger screen zooms everything up to
+  // fill it (full screen, say). A smaller one zooms down so the stage and buttons fit: a phone held upright (narrow
+  // and tall) shows the stage on top with the choices under it, scrolling; anything else small (a phone on its side, a
+  // tablet) keeps the stage beside the choices, shrunk to fit the height. A computer window between the two is left
+  // as it was. The wide stages (party, battle: body.atparty) need more room. a change of the body's classes runs fit again, and
+  // html.small / html.upright mark which it chose.
+  const fit = () => {
+    const W = innerWidth, H = innerHeight, wide = document.body?.classList.contains("atparty"), big = Math.min(W / 1480, H / 820);
+    const upright = W < 940 && H > W, small = !upright && (W < 960 || H < 600);
+    const z = big >= 1 ? big : upright ? W / (wide ? 908 : 608) : small ? Math.min(1, W / (wide ? 1252 : 952), H / 640) : 1;
+    document.documentElement.style.zoom = z.toFixed(3);
+    document.documentElement.classList.toggle("upright", upright); document.documentElement.classList.toggle("small", small || upright);
+  };
   fit(); addEventListener("resize", fit);
+  addEventListener("DOMContentLoaded", () => new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ["class"] }));
 </script>
 </head>
 <body>
