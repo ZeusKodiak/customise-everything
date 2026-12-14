@@ -58,7 +58,7 @@ function showNext() {
 const PAINT = ["wall", "floor"];
 const chosen = k => PAINT.includes(k) ? here()[k] : save.pick[k];
 function pick(k, v) {
-  if (FURN_SLOTS.includes(k)) addFurniture(v); else if (PAINT.includes(k)) here()[k] = v; else save.pick[k] = v;
+  if (FURN_SLOTS.includes(k)) addFurniture(v); else if (PAINT.includes(k)) here()[k] = v; else save.pick[k] = k === "alextra" ? alExtraToggle(save.pick[k], v) : v;   // alien extras: several at once (alien.js)
   store(); render();
 }
 // The monster builder slots (all named m…; the person's "mouth" is not one of them).
@@ -91,7 +91,7 @@ function render() {
   $("tabs").innerHTML = Object.keys(TABS).map(t => `<button class="tab${t === tab ? " on" : ""}" data-tab="${t}">${t}</button>`).join("");
   $("options").innerHTML = typeof TABS[tab] === "string" ? PANELS[TABS[tab]]() : Object.entries(TABS[tab]).map(([k, label]) =>
     `<h3>${label}</h3><div class="opts">` + valuesIn(area, k).map(v =>
-      `<button class="opt${CRITSLOTS.includes(k) || ALIENSLOTS.includes(k) ? " crit" : ""}${chosen(k) === v && !FURN_SLOTS.includes(k) ? " on" : ""}" data-k="${k}" data-v="${v}">${thumb(k, v)}</button>`).join("") + "</div>").join("");
+      `<button class="opt${CRITSLOTS.includes(k) || ALIENSLOTS.includes(k) ? " crit" : ""}${(k === "alextra" ? (v === "none" ? !alExtras(chosen(k)).length : alExtras(chosen(k)).includes(v)) : chosen(k) === v) && !FURN_SLOTS.includes(k) ? " on" : ""}" data-k="${k}" data-v="${v}">${thumb(k, v)}</button>`).join("") + "</div>").join("");
   $("galleryTitle").textContent = "My " + K.many;
   $("newBtn").textContent = "✨ New " + K.word;
   $("gallery").innerHTML = K.list.map((pp, i) =>

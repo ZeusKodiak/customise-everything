@@ -97,15 +97,25 @@ const ALPATTERN = {
   belly: a => `<ellipse cx="200" cy="370" rx="76" ry="62" fill="${a}" opacity=".9"/>`,
 };
 const ALEXTRA = { none: 1, raygun: 1, crown: 1, bowtie: 1, cape: 1, visor: 1, helmet: 1 };
+// An alien can wear several extras: alextra holds them joined by "+" ("raygun+crown"), or "none". Tapping one turns it
+// on or off; ones that can't be worn together (AL_CLASH: the crown would poke through the helmet's glass) swap.
+const AL_CLASH = { crown: ["helmet"], helmet: ["crown"] };
+const alExtras = v => String(v || "none").split("+").filter(x => x && x !== "none" && ALEXTRA[x]);
+function alExtraToggle(cur, v) {
+  if (v === "none") return "none";
+  let E = alExtras(cur);
+  E = E.includes(v) ? E.filter(x => x !== v) : [...E.filter(x => !(AL_CLASH[v] || []).includes(x)), v];
+  return E.length ? E.join("+") : "none";
+}
 let alienN = 0;
 function alienArt(p, view = "0 0 400 480") {
   const B = ALBODY[p.albody] || ALBODY.blob, c = ALCOL[p.alcol]?.[0] || ALCOL.green[0], a = ALCOL[p.alcol2]?.[0] || ALCOL.purple[0];
-  const id = "al" + (alienN++), m = mouthY(B, p), [ax, ay] = B.arm, t = B.top, X = p.alextra;
+  const id = "al" + (alienN++), m = mouthY(B, p), [ax, ay] = B.arm, t = B.top, X = alExtras(p.alextra);
   const stalks = p.aleyes === "stalks" ? alMirror(alLine(`M184,${t + 16} L162,${t - 56}`, c, 8)) + alEye(160, t - 62, 20) + alEye(240, t - 62, 20) : "";
   const body = `<path d="${B.d}" fill="${c}"/>${B.head ? `<path d="${B.head}" fill="${c}"/>` : ""}`;
   const shine = `<ellipse cx="${200 - 40}" cy="${t + 40}" rx="22" ry="12" fill="#fff" opacity=".35" transform="rotate(-30 160 ${t + 40})"/>`;
-  const extraBack = X === "cape" ? `<path d="M${200 - ax + 10},${ay - 30} Q200,${ay - 10} ${200 + ax - 10},${ay - 30} L${200 + ax + 50},448 Q200,462 ${200 - ax - 50},448 Z" fill="${a}" ${ol(AO, 4)}/>` : "";
-  const extraFront = {
+  const extraBack = X.includes("cape") ? `<path d="M${200 - ax + 10},${ay - 30} Q200,${ay - 10} ${200 + ax - 10},${ay - 30} L${200 + ax + 50},448 Q200,462 ${200 - ax - 50},448 Z" fill="${a}" ${ol(AO, 4)}/>` : "";
+  const EXF = {
     raygun: `<g transform="translate(${200 + ax + 52} ${ay + 26}) rotate(-12)"><rect x="-6" y="0" width="16" height="30" rx="5" fill="#7d8798" ${ol(AO, 3)}/>
       <rect x="-16" y="-18" width="62" height="22" rx="11" fill="#e4e9f1" ${ol(AO, 4)}/><rect x="44" y="-14" width="12" height="14" rx="4" fill="${a}" ${ol(AO, 3)}/>
       <circle cx="6" cy="-7" r="5" fill="#ff5c8a"/></g>`,
@@ -116,7 +126,8 @@ function alienArt(p, view = "0 0 400 480") {
       : `<rect x="122" y="${B.face - 24}" width="156" height="44" rx="20" fill="#1d1b26" ${ol(AO, 4)}/><path d="M136,${B.face - 12} h36" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/>`,
     helmet: `<ellipse cx="200" cy="${(t - (stalks ? 90 : 20) + m + 34) / 2}" rx="${Math.max(130, ax + 40)}" ry="${(m + 34 - t + (stalks ? 90 : 20)) / 2}" fill="#bfe8ff" opacity=".22" stroke="#fff" stroke-width="5" stroke-opacity=".8"/>
       <path d="M${200 - Math.max(130, ax + 40) + 26},${t + 20} q20,-40 70,-50" stroke="#fff" stroke-width="7" fill="none" opacity=".7" stroke-linecap="round"/>`,
-  }[X] || "";
+  };
+  const extraFront = ["raygun", "bowtie", "visor", "crown", "helmet"].map(x => X.includes(x) ? EXF[x] : "").join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}" width="100%" height="100%" overflow="visible">
     <defs><clipPath id="${id}">${B.head ? `<path d="${B.head}"/>` : ""}<path d="${B.d}"/></clipPath>
       <radialGradient id="alglow"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient></defs>

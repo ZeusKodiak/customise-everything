@@ -141,12 +141,12 @@ BUILDING_ART.hypno = () => {
 BUILDING_ART.chapel = () => {
   const wall = bc("chapel", "wall", "#fdf8f2"), roof = bc("chapel", "roof", "#e86a92");
   return `<rect x="-34" y="-330" width="68" height="120" fill="${wall}" ${ol()}/><path d="M-46,-330 L0,-410 L46,-330Z" fill="${roof}" ${ol()}/>
-    <path d="M0,-410 v-30 M-12,-428 h24" stroke="#ffc83d" stroke-width="7" stroke-linecap="round"/>
+    <path d="M0,-410 v-6" stroke="#c99a1f" stroke-width="5"/><path d="M0,-414 C-18,-428 -16,-446 0,-436 C16,-446 18,-428 0,-414Z" fill="#ffc83d" stroke="#c99a1f" stroke-width="3"/>
     <path d="M-16,-262 V-292 A16,16 0 0 1 16,-292 V-262Z" fill="#2a2550"/><path d="M0,-298 q-12,0 -12,18 h24 q0,-18 -12,-18Z" fill="#ffc83d" stroke="#c99a1f" stroke-width="2"/>
     <path d="M-150,-200 L0,-300 L150,-200Z" fill="${roof}" ${ol()}/>
     <rect x="-136" y="-200" width="272" height="200" fill="${wall}" ${ol()}/>
     <circle cx="0" cy="-232" r="22" fill="#fff" ${ol(undefined, 3)}/><path d="M0,-222 C-14,-232 -12,-246 0,-240 C12,-246 14,-232 0,-222Z" fill="#ff5c8a"/>
-    ${[-92, 92].map(x => `<path d="M${x - 22},-70 V-140 A22,22 0 0 1 ${x + 22},-140 V-70Z" fill="#bfe6f6" ${ol(undefined, 3)}/><path d="M${x},-162 V-70 M${x - 22},-110 h44" stroke="#2a2550" stroke-width="2.5"/>
+    ${[-92, 92].map(x => `<path d="M${x - 22},-70 V-140 A22,22 0 0 1 ${x + 22},-140 V-70Z" fill="#bfe6f6" ${ol(undefined, 3)}/><path d="M${x},-162 V-70 M${x - 22},-125 h44 M${x - 22},-95 h44" stroke="#2a2550" stroke-width="2.5"/>
       <path d="M${x - 26},-70 h52" stroke="#2a2550" stroke-width="5"/>${bits(3, i => `<circle cx="${x - 16 + i * 16}" cy="-64" r="6" fill="${["#ff8fb8", "#fff", "#ffd54a"][i]}" stroke="#d45a8a" stroke-width="1.5"/>`)}`).join("")}
     <path d="M-40,0 V-110 A40,40 0 0 1 40,-110 V0Z" fill="#ff8fb8" ${ol()}/><path d="M0,-150 V0" stroke="#2a2550" stroke-width="3"/>
     <path d="M0,-118 C-10,-126 -8,-136 0,-131 C8,-136 10,-126 0,-118Z" fill="#fff"/><circle cx="-10" cy="-56" r="4" fill="#ffc83d"/><circle cx="10" cy="-56" r="4" fill="#ffc83d"/>`;

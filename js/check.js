@@ -253,7 +253,8 @@ if (location.search.includes("check")) (async () => {
     for (const id in SPACE_ART) spaceTap(id);
     enterBuilding("saucer");
     if (area !== "Aliens") problems.push("the Alien Spaceship doesn't lead inside");
-    save.aliens = [{ name: randomName("alien"), pick: { ...lookOf(DEFAULT, ALIENSLOTS), allegs: "hover", alextra: "helmet" }, id: 41 }]; save.editingAlien = -1; render();
+    save.aliens = [{ name: randomName("alien"), pick: { ...lookOf(DEFAULT, ALIENSLOTS), allegs: "hover", alextra: "helmet+raygun+cape" }, id: 41 }];
+    if (alExtraToggle("raygun+crown", "helmet") !== "raygun+helmet" || alExtraToggle("raygun", "raygun") !== "none" || alExtraToggle("cape+bowtie", "none") !== "none" || alExtras("visor+crown").length !== 2) problems.push("alien extras don't add, remove and swap as they should"); save.editingAlien = -1; render();
     if (!$("ufo").querySelector(".alien svg")) problems.push("the Alien Spaceship doesn't show the alien");
     if (!$("gallery").querySelector(".alienpic svg")) problems.push("a saved alien has no picture on its card");
     if (!$("areas").textContent.includes("Space")) problems.push("the way out of the Alien Spaceship doesn't say Space");

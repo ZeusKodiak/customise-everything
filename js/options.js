@@ -111,7 +111,7 @@ const AREAS = {
   Cinema: { tabs: { Genre: "mgenre", Beginning: "mstart", Middle: "mmiddle", End: "mend", Stars: "mstars" } },
   // The Alien Spaceship (alien.js), on the space map (space.js): make an alien.
   Aliens: { tabs: { Body: { albody: "Shape", alpattern: "Pattern" }, Face: { aleyes: "Eyes", almouth: "Mouth" }, Antennae: { alant: "On top" },
-               "Arms & legs": { alarms: "Arms", allegs: "Legs" }, Colours: { alcol: "Main colour", alcol2: "Second colour" }, Extras: { alextra: "Extras" } } },
+               "Arms & legs": { alarms: "Arms", allegs: "Legs" }, Colours: { alcol: "Main colour", alcol2: "Second colour" }, Extras: { alextra: "Extras (tap as many as you like)" } } },
   Pets: { tabs: { Animal: { pet: "Animal" }, "Colour & size": { pcolour: "Colour", psize: "Size" } } },
   // The Troll Hole: build a troll (called the monster in the code, and in older saves).
   Trolls: { tabs: { Body: { mbody: "Shape", mbodyc: "Colour", msize: "Size" },
