@@ -264,6 +264,24 @@ if (location.search.includes("check")) (async () => {
     if (world !== "town" || !$("townmap").querySelector('[data-b="rocket"]')) problems.push("the rocket in space doesn't fly home");
     Object.assign(save, keep);
   } catch (e) { problems.push(`space: ${e.message}`); world = "town"; }
+  // The Galactic Shipyard: it stands on the space map, every model, colour, decal and weapon draws, every tab has Fire!,
+  // every weapon fires at the asteroid and hits it, and leaving stops the shots.
+  try {
+    const keep = { ...save.shipyard };
+    world = "space"; area = "Town"; render();
+    if (!$("townmap").querySelector(`[data-b="shipyard"]`)) problems.push("the Galactic Shipyard isn't on the space map");
+    enterBuilding("shipyard");
+    if (area !== "Shipyard") problems.push("the Galactic Shipyard doesn't lead inside");
+    for (const part in SHROWS) for (const v in SHROWS[part][1]) if (!shipArt({ ...save.shipyard, [part]: v }).includes("<path")) problems.push(`the ship doesn't draw with ${part} ${v}`);
+    for (const t of ["Ships", "Paint", "Weapons"]) { tab = t; render(); if (!$("options").querySelector("[data-fire]")) problems.push(`the Shipyard's ${t} tab has no Fire! button`); }
+    for (const w in SHWEAP) { save.shipyard.weapon = w; render(); const n = save.shipyard.hits || 0; fireShip();
+      if ($("shipfx").querySelectorAll(`.sh-${w}`).length !== SHIPS[save.shipyard.model].guns.length) problems.push(`${SHWEAP[w].name} doesn't fire from every gun`);
+      await new Promise(r => setTimeout(r, SHWEAP[w].ms + 60));
+      if (save.shipyard.hits !== n + 1 || !$("shipfx").querySelector(".sboom")) problems.push(`${SHWEAP[w].name} doesn't hit the asteroid`); }
+    fireShip(); tab = "Paint"; render();
+    if (shipTimers.length || $("shipfx").children.length) problems.push("leaving the Fire! doesn't stop the shots");
+    save.shipyard = keep; world = "town"; area = "Town"; render();
+  } catch (e) { problems.push(`shipyard: ${e.message}`); world = "town"; }
   // Backing up: a backup file reads back as the same save, other files are refused, and with a file to keep up to date
   // (a pretend file here, never a real one) a save rewrites it a moment later.
   try {

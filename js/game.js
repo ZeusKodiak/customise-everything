@@ -12,11 +12,13 @@ function draw() {
   $("stage").classList.toggle("rocketmode", area === "Rocket");
   $("stage").classList.toggle("alienmode", area === "Aliens");
   $("stage").classList.toggle("cinemamode", area === "Cinema");
+  $("stage").classList.toggle("shipmode", area === "Shipyard");
   if (!feeding() && eating) stopEating();
   stopWedding();   // and any wedding still going
   stopRocket();    // and any trip to space
   stopMovie();     // and any movie
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema");
+  stopFiring();    // and any shots still flying in the shipyard
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "Shipyard");
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
   document.body.classList.toggle("atparty", area === "Party" || inBattle());
@@ -31,6 +33,7 @@ function draw() {
   if (area === "Rocket") return drawRocket();
   if (area === "Aliens") return drawAliens();
   if (area === "Cinema") return drawCinema();
+  if (area === "Shipyard") return drawShipyard();
   if (inRoom) { $("stage").style.background = ""; $("nametag").textContent = ROOMS[save.homeRoom].icon + " " + ROOMS[save.homeRoom].name; drawRoom(); return; }
   // Each building has its own background: a plain shop, the tower room; the others still show the person's scene.
   $("stage").style.background = BACKDROPS[area] || SCENES[p.scene];
@@ -106,6 +109,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
   hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
+  sship: () => shipPanel(), spaint: () => shipPaintPanel(), sweapon: () => shipWeaponPanel(),
   rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel(), suits: () => suitsPanel() };
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
 const cardPic = (word, p) => word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
@@ -182,6 +186,7 @@ $("options").onclick = e => {
   if (area === "Wedding") return chapelClick(e);
   if (area === "Rocket") return rocketClick(e);
   if (area === "Cinema") return cinemaClick(e);
+  if (area === "Shipyard") return shipClick(e);
   if (b) pick(b.dataset.k, b.dataset.v);
   else if (spell) castSpell(spell.dataset.spell);
   else if (guest) addPerson(+guest.dataset.pid);
@@ -215,6 +220,7 @@ $("surprise").onclick = () => {
   if (area === "Wedding") return weddingSurprise();
   if (area === "Rocket") return rocketSurprise();
   if (area === "Cinema") return cinemaSurprise();
+  if (area === "Shipyard") return shipSurprise();
   if (area === "Party") partySurprise();
   else if (inBattle()) battleSurprise();
   else if (area === "Home") PAINT.forEach(k => { any(k); here()[k] = save.pick[k]; });

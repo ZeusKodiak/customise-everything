@@ -1025,3 +1025,40 @@ body.atwed #saveBtn, body.atwed #newBtn, body.atwed #people { display: none; }
 .pback[hidden] { display: none; }
 .pmore { font: inherit; font-size: 13px; color: #8a86b8; background: none; border: none; padding: 2px 8px; margin-top: 2px; cursor: pointer; }
 .pmore:hover { color: #f2f0ff; }
+
+/* The Galactic Shipyard (shipyard.js): the ship, the target asteroid, and the shots, which fly along --dx, --dy to it. */
+#shippad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+.shipmode #shippad { display: block; }
+.shipmode #rig, .shipmode #mrig, .shipmode #shadow, .shipmode #mshadow { display: none !important; }
+.shipmode #nametag { z-index: 3; pointer-events: none; }
+#sship { position: absolute; animation: shover 3s ease-in-out infinite; }
+@keyframes shover { 50% { transform: translateY(-8px); } }
+#sship .sflame { animation: sflick .15s steps(2) infinite; transform-box: fill-box; transform-origin: right center; }
+#sship .sglow { animation: sflick .3s steps(2) infinite; }
+@keyframes sflick { 50% { transform: scaleX(.75); opacity: .7; } }
+#srock { position: absolute; width: 80px; height: 80px; animation: srock 9s linear infinite; }
+@keyframes srock { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+#srock.shit svg { animation: sshake .4s; }
+@keyframes sshake { 25% { transform: translate(-6px, 3px) scale(.9); } 50% { transform: translate(5px, -4px); } 75% { transform: translate(-3px, -2px); } }
+#shipfx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.sshot { position: absolute; width: 0; height: 0; }
+.sshot i { position: absolute; display: block; }
+.sh-laser i { left: 0; top: -3px; height: 6px; width: var(--len); background: var(--g); border-radius: 3px; box-shadow: 0 0 12px var(--g), 0 0 4px #fff; transform-origin: 0 50%; transform: rotate(var(--a)) scaleX(0); animation: sbeam var(--ms) ease-out forwards; }
+@keyframes sbeam { 60% { transform: rotate(var(--a)) scaleX(1); opacity: 1; } 100% { transform: rotate(var(--a)) scaleX(1); opacity: 0; } }
+.sh-blaster i, .sh-plasma i, .sh-missiles i, .sh-torpedo, .sh-bubbles i { animation: sfly var(--ms) linear forwards; }
+@keyframes sfly { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+.sh-blaster i { left: -12px; top: -3px; width: 24px; height: 6px; border-radius: 3px; background: #fff; box-shadow: 0 0 8px var(--g), 0 0 3px var(--g); rotate: var(--a); opacity: 0; animation-fill-mode: both; }
+.sh-blaster i:nth-child(2) { animation-delay: .12s; } .sh-blaster i:nth-child(3) { animation-delay: .24s; }
+.sh-plasma i { left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(#fff, var(--g) 55%, transparent 72%); box-shadow: 0 0 24px var(--g); }
+.sh-missiles i { left: -16px; top: -5px; width: 32px; height: 10px; border-radius: 2px 6px 6px 2px; background: linear-gradient(90deg, #9aa4b4, #e4e9f1 70%, #ff5c5c 70%); rotate: var(--a); animation-timing-function: ease-in; }
+.sh-missiles i::before { content: ""; position: absolute; right: 100%; top: 1px; width: 60px; height: 8px; background: linear-gradient(90deg, transparent, #ddd8, #ffad42); border-radius: 4px; }
+.sh-torpedo { color: var(--g); font-size: 34px; line-height: 0; text-shadow: 0 0 12px var(--g), 0 0 4px #fff; margin: 0 -14px; }
+.sh-bubbles i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--g); background: #ffffff33; animation-timing-function: ease-out; }
+.sh-bubbles i:nth-child(2) { margin-top: -18px; width: 12px; height: 12px; animation-delay: .1s; } .sh-bubbles i:nth-child(3) { margin-top: 12px; animation-delay: .2s; }
+.sh-bubbles i:nth-child(4) { margin-top: -6px; width: 24px; height: 24px; animation-delay: .3s; } .sh-bubbles i:nth-child(5) { margin-top: 8px; width: 10px; height: 10px; animation-delay: .4s; }
+.sboom { position: absolute; transform: translate(-50%, -50%); font: 900 30px/1 system-ui, sans-serif; color: #ffd23f; -webkit-text-stroke: 2px #1b1640; text-shadow: 0 0 20px var(--g); animation: sboom .9s ease-out forwards; }
+@keyframes sboom { from { transform: translate(-50%, -50%) scale(.2) rotate(-10deg); } 30% { transform: translate(-50%, -50%) scale(1.3) rotate(4deg); } to { transform: translate(-50%, -50%) scale(1) ; opacity: 0; } }
+.opts.sopts { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); }
+.opt.sopt { flex-direction: column; gap: 2px; padding: 4px 4px 6px; height: 96px; }
+.opt.sopt .pthumb.sthumb { width: 136px; height: 62px; flex: none; }
+.opt.sopt .scenename { font-size: 12px; line-height: 1.1; text-align: center; }

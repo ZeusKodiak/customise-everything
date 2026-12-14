@@ -107,6 +107,8 @@ const AREAS = {
   Wedding: { tabs: { Couple: "couple", Outfits: "outfits", "Wedding album": "album" } },
   // The Rocket Ship (rocket.js): customise the rocket, pick a crew, put them in spacesuits and blast off.
   Rocket: { tabs: { Rocket: "rshape", Paint: "rpaint", Crew: "crew", Spacesuits: "suits" } },
+  // The Galactic Shipyard (shipyard.js), on the space map: build a spacecraft and fire its weapons.
+  Shipyard: { tabs: { Ships: "sship", Paint: "spaint", Weapons: "sweapon" } },
   // The Cinema (cinema.js): pick a genre and a beginning, middle and end, then watch the movie.
   Cinema: { tabs: { Genre: "mgenre", Beginning: "mstart", Middle: "mmiddle", End: "mend", Stars: "mstars" } },
   // The Alien Spaceship (alien.js), on the space map (space.js): make an alien.

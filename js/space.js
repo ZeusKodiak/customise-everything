@@ -6,6 +6,7 @@ const SPACE_W = 4000, SPACE_H = 2600;
 const SPACE_BUILDINGS = [
   { id: "saucer", name: "Alien Spaceship", icon: "🛸", area: "Aliens", x: 2060, y: 1380, ly: 110 },
   { id: "ship", name: "Your rocket", icon: "🚀", x: 1050, y: 1520, ly: 90 },
+  { id: "shipyard", name: "Galactic Shipyard", icon: "🛰️", area: "Shipyard", x: 1680, y: 2120, ly: 90 },
 ];
 let lastSpace = null;   // the space building you came out of
 const srnd = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -84,6 +85,14 @@ const SPACE_BUILDING_ART = {
     <path d="M-124,-176 A124,116 0 0 1 124,-176 Z" fill="#9fe8ff" opacity=".4" ${OL}/><path d="M-86,-230 q20,-40 70,-56" stroke="#fff" stroke-width="9" fill="none" opacity=".7" stroke-linecap="round"/>
     <path d="M0,-292 L0,-326" stroke="#7d8798" stroke-width="6"/><circle cx="0" cy="-332" r="11" fill="#ff5c8a" ${OL.replace("5", "3")} class="rblink"/>
     <ellipse cx="0" cy="-118" rx="34" ry="10" fill="#7ff7e0" class="upad"/>`; },
+  // The Galactic Shipyard (shipyard.js): a docking station on a rock, holding the ship being built in the yard.
+  shipyard: () => `<path d="M-230,20 Q-190,120 0,130 Q190,120 230,20 Z" fill="#6c6358" ${OL}/>${craters(0, 70, 120, 5, "#544c43", 31)}
+    <rect x="-210" y="-20" width="420" height="44" rx="12" fill="#5c6580" ${OL}/>${[-160, -80, 0, 80, 160].map(x => `<circle cx="${x}" cy="2" r="8" fill="#5cd0ff" class="rblink"/>`).join("")}
+    <path d="M-190,-20 V-300 M190,-20 V-300 M-190,-300 H190" stroke="#8a94a6" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M-190,-300 H190" stroke="#ffd23f" stroke-width="5" stroke-dasharray="20 14"/>
+    ${nest(shipArt(save.shipyard, "0 0 440 240", false), -176, -250, 352, 192)}
+    <path d="M-190,-190 L-150,-150 M190,-190 L150,-150" stroke="#8a94a6" stroke-width="10" stroke-linecap="round"/>
+    <rect x="-46" y="-70" width="92" height="50" rx="10" fill="#c9d1dc" ${OL}/><rect x="-30" y="-58" width="60" height="18" rx="6" fill="#9fe8ff"/>`,
   ship: () => `<path d="M-160,30 Q-120,130 0,140 Q120,130 160,30 Z" fill="#7d7f94" ${OL}/><ellipse cx="0" cy="30" rx="160" ry="40" fill="#c9cbd6" ${OL}/>
     ${[[-90, 26, 16], [60, 44, 12], [-20, 50, 9], [100, 22, 8]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.6}" ry="${r * .6}" fill="#9a9cb0"/>`).join("")}
     ${nest(rocketArt(save.rocket.look), -80, -288, 160, 320)}
@@ -119,7 +128,7 @@ function drawSpace(keep) {
   el.innerHTML = spaceArt();
   $("town").classList.add("inspace"); $("town").classList.remove("editing", "popopen");
   $("townpanel").innerHTML = "";
-  document.querySelector(".townhint").textContent = "Tap the spaceship to go in, or your rocket to fly home. Drag to look around space.";
+  document.querySelector(".townhint").textContent = "Tap the spaceship or the shipyard to go in, or your rocket to fly home. Drag to look around space.";
   if (keep) { el.scrollLeft = sl; el.scrollTop = st; return; }
   const b = SPACE_BUILDINGS.find(b => b.id === (lastSpace || "ship"));
   el.scrollLeft = b.x - el.clientWidth / 2 + (lastSpace ? 0 : 520); el.scrollTop = b.y - 150 - el.clientHeight / 2;
