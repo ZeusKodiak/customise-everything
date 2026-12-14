@@ -261,6 +261,8 @@ if (location.search.includes("check")) (async () => {
     $("areas").querySelector("[data-town]").click();
     if (world !== "space" || area !== "Town") problems.push("leaving the Alien Spaceship doesn't go back to space");
     enterBuilding("ship");
+    if (!$("askBox")?.open) problems.push("flying home from space doesn't ask first");
+    $("askBox").querySelector(".go").click(); await new Promise(r => setTimeout(r, 30));
     if (world !== "town" || !$("townmap").querySelector('[data-b="rocket"]')) problems.push("the rocket in space doesn't fly home");
     Object.assign(save, keep);
   } catch (e) { problems.push(`space: ${e.message}`); world = "town"; }
@@ -273,11 +275,11 @@ if (location.search.includes("check")) (async () => {
     enterBuilding("shipyard");
     if (area !== "Shipyard") problems.push("the Galactic Shipyard doesn't lead inside");
     for (const part in SHROWS) for (const v in SHROWS[part][1]) if (!shipArt({ ...save.shipyard, [part]: v }).includes("<path")) problems.push(`the ship doesn't draw with ${part} ${v}`);
-    for (const t of ["Ships", "Paint", "Weapons"]) { tab = t; render(); if (!$("options").querySelector("[data-fire]")) problems.push(`the Shipyard's ${t} tab has no Fire! button`); }
-    for (const w in SHWEAP) { save.shipyard.weapon = w; render(); const n = save.shipyard.hits || 0; fireShip();
+    for (const t of Object.keys(AREAS.Shipyard.tabs)) { tab = t; render(); if (!$("options").querySelector("[data-fire]")) problems.push(`the Shipyard's ${t} tab has no Fire! button`); }
+    for (const w in SHWEAP) { save.shipyard.weapon = w; render(); fireShip();
       if ($("shipfx").querySelectorAll(`.sh-${w}`).length !== SHIPS[save.shipyard.model].guns.length) problems.push(`${SHWEAP[w].name} doesn't fire from every gun`);
       await new Promise(r => setTimeout(r, SHWEAP[w].ms + 60));
-      if (save.shipyard.hits !== n + 1 || !$("shipfx").querySelector(".sboom")) problems.push(`${SHWEAP[w].name} doesn't hit the asteroid`); }
+      if (!$("shipfx").querySelector(".sboom")) problems.push(`${SHWEAP[w].name} doesn't hit the asteroid`); }
     fireShip(); tab = "Paint"; render();
     if (shipTimers.length || $("shipfx").children.length) problems.push("leaving the Fire! doesn't stop the shots");
     save.shipyard = keep; world = "town"; area = "Town"; render();

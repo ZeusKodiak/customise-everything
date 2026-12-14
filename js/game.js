@@ -110,7 +110,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
   hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
-  sship: () => shipPanel(), spaint: () => shipPaintPanel(), sweapon: () => shipWeaponPanel(),
+  sship: () => shipPanel(), shull: () => shipPaintPanel("hull"), strim: () => shipPaintPanel("trim"), sglow: () => shipPaintPanel("glow"), sdecal: () => shipPaintPanel("decal"), sweapon: () => shipWeaponPanel(),
   rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel(), suits: () => suitsPanel() };
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
 const cardPic = (word, p) => word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`

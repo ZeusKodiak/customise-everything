@@ -4,9 +4,9 @@
 const SPACE_W = 4000, SPACE_H = 2600;
 // Like BUILDINGS: x, y is the door. The rocket has no area: it takes you home (town.js's enterBuilding).
 const SPACE_BUILDINGS = [
-  { id: "saucer", name: "Alien Spaceship", icon: "🛸", area: "Aliens", x: 2060, y: 1380, ly: 110 },
+  { id: "saucer", name: "Alien Spaceship", icon: "🛸", area: "Aliens", x: 3000, y: 1480, ly: 110 },
   { id: "ship", name: "Your rocket", icon: "🚀", x: 1050, y: 1520, ly: 90 },
-  { id: "shipyard", name: "Galactic Shipyard", icon: "🛰️", area: "Shipyard", x: 1680, y: 2120, ly: 90 },
+  { id: "shipyard", name: "Galactic Shipyard", icon: "🛰️", area: "Shipyard", x: 1750, y: 2380, ly: 90 },
 ];
 let lastSpace = null;   // the space building you came out of
 const srnd = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -128,18 +128,18 @@ function drawSpace(keep) {
   el.innerHTML = spaceArt();
   $("town").classList.add("inspace"); $("town").classList.remove("editing", "popopen");
   $("townpanel").innerHTML = "";
-  document.querySelector(".townhint").textContent = "Tap the spaceship or the shipyard to go in, or your rocket to fly home. Drag to look around space.";
+  document.querySelector(".townhint").textContent = "Drag to look around space. Tap the spaceship or the shipyard to go in, or your rocket to fly home.";
   if (keep) { el.scrollLeft = sl; el.scrollTop = st; return; }
   const b = SPACE_BUILDINGS.find(b => b.id === (lastSpace || "ship"));
-  el.scrollLeft = b.x - el.clientWidth / 2 + (lastSpace ? 0 : 520); el.scrollTop = b.y - 150 - el.clientHeight / 2;
+  el.scrollLeft = b.x - el.clientWidth / 2; el.scrollTop = b.y - 150 - el.clientHeight / 2;
 }
-// The end of a trip to space (rocket.js): land, and the space map opens on your rocket with the spaceship in view.
+// The end of a trip to space (rocket.js): land, and the space map opens on your rocket; the rest is out there to find.
 function land() {
   stopRocket();
   world = "space"; lastSpace = null; area = "Town"; tab = "";
   render(); scrollTo(0, 0);
   tune([[659, 1], [880, 1], [1175, 2]], .16, "sine", .06);
-  toast("🛸 You've landed in space! Tap the Alien Spaceship to go inside.", 3400);
+  toast("🛸 You've landed in space! Drag around to find the Alien Spaceship and the Galactic Shipyard.", 3800);
 }
 // Your rocket, tapped on the space map: back to the town, which opens on the Rocket Ship.
 function flyHome() {

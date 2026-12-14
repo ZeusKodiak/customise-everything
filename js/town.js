@@ -163,7 +163,6 @@ BUILDING_ART.rocket = () => {
     <path d="M-118,-440 H-80 M-118,-300 H-80" stroke="#e04848" stroke-width="6"/><circle cx="-134" cy="-570" r="8" fill="#ff5c5c" ${ol(undefined, 2)}/>
     ${nest(rocketArt(save.rocket.look), -132, -600, 264, 528)}
     <rect x="-80" y="-92" width="160" height="92" rx="6" fill="${wall}" ${ol()}/><path d="M-92,-92 Q0,-130 92,-92Z" fill="${roof}" ${ol()}/>
-    <rect x="-70" y="-84" width="140" height="22" rx="4" fill="#2a2550"/><text x="0" y="-68" text-anchor="middle" font-size="14" font-weight="900" fill="#ffd23f" letter-spacing="2">LAUNCH PAD</text>
     <rect x="-66" y="-52" width="30" height="24" rx="3" fill="#9fd8f0" ${ol(undefined, 3)}/><rect x="36" y="-52" width="30" height="24" rx="3" fill="#9fd8f0" ${ol(undefined, 3)}/>
     ${doorArt(36, 56, roof)}`;
 };
@@ -256,7 +255,8 @@ const townNav = () => { const b = buildingOf(area);
   return `<button class="area tohome" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + b.name : area}</span>`; };
 function enterBuilding(id) {
   const b = BUILDINGS.find(b => b.id === id) || SPACE_BUILDINGS.find(b => b.id === id);
-  if (b.id === "ship") return flyHome();   // your rocket, parked in space
+  // Your rocket, parked in space: asks first, so a stray tap doesn't fly you home.
+  if (b.id === "ship") return ask("Fly home to the town in your rocket?", "🚀 Fly home", "Stay in space").then(yes => yes && flyHome());
   if (b.soon) return toast(`${b.icon} The ${b.name} is still being built. Coming soon!`, 2600);
   if (BUILDINGS.includes(b)) lastBuilding = id; else lastSpace = id;
   area = b.area; tab = "";

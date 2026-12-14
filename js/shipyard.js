@@ -1,9 +1,9 @@
 // The Galactic Shipyard, area "Shipyard", a building on the space map (space.js): make your own spacecraft and fire
-// its weapons at a drifting asteroid. Tabs: Ships (the base model), Paint (hull, trim, glow, decal), Weapons.
-// save.shipyard = { model, hull, trim, glow, decal, weapon, hits }
+// its weapons at a drifting asteroid. Tabs: Ships (the base model), Hull, Trim, Engines (the glow), Decals, Weapons.
+// save.shipyard = { model, hull, trim, glow, decal, weapon } (older saves may still hold a hits count, unused)
 // Every ship is drawn side-on facing right in a 440 × 240 box (middle line y = 120) by shipArt. The models are our own
 // designs in the style of classic sci-fi craft, not copies of any film's ships.
-save.shipyard = { model: "fighter", hull: "silver", trim: "blue", glow: "blue", decal: "stripes", weapon: "laser", hits: 0, ...save.shipyard };
+save.shipyard = { model: "fighter", hull: "silver", trim: "blue", glow: "blue", decal: "stripes", weapon: "laser", ...save.shipyard };
 
 const SHCOL = { white: ["#eef1f6", "White"], silver: ["#c3cad6", "Silver"], grey: ["#6f7787", "Gunmetal"], black: ["#2c2f3a", "Black"],
   red: ["#e04848", "Red"], orange: ["#f08a3c", "Orange"], yellow: ["#ffd23f", "Yellow"], green: ["#5cc96b", "Green"], teal: ["#2ec4b6", "Teal"],
@@ -40,11 +40,27 @@ const SHIPS = {
     hull: "M52,96 L320,96 Q414,104 426,124 Q404,146 320,150 L52,150 Z",
     art: (h, t) => `<path d="M58,98 L100,98 L72,30 L50,30 Z" fill="${t}" ${SO}/><path d="M52,96 L320,96 Q414,104 426,124 Q404,146 320,150 L52,150 Z" fill="${h}" ${SO}/>
       <path d="M118,146 L306,146 L140,200 L104,200 Z" fill="${t}" ${SO}/>` },
+  // A star explorer: a saucer up front on a neck, a long hull below and an engine pod up behind.
+  explorer: { name: "Star Explorer", guns: [[418, 82], [302, 158]], engines: [[44, 58, 12]],
+    hull: "M206,80 A112,22 0 1 0 430,80 A112,22 0 1 0 206,80 Z",
+    art: (h, t) => `<path d="M122,138 L104,64 L124,64 L160,138 Z" fill="${h}" ${SO}/><rect x="40" y="46" width="190" height="24" rx="12" fill="${t}" ${SO}/><path d="M110,140 h160 q34,0 38,14 q-4,14 -38,14 h-160 q-14,-14 0,-28 Z" fill="${h}" ${SO}/>
+      <circle cx="306" cy="154" r="9" fill="#ffad42" ${SO.replace("5", "3")}/><path d="M246,96 L290,96 L262,142 L222,142 Z" fill="${h}" ${SO}/>
+      <path d="M206,80 A112,22 0 1 0 430,80 A112,22 0 1 0 206,80 Z" fill="${h}" ${SO}/>` },
+  // A space smuggler, seen from above (it only looks like itself from there): a round freighter with two prongs at
+  // the front, a cockpit tube out to one side, a dish, and a wide engine glow round its back edge (glowArt).
+  smuggler: { name: "Space Smuggler", guns: [[384, 97], [384, 143]], engines: [],
+    glowArt: g => `<path class="sglow" d="M116,58 A105,105 0 0 0 116,182" stroke="${g}" stroke-width="14" fill="none" opacity=".9"/>`,
+    hull: "M95,120 A105,105 0 1 0 305,120 A105,105 0 1 0 95,120 Z",
+    art: (h, t) => `<path d="M270,84 L392,84 L392,110 L282,110 Z M270,156 L392,156 L392,130 L282,130 Z" fill="${h}" ${SO}/>
+      <path d="M95,120 A105,105 0 1 0 305,120 A105,105 0 1 0 95,120 Z" fill="${h}" ${SO}/>
+      <circle cx="200" cy="120" r="44" fill="none" stroke="${t}" stroke-width="9"/><path d="M110,120 h46 M244,120 h50 M200,26 v50 M200,164 v50" stroke="${t}" stroke-width="7"/>
+      <circle cx="200" cy="120" r="20" fill="${t}" ${SO.replace("5", "3")}/>` },
 };
 // The cockpit window of each model (drawn over the hull and its decal).
 const SHIP_GLASS = { fighter: `<path d="M262,104 Q306,84 352,110 Z" fill="#bfe8ff" ${SO}/>`, freighter: `<path d="M330,86 q50,8 64,34 h-64 Z" fill="#bfe8ff" ${SO}/>`,
   saucer: `<path d="M150,112 Q150,52 220,52 Q290,52 290,112 Z" fill="#bfe8ff" opacity=".85" ${SO}/><path d="M178,82 q12,-16 30,-18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`,
-  cruiser: "", racer: `<ellipse cx="330" cy="112" rx="40" ry="12" fill="#bfe8ff" ${SO}/>`, spaceplane: `<path d="M330,100 Q372,98 394,112 L330,112 Z" fill="#bfe8ff" ${SO}/>` };
+  cruiser: "", racer: `<ellipse cx="330" cy="112" rx="40" ry="12" fill="#bfe8ff" ${SO}/>`, explorer: `<ellipse cx="318" cy="60" rx="26" ry="9" fill="#bfe8ff" ${SO.replace("5", "3")}/>`, smuggler: `<circle cx="160" cy="62" r="16" fill="#c3cad6" ${SO.replace("5", "3")}/><circle cx="160" cy="62" r="5" fill="#1b1640"/>
+    <path d="M226,180 L318,206 L312,226 L214,198 Z" fill="#c3cad6" ${SO}/><circle cx="318" cy="214" r="16" fill="#bfe8ff" ${SO.replace("5", "3")}/><path d="M310,206 l10,10 M316,202 l8,8" stroke="#1b1640" stroke-width="3"/>`, spaceplane: `<path d="M330,100 Q372,98 394,112 L330,112 Z" fill="#bfe8ff" ${SO}/>` };
 
 const SHDECAL = { none: "None", stripes: "Stripes", racing: "Racing band", flames: "Flames", stars: "Stars", checks: "Checks", lightning: "Lightning", shark: "Shark teeth" };
 const decalArt = (d, t) => ({
@@ -71,7 +87,7 @@ const SHWEAP = {
 function shipArt(L = save.shipyard, view = "0 0 440 240", fire = true) {
   const S = SHIPS[L.model] || SHIPS.fighter, h = SHCOL[L.hull]?.[0] || SHCOL.silver[0], t = SHCOL[L.trim]?.[0] || SHCOL.blue[0], g = SHGLOW[L.glow]?.[0] || SHGLOW.blue[0];
   const id = "sh" + (shipArt.n = (shipArt.n || 0) + 1), W = SHWEAP[L.weapon] || SHWEAP.laser;
-  const flames = S.engines.map(([x, y, r]) => L.model === "saucer"
+  const flames = (S.glowArt ? S.glowArt(g) : "") + S.engines.map(([x, y, r]) => L.model === "saucer"
     ? `<ellipse class="sglow" cx="${x}" cy="${y}" rx="${r * 2.4}" ry="${r / 3}" fill="${g}" opacity=".8"/>`
     : `<g class="sflame"><path d="M${x},${y - r * .7} Q${x - r * 3.4},${y} ${x},${y + r * .7} Z" fill="${g}" opacity=".85"/><path d="M${x},${y - r * .35} Q${x - r * 1.8},${y} ${x},${y + r * .35} Z" fill="#fff"/></g>
        <rect x="${x - 4}" y="${y - r * .8}" width="${r * .9}" height="${r * 1.6}" rx="4" fill="#5a6070" ${SO.replace("5", "3")}/>`).join("");
@@ -96,13 +112,13 @@ const ROCK_AT = [470, 250];     // the asteroid's middle
 function drawShipyard() {
   $("stage").style.background = YARD_BG;
   const L = save.shipyard, [x, y, z] = SHIP_AT;
-  $("nametag").textContent = `🛰️ ${SHIPS[L.model].name}${L.hits ? ` · 💥 ${L.hits}` : ""}`;
+  $("nametag").textContent = `🛰️ ${SHIPS[L.model].name}`;
   $("shippad").innerHTML = `<div id="sship" style="left:${x}px;top:${y}px;width:${440 * z}px;height:${240 * z}px">${shipArt(L)}</div>
     <div id="srock" style="left:${ROCK_AT[0] - 40}px;top:${ROCK_AT[1] - 40}px"><svg viewBox="-44 -44 88 88" width="80" height="80"><path d="M-30,-22 L-6,-38 L24,-30 L38,-4 L30,26 L4,38 L-26,30 L-38,4 Z" fill="#8a7f72" ${SO.replace("5", "4")}/>
       <circle cx="-10" cy="-10" r="8" fill="#6c6358"/><circle cx="14" cy="12" r="6" fill="#6c6358"/><circle cx="12" cy="-16" r="4" fill="#6c6358"/></svg></div><div id="shipfx"></div>`;
 }
 
-// --- Fire! Each gun fires its weapon's shot at the asteroid; when it arrives there's a boom and a hit is counted.
+// --- Fire! Each gun fires its weapon's shot at the asteroid; when it arrives there's a boom.
 let shipTimers = [];
 function stopFiring() { shipTimers.forEach(clearTimeout); shipTimers = []; const fx = $("shipfx"); if (fx) fx.innerHTML = ""; }
 function fireShip() {
@@ -121,7 +137,6 @@ function fireShip() {
   shipTimers.push(setTimeout(() => {
     const boom = document.createElement("div"); boom.className = "sboom"; boom.style.cssText = `left:${ROCK_AT[0]}px;top:${ROCK_AT[1]}px;--g:${g}`;
     boom.innerHTML = L.weapon === "bubbles" ? "POP!" : "BOOM!"; fx.append(boom); $("srock")?.classList.remove("shit"); void $("srock")?.offsetWidth; $("srock")?.classList.add("shit");
-    L.hits = (L.hits || 0) + 1; $("nametag").textContent = `🛰️ ${S.name} · 💥 ${L.hits}`; store();
     shipTimers.push(setTimeout(() => boom.remove(), 900));
   }, W.ms));
 }
@@ -143,12 +158,12 @@ function zap(w) {
 
 // --- The panels: Fire! on top, then rows of choices, each button showing the ship with that choice.
 const fireButton = () => `<div class="brow"><button class="big go" data-fire>💥 Fire!</button></div>`;
-const SHROWS = { model: ["Base model", SHIPS], hull: ["Hull colour", SHCOL], trim: ["Trim colour", SHCOL], glow: ["Engine glow", SHGLOW], decal: ["Decal", SHDECAL], weapon: ["Weapons", SHWEAP] };
+const SHROWS = { model: ["Base model", SHIPS], hull: ["Hull colour", SHCOL], trim: ["Trim colour", SHCOL], glow: ["Engine glow and window lights", SHGLOW], decal: ["Decal", SHDECAL], weapon: ["Weapons", SHWEAP] };
 const shipRows = parts => parts.map(part => { const [title, list] = SHROWS[part];
   return `<h3>${title}</h3><div class="opts sopts">` + Object.entries(list).map(([v, o]) => { const name = o.name || (Array.isArray(o) ? o[1] : o);
     return `<button class="opt sopt${save.shipyard[part] === v ? " on" : ""}" data-sy2="${part}|${v}" title="${name}"><span class="pthumb sthumb">${shipArt({ ...save.shipyard, [part]: v }, "-10 20 460 200")}</span><span class="scenename">${name}</span></button>`; }).join("") + `</div>`; }).join("");
 const shipPanel = () => fireButton() + shipRows(["model"]);
-const shipPaintPanel = () => fireButton() + shipRows(["hull", "trim", "glow", "decal"]);
+const shipPaintPanel = part => fireButton() + shipRows([part]);
 const shipWeaponPanel = () => fireButton() + `<p class="ptip">Pick a weapon, then press Fire! to blast the asteroid.</p>` + shipRows(["weapon"]);
 function shipClick(e) {
   const o = e.target.closest("[data-sy2]");
