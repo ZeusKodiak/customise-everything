@@ -327,6 +327,36 @@ if (location.search.includes("check")) (async () => {
     if (movieTimers.length) problems.push("leaving the Cinema doesn't stop the movie");
     save.cinema = keep;
   } catch (e) { problems.push(`cinema: ${e.message}`); }
+  // A game controller (pad.js), pretend: the stick shows the highlight on a building, A goes in, the D-pad moves the
+  // highlight, RB changes tab, B goes back to the map, B closes the setup box, and swapped A and B swap.
+  try {
+    const keep = { ...padSet }; padSet.on = true; padSet.swap = false;
+    const press = (...names) => { const gp = n => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: n.some(k => PAD_B[k] === i) })), axes: [0, 0, 0, 0] });
+      padTick(gp(names)); padTick(gp([])); };
+    world = "town"; area = "Town"; render(); padShow(null);
+    press("right");
+    if (!padEl?.matches("[data-b]") || !padEl.classList.contains("padfocus")) problems.push("the controller's highlight doesn't start on a building");
+    const into = BUILDINGS.find(b => b.id === padEl.dataset.b);
+    press("a");
+    if (area === "Town" || (into && !into.soon && area !== into.area)) problems.push("pressing A on a building doesn't go in");
+    if (area !== "Town") {
+      press("down"); const first = padEl, moved = ["down", "right", "up", "left"].some(k => { press(k); return padEl && padEl !== first; });
+      if (!first || !moved) problems.push("the D-pad doesn't move the controller's highlight");
+      const was = tab; press("rb");
+      if (Object.keys(AREAS[area].tabs).length > 1 && tab === was) problems.push("RB doesn't change tab");
+      press("b");
+      if (area !== "Town") problems.push("B doesn't go back to the map");
+    }
+    padSetup();
+    if (!$("padBox").open || !$("padBox").textContent.includes("A and B")) problems.push("the controller setup doesn't open");
+    press("b");
+    if ($("padBox").open) problems.push("B doesn't close the controller setup");
+    padSet.swap = true; padSetup(); padTick({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: i === 0 })), axes: [0, 0, 0, 0] });
+    padTick({ buttons: Array.from({ length: 17 }, () => ({ pressed: false })), axes: [0, 0, 0, 0] });
+    if ($("padBox").open) problems.push("with A and B swapped, A doesn't go back"); else if (false) {}
+    $("padBox").open && $("padBox").close();
+    Object.assign(padSet, keep); padShow(null); world = "town"; area = "Town"; render();
+  } catch (e) { problems.push(`controller: ${e.message}`); }
   // A battle in the arena: both fighters drawn, every power used both ways, the loser falls over, and leaving ends it.
   area = "Hero"; tab = "Battle"; save.battle = { me: 11, foe: "random" }; render();
   if ($("battle").querySelectorAll(".fighter").length !== 2) problems.push("the battle arena doesn't show two fighters");

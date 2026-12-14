@@ -123,7 +123,7 @@ img.it { position: absolute; }
 #intro { position: fixed; inset: 0; z-index: 50; transition: opacity .5s; background: #07061a; }
 /* Until Play, only the opening screens show: the game underneath stays hidden (see the script in index.html). */
 html.intro body { background: #07061a; }
-html.intro body > :not(#intro):not(#askBox):not(#toast) { visibility: hidden; }
+html.intro body > :not(#intro):not(#askBox):not(#toast):not(#padBox) { visibility: hidden; }
 html.intro #toast { z-index: 60; }   /* the backup buttons on the title screen use the toast and the question box */
 #intro.out { opacity: 0; pointer-events: none; }
 #intro .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -1062,3 +1062,21 @@ body.atwed #saveBtn, body.atwed #newBtn, body.atwed #people { display: none; }
 .opt.sopt { flex-direction: column; gap: 2px; padding: 4px 4px 6px; height: 96px; }
 .opt.sopt .pthumb.sthumb { width: 136px; height: 62px; flex: none; }
 .opt.sopt .scenename { font-size: 12px; line-height: 1.1; text-align: center; }
+
+/* Playing with a game controller (pad.js): the glowing highlight, and the setup box from the title screen. */
+.padfocus { outline: 4px solid var(--gold) !important; outline-offset: 3px; box-shadow: 0 0 22px #ffc83d99 !important; z-index: 2; }
+#townmap .padfocus { outline: none !important; filter: drop-shadow(0 0 14px #ffc83d) drop-shadow(0 0 4px #fff); }
+.prow { display: flex; gap: 6px; justify-content: center; }
+#padBox { background: #1b1848; color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 22px 26px; max-width: 520px; box-shadow: 0 20px 60px #000a; }
+#padBox::backdrop { background: #07061acc; }
+#padBox h2 { margin: 0 0 6px; }
+#padBox p { color: var(--dim); margin: 6px 0 12px; }
+#padBox p b { color: var(--ink); }
+.padpic { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 14px; }
+.padpic span { text-align: center; padding: 8px 0; border-radius: 10px; border: 1px solid var(--line); background: var(--raise); font-weight: 700; font-size: 14px; transition: background .08s; }
+.padpic span.lit { background: var(--accent); color: #04252a; border-color: transparent; }
+.padopts button.on { border-color: var(--accent); }
+.padhelp { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 6px; }
+.padhelp th { text-align: left; color: var(--gold); padding: 3px 12px 3px 0; white-space: nowrap; width: 1%; }
+.padhelp td { color: var(--ink); padding: 3px 0; }
+#padBox .padnote { font-size: 13px; }

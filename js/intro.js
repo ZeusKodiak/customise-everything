@@ -49,7 +49,7 @@ function startIntro() {
       </div>
       <div id="players"></div>
       <div id="sync" class="pback"></div>
-      <button class="pmore" data-more>More ▾</button>
+      <div class="prow"><button class="pmore" data-padset>🎮 Controller</button><button class="pmore" data-more>More ▾</button></div>
       <div id="backup" class="pback" hidden></div>
       <div class="by">A TMSG game</div>
     </div>`;
@@ -73,7 +73,8 @@ function startIntro() {
   box.addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t || !step) return;
     const form = box.querySelector(".pnew");
-    if (t.hasAttribute("data-more")) { const b = $("backup"); b.hidden = !b.hidden; t.textContent = b.hidden ? "More ▾" : "Less ▴"; }
+    if (t.hasAttribute("data-padset")) padSetup();   // pad.js
+    else if (t.hasAttribute("data-more")) { const b = $("backup"); b.hidden = !b.hidden; t.textContent = b.hidden ? "More ▾" : "Less ▴"; }
     else if (t.dataset.id) { if (!playAs(t.dataset.id)) go(); }
     else if (t.dataset.del) {
       const x = profiles.list.find(x => x.id === t.dataset.del);
