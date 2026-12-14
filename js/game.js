@@ -83,7 +83,17 @@ function thumb(k, v) {
   if (PART_VIEW[k]) return personThumb(k, v);   // the person, drawn with this choice
   return `<img src="${SLOTS[k][1]?.(v, { ...save.pick, [k]: v })}" alt="">`;
 }
+// First play: the town stays shut until a person is saved, and shuts again if the last one is deleted. Until then
+// you're kept in the People Shop, and its Town button shows a padlock (town.js's townNav). Off in the self-check,
+// which turns it on to test it.
+let townLockOff = location.search.includes("check");
+const townLocked = () => !townLockOff && !save.people.length;
+const TOWN_LOCK_SAYS = "👋 Make your first person and press 💾 Save. Then the whole town opens up!";
 function render() {
+  if (area === "Town" && townLocked()) {
+    area = "People"; tab = ""; world = "town";
+    if (!document.documentElement.classList.contains("intro")) toast(TOWN_LOCK_SAYS, 3600);
+  }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
   if (area === "Town") { stopMovie(); return drawTown(); }

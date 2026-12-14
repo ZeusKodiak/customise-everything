@@ -124,7 +124,7 @@ $("stage").addEventListener("pointerdown", e => {
   if (!h) { if (partySel) { partySel = null; drawParty(); } return; }
   const g = save.party.guests[+h.dataset.g], [px, py] = partyPoint(e);
   partySel = g; partyDrag = { g, dx: px - g.x, dy: py - g.y };
-  $("stage").setPointerCapture(e.pointerId);
+  try { $("stage").setPointerCapture(e.pointerId); } catch (err) {}   // pad.js's pretend pointer has none
   drawParty();
   e.preventDefault();
 });

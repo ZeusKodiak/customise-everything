@@ -252,7 +252,7 @@ function drawTown(keep) {
 addEventListener("resize", () => { if (area === "Town") drawTown(); });
 // Inside a building: the way back to town, and where you are.
 const townNav = () => { const b = buildingOf(area);
-  return `<button class="area tohome" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + b.name : area}</span>`; };
+  return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + b.name : area}</span>`; };
 function enterBuilding(id) {
   const b = BUILDINGS.find(b => b.id === id) || SPACE_BUILDINGS.find(b => b.id === id);
   // Your rocket, parked in space: asks first, so a stray tap doesn't fly you home.
@@ -269,7 +269,7 @@ $("townmap").addEventListener("pointerdown", e => {
   const el = $("townmap");
   townDrag = { x: e.clientX, y: e.clientY, sl: el.scrollLeft, st: el.scrollTop, moved: false, b: e.target.closest("[data-b]")?.dataset.b,
     d: e.target.closest("[data-d]")?.dataset.d, sp: e.target.closest("[data-sp]")?.dataset.sp, s: e.target.closest("[data-secret]")?.dataset.secret };
-  el.setPointerCapture(e.pointerId);
+  try { el.setPointerCapture(e.pointerId); } catch (err) {}
 });
 $("townmap").addEventListener("pointermove", e => {
   if (!townDrag) return;

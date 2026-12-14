@@ -1,11 +1,15 @@
 // Playing with a game controller (the browser's Gamepad API). A glowing highlight (.padfocus) moves between the
 // things you can press: the left stick or the D-pad moves it to the nearest one in that direction (padMove), A presses
 // it, B goes back (closes a question or the setup, or leaves a building for the map), X saves, Y is Surprise me!,
-// LB and RB change tab, Start is full screen, and the right stick scrolls (the map, or the page).
+// LB and RB change tab, Start is full screen, and the right stick scrolls the page.
+// On the map (town or space) the sticks and D-pad scroll it instead, under a ring in the middle (#padaim): whatever is
+// under the ring (or nearest it) glows, and A goes in or taps it; Select opens 🎨 Customise town. While customising,
+// the highlight jumps between things as elsewhere.
+// On the stage, A picks up a thing in a room or a guest at a party (padGrab: a pretend pointer, so room.js and
+// party.js drag it as they would a finger), the stick or D-pad moves it, and A or B puts it down.
 // Settings are for this computer, not the save: localStorage PAD_KEY = { on, swap } (swap: A and B change places,
 // as on Nintendo controllers). The 🎮 Controller button on the title screen opens padSetup.
-// A tap or click hides the highlight until the controller is used again. Dragging on the stage (rooms, the party)
-// still needs a mouse or a finger.
+// A tap or click hides the highlight until the controller is used again.
 const PAD_KEY = "customise-everything-pad";
 const padSet = { on: true, swap: false, ...JSON.parse(localStorage.getItem(PAD_KEY) || "{}") };
 const padStore = () => localStorage.setItem(PAD_KEY, JSON.stringify(padSet));
@@ -17,7 +21,7 @@ let padEl = null, padShown = false, padWas = {}, padRepeat = {}, padLoop = 0;
 function padScope() {
   return [...document.querySelectorAll("dialog[open]")].pop() || (document.documentElement.classList.contains("intro") && $("intro")) || document.body;
 }
-const PAD_ITEMS = "button:not([disabled]), a[href], input:not([type=hidden]), select, .card, [data-b], [data-d], [data-sp]";
+const PAD_ITEMS = "button:not([disabled]), a[href], input:not([type=hidden]), select, .card, [data-b], [data-d], [data-sp], #stage .it, [data-go], [data-act], [data-g], [data-gx]";
 function padItems() {
   const sc = padScope(), town = document.body.classList.contains("intown");
   return [...sc.querySelectorAll(PAD_ITEMS)].filter(el => {
@@ -67,16 +71,62 @@ function padMove(dx, dy) {
   }
   if (best) padShow(best);
 }
+// The map with a controller: scroll, and aim with the ring in the middle.
+const padMapMode = () => padSet.on && document.body.classList.contains("intown") && !townEdit && !document.querySelector("dialog[open]") && !document.documentElement.classList.contains("intro");
+function padAim() {
+  const m = $("townmap"), r = m.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let ring = $("padaim");
+  if (!ring) { ring = document.createElement("div"); ring.id = "padaim"; $("town").append(ring); }
+  ring.style.left = m.offsetLeft + m.clientWidth / 2 + "px"; ring.style.top = m.offsetTop + m.clientHeight / 2 + "px";
+  $("town").classList.add("aiming");
+  // Right under the ring (secrets too, so they can be found), or else the nearest building or thing close by.
+  let el = document.elementFromPoint(cx, cy)?.closest("#townmap [data-b], #townmap [data-d], #townmap [data-sp], #townmap [data-secret]");
+  if (!el) {
+    let best = 70;
+    for (const c of m.querySelectorAll("[data-b], [data-d], [data-sp]")) {
+      const b = c.getBoundingClientRect(), d = Math.hypot(Math.max(b.left - cx, 0, cx - b.right), Math.max(b.top - cy, 0, cy - b.bottom));
+      if (d < best) { best = d; el = c; }
+    }
+  }
+  if (el !== padEl || !padShown) { document.querySelectorAll(".padfocus").forEach(e => e.classList.remove("padfocus")); padEl = el || null; el?.classList.add("padfocus"); }
+  padShown = true;
+}
+const padAimOff = () => $("town")?.classList.remove("aiming");
+// The stage with a controller: pick a thing up, move it, put it down, through pretend pointer events.
+let padHold = null;
+const padPointer = (type, target, x, y) => target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 77, isPrimary: true, pointerType: "mouse" }));
+function padGrab(el) {
+  const a = padMid(el);
+  padHold = { x: a.x, y: a.y, key: padKey(el) };
+  padPointer("pointerdown", el, a.x, a.y);
+  document.body.classList.add("padholding");
+  toast("🎮 Move it with the stick, then press A to put it down.", 2200);
+}
+function padDrop() {
+  if (!padHold) return;
+  padPointer("pointerup", $("stage"), padHold.x, padHold.y);
+  const key = padHold.key; padHold = null; document.body.classList.remove("padholding");
+  padShow(padItems().find(x => padKey(x) === key) || null);   // the highlight stays on what was put down
+}
+function padCarry(dx, dy) {
+  const r = $("stage").getBoundingClientRect();
+  padHold.x = Math.min(r.right - 4, Math.max(r.left + 4, padHold.x + dx)); padHold.y = Math.min(r.bottom - 4, Math.max(r.top + 4, padHold.y + dy));
+  padPointer("pointermove", $("stage"), padHold.x, padHold.y);
+}
 // Press the highlighted thing: a click, or on the map the same as a tap (town.js).
 function padPress() {
+  if (padHold) return padDrop();
+  if (padMapMode()) { padAim(); if (!padEl) return toast("🎮 Move the ring over a building, then press A.", 2000); }
   if (!padShown || !padEl || !padEl.isConnected) {
     const items = padItems();
     if (!items.length && document.documentElement.classList.contains("intro")) return $("intro").click();   // the logo: on to the title
     return padShow(padStart(items));
   }
   const el = padEl;
+  if (el.matches("#stage .it, [data-g]")) return padGrab(el);
   if (el.closest("#townmap")) {
     if (townEdit) return pickBuilding(el.dataset.b || null);
+    if (el.dataset.secret) return findSecret(el.dataset.secret);
     if (el.dataset.b) return enterBuilding(el.dataset.b);
     if (el.dataset.sp) return spaceTap(el.dataset.sp);
     if (el.dataset.d) return tapDecor(el.dataset.d);
@@ -90,6 +140,7 @@ function padPress() {
 const padKey = el => el.tagName + el.id + JSON.stringify({ ...el.dataset }) + (el.dataset && Object.keys(el.dataset).length ? "" : el.textContent.trim());
 // B: close a question (its Cancel), the setup box, or leave a building for the map.
 function padBack() {
+  if (padHold) return padDrop();
   const d = [...document.querySelectorAll("dialog[open]")].pop();
   if (d) { const no = d.querySelector('button[value="no"], button[value="cancel"], [data-padclose]'); return no ? no.click() : d.close(); }
   if (document.documentElement.classList.contains("intro")) return;
@@ -105,6 +156,7 @@ const padVisible = id => { const el = $(id); return el && el.offsetParent !== nu
 const PAD_DO = {
   a: () => padPress(), b: () => padBack(), lb: () => padTab(-1), rb: () => padTab(1),
   x: () => padVisible("saveBtn")?.click(), y: () => padVisible("surprise")?.click(), start: () => $("fullBtn")?.click(),
+  back: () => { if (document.body.classList.contains("intown") && !$("town").classList.contains("inspace")) $("townEditBtn").click(); },
   up: () => padMove(0, -1), down: () => padMove(0, 1), left: () => padMove(-1, 0), right: () => padMove(1, 0),
 };
 // One look at the controller: buttons pressed since last time (directions repeat while held), right stick scrolls.
@@ -114,16 +166,25 @@ function padTick(gp) {
   if (padSet.swap) [held.a, held.b] = [held.b, held.a];
   const [lx = 0, ly = 0, rx = 0, ry = 0] = gp.axes;
   if (lx < -.5) held.left = true; if (lx > .5) held.right = true; if (ly < -.5) held.up = true; if (ly > .5) held.down = true;
-  const now = performance.now();
+  const now = performance.now(), dirs = ["up", "down", "left", "right"];
+  // Moving on the map scrolls it, and moving while holding something on the stage carries it: no jumping about.
+  const glide = padSet.on && (padHold || padMapMode());
+  if (glide) {
+    const vx = Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, vy = Math.abs(ly) > .2 ? ly : held.up ? -1 : held.down ? 1 : 0;
+    if (padHold) { if (vx || vy) padCarry(vx * 7, vy * 7); }
+    else if (vx || vy || Object.values(held).some(Boolean)) { if (vx || vy) $("townmap").scrollBy(vx * 16, vy * 16); padAim(); }
+    for (const k of dirs) delete held[k];
+  }
   for (const k in held) {
     if (held[k] && !padWas[k]) { padRepeat[k] = now + 380; padSetupLit(k, true); if (padSet.on) PAD_DO[k]?.(); }
-    else if (held[k] && ["up", "down", "left", "right"].includes(k) && now > padRepeat[k]) { padRepeat[k] = now + 130; if (padSet.on) PAD_DO[k](); }
+    else if (held[k] && dirs.includes(k) && now > padRepeat[k]) { padRepeat[k] = now + 130; if (padSet.on) PAD_DO[k](); }
     else if (!held[k] && padWas[k]) padSetupLit(k, false);
   }
   padWas = held;
   if (padSet.on && (Math.abs(rx) > .2 || Math.abs(ry) > .2)) {
-    const box = document.body.classList.contains("intown") ? $("townmap") : document.scrollingElement;
-    box.scrollBy(rx * 18, ry * 18);
+    const map = document.body.classList.contains("intown");
+    (map ? $("townmap") : document.scrollingElement).scrollBy(rx * 18, ry * 18);
+    if (map && padMapMode()) padAim();
   }
 }
 function padRun() {
@@ -140,11 +201,11 @@ addEventListener("gamepadconnected", e => {
 });
 addEventListener("gamepaddisconnected", () => { padSetupDraw(); padShow(null); });
 // A tap or click puts the controller's highlight away.
-addEventListener("pointerdown", e => { if (e.isTrusted && padShown) padShow(null); }, true);
+addEventListener("pointerdown", e => { if (e.isTrusted && (padShown || padHold)) { padHold = null; document.body.classList.remove("padholding"); padShow(null); padAimOff(); } }, true);
 
 // --- The setup box: is a controller found, which buttons are being pressed, on/off, swap A and B, what each does.
-const PAD_HELP = [["Stick / D-pad", "move the highlight"], ["A", "press"], ["B", "go back"], ["X", "Save"], ["Y", "Surprise me!"],
-  ["LB / RB", "change tab"], ["Right stick", "look around the map"], ["Start", "full screen"]];
+const PAD_HELP = [["Stick / D-pad", "move the highlight; on the map, look around"], ["A", "press, go in, pick up and put down"], ["B", "go back"], ["X", "Save"], ["Y", "Surprise me!"],
+  ["LB / RB", "change tab"], ["Select", "customise the town (on the map)"], ["Start", "full screen"]];
 function padSetup() {
   let d = $("padBox");
   if (!d) { d = document.createElement("dialog"); d.id = "padBox"; document.body.append(d); }
@@ -152,7 +213,7 @@ function padSetup() {
     <div class="padpic">${["lb", "rb", "up", "down", "left", "right", "x", "y", "a", "b", "back", "start"].map(k => `<span data-k="${k}">${{ up: "▲", down: "▼", left: "◀", right: "▶", back: "Select", start: "Start" }[k] || k.toUpperCase()}</span>`).join("")}</div>
     <div class="row padopts"><button class="big" data-padon></button><button class="big" data-padswap></button></div>
     <table class="padhelp">${PAD_HELP.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>
-    <p class="padnote">Moving things about on the stage (in rooms and at a party) still needs a mouse or a finger.</p>
+    <p class="padnote">On the map a ring sits in the middle: move the map until a building glows under it, then press A. In a room or at a party, press A on a thing to pick it up, move it, and press A again to put it down.</p>
     <div class="row"><button class="big go" data-padclose>Done</button></div>`;
   d.onclick = e => {
     if (e.target.closest("[data-padon]")) { padSet.on = !padSet.on; padStore(); padSetupDraw(); }

@@ -37,7 +37,7 @@ function startIntro() {
     step = 1; clearTimeout(timer);
     // 2. The title screen: the name, a parade of the game's characters, and Play.
     const p = save.pick, pet = (pet, pcolour = "natural") => `<div class="star a">${animalArt(pet, pcolour).replace('width="200" height="200"', 'width="150" height="150"')}</div>`;
-    box.innerHTML = `<div class="screen title">
+    box.innerHTML = `<div class="screen title"><div class="tbox">
       <img src="logo.svg" alt="" class="tlogo">
       <h1>Customise <span>Everything!</span></h1>
       <div class="parade">
@@ -52,8 +52,8 @@ function startIntro() {
       <div class="prow"><button class="pmore" data-padset>🎮 Controller</button><button class="pmore" data-more>More ▾</button></div>
       <div id="backup" class="pback" hidden></div>
       <div class="by">A TMSG game</div>
-    </div>`;
-    players(); showSync(); showBackup();
+    </div></div>`;
+    players(); showSync(); showBackup(); fitTitle();
   };
   // Who is playing: a card per profile (the current one first, with the big Play), then buttons to add one.
   // Test profiles are marked 🧪 and have a ✕ to delete them.
@@ -68,13 +68,24 @@ function startIntro() {
       <form class="pnew" hidden><input maxlength="14" placeholder="Name" required><button>Start</button><button type="button" class="pcancel">Cancel</button></form>`;
     $("players").querySelector(".pgo").focus();
   };
-  window.showPlayers = () => { if ($("players")) players(); };
-  const go = () => { document.documentElement.classList.remove("intro"); box.classList.add("out"); setTimeout(() => box.remove(), 500); };
+  window.showPlayers = () => { if ($("players")) { players(); fitTitle(); } };
+  // Fit the title screen to the screen: a phone's small zoom (index.html's fit) is undone here, so it uses the whole
+  // screen, then the content (.tbox, at its natural size) shrinks until it fits both ways. Never bigger than natural.
+  const fitTitle = () => {
+    const t = box.querySelector(".tbox"); if (!t) return;
+    const hz = +document.documentElement.style.zoom || 1;
+    box.style.zoom = hz < 1 ? (1 / hz).toFixed(4) : "";
+    t.style.zoom = 1;
+    const W = box.clientWidth, H = box.clientHeight, w = t.offsetWidth, h = t.offsetHeight;
+    t.style.zoom = Math.min(1, (W - 16) / w, (H - 16) / h).toFixed(3);
+  };
+  addEventListener("resize", () => setTimeout(fitTitle, 50));
+  const go = () => { document.documentElement.classList.remove("intro"); if (townLocked()) toast(TOWN_LOCK_SAYS, 4200); box.classList.add("out"); setTimeout(() => box.remove(), 500); };
   box.addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t || !step) return;
     const form = box.querySelector(".pnew");
     if (t.hasAttribute("data-padset")) padSetup();   // pad.js
-    else if (t.hasAttribute("data-more")) { const b = $("backup"); b.hidden = !b.hidden; t.textContent = b.hidden ? "More ▾" : "Less ▴"; }
+    else if (t.hasAttribute("data-more")) { const b = $("backup"); b.hidden = !b.hidden; t.textContent = b.hidden ? "More ▾" : "Less ▴"; fitTitle(); }
     else if (t.dataset.id) { if (!playAs(t.dataset.id)) go(); }
     else if (t.dataset.del) {
       const x = profiles.list.find(x => x.id === t.dataset.del);

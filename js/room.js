@@ -282,7 +282,7 @@ $("stage").addEventListener("pointerdown", e => {
   // Things standing on a surface go with it when it moves.
   const items = roomItems(), riders = SURFACE.includes(it.f) ? items.filter(s => surfaceUnder(s, items) === it).map(s => [s, s.u - it.u, s.v - it.v]) : [];
   roomDrag = { it, dx: px - b.X, dy: py - b.Y, moved: false, riders };
-  $("stage").setPointerCapture(e.pointerId);
+  try { $("stage").setPointerCapture(e.pointerId); } catch (err) {}   // pad.js's pretend pointer has none
   drawRoom();
   e.preventDefault();
 });

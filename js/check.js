@@ -329,6 +329,17 @@ if (location.search.includes("check")) (async () => {
     if (movieTimers.length) problems.push("leaving the Cinema doesn't stop the movie");
     save.cinema = keep;
   } catch (e) { problems.push(`cinema: ${e.message}`); }
+  // First play: with no saved people the town is shut (you're kept in the People Shop, its Town button padlocked).
+  try {
+    const keepPeople = save.people; townLockOff = false; save.people = [];
+    area = "Town"; render();
+    if (area !== "People" || !$("areas").textContent.includes("🔒")) problems.push("with no saved people the town isn't shut");
+    save.people = keepPeople;
+    if (!keepPeople.length) save.people = [{ name: "Test", pick: {}, id: "locktest" }];
+    area = "Town"; render();
+    if (area !== "Town") problems.push("with a saved person the town doesn't open");
+    save.people = keepPeople; townLockOff = true; area = "Town"; render();
+  } catch (e) { problems.push(`town lock: ${e.message}`); townLockOff = true; }
   // A game controller (pad.js), pretend: the stick shows the highlight on a building, A goes in, the D-pad moves the
   // highlight, RB changes tab, B goes back to the map, B closes the setup box, and swapped A and B swap.
   try {
@@ -336,8 +347,10 @@ if (location.search.includes("check")) (async () => {
     const press = (...names) => { const gp = n => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: n.some(k => PAD_B[k] === i) })), axes: [0, 0, 0, 0] });
       padTick(gp(names)); padTick(gp([])); };
     world = "town"; area = "Town"; render(); padShow(null);
-    press("right");
-    if (!padEl?.matches("[data-b]") || !padEl.classList.contains("padfocus")) problems.push("the controller's highlight doesn't start on a building");
+    const sx = $("townmap").scrollLeft; press("right");
+    if ($("townmap").scrollLeft === sx) problems.push("the controller doesn't scroll the map");
+    if (!$("town").classList.contains("aiming")) problems.push("the controller's aiming ring doesn't show on the map");
+    if (!padEl?.matches("[data-b]") || !padEl.classList.contains("padfocus")) problems.push("the controller's ring doesn't find the building in the middle");
     const into = BUILDINGS.find(b => b.id === padEl.dataset.b);
     press("a");
     if (area === "Town" || (into && !into.soon && area !== into.area)) problems.push("pressing A on a building doesn't go in");
@@ -349,6 +362,17 @@ if (location.search.includes("check")) (async () => {
       press("b");
       if (area !== "Town") problems.push("B doesn't go back to the map");
     }
+    // Pick up a thing in a room with A, move it with the stick, put it down with A.
+    area = "Home"; tab = Object.keys(AREAS.Home.tabs)[0]; render();
+    const keepItems = here().items; here().items = []; addFurniture(Object.keys(FSIZE).find(f => !FLAT.includes(f) && !MOUNT.includes(f))); render();
+    const it = here().items[0], u0 = it.u, v0 = it.v;
+    padShow($("stage").querySelector(".it")); press("a");
+    if (!padHold) problems.push("A doesn't pick up a thing in a room");
+    for (let n = 0; n < 12; n++) padTick({ buttons: Array.from({ length: 17 }, () => ({ pressed: false })), axes: [1, 0, 0, 0] });
+    press("a");
+    if (padHold) problems.push("A doesn't put a carried thing down");
+    if (it.u === u0 && it.v === v0) problems.push("the stick doesn't move a carried thing");
+    here().items = keepItems; roomSel = null;
     padSetup();
     if (!$("padBox").open || !$("padBox").textContent.includes("A and B")) problems.push("the controller setup doesn't open");
     press("b");
