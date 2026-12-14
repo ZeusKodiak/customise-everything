@@ -9,17 +9,17 @@ const movieStars = () => save.cinema.stars.map(partnerOf).filter(Boolean);   // 
 
 // The genres. Each only changes the look (a filter and an overlay on the film, the title's lettering) and the music.
 const GENRES = {
-  action: { name: "Action", icon: "💥", filter: "saturate(1.35) contrast(1.15)", font: "Impact, 'Arial Black', sans-serif", col: "#ffb020", poster: ["#3a0d0d", "#c8401a"],
+  action: { name: "Action", icon: "💥", filter: "saturate(1.35) contrast(1.15)", font: "Bangers, Impact, sans-serif", col: "#ffb020", poster: ["#3a0d0d", "#c8401a"],
     music: [[220, 1], [220, 1], [330, 1], [294, 1], [220, 1], [220, 1], [392, 2]] },
-  spooky: { name: "Spooky", icon: "👻", filter: "grayscale(.55) brightness(.78) contrast(1.2)", font: "Chiller, 'Papyrus', fantasy", col: "#9dff9a", poster: ["#0d1a14", "#2f5a3a"],
+  spooky: { name: "Spooky", icon: "👻", filter: "grayscale(.55) brightness(.78) contrast(1.2)", font: "Creepster, fantasy", col: "#9dff9a", poster: ["#0d1a14", "#2f5a3a"],
     music: [[330, 2], [311, 2], [294, 2], [277, 2], [262, 4]] },
-  scifi: { name: "Sci-fi", icon: "🛸", filter: "saturate(1.2) contrast(1.1)", font: "'OCR A Extended', Consolas, monospace", col: "#5ff2ff", poster: ["#061a33", "#145a8a"],
+  scifi: { name: "Sci-fi", icon: "🛸", filter: "saturate(1.2) contrast(1.1)", font: "Orbitron, monospace", col: "#5ff2ff", poster: ["#061a33", "#145a8a"],
     music: [[523, 1], [784, 1], [659, 1], [988, 1], [523, 1], [784, 1], [1175, 2]] },
-  fairy: { name: "Fairy tale", icon: "🧚", filter: "saturate(.9) brightness(1.1)", font: "Gabriola, 'Segoe Script', cursive", col: "#ffd0f2", poster: ["#3a1450", "#b04a9a"],
+  fairy: { name: "Fairy tale", icon: "🧚", filter: "saturate(.9) brightness(1.1)", font: "'Dancing Script', cursive", col: "#ffd0f2", poster: ["#3a1450", "#b04a9a"],
     music: [[784, 1], [988, 1], [1175, 1], [1568, 2], [1175, 1], [988, 1], [784, 2]] },
-  comedy: { name: "Comedy", icon: "🤪", filter: "saturate(1.6)", font: "'Segoe UI Black', 'Arial Black', sans-serif", col: "#ffe14a", poster: ["#3a2a00", "#d68a00"],
+  comedy: { name: "Comedy", icon: "🤪", filter: "saturate(1.6)", font: "Bangers, sans-serif", col: "#ffe14a", poster: ["#3a2a00", "#d68a00"],
     music: [[392, .5], [330, .5], [392, .5], [523, 1], [0, .5], [392, .5], [330, .5], [262, 2]] },
-  old: { name: "Old movie", icon: "🎞️", filter: "grayscale(1) sepia(.35) contrast(1.15)", font: "Georgia, 'Times New Roman', serif", col: "#f4ecd8", poster: ["#1e1a14", "#5a5040"],
+  old: { name: "Old movie", icon: "🎞️", filter: "grayscale(1) sepia(.35) contrast(1.15)", font: "'Special Elite', serif", col: "#f4ecd8", poster: ["#1e1a14", "#5a5040"],
     music: [[523, .5], [659, .5], [784, .5], [659, .5], [587, .5], [698, .5], [880, .5], [698, .5], [523, 2]] },
 };
 // Overlays on top of the film, by genre (CSS animates them).
@@ -116,7 +116,7 @@ const BLOCKS = {
       props: () => bits(8, i => `<i class="mheart" style="left:${(30 + rnd(i) * 40).toFixed(0)}%;animation-delay:calc(var(--t) + ${(.6 + i * .25).toFixed(2)}s)">❤</i>`),
       a: "m-sway", b: "m-sway" },
     cliff: { name: "To be continued...", icon: "❓", cap: () => `But then... something even stranger happened!`,
-      bg: () => mSky("#3a0a1a", "#8a1a2a") + mGrass("#2a1a2a") + `<text x="260" y="190" font-size="150" font-weight="900" text-anchor="middle" fill="#ffd23f" opacity=".18" font-family="Arial Black, sans-serif">?</text>`,
+      bg: () => mSky("#3a0a1a", "#8a1a2a") + mGrass("#2a1a2a") + `<text x="260" y="190" font-size="150" font-weight="900" text-anchor="middle" fill="#ffd23f" opacity=".18" font-family="Bangers, sans-serif">?</text>`,
       props: () => mProp(330, 30, 120, 90, `<div class="mbig">?!</div>`, "m-pop2", 1.2), a: "m-zoom", b: "m-shake" },
   },
 };

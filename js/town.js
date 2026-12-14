@@ -72,8 +72,8 @@ const BUILDING_ART = {
       <rect x="-118" y="-200" width="40" height="12" fill="#55555c" opacity=".45"/><rect x="-120" y="-130" width="44" height="12" fill="#55555c" opacity=".45"/>
       <rect x="-50" y="-232" width="130" height="50" rx="9" fill="#fbfbf8" stroke="#c9c8c2" stroke-width="2"/>
       <rect x="-54" y="-180" width="128" height="50" rx="9" fill="#fbfbf8" stroke="#c9c8c2" stroke-width="2"/>
-      <text x="14" y="-193" text-anchor="middle" font-family="Segoe Print, Bradley Hand, cursive" font-size="34" fill="#111">Troll</text>
-      <text x="10" y="-141" text-anchor="middle" font-family="Segoe Print, Bradley Hand, cursive" font-size="34" fill="#111">Hole</text>
+      <text x="14" y="-193" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="38" fill="#111">Troll</text>
+      <text x="10" y="-141" text-anchor="middle" font-family="'Gochi Hand', cursive" font-size="38" fill="#111">Hole</text>
       <rect x="-122" y="-100" width="66" height="58" fill="#3b2f24" stroke="#b58b5a" stroke-width="4"/>
       <svg x="-120" y="-98" width="62" height="54" overflow="hidden">${nest(monsterArt({ ...DEFAULT, mbody: "D", mbodyc: "green", meyen: "3", mtop: "horn_small", mtopc: "white" }), -9, -64, 80, 144)}</svg>
       <rect x="-36" y="-118" width="60" height="118" fill="#231c18" stroke="#b58b5a" stroke-width="4"/>
@@ -256,7 +256,7 @@ const townNav = () => { const b = buildingOf(area);
 function enterBuilding(id) {
   const b = BUILDINGS.find(b => b.id === id) || SPACE_BUILDINGS.find(b => b.id === id);
   // Your rocket, parked in space: asks first, so a stray tap doesn't fly you home.
-  if (b.id === "ship") return ask("Fly home to the town in your rocket?", "🚀 Fly home", "Stay in space").then(yes => yes && flyHome());
+  if (b.id === "ship") return ask("Fly home in your rocket?", "🚀 Fly home", "Stay in space").then(yes => yes && flyHome());
   if (b.soon) return toast(`${b.icon} The ${b.name} is still being built. Coming soon!`, 2600);
   if (BUILDINGS.includes(b)) lastBuilding = id; else lastSpace = id;
   area = b.area; tab = "";

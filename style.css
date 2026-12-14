@@ -1,3 +1,10 @@
+/* The bundled fonts (art/fonts): the Troll Hole sign and the Cinema genres, the same on every device. */
+@font-face { font-family: "Gochi Hand"; src: url("art/fonts/gochi-hand.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Bangers"; src: url("art/fonts/bangers.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Creepster"; src: url("art/fonts/creepster.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Orbitron"; src: url("art/fonts/orbitron.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Dancing Script"; src: url("art/fonts/dancing-script.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Special Elite"; src: url("art/fonts/special-elite.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 /* Customise Everything!: the look. A deep indigo night with glowing violet, teal and orange, faint shapes drifting
    behind, and glassy panels. Teal is the main accent, gold is for prizes, and each area has its own colour. */
   :root { --bg: #0c0a24; --panel: #1b1848cc; --raise: #2a2668; --line: #3f3a8a; --ink: #f2f0ff; --dim: #a29fd0;
