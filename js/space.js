@@ -143,7 +143,7 @@ function land() {
   world = "space"; lastSpace = null; area = "Town"; tab = "";
   render(); scrollTo(0, 0);
   tune([[659, 1], [880, 1], [1175, 2]], .16, "sine", .06);
-  toast("🛸 You've landed in space! Drag around to find the Alien Spaceship, the Galactic Shipyard and the Space Beast.", 3800);
+  toast("🛸 You've landed in space! Drag around to explore.", 3000);
 }
 // Your rocket, tapped on the space map: back to the town, which opens on the Rocket Ship.
 function flyHome() {

@@ -856,7 +856,7 @@ body.atwed #saveBtn, body.atwed #newBtn, body.atwed #people { display: none; }
 .rblink { animation: rblink .8s steps(2) infinite; }
 .rsay { position: absolute; right: 230px; top: 150px; padding: 8px 14px; border-radius: 16px 16px 4px 16px; background: #fff; color: #2a2550; font-weight: 800; font-size: 18px;
   opacity: 0; animation: rpop .5s 6.4s cubic-bezier(.2, 1.6, .5, 1) forwards; }
-#rspace .rhome { position: absolute; left: 20px; bottom: 18px; opacity: 0; animation: rshow .5s 7.4s forwards; }
+#rspace .rhome { position: absolute; left: 20px; bottom: 18px; opacity: 0; animation: rshow .5s 1s forwards; }
 @keyframes rboard { to { transform: translateX(var(--dx)) translateY(-30px) scale(.25); opacity: 0; } }
 @keyframes rshow { to { opacity: 1; } }
 @keyframes rflick { from { transform: scaleY(.85) scaleX(.95); } to { transform: scaleY(1.15) scaleX(1.05); } }

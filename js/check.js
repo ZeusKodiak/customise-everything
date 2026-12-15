@@ -300,7 +300,10 @@ if (location.search.includes("check")) (async () => {
     for (const t of Object.keys(AREAS.Beast.tabs).filter(t => t !== "Space Battle")) { tab = t; render();
       if (!$("options").querySelector("[data-hatch]") || !$("options").querySelector("[data-roar]")) problems.push(`the Space Beast's ${t} tab has no Hatch! and Roar!`); }
     if ($("beastpad").classList.contains("bhatch")) problems.push("the Space Beast hatches again on every change");
-    roar(); await new Promise(r => setTimeout(r, 40));
+    if (String(roar).includes("beastfx")) problems.push("the Space Beast's roar has replaced the Rocket Ship's blast-off sound");
+    tab = "Attack"; render(); $("options").querySelector('[data-bst^="attack|"]:not(.on)').click(); await new Promise(r => setTimeout(r, 40));
+    if (!$("beastfx").querySelector(".battack")) problems.push("picking an attack doesn't show it");
+    beastRoar(); await new Promise(r => setTimeout(r, 40));
     if (!$("beastfx").querySelector(".battack")) problems.push("Roar! doesn't throw the beast's attack");
     render();
     if ($("beastfx").children.length) problems.push("a redraw doesn't stop the beast's attacks");

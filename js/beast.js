@@ -166,7 +166,7 @@ function hatchAgain() { beastHatched = false; drawBeast(); }
 // 😤 Roar!: the beast shakes and throws its attack across the stage, three times.
 let beastTimers = [];
 function stopRoar() { beastTimers.forEach(clearTimeout); beastTimers = []; const fx = $("beastfx"); if (fx) fx.innerHTML = ""; }
-function roar() {
+function beastRoar() {
   const fx = $("beastfx"); if (!fx) return;
   stopRoar(); beastSound("roar");
   $("bbeast").classList.remove("broar"); void $("bbeast").offsetWidth; $("bbeast").classList.add("broar");
@@ -175,15 +175,19 @@ function roar() {
     fx.append(a); beastTimers.push(setTimeout(() => a.remove(), 1300));
   }, t)));
 }
-// A rumbling roar, or the crack of the moon opening.
+// A rumbling roar; or for the hatching, soft cracks while the moon shakes, then a rising sparkle as the beast comes out.
 function beastSound(kind) {
   if (location.search.includes("check")) return;
+  if (kind === "hatch") {
+    beastTimers.push(setTimeout(() => tune([[392, 1], [0, 1], [349, 1], [0, 1], [330, 1]], .07, "triangle", .06), 150),
+      setTimeout(() => tune([[523, 1], [659, 1], [784, 1], [1047, 1], [1319, 3]], .09, "sine", .06), 950));
+    return;
+  }
   try {
     const ac = spellSound.ac = spellSound.ac || new AudioContext(), t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain();
     o.type = "sawtooth";
-    if (kind === "roar") { o.frequency.setValueAtTime(90, t); o.frequency.linearRampToValueAtTime(160, t + .3); o.frequency.exponentialRampToValueAtTime(50, t + 1); }
-    else { o.frequency.setValueAtTime(300, t + .9); o.frequency.exponentialRampToValueAtTime(60, t + 1.2); }
-    gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.14, t + (kind === "roar" ? .05 : .9)); gn.gain.exponentialRampToValueAtTime(.001, t + (kind === "roar" ? 1.1 : 1.4));
+    o.frequency.setValueAtTime(90, t); o.frequency.linearRampToValueAtTime(160, t + .3); o.frequency.exponentialRampToValueAtTime(50, t + 1);
+    gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.14, t + .05); gn.gain.exponentialRampToValueAtTime(.001, t + 1.1);
     o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t + 1.5);
   } catch (e) {}
 }
@@ -207,10 +211,12 @@ const beastPanel = parts => beastButtons() + (parts.includes("attack") ? `<p cla
 function beastClick(e) {
   if (e.target.closest("[data-sbgo]")) { sbStart(); return true; }
   if (e.target.closest("[data-hatch]")) { hatchAgain(); return true; }
-  if (e.target.closest("[data-roar]")) { roar(); return true; }
+  if (e.target.closest("[data-roar]")) { beastRoar(); return true; }
   const o = e.target.closest("[data-bst]"); if (!o) return true;
   const [part, v] = o.dataset.bst.split("|"); save.beast[part] = v;
-  store(); render(); return true;
+  store(); render();
+  if (part === "attack" || part === "glow") beastRoar();   // show the attack straight away
+  return true;
 }
 function beastSurprise() {
   const any = o => { const v = Object.keys(o); return v[Math.floor(Math.random() * v.length)]; };
