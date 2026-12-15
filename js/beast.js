@@ -149,6 +149,7 @@ const BEAST_ART = (() => {
 const BEAST_BG = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" width="560" height="480">${BEAST_ART}</svg>`)}') center / cover no-repeat`;
 let beastHatched = false;   // hatched since you came in (so redrawing after a change doesn't hatch it again)
 function drawBeast() {
+  if (tab === "Space Battle") return drawSpaceBattle();   // spacebattle.js
   $("stage").style.background = BEAST_BG;
   $("nametag").textContent = `🐲 Your Space Beast`;
   const hatch = !beastHatched; beastHatched = true;
@@ -204,6 +205,7 @@ const beastRows = parts => parts.map(part => { const [title, list] = BROWS[part]
     return `<button class="opt sopt${save.beast[part] === v ? " on" : ""}" data-bst="${part}|${v}" title="${name}"><span class="pthumb sthumb bthumb">${pic}</span><span class="scenename">${name}</span></button>`; }).join("") + `</div>`; }).join("");
 const beastPanel = parts => beastButtons() + (parts.includes("attack") ? `<p class="ptip">Pick what your beast throws, then press Roar! to see it.</p>` : "") + beastRows(parts);
 function beastClick(e) {
+  if (e.target.closest("[data-sbgo]")) { sbStart(); return true; }
   if (e.target.closest("[data-hatch]")) { hatchAgain(); return true; }
   if (e.target.closest("[data-roar]")) { roar(); return true; }
   const o = e.target.closest("[data-bst]"); if (!o) return true;

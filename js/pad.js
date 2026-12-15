@@ -167,6 +167,13 @@ function padTick(gp) {
   const [lx = 0, ly = 0, rx = 0, ry = 0] = gp.axes;
   if (lx < -.5) held.left = true; if (lx > .5) held.right = true; if (ly < -.5) held.up = true; if (ly > .5) held.down = true;
   const now = performance.now(), dirs = ["up", "down", "left", "right"];
+  // During a space battle (spacebattle.js) the stick and D-pad fly the ship, A fires, and B stops the battle.
+  if (padSet.on && sbOn() && sbLive()) {
+    sbIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, vy: Math.abs(ly) > .2 ? ly : held.up ? -1 : held.down ? 1 : 0, fire: held.a };
+    if (held.b && !padWas.b) drawSpaceBattle();
+    padWas = held; return;
+  }
+  sbIn.pad = null;
   // Moving on the map scrolls it, and moving while holding something on the stage carries it: no jumping about.
   const glide = padSet.on && (padHold || padMapMode());
   if (glide) {

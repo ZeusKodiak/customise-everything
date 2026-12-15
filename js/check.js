@@ -297,7 +297,7 @@ if (location.search.includes("check")) (async () => {
       const pic = part === "attack" ? attackArt({ ...save.beast, attack: v }) : beastArt({ ...save.beast, [part]: v });
       if (!pic.includes("<path") && !pic.includes("<circle")) problems.push(`the beast doesn't draw with ${part} ${v}`);
     }
-    for (const t of Object.keys(AREAS.Beast.tabs)) { tab = t; render();
+    for (const t of Object.keys(AREAS.Beast.tabs).filter(t => t !== "Space Battle")) { tab = t; render();
       if (!$("options").querySelector("[data-hatch]") || !$("options").querySelector("[data-roar]")) problems.push(`the Space Beast's ${t} tab has no Hatch! and Roar!`); }
     if ($("beastpad").classList.contains("bhatch")) problems.push("the Space Beast hatches again on every change");
     roar(); await new Promise(r => setTimeout(r, 40));
@@ -310,6 +310,39 @@ if (location.search.includes("check")) (async () => {
     if (!$("beastpad").classList.contains("bhatch")) problems.push("the Space Beast doesn't hatch again after going out and back in");
     world = "town"; area = "Town"; render();
   } catch (e) { problems.push(`space beast: ${e.message}`); world = "town"; }
+  // The Space Battle: lined up and firing, the ship beats the beast (counted as a win); sitting still, the beast's
+  // attacks knock the ship out; every weapon fires; and leaving the tab stops a battle.
+  try {
+    const keepB = { ...save.beast }, keepS = { ...save.shipyard };
+    area = "Beast"; tab = "Space Battle"; render();
+    if (!$("options").querySelector("[data-sbgo]") || !$("sbmsg").querySelector("[data-sbgo]")) problems.push("the Space Battle has no Start button");
+    sbStart();
+    if (!$("sbship")?.querySelector("svg") || !$("sbbeast")?.querySelector("svg")) problems.push("the Space Battle doesn't show the ship and the beast");
+    sbIn.fire = true;
+    for (let n = 0; n < 6000 && sb && !sb.over; n++) { const b = sbBeastBox(); sb.ship.y = (b.y1 + b.y2) / 2; sb.foes.forEach(f => f.gone = true); sbStep(1 / 30); }
+    if (sb?.over !== "win") problems.push("the ship can't beat the Space Beast");
+    else { if (!$("sbbeast").classList.contains("sbdown")) problems.push("the beaten beast doesn't flop over");
+      if ((save.beast.wins || 0) !== (keepB.wins || 0) + 1) problems.push("a won space battle isn't counted"); }
+    sbIn.fire = false; sbStart();
+    for (let n = 0; n < 6000 && sb && !sb.over; n++) sbStep(1 / 30);
+    if (sb?.over !== "lose") problems.push("the beast's attacks never knock the ship out");
+    else if (!$("sbmsg").querySelector("[data-sbgo]")) problems.push("a lost space battle has no Try again");
+    for (const w in SHWEAP) { save.shipyard.weapon = w; sbStart(); sbIn.fire = true; sbStep(1 / 30);
+      if (!$("sbfx").querySelector(".sbshot")) problems.push(`${SHWEAP[w].name} doesn't fire in the Space Battle`); }
+    sbIn.fire = false;
+    // With a controller: the stick flies the ship, A fires, B stops the battle.
+    const keepPad = { ...padSet }; padSet.on = true; padSet.swap = false; sbStart();
+    const gp = (a, b, ly) => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: (a && i === PAD_B.a) || (b && i === PAD_B.b) })), axes: [0, ly, 0, 0] });
+    const y0 = sb.ship.y; padTick(gp(true, false, 1)); sbStep(1 / 10);
+    if (!(sb.ship.y > y0)) problems.push("the controller's stick doesn't fly the ship");
+    if (!$("sbfx").querySelector(".sbshot")) problems.push("the controller's A doesn't fire in the Space Battle");
+    padTick(gp(false, false, 0)); padTick(gp(false, true, 0));
+    if (sb) problems.push("the controller's B doesn't stop the Space Battle");
+    padTick(gp(false, false, 0)); Object.assign(padSet, keepPad); sbIn.pad = null;
+    tab = "Body"; render();
+    if (sb) problems.push("leaving the Space Battle doesn't stop it");
+    save.beast = keepB; save.shipyard = keepS; world = "town"; area = "Town"; render();
+  } catch (e) { problems.push(`space battle: ${e.message}`); sbStop(); world = "town"; }
   // Backing up: a backup file reads back as the same save, other files are refused, and with a file to keep up to date
   // (a pretend file here, never a real one) a save rewrites it a moment later.
   try {

@@ -1121,3 +1121,33 @@ body.padholding #stage { outline: 3px dashed var(--gold); outline-offset: 4px; }
 .bthumb svg { overflow: hidden; }
 #townmap .bmtop { animation: bfloat 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes bfloat { 50% { transform: translateY(-14px) rotate(-6deg) } }
+
+/* The Space Battle (spacebattle.js): moved by transform every frame, so nothing here animates position. */
+#sbbeast { position: absolute; left: 205px; top: 0; width: 370px; height: 286px; transform-origin: 50% 80%; }
+#sbbeast.broar { animation: broar .4s ease-in-out 1; }
+#sbbeast.sbhurt svg { filter: brightness(1.7) saturate(.6); }
+#sbbeast.sbdown { animation: sbdizzy 1.4s ease-in forwards; }
+@keyframes sbdizzy { 30% { transform: rotate(-12deg) } 60% { transform: rotate(10deg) } to { transform: translateY(60px) rotate(-90deg) scale(.8); opacity: .75 } }
+#sbship { position: absolute; left: 0; top: 0; width: 150px; height: 82px; }
+#sbship .sflame { animation: sflick .15s steps(2) infinite; }
+#sbship.sbsafe { opacity: .55; }
+#sbship.sbhit svg { animation: sbshake .3s ease-in-out 2; }
+@keyframes sbshake { 25% { transform: translateX(-6px) rotate(-4deg) } 75% { transform: translateX(6px) rotate(4deg) } }
+#sbship.sbboom svg { animation: sbspin 1s ease-in forwards; }
+@keyframes sbspin { to { transform: rotate(540deg) scale(.2); opacity: 0 } }
+#sbfx { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.sbshot, .sbfoe { position: absolute; left: 0; top: 0; line-height: 0; }
+.sbfoe svg { filter: drop-shadow(0 0 6px #fff8); }
+.sbpow { position: absolute; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: radial-gradient(#fff, var(--g) 45%, transparent 70%); animation: sbpow .35s ease-out forwards; }
+@keyframes sbpow { from { transform: scale(.3) } to { transform: scale(1.6); opacity: 0 } }
+#sbhud { position: absolute; left: 12px; right: 12px; top: 50px; display: flex; justify-content: space-between; align-items: center; z-index: 3; pointer-events: none; font-size: 22px; }
+.sbbar { width: 200px; height: 16px; border-radius: 8px; background: #1b1640; border: 2px solid #fff6; overflow: hidden; }
+.sbbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff5c5c, #ffad42); transition: width .15s; }
+#sbmsg { position: absolute; inset: 0; display: grid; place-items: center; z-index: 4; pointer-events: none; }
+#sbmsg:empty { display: none; }
+.sbcard { pointer-events: auto; background: #1b1848ee; border: 2px solid #ffd23f; border-radius: 18px; padding: 18px 26px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; box-shadow: 0 10px 40px #0009; }
+.sbcard b { font-size: 24px; } .sbcard span { opacity: .85; }
+.sbhow { margin: 6px 0 10px; padding-left: 20px; line-height: 1.7; }
+.beastmode.sbmode #beastpad { touch-action: none; }
+#sbshields .off { opacity: .2; filter: grayscale(1); }
+.sbhp { display: flex; align-items: center; gap: 6px; }

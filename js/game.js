@@ -14,12 +14,14 @@ function draw() {
   $("stage").classList.toggle("cinemamode", area === "Cinema");
   $("stage").classList.toggle("shipmode", area === "Shipyard");
   $("stage").classList.toggle("beastmode", area === "Beast");
+  $("stage").classList.toggle("sbmode", area === "Beast" && tab === "Space Battle");
   if (!feeding() && eating) stopEating();
   stopWedding();   // and any wedding still going
   stopRocket();    // and any trip to space
   stopMovie();     // and any movie
   stopFiring();    // and any shots still flying in the shipyard
   stopRoar();      // and the Space Beast's attacks
+  sbStop();        // and any space battle
   document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "Shipyard" || area === "Beast");
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
@@ -125,7 +127,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
   sship: () => shipPanel(), shull: () => shipPaintPanel("hull"), strim: () => shipPaintPanel("trim"), sglow: () => shipPaintPanel("glow"), sdecal: () => shipPaintPanel("decal"), sweapon: () => shipWeaponPanel(),
   bbody: () => beastPanel(["body"]), bface: () => beastPanel(["eyes", "mouth"]), bhorns: () => beastPanel(["horns", "wings"]), bpattern: () => beastPanel(["pattern"]),
-  bcolour: () => beastPanel(["skin", "second", "glow"]), battack: () => beastPanel(["attack"]),
+  bcolour: () => beastPanel(["skin", "second", "glow"]), battack: () => beastPanel(["attack"]), sbattle: () => sbPanel(),
   rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel(), suits: () => suitsPanel() };
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
 const cardPic = (word, p) => word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
