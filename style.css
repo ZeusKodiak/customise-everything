@@ -1097,3 +1097,27 @@ body.atwed #saveBtn, body.atwed #newBtn, body.atwed #people { display: none; }
 body.padholding #stage { outline: 3px dashed var(--gold); outline-offset: 4px; }
 /* The title screen's content, shrunk by intro.js's fitTitle to fit a small screen. */
 #intro .tbox { display: flex; flex-direction: column; align-items: center; }
+
+/* The Space Beast (beast.js): the beast standing in the bottom of its moon; .bhatch plays the hatching once (the top
+   of the moon shakes and flies off, the beast grows up out of the shell); .broar shakes it and .battack flies left. */
+#beastpad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+.beastmode #beastpad { display: block; }
+.beastmode #rig, .beastmode #mrig, .beastmode #shadow, .beastmode #mshadow { display: none !important; }
+.beastmode #nametag { z-index: 4; pointer-events: none; }
+#bbeast { position: absolute; left: 30px; top: 40px; width: 500px; height: 387px; transform-origin: 50% 100%; animation: bbreathe 3s ease-in-out infinite; }
+#bshell, #bshelltop { position: absolute; left: 90px; top: 228px; pointer-events: none; }
+#bshelltop { display: none; }
+.bhatch #bshelltop { display: block; animation: bcrack 1.6s ease-in forwards; }
+.bhatch #bbeast { animation: brise 1.1s cubic-bezier(.3, 1.4, .6, 1) .9s both, bbreathe 3s ease-in-out 2s infinite; }
+@keyframes bcrack { 0%, 50% { transform: rotate(0) } 10%, 30% { transform: rotate(-3deg) } 20%, 40% { transform: rotate(3deg) } 100% { transform: translate(-360px, -420px) rotate(-80deg); opacity: 0 } }
+@keyframes brise { from { transform: translateY(220px) scale(.3) } to { transform: none } }
+@keyframes bbreathe { 50% { transform: scale(1.02, .985) } }
+#bbeast.broar { animation: broar .5s ease-in-out 2; }
+@keyframes broar { 25% { transform: rotate(-2deg) scale(1.04) } 75% { transform: rotate(2deg) scale(1.04) } }
+.bflick { animation: sflick .25s steps(2) infinite; }
+#beastfx { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.battack { position: absolute; left: 230px; animation: bthrow 1.2s ease-in forwards; }
+@keyframes bthrow { from { transform: translateX(0) scale(.5) } to { transform: translateX(-420px) scale(1.3) } }
+.bthumb svg { overflow: hidden; }
+#townmap .bmtop { animation: bfloat 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes bfloat { 50% { transform: translateY(-14px) rotate(-6deg) } }

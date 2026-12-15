@@ -109,6 +109,8 @@ const AREAS = {
   Rocket: { tabs: { Rocket: "rshape", Paint: "rpaint", Crew: "crew", Spacesuits: "suits" } },
   // The Galactic Shipyard (shipyard.js), on the space map: build a spacecraft and fire its weapons.
   Shipyard: { tabs: { Ships: "sship", Hull: "shull", Trim: "strim", Engines: "sglow", Decals: "sdecal", Weapons: "sweapon" } },
+  // The Space Beast (beast.js), on the space map: a giant beast hatched from a moon.
+  Beast: { tabs: { Body: "bbody", Face: "bface", "Horns & wings": "bhorns", Pattern: "bpattern", Colours: "bcolour", Attack: "battack" } },
   // The Cinema (cinema.js): pick a genre and a beginning, middle and end, then watch the movie.
   Cinema: { tabs: { Genre: "mgenre", Beginning: "mstart", Middle: "mmiddle", End: "mend", Stars: "mstars" } },
   // The Alien Spaceship (alien.js), on the space map (space.js): make an alien.

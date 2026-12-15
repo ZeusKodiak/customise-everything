@@ -13,12 +13,14 @@ function draw() {
   $("stage").classList.toggle("alienmode", area === "Aliens");
   $("stage").classList.toggle("cinemamode", area === "Cinema");
   $("stage").classList.toggle("shipmode", area === "Shipyard");
+  $("stage").classList.toggle("beastmode", area === "Beast");
   if (!feeding() && eating) stopEating();
   stopWedding();   // and any wedding still going
   stopRocket();    // and any trip to space
   stopMovie();     // and any movie
   stopFiring();    // and any shots still flying in the shipyard
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "Shipyard");
+  stopRoar();      // and the Space Beast's attacks
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "Shipyard" || area === "Beast");
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
   document.body.classList.toggle("atparty", area === "Party" || inBattle());
@@ -35,6 +37,7 @@ function draw() {
   if (area === "Aliens") return drawAliens();
   if (area === "Cinema") return drawCinema();
   if (area === "Shipyard") return drawShipyard();
+  if (area === "Beast") return drawBeast();
   if (inRoom) { $("stage").style.background = ""; $("nametag").textContent = ROOMS[save.homeRoom].icon + " " + ROOMS[save.homeRoom].name; drawRoom(); return; }
   // Each building has its own background: a plain shop, the tower room; the others still show the person's scene.
   $("stage").style.background = BACKDROPS[area] || SCENES[p.scene];
@@ -96,7 +99,7 @@ function render() {
   }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
-  if (area === "Town") { stopMovie(); return drawTown(); }
+  if (area === "Town") { stopMovie(); beastAway(); return drawTown(); }
   $("areas").innerHTML = townNav();
   const TABS = AREAS[area].tabs, K = kind();
   if (area === "Home" && !TABS[tab]) tab = ROOMS[save.homeRoom].name;   // back into the room you were last in
@@ -121,6 +124,8 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
   sship: () => shipPanel(), shull: () => shipPaintPanel("hull"), strim: () => shipPaintPanel("trim"), sglow: () => shipPaintPanel("glow"), sdecal: () => shipPaintPanel("decal"), sweapon: () => shipWeaponPanel(),
+  bbody: () => beastPanel(["body"]), bface: () => beastPanel(["eyes", "mouth"]), bhorns: () => beastPanel(["horns", "wings"]), bpattern: () => beastPanel(["pattern"]),
+  bcolour: () => beastPanel(["skin", "second", "glow"]), battack: () => beastPanel(["attack"]),
   rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel(), suits: () => suitsPanel() };
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
 const cardPic = (word, p) => word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
@@ -198,6 +203,7 @@ $("options").onclick = e => {
   if (area === "Rocket") return rocketClick(e);
   if (area === "Cinema") return cinemaClick(e);
   if (area === "Shipyard") return shipClick(e);
+  if (area === "Beast") return beastClick(e);
   if (b) pick(b.dataset.k, b.dataset.v);
   else if (spell) castSpell(spell.dataset.spell);
   else if (guest) addPerson(+guest.dataset.pid);
@@ -232,6 +238,7 @@ $("surprise").onclick = () => {
   if (area === "Rocket") return rocketSurprise();
   if (area === "Cinema") return cinemaSurprise();
   if (area === "Shipyard") return shipSurprise();
+  if (area === "Beast") return beastSurprise();
   if (area === "Party") partySurprise();
   else if (inBattle()) battleSurprise();
   else if (area === "Home") PAINT.forEach(k => { any(k); here()[k] = save.pick[k]; });

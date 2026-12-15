@@ -7,6 +7,7 @@ const SPACE_BUILDINGS = [
   { id: "saucer", name: "Alien Spaceship", icon: "🛸", area: "Aliens", x: 3000, y: 1480, ly: 110 },
   { id: "ship", name: "Your rocket", icon: "🚀", x: 1050, y: 1520, ly: 90 },
   { id: "shipyard", name: "Galactic Shipyard", icon: "🛰️", area: "Shipyard", x: 1750, y: 2380, ly: 90 },
+  { id: "beast", name: "Space Beast", icon: "🐲", area: "Beast", x: 2180, y: 1240, ly: 150 },
 ];
 let lastSpace = null;   // the space building you came out of
 const srnd = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -93,6 +94,9 @@ const SPACE_BUILDING_ART = {
     ${nest(shipArt(save.shipyard, "0 0 440 240", false), -176, -250, 352, 192)}
     <path d="M-190,-190 L-150,-150 M190,-190 L150,-150" stroke="#8a94a6" stroke-width="10" stroke-linecap="round"/>
     <rect x="-46" y="-70" width="92" height="50" rx="10" fill="#c9d1dc" ${OL}/><rect x="-30" y="-58" width="60" height="18" rx="6" fill="#9fe8ff"/>`,
+  // The Space Beast (beast.js): a giant moon cracked open, the top half floating off, and your beast climbing out.
+  beast: () => `${nest(`<svg viewBox="-190 -190 380 380">${moonShell(170, true)}</svg>`, 120, -420, 240, 240).replace("<svg", '<svg class="bmtop"')}
+    ${nest(beastArt(save.beast), -230, -400, 460, 356)}<g transform="translate(0 -40) scale(1.25)">${moonShell(170, false)}</g>`,
   ship: () => `<path d="M-160,30 Q-120,130 0,140 Q120,130 160,30 Z" fill="#7d7f94" ${OL}/><ellipse cx="0" cy="30" rx="160" ry="40" fill="#c9cbd6" ${OL}/>
     ${[[-90, 26, 16], [60, 44, 12], [-20, 50, 9], [100, 22, 8]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.6}" ry="${r * .6}" fill="#9a9cb0"/>`).join("")}
     ${nest(rocketArt(save.rocket.look), -80, -288, 160, 320)}
@@ -128,7 +132,7 @@ function drawSpace(keep) {
   el.innerHTML = spaceArt();
   $("town").classList.add("inspace"); $("town").classList.remove("editing", "popopen");
   $("townpanel").innerHTML = "";
-  document.querySelector(".townhint").textContent = "Drag to look around space. Tap the spaceship or the shipyard to go in, or your rocket to fly home.";
+  document.querySelector(".townhint").textContent = "Drag to look around space. Tap a building to go in, or your rocket to fly home.";
   if (keep) { el.scrollLeft = sl; el.scrollTop = st; return; }
   const b = SPACE_BUILDINGS.find(b => b.id === (lastSpace || "ship"));
   el.scrollLeft = b.x - el.clientWidth / 2; el.scrollTop = b.y - 150 - el.clientHeight / 2;
@@ -139,7 +143,7 @@ function land() {
   world = "space"; lastSpace = null; area = "Town"; tab = "";
   render(); scrollTo(0, 0);
   tune([[659, 1], [880, 1], [1175, 2]], .16, "sine", .06);
-  toast("🛸 You've landed in space! Drag around to find the Alien Spaceship and the Galactic Shipyard.", 3800);
+  toast("🛸 You've landed in space! Drag around to find the Alien Spaceship, the Galactic Shipyard and the Space Beast.", 3800);
 }
 // Your rocket, tapped on the space map: back to the town, which opens on the Rocket Ship.
 function flyHome() {

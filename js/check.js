@@ -284,6 +284,32 @@ if (location.search.includes("check")) (async () => {
     if (shipTimers.length || $("shipfx").children.length) problems.push("leaving the Fire! doesn't stop the shots");
     save.shipyard = keep; world = "town"; area = "Town"; render();
   } catch (e) { problems.push(`shipyard: ${e.message}`); world = "town"; }
+  // The Space Beast: on the space map, hatches when you go in (not again on a redraw), every choice draws, every tab has
+  // Hatch! and Roar!, a roar throws its attack, and leaving stops it.
+  try {
+    const keep = { ...save.beast };
+    world = "space"; area = "Town"; render();
+    if (!$("townmap").querySelector(`[data-b="beast"]`)) problems.push("the Space Beast isn't on the space map");
+    enterBuilding("beast");
+    if (area !== "Beast") problems.push("the Space Beast doesn't lead inside");
+    if (!$("beastpad").classList.contains("bhatch")) problems.push("the Space Beast doesn't hatch when you go in");
+    for (const part in BROWS) for (const v in BROWS[part][1]) {
+      const pic = part === "attack" ? attackArt({ ...save.beast, attack: v }) : beastArt({ ...save.beast, [part]: v });
+      if (!pic.includes("<path") && !pic.includes("<circle")) problems.push(`the beast doesn't draw with ${part} ${v}`);
+    }
+    for (const t of Object.keys(AREAS.Beast.tabs)) { tab = t; render();
+      if (!$("options").querySelector("[data-hatch]") || !$("options").querySelector("[data-roar]")) problems.push(`the Space Beast's ${t} tab has no Hatch! and Roar!`); }
+    if ($("beastpad").classList.contains("bhatch")) problems.push("the Space Beast hatches again on every change");
+    roar(); await new Promise(r => setTimeout(r, 40));
+    if (!$("beastfx").querySelector(".battack")) problems.push("Roar! doesn't throw the beast's attack");
+    render();
+    if ($("beastfx").children.length) problems.push("a redraw doesn't stop the beast's attacks");
+    beastSurprise();
+    if (save.beast.second === save.beast.skin) problems.push("the dice gives the beast one colour all over");
+    save.beast = keep; world = "space"; area = "Town"; render(); enterBuilding("beast");
+    if (!$("beastpad").classList.contains("bhatch")) problems.push("the Space Beast doesn't hatch again after going out and back in");
+    world = "town"; area = "Town"; render();
+  } catch (e) { problems.push(`space beast: ${e.message}`); world = "town"; }
   // Backing up: a backup file reads back as the same save, other files are refused, and with a file to keep up to date
   // (a pretend file here, never a real one) a save rewrites it a moment later.
   try {
