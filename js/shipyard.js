@@ -3,7 +3,11 @@
 // save.shipyard = { model, hull, trim, glow, decal, weapon } (older saves may still hold a hits count, unused)
 // Every ship is drawn side-on facing right in a 440 × 240 box (middle line y = 120) by shipArt. The models are our own
 // designs in the style of classic sci-fi craft, not copies of any film's ships.
-save.shipyard = { model: "fighter", hull: "silver", trim: "blue", glow: "blue", decal: "stripes", weapon: "laser", ...save.shipyard };
+const SHIP_START = { model: "fighter", hull: "silver", trim: "blue", glow: "blue", decal: "stripes", weapon: "laser" };
+save.shipyard = { ...SHIP_START, ...save.shipyard };
+// Saved ships, like saved aliens: save.ships ({name, pick, id}, pick a look like save.shipyard), save.editingShip (-1: a new one).
+save.ships = save.ships || [];
+if (save.editingShip == null || !save.ships[save.editingShip]) save.editingShip = -1;
 
 const SHCOL = { white: ["#eef1f6", "White"], silver: ["#c3cad6", "Silver"], grey: ["#6f7787", "Gunmetal"], black: ["#2c2f3a", "Black"],
   red: ["#e04848", "Red"], orange: ["#f08a3c", "Orange"], yellow: ["#ffd23f", "Yellow"], green: ["#5cc96b", "Green"], teal: ["#2ec4b6", "Teal"],
@@ -112,7 +116,7 @@ const ROCK_AT = [470, 250];     // the asteroid's middle
 function drawShipyard() {
   $("stage").style.background = YARD_BG;
   const L = save.shipyard, [x, y, z] = SHIP_AT;
-  $("nametag").textContent = `🛰️ ${SHIPS[L.model].name}`;
+  $("nametag").textContent = `🛰️ ${save.editingShip >= 0 ? save.ships[save.editingShip].name : "New " + SHIPS[L.model].name}`;
   $("shippad").innerHTML = `<div id="sship" style="left:${x}px;top:${y}px;width:${440 * z}px;height:${240 * z}px">${shipArt(L)}</div>
     <div id="srock" style="left:${ROCK_AT[0] - 40}px;top:${ROCK_AT[1] - 40}px"><svg viewBox="-44 -44 88 88" width="80" height="80"><path d="M-30,-22 L-6,-38 L24,-30 L38,-4 L30,26 L4,38 L-26,30 L-38,4 Z" fill="#8a7f72" ${SO.replace("5", "4")}/>
       <circle cx="-10" cy="-10" r="8" fill="#6c6358"/><circle cx="14" cy="12" r="6" fill="#6c6358"/><circle cx="12" cy="-16" r="4" fill="#6c6358"/></svg></div><div id="shipfx"></div>`;
@@ -176,5 +180,6 @@ function shipSurprise() {
   const any = o => { const v = Object.keys(o); return v[Math.floor(Math.random() * v.length)]; };
   for (const part in SHROWS) save.shipyard[part] = any(SHROWS[part][1]);
   while (save.shipyard.trim === save.shipyard.hull) save.shipyard.trim = any(SHCOL);
+  save.editingShip = -1;   // a surprise is a new ship, so Save doesn't change a saved one
   store(); render();
 }

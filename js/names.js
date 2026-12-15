@@ -62,11 +62,18 @@ const titled = () => NAME_TITLE.flatMap(t => NAME_SILLY.map(s => t + " " + s)); 
 // Aliens: "Zorp", "Glorbix", "Quibbletron".
 const NAME_ALIEN_A = ["Zor", "Glor", "Blee", "Xy", "Quib", "Mor", "Splo", "Nub", "Kree", "Yib", "Wub", "Vrex", "Plon", "Zub", "Gleep"];
 const NAME_ALIEN_B = ["p", "bix", "ble", "la", "zor", "ork", "tron", "nk", "doo", "zle", "o", "ax", "ix", "oid"];
+// Ships ("Star Hawk") and Space Beasts ("Kraknok").
+const NAME_SHIP_A = ["Star", "Comet", "Nova", "Thunder", "Shadow", "Galaxy", "Meteor", "Solar", "Turbo", "Lunar", "Cosmic", "Silver"];
+const NAME_SHIP_B = ["Hawk", "Runner", "Blade", "Falcon", "Dart", "Storm", "Rider", "Arrow", "Wing", "Bolt", "Viper", "Ranger"];
+const NAME_BEAST_A = ["Grom", "Zar", "Krak", "Moon", "Skor", "Vor", "Blar", "Thun", "Gor", "Rax", "Mog", "Drak"];
+const NAME_BEAST_B = ["zilla", "gor", "thrax", "mungus", "nok", "fang", "doom", "rok", "jaw", "maw", "tor", "grim"];
 function randomName(word = "person") {
-  const taken = new Set([...save.people, ...save.pets, ...save.monsters, ...(save.foods || []), ...(save.critters || []), ...(save.aliens || [])].map(pp => pp.name.toLowerCase()));
+  const taken = new Set([...save.people, ...save.pets, ...save.monsters, ...(save.foods || []), ...(save.critters || []), ...(save.aliens || []), ...(save.ships || []), ...(save.beasts || [])].map(pp => pp.name.toLowerCase()));
   for (let tries = 0; tries < 50; tries++) {
     const r = Math.random();
-    const name = word === "alien" ? fromBag("alien", () => NAME_ALIEN_A.flatMap(a => NAME_ALIEN_B.map(b => a + b)))
+    const name = word === "ship" ? fromBag("ship", () => NAME_SHIP_A.flatMap(a => NAME_SHIP_B.map(b => a + " " + b)))
+      : word === "beast" ? fromBag("beast", () => NAME_BEAST_A.flatMap(a => NAME_BEAST_B.map(b => a + b)))
+      : word === "alien" ? fromBag("alien", () => NAME_ALIEN_A.flatMap(a => NAME_ALIEN_B.map(b => a + b)))
       : word === "creature" ? fromBag("creature", () => NAME_WEIRD_A.flatMap(a => NAME_WEIRD_B.map(b => a + b)))
       : word === "food" ? fromBag("food", () => NAME_YUM.flatMap(a => NAME_MUNCH.map(b => a + " " + b)))
       : word === "pet" && r < .5 ? fromBag("pet", () => [...NAME_PET])

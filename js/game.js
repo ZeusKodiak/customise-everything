@@ -22,7 +22,8 @@ function draw() {
   stopFiring();    // and any shots still flying in the shipyard
   stopRoar();      // and the Space Beast's attacks
   sbStop();        // and any space battle
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "Shipyard" || area === "Beast");
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema");
+  document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
   document.body.classList.toggle("atparty", area === "Party" || inBattle());
@@ -132,6 +133,8 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
 const cardPic = (word, p) => word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
   : word === "troll" ? `<div class="pic petpic">${monsterMini(p)}</div>`
+  : word === "ship" ? `<div class="pic petpic shippic">${shipArt({ ...SHIP_START, ...p }, "0 0 440 240", false)}</div>`
+  : word === "beast" ? `<div class="pic petpic beastpic">${beastArt({ ...BEAST_START, ...p })}</div>`
   : `<div class="pic" style="background:${BACKDROPS.People}"><div>${personArt(p)}</div></div>`;
 
 // Saving, naming and starting again: pets in the Pet Shop, trolls in the Troll Hole, people everywhere else.
@@ -140,9 +143,14 @@ const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots:
   : area === "Lab" ? { list: save.critters, ed: "editingCritter", slots: CRITSLOTS, word: "creature", many: "creatures", key: "critid" }
   : area === "Aliens" ? { list: save.aliens, ed: "editingAlien", slots: ALIENSLOTS, word: "alien", many: "aliens", key: "alienid" }
   : area === "Food" ? { list: save.foods, ed: "editingFood", slots: FOODSLOTS, word: "food", many: "food", key: "foodid" }
+  // Ships and beasts keep their look in save.shipyard and save.beast instead of save.pick (`own`, with `start` the new look).
+  : area === "Shipyard" ? { list: save.ships, ed: "editingShip", own: save.shipyard, start: SHIP_START, word: "ship", many: "ships", key: "shipid" }
+  : area === "Beast" ? { list: save.beasts, ed: "editingBeast", own: save.beast, start: BEAST_START, word: "beast", many: "beasts", key: "beastid" }
   : { list: save.people, ed: "editing", slots: PERSON, word: "person", many: "people", key: "pid" };
 const lookOf = (p, slots) => Object.fromEntries(slots.map(k => [k, p[k]]));
-const isDefault = K => K.slots.every(k => save.pick[k] === DEFAULT[k]);
+const isDefault = K => K.own ? Object.keys(K.start).every(k => K.own[k] === K.start[k]) : K.slots.every(k => save.pick[k] === DEFAULT[k]);
+const lookNow = K => K.own ? lookOf(K.own, Object.keys(K.start)) : lookOf(save.pick, K.slots);
+const freshLook = K => K.own ? Object.assign(K.own, K.start) : K.slots.forEach(k => save.pick[k] = DEFAULT[k]);
 $("saveBtn").onclick = () => {
   const K = kind();
   if (save[K.ed] < 0 && K.list.length >= 40) return toast(`That's a lot of ${K.many}! Remove one to make room.`, 3000);
@@ -156,20 +164,20 @@ $("dice").onclick = () => { $("nameIn").value = randomName(kind().word); $("name
 $("nameBox").onclose = () => {
   if ($("nameBox").returnValue !== "ok") return;
   const K = kind(), name = $("nameIn").value.trim() || randomName(K.word);
-  const one = { name, pick: lookOf(save.pick, K.slots), id: save[K.ed] >= 0 ? K.list[save[K.ed]].id : Date.now() };
+  const one = { name, pick: lookNow(K), id: save[K.ed] >= 0 ? K.list[save[K.ed]].id : Date.now() };
   if (save[K.ed] >= 0) K.list[save[K.ed]] = one;
   else { K.list.push(one); save[K.ed] = K.list.length - 1; }
   toast(`💾 Saved ${name}! Here's a new ${K.word} to make.`, 2400);
   // Then straight on to a new one, so the saved one isn't changed by accident. Tap their card to change them again.
-  K.slots.forEach(k => save.pick[k] = DEFAULT[k]);
+  freshLook(K);
   save[K.ed] = -1;
   store(); render();
 };
 $("newBtn").onclick = async () => {
   const K = kind();
   if (save[K.ed] < 0 && !isDefault(K) && !await ask(`Start a new ${K.word}? This one hasn't been saved.`, `New ${K.word}`, "Keep this one")) return;
-  K.slots.forEach(k => save.pick[k] = DEFAULT[k]);
-  save[K.ed] = -1; tab = "";
+  freshLook(K);
+  save[K.ed] = -1; if (!K.own) tab = "";
   if (K.word === "person" && !PERSON_AREAS.includes(area)) area = "People";
   store(); render();
 };
@@ -184,7 +192,9 @@ $("gallery").onclick = async e => {
     if (save[K.ed] === i) save[K.ed] = -1; else if (save[K.ed] > i) save[K.ed]--;
   } else if (card) {
     const i = +card.dataset.i;
-    save[K.ed] = i; tab = "";
+    save[K.ed] = i;
+    if (K.own) { for (const k in K.start) K.own[k] = K.list[i].pick[k] ?? K.start[k]; if (K.word === "beast") beastAway(); store(); return render(); }   // hatches again
+    tab = "";
     if (K.word === "person" && !PERSON_AREAS.includes(area) && area !== "Hypno") area = "People";   // the academy just picks who
     for (const k of K.slots) { const v = K.list[i].pick[k]; save.pick[k] = SLOTS[k][0].includes(v) ? v : DEFAULT[k]; }
   } else return;

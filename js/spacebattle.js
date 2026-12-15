@@ -38,7 +38,7 @@ function sbLayout(msg) {
   $("stage").style.background = BEAST_BG;
   $("nametag").textContent = "⚔️ Space Battle";
   $("beastpad").classList.remove("bhatch");
-  $("beastpad").innerHTML = `<div id="sbbeast">${beastArt()}</div><div id="sbship">${shipArt(save.shipyard)}</div><div id="sbfx"></div>
+  $("beastpad").innerHTML = `<div id="sbbeast">${beastArt()}</div><div id="sbship">${shipArt(sbShipLook())}</div><div id="sbfx"></div>
     <div id="sbhud"><span id="sbshields"></span><span class="sbhp">🐲<span class="sbbar"><i id="sbhp"></i></span></span></div><div id="sbmsg">${msg || ""}</div>`;
 }
 const sbCard = (title, line, go) => `<div class="sbcard"><b>${title}</b>${line ? `<span>${line}</span>` : ""}<button class="big go" data-sbgo>${go}</button></div>`;
@@ -80,7 +80,7 @@ function sbStep(dt) {
   s.x = Math.min(215, Math.max(70, s.x)); s.y = Math.min(445, Math.max(55, s.y));
   // Fire: whenever fire is held and the weapon is ready, a shot from every gun.
   sb.cool -= dt * 1000;
-  const L = save.shipyard, [dmg, every] = SB_WEAP[L.weapon] || SB_WEAP.laser, guns = (SHIPS[L.model] || SHIPS.fighter).guns, g = SHGLOW[L.glow]?.[0] || "#5cd0ff";
+  const L = sbShipLook(), [dmg, every] = SB_WEAP[L.weapon] || SB_WEAP.laser, guns = (SHIPS[L.model] || SHIPS.fighter).guns, g = SHGLOW[L.glow]?.[0] || "#5cd0ff";
   if ((sbIn.ptr || sbIn.fire || K[" "] || P?.fire) && sb.cool <= 0) {
     sb.cool = every;
     for (const [gx, gy] of guns) sbAdd(sb.shots, "sbshot", sbShotArt(L.weapon, g), s.x - SB_SHIP.w / 2 + gx * .34, s.y - SB_SHIP.h / 2 + gy * .34, { dmg: dmg / guns.length });
@@ -152,8 +152,15 @@ function sbEnd(win) {
   }
 }
 
-// The tab's panel: Start, how to play, and how many battles have been won.
+// Which ship flies: a saved one (save.sbShip is its id), or null for the one in the Shipyard now.
+const sbShipSaved = () => save.ships.find(s => s.id === save.sbShip);
+const sbShipLook = () => { const s = sbShipSaved(); return s ? { ...SHIP_START, ...s.pick } : save.shipyard; };
+// The tab's panel: Start, which ship, how to play, and how many battles have been won. The beast is the one on the
+// stage, picked from My beasts under it.
 const sbPanel = () => `<div class="brow"><button class="big go" data-sbgo>🚀 Start battle!</button></div>
+  <h3>Your ship</h3><div class="cards sbships">${[{ id: "", name: "Shipyard", pick: save.shipyard }, ...save.ships].map(s =>
+    `<button class="card${(s.id === "" ? !sbShipSaved() : s.id === save.sbShip) ? " on" : ""}" data-sbship="${s.id}">${cardPic("ship", s.pick)}<div class="nm">${esc(s.name)}</div></button>`).join("")}</div>
+  ${save.beasts.length ? `<p class="ptip">🐲 To fight a different beast, tap it in My beasts under the stage.</p>` : ""}
   <p class="ptip">Your ship from the Galactic Shipyard against your Space Beast. Dodge what it throws, and fire back until it's beaten!</p>
   <ul class="sbhow"><li>👆 Hold your finger or the mouse on space: your ship flies there and fires.</li><li>⌨️ Arrow keys to fly, Space to fire.</li><li>🎮 Stick to fly, A to fire, B to stop.</li></ul>
   <p class="ptip">🛡️ Your ship has ${SB_SHIELDS} shields. Battles won: <b id="sbwins">${save.beast.wins || 0}</b></p>`;

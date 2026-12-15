@@ -3,7 +3,11 @@
 // open and it climbs out, and 😤 Roar! makes it throw its attack across the stage.
 // save.beast = { body, eyes, mouth, horns, wings, pattern, skin, second, glow, attack }: one beast, kept as you leave it.
 // The beast is drawn front-on on a 400 × 440 board, middle x = 200, feet at y = 430 (BEAST_VIEW shows its wings too).
-save.beast = { body: "dragon", eyes: "two", mouth: "fangs", horns: "horns", wings: "bat", pattern: "spots", skin: "green", second: "yellow", glow: "orange", attack: "fire", ...save.beast };
+const BEAST_START = { body: "dragon", eyes: "two", mouth: "fangs", horns: "horns", wings: "bat", pattern: "spots", skin: "green", second: "yellow", glow: "orange", attack: "fire" };
+save.beast = { ...BEAST_START, ...save.beast };
+// Saved beasts, like saved aliens: save.beasts ({name, pick, id}, pick a look like save.beast without wins), save.editingBeast.
+save.beasts = save.beasts || [];
+if (save.editingBeast == null || !save.beasts[save.editingBeast]) save.editingBeast = -1;
 
 const BCOL = { green: ["#5cc96b", "Green"], teal: ["#2ec4b6", "Teal"], blue: ["#3f7be0", "Blue"], purple: ["#8a5ad6", "Purple"], pink: ["#ff7eb6", "Pink"],
   red: ["#e04848", "Red"], orange: ["#f08a3c", "Orange"], yellow: ["#ffd23f", "Yellow"], brown: ["#9a6a44", "Brown"], grey: ["#8a8fa0", "Grey"],
@@ -151,7 +155,7 @@ let beastHatched = false;   // hatched since you came in (so redrawing after a c
 function drawBeast() {
   if (tab === "Space Battle") return drawSpaceBattle();   // spacebattle.js
   $("stage").style.background = BEAST_BG;
-  $("nametag").textContent = `🐲 Your Space Beast`;
+  $("nametag").textContent = `🐲 ${save.editingBeast >= 0 ? save.beasts[save.editingBeast].name : "New Space Beast"}`;
   const hatch = !beastHatched; beastHatched = true;
   $("beastpad").innerHTML = `<div id="bbeast">${beastArt()}</div>
     <svg id="bshell" viewBox="-190 -190 380 380" width="380" height="380">${moonShell(170, false)}</svg>
@@ -210,6 +214,8 @@ const beastRows = parts => parts.map(part => { const [title, list] = BROWS[part]
 const beastPanel = parts => beastButtons() + (parts.includes("attack") ? `<p class="ptip">Pick what your beast throws, then press Roar! to see it.</p>` : "") + beastRows(parts);
 function beastClick(e) {
   if (e.target.closest("[data-sbgo]")) { sbStart(); return true; }
+  const ship = e.target.closest("[data-sbship]");
+  if (ship) { save.sbShip = ship.dataset.sbship ? +ship.dataset.sbship : null; store(); render(); return true; }
   if (e.target.closest("[data-hatch]")) { hatchAgain(); return true; }
   if (e.target.closest("[data-roar]")) { beastRoar(); return true; }
   const o = e.target.closest("[data-bst]"); if (!o) return true;
@@ -222,5 +228,6 @@ function beastSurprise() {
   const any = o => { const v = Object.keys(o); return v[Math.floor(Math.random() * v.length)]; };
   for (const part in BROWS) save.beast[part] = any(BROWS[part][1]);
   while (save.beast.second === save.beast.skin) save.beast.second = any(BCOL);
+  save.editingBeast = -1;   // a surprise is a new beast
   store(); render();
 }

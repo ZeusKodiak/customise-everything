@@ -346,6 +346,35 @@ if (location.search.includes("check")) (async () => {
     if (sb) problems.push("leaving the Space Battle doesn't stop it");
     save.beast = keepB; save.shipyard = keepS; world = "town"; area = "Town"; render();
   } catch (e) { problems.push(`space battle: ${e.message}`); sbStop(); world = "town"; }
+  // Saving ships and beasts: Save names one and starts a new one, its card shows it and brings it back, and the
+  // Space Battle can fly a saved ship.
+  const keepSV = { ships: save.ships, beasts: save.beasts, editingShip: save.editingShip, editingBeast: save.editingBeast, shipyard: { ...save.shipyard }, beast: { ...save.beast }, sbShip: save.sbShip };
+  try {
+    save.ships = []; save.beasts = []; save.editingShip = save.editingBeast = -1; world = "space";
+    const saveOne = async (ar, own, start, part, list, word) => {
+      area = ar; tab = ""; render(); const v = Object.keys(part).find(k => k !== start[Object.keys(start)[0]]);
+      if (!$("saveBtn").offsetParent || !$("gallery").offsetParent) problems.push(`there's no Save or My ${word}s in the ${ar}`);
+      Object.assign(own(), start); own()[Object.keys(start)[0]] = v;
+      $("saveBtn").click(); $("nameIn").value = "Check " + word; $("nameBox").close("ok"); await new Promise(r => setTimeout(r, 30));
+      if (list().length !== 1 || list()[0].pick[Object.keys(start)[0]] !== v) return problems.push(`saving a ${word} doesn't keep it`);
+      if (own()[Object.keys(start)[0]] !== start[Object.keys(start)[0]]) problems.push(`after saving a ${word} a new one doesn't start`);
+      const card = $("gallery").querySelector(".card");
+      if (!card?.querySelector("svg")) problems.push(`a saved ${word}'s card has no picture`);
+      card.click();
+      if (own()[Object.keys(start)[0]] !== v) problems.push(`tapping a saved ${word}'s card doesn't bring it back`);
+      if (!$("nametag").textContent.includes("Check " + word)) problems.push(`a saved ${word}'s name isn't on the stage`);
+      return v;
+    };
+    const model = await saveOne("Shipyard", () => save.shipyard, SHIP_START, SHIPS, () => save.ships, "ship");
+    await saveOne("Beast", () => save.beast, BEAST_START, BEASTS, () => save.beasts, "beast");
+    save.shipyard.model = SHIP_START.model; tab = "Space Battle"; render();
+    if ($("saveBtn").offsetParent) problems.push("Save shows in the Space Battle");
+    const pickShip = $("options").querySelector(`[data-sbship="${save.ships[0].id}"]`);
+    if (!pickShip) problems.push("a saved ship can't be picked for the Space Battle");
+    else { pickShip.click(); sbStart();
+      if (sbShipLook().model !== model || !$("sbship").querySelector("svg")) problems.push("the Space Battle doesn't fly the saved ship"); sbStop(); }
+  } catch (e) { problems.push(`saving ships and beasts: ${e.message}`); }
+  Object.assign(save, keepSV); world = "town"; area = "Town"; tab = ""; render();
   // Backing up: a backup file reads back as the same save, other files are refused, and with a file to keep up to date
   // (a pretend file here, never a real one) a save rewrites it a moment later.
   try {

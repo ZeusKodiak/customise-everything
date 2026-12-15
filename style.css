@@ -1151,3 +1151,8 @@ body.padholding #stage { outline: 3px dashed var(--gold); outline-offset: 4px; }
 .beastmode.sbmode #beastpad { touch-action: none; }
 #sbshields .off { opacity: .2; filter: grayscale(1); }
 .sbhp { display: flex; align-items: center; gap: 6px; }
+/* Saved ships and beasts (the gallery and the Space Battle's ship picker). */
+.card .pic.shippic svg { position: absolute; left: 2%; top: 25%; width: 96%; height: 50%; }
+.card .pic.beastpic svg { position: absolute; left: 0; top: 4%; width: 100%; height: 92%; }
+body.atsb #saveBtn, body.atsb #newBtn, body.atsb #surprise { display: none; }
+.sbships { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
