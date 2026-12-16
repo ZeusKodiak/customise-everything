@@ -1,14 +1,28 @@
 // Space: a second map, reached by blasting off in the Rocket Ship and pressing Explore space (rocket.js's land).
 // It is drawn into the same #townmap box as the town, and works the same way: drag to look around, tap a building to
 // go in. world (town.js) says which map is showing. Your rocket waits here; tapping it flies you home to the town.
-const SPACE_W = 4000, SPACE_H = 2600;
+const SPACE_W = 6400, SPACE_H = 4400;   // as big as the town (town.js's TOWN_W × TOWN_H)
 // Like BUILDINGS: x, y is the door. The rocket has no area: it takes you home (town.js's enterBuilding).
 const SPACE_BUILDINGS = [
-  { id: "saucer", name: "Alien Spaceship", icon: "🛸", area: "Aliens", x: 3000, y: 1480, ly: 110 },
-  { id: "ship", name: "Your rocket", icon: "🚀", x: 1050, y: 1520, ly: 90 },
-  { id: "shipyard", name: "Galactic Shipyard", icon: "🛰️", area: "Shipyard", x: 1750, y: 2380, ly: 90 },
-  { id: "beast", name: "Space Beast", icon: "🐲", area: "Beast", x: 2180, y: 1240, ly: 150 },
+  { id: "saucer", name: "Alien Spaceship", icon: "🛸", area: "Aliens", x: 4300, y: 2250, ly: 110 },
+  { id: "ship", name: "Your rocket", icon: "🚀", x: 1150, y: 2300, ly: 90 },
+  // In the Asteroid Belt, near each other: build a ship, then go and fight your beast with it.
+  { id: "shipyard", name: "Galactic Shipyard", icon: "🛰️", area: "Shipyard", x: 2850, y: 3620, ly: 90 },
+  { id: "beast", name: "Space Beast", icon: "🐲", area: "Beast", x: 3560, y: 3360, ly: 150 },
 ];
+// The parts of space, like the town's woods, marsh and fields: each has its own colour wash, its own things floating
+// about (zoneBits) and a signpost buoy (data-sp "z-<id>", which says what it is when tapped). x, y, rx, ry: an ellipse.
+const SPACE_ZONES = [
+  { id: "home", name: "Home Orbit", icon: "🌍", x: 900, y: 2250, rx: 1000, ry: 760, c: "#4aa0ff", sign: [620, 1560], says: "🌍 Home Orbit: Earth, its moon, and your rocket waiting to fly you home." },
+  { id: "nebula", name: "The Nebula", icon: "🌸", x: 1500, y: 820, rx: 1650, ry: 860, c: "#ff6ab4", sign: [1450, 1520], says: "🌸 The Nebula: giant glowing clouds where new stars are born." },
+  { id: "sun", name: "Sun Side", icon: "☀️", x: 5650, y: 700, rx: 1250, ry: 900, c: "#ff9a3c", sign: [4600, 380], says: "☀️ Sun Side: it's roasting here! Don't forget your sun cream." },
+  { id: "alien", name: "Alien Quarter", icon: "👽", x: 4350, y: 2050, rx: 1000, ry: 720, c: "#5cff9a", sign: [3600, 1700], says: "👽 The Alien Quarter: aliens live in the little domes. Wave hello!" },
+  { id: "ice", name: "Ice Fields", icon: "❄️", x: 950, y: 3750, rx: 1150, ry: 720, c: "#9fe8ff", sign: [1750, 3250], says: "❄️ The Ice Fields: frozen rocks and comets. Brrr!" },
+  { id: "belt", name: "Asteroid Belt", icon: "🪨", x: 3200, y: 3600, rx: 1450, ry: 620, c: "#c9a27a", sign: [2200, 3150], says: "🪨 The Asteroid Belt: millions of rocks, a shipyard, and a very big beast." },
+  { id: "dark", name: "The Deep Dark", icon: "🕳️", x: 5650, y: 3550, rx: 1050, ry: 900, c: "#7a3cff", sign: [4850, 2900], says: "🕳️ The Deep Dark: hardly any stars, and a black hole in the middle. Spooky!" },
+];
+const inZone = (z, x, y, pad = 0) => ((x - z.x) / (z.rx + pad)) ** 2 + ((y - z.y) / (z.ry + pad)) ** 2 < 1;
+const zoneOf = (x, y) => SPACE_ZONES.find(z => inZone(z, x, y));
 let lastSpace = null;   // the space building you came out of
 const srnd = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 
@@ -29,7 +43,7 @@ const SPACE_SAYS = {
   zag: "🩷 Planet Zag spins round so fast it's dizzy.", tiny: "🔵 The tiniest planet in space. Only room for one!",
   wib: "🟠 Planet Wib has volcanoes that burp out bubbles.", glim: "🟣 Planet Glim glows in the dark.",
 };
-function spaceTap(id) { toast(SPACE_SAYS[id] || "✨ Space is big!", 2600); }
+function spaceTap(id) { toast(SPACE_SAYS[id] || SPACE_ZONES.find(z => "z-" + z.id === id)?.says || "✨ Space is big!", 2600); }
 
 const OL = `stroke="#1b1640" stroke-width="5"`;
 // A round planet: its own colours, extra markings kept inside it, and shading on the dark side.
@@ -40,38 +54,43 @@ const craters = (x, y, r, n, c, seed) => Array.from({ length: n }, (_, i) => {
   const a = srnd(seed + i) * 6.28, d = srnd(seed + i + 50) * r * .75, cr = r * (.08 + srnd(seed + i + 9) * .12);
   return `<circle cx="${(x + Math.cos(a) * d).toFixed(0)}" cy="${(y + Math.sin(a) * d).toFixed(0)}" r="${cr.toFixed(0)}" fill="${c}" opacity=".55"/>`; }).join("");
 const SPACE_ART = {
-  zorch: () => planet("zorch", 560, 560, 170, "#ffb06a", "#e0452e", craters(560, 560, 170, 9, "#a8301f", 3)),
-  ringo: () => { const x = 3150, y = 560, R = `transform="rotate(-14 ${x} ${y})"`;
+  zorch: () => planet("zorch", 5250, 760, 190, "#ffb06a", "#e0452e", craters(5250, 760, 190, 9, "#a8301f", 3)),
+  ringo: () => { const x = 3350, y = 1150, R = `transform="rotate(-14 ${x} ${y})"`;
     return `<ellipse cx="${x}" cy="${y}" rx="350" ry="74" fill="none" stroke="#f4d9a8" stroke-width="26" opacity=".8" ${R}/>` +
       planet("ringo", x, y, 200, "#e2c6ff", "#8a5ad6", [-120, -50, 30, 100].map((d, i) => `<path d="M${x - 220},${y + d} Q${x},${y + d + 30} ${x + 220},${y + d}" stroke="${i % 2 ? "#b38af0" : "#f3d8ff"}" stroke-width="26" fill="none" opacity=".7"/>`).join("")) +
       `<path d="M${x - 350},${y} A350,74 0 0 0 ${x + 350},${y}" fill="none" stroke="#f4d9a8" stroke-width="26" opacity=".9" ${R}/>`; },
-  frostia: () => planet("frostia", 3450, 1950, 190, "#f2fbff", "#7cc4ec", `<ellipse cx="3450" cy="1770" rx="170" ry="60" fill="#fff"/><ellipse cx="3450" cy="2130" rx="160" ry="50" fill="#fff"/>
-    <path d="M3330,1920 l60,30 l40,-40 l70,50 M3420,2010 l50,-20 l60,40" stroke="#5fa8d6" stroke-width="5" fill="none" opacity=".7"/>`),
-  stripey: () => planet("stripey", 820, 2420, 320, "#ffe2b0", "#d98a3c", [-240, -150, -60, 30, 120, 210].map((d, i) =>
-    `<path d="M480,${2420 + d} q170,${i % 2 ? 40 : -40} 340,0 t340,0" stroke="${["#e8a25a", "#fff0d0", "#c97a3a"][i % 3]}" stroke-width="46" fill="none" opacity=".8"/>`).join("") +
-    `<ellipse cx="930" cy="2330" rx="70" ry="38" fill="#c2552e" ${OL}/>`),
-  earth: () => planet("earth", 240, 1500, 80, "#7cc4ff", "#2a6fd0", `<path d="M190,1450 q30,-30 60,0 q20,30 -10,50 q-40,10 -50,-50 Z M250,1520 q30,-10 50,20 q-10,40 -40,30 Z M170,1530 q20,0 20,20 q-20,10 -20,-20 Z" fill="#5fc86a"/>
-    <ellipse cx="240" cy="1424" rx="40" ry="10" fill="#fff" opacity=".9"/>`),
-  moon: () => planet("moon", 2750, 1900, 110, "#f1f1f4", "#9a9cb0", craters(2750, 1900, 110, 8, "#7d7f94", 21)),
+  frostia: () => planet("frostia", 820, 3780, 210, "#f2fbff", "#7cc4ec", `<ellipse cx="820" cy="3580" rx="190" ry="64" fill="#fff"/><ellipse cx="820" cy="3980" rx="180" ry="56" fill="#fff"/>
+    <path d="M690,3750 l60,30 l40,-40 l70,50 M790,3840 l50,-20 l60,40" stroke="#5fa8d6" stroke-width="5" fill="none" opacity=".7"/>`),
+  stripey: () => planet("stripey", 2450, 2250, 330, "#ffe2b0", "#d98a3c", [-240, -150, -60, 30, 120, 210].map((d, i) =>
+    `<path d="M2100,${2250 + d} q175,${i % 2 ? 40 : -40} 350,0 t350,0" stroke="${["#e8a25a", "#fff0d0", "#c97a3a"][i % 3]}" stroke-width="46" fill="none" opacity=".8"/>`).join("") +
+    `<ellipse cx="2560" cy="2160" rx="70" ry="38" fill="#c2552e" ${OL}/>`),
+  earth: () => planet("earth", 330, 2250, 100, "#7cc4ff", "#2a6fd0", `<path d="M270,2190 q36,-36 72,0 q24,36 -12,60 q-48,12 -60,-60 Z M340,2275 q36,-12 60,24 q-12,48 -48,36 Z M250,2290 q24,0 24,24 q-24,12 -24,-24 Z" fill="#5fc86a"/>
+    <ellipse cx="330" cy="2162" rx="48" ry="12" fill="#fff" opacity=".9"/>`),
+  moon: () => planet("moon", 760, 1830, 110, "#f1f1f4", "#9a9cb0", craters(760, 1830, 110, 8, "#7d7f94", 21)),
   hole: () => `<defs><radialGradient id="hdisc"><stop offset=".3" stop-color="#000"/><stop offset=".42" stop-color="#ffcf5a"/><stop offset=".6" stop-color="#ff6a8a" stop-opacity=".8"/><stop offset="1" stop-color="#7a3cff" stop-opacity="0"/></radialGradient></defs>
-    <g class="bhole">${[0, 60, 120].map(a => `<ellipse cx="3620" cy="1150" rx="220" ry="90" fill="url(#hdisc)" transform="rotate(${a} 3620 1150)"/>`).join("")}</g>
-    <circle cx="3620" cy="1150" r="62" fill="#000" stroke="#ffcf5a" stroke-width="4"/>`,
+    <g class="bhole">${[0, 60, 120].map(a => `<ellipse cx="5700" cy="3560" rx="300" ry="120" fill="url(#hdisc)" transform="rotate(${a} 5700 3560)"/>`).join("")}</g>
+    <circle cx="5700" cy="3560" r="84" fill="#000" stroke="#ffcf5a" stroke-width="5"/>`,
   sun: () => `<defs><radialGradient id="sglow"><stop offset=".45" stop-color="#fff7c2"/><stop offset=".6" stop-color="#ffd23f" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="3920" cy="110" r="440" fill="url(#sglow)"/>`,
-  sat: () => `<g transform="translate(2400 560) rotate(-20)"><rect x="-150" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/><rect x="50" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/>
+    <circle cx="6300" cy="140" r="700" fill="url(#sglow)"/>
+    ${[[5720, 300, -30], [6000, 760, 20], [5850, 560, -5]].map(([x, y, r]) => `<path d="M${x},${y} q90,-170 200,-40" fill="none" stroke="#ffb340" stroke-width="16" stroke-linecap="round" opacity=".7" transform="rotate(${r} ${x} ${y})" class="sflare"/>`).join("")}`,
+  sat: () => `<g transform="translate(1600 1750) rotate(-20)"><rect x="-150" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/><rect x="50" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/>
     <path d="M-125,-30 v60 M-100,-30 v60 M-75,-30 v60 M75,-30 v60 M100,-30 v60 M125,-30 v60 M-150,0 h100 M50,0 h100" stroke="#9fd0ff" stroke-width="3"/>
     <path d="M-50,0 h100" stroke="#9aa4b4" stroke-width="8"/><rect x="-30" y="-40" width="60" height="80" rx="8" fill="#e4e9f1" ${OL}/>
     <path d="M-24,-40 Q0,-90 24,-40" fill="#c9d1dc" ${OL}/><circle cx="0" cy="-78" r="8" fill="#ff5c8a" class="rblink"/></g>`,
   comet: () => `<defs><linearGradient id="ctail" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#bff6ff"/><stop offset="1" stop-color="#bff6ff" stop-opacity="0"/></linearGradient></defs>
-    <path d="M1700,820 L2150,520 L2190,580 L1716,846 Z" fill="url(#ctail)" opacity=".8"/><circle cx="1700" cy="830" r="44" fill="#bff6ff" opacity=".35"/><circle cx="1700" cy="830" r="26" fill="#fff" ${OL}/>`,
+    <path d="M1500,3300 L1950,3000 L1990,3060 L1516,3326 Z" fill="url(#ctail)" opacity=".8"/><circle cx="1500" cy="3310" r="44" fill="#bff6ff" opacity=".35"/><circle cx="1500" cy="3310" r="26" fill="#fff" ${OL}/>`,
   // Little worlds dotted about: each says something different.
-  ...Object.fromEntries([["pip", 1500, 1180, 46, "#ffe0a8", "#e0a040"], ["bloop", 2500, 1450, 60, "#b8ffd8", "#3fbf7f"], ["zag", 3000, 950, 40, "#ffb3d9", "#d0508c"],
-    ["tiny", 600, 950, 34, "#d8e0ff", "#7a88d0"], ["wib", 2350, 2000, 52, "#ffd0b0", "#c86a3a"], ["glim", 3800, 1700, 70, "#d8b0ff", "#7a3cd0"]].map(([id, x, y, r, a, b]) =>
+  ...Object.fromEntries([["pip", 700, 950, 50, "#ffe0a8", "#e0a040"], ["bloop", 2150, 1050, 66, "#b8ffd8", "#3fbf7f"], ["zag", 2750, 520, 46, "#ffb3d9", "#d0508c"],
+    ["tiny", 560, 2800, 34, "#d8e0ff", "#7a88d0"], ["wib", 4700, 1250, 60, "#ffd0b0", "#c86a3a"], ["glim", 5250, 4050, 76, "#d8b0ff", "#7a3cd0"]].map(([id, x, y, r, a, b]) =>
     [id, () => planet(id, x, y, r, a, b, craters(x, y, r, 4, b, x))])),
   galaxy: () => `<defs><radialGradient id="gglow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="#e2c6ff" stop-opacity=".6"/><stop offset="1" stop-color="#7a3cff" stop-opacity="0"/></radialGradient></defs>
-    ${[0, 36, 72, 108, 144].map(a => `<ellipse cx="1250" cy="380" rx="230" ry="46" fill="url(#gglow)" opacity=".55" transform="rotate(${a} 1250 380)"/>`).join("")}<circle cx="1250" cy="380" r="40" fill="#fff" opacity=".85"/>`,
+    ${[0, 36, 72, 108, 144].map(a => `<ellipse cx="1350" cy="420" rx="260" ry="52" fill="url(#gglow)" opacity=".55" transform="rotate(${a} 1350 420)"/>`).join("")}<circle cx="1350" cy="420" r="44" fill="#fff" opacity=".85"/>`,
+  // The zones' signposts: a little buoy floating in space with the zone's name on a banner.
+  ...Object.fromEntries(SPACE_ZONES.map(z => ["z-" + z.id, () => { const [x, y] = z.sign, w = z.name.length * 15 + 70;
+    return `<g transform="translate(${x} ${y})"><path d="M0,40 V-60" stroke="#8a94a6" stroke-width="8"/><circle cx="0" cy="-66" r="12" fill="${z.c}" ${OL.replace("5", "3")} class="rblink"/>
+      <path d="M-34,40 Q0,90 34,40 Z" fill="#5c6580" ${OL}/><rect x="${-w / 2}" y="-30" width="${w}" height="44" rx="12" fill="#1b1848" stroke="${z.c}" stroke-width="4"/>
+      <text x="0" y="0" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${z.icon} ${z.name}</text></g>`; }])),
 };
-
 // The buildings, each with its door at (0, 0).
 const SPACE_BUILDING_ART = {
   saucer: () => { const look = save.aliens.at(-1)?.pick || lookOf(DEFAULT, ALIENSLOTS);
@@ -102,18 +121,40 @@ const SPACE_BUILDING_ART = {
     ${nest(rocketArt(save.rocket.look), -80, -288, 160, 320)}
     <path d="M110,20 L110,-110" stroke="#9aa4b4" stroke-width="6"/><path d="M110,-110 L170,-92 L110,-74 Z" fill="#ff5c5c" ${OL.replace("5", "3")}/>`,
 };
+
+// Each zone's colour wash and its own scattered things (drawn under the planets and buildings).
+const zoneSpot = (z, i, k = 0) => { const a = srnd(i * 3 + k) * 6.28, d = Math.sqrt(srnd(i * 5 + k + 1)) * .92; return [z.x + Math.cos(a) * z.rx * d, z.y + Math.sin(a) * z.ry * d]; };
+const ZONE_BITS = {
+  home: z => `<ellipse cx="330" cy="2250" rx="300" ry="110" fill="none" stroke="#9fd0ff" stroke-width="4" stroke-dasharray="14 18" opacity=".5"/>
+    <ellipse cx="330" cy="2250" rx="520" ry="200" fill="none" stroke="#9fd0ff" stroke-width="3" stroke-dasharray="10 22" opacity=".35"/>`,
+  nebula: z => ["#ff6ab4", "#b06aff", "#ff9ad6"].map((c, i) => `<radialGradient id="nbl${i}"><stop offset="0" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join("") + Array.from({ length: 26 }, (_, i) => { const [x, y] = zoneSpot(z, i, 11), r = 90 + srnd(i + 400) * 180;
+    return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(0)}" fill="url(#nbl${i % 3})"/>`; }).join("") +
+    Array.from({ length: 30 }, (_, i) => { const [x, y] = zoneSpot(z, i, 77); return `<path d="M${x.toFixed(0)},${(y - 14).toFixed(0)} l4,10 l10,4 l-10,4 l-4,10 l-4,-10 l-10,-4 l10,-4 Z" fill="#ffe0f4" class="tw" style="animation-delay:${(srnd(i) * 2).toFixed(2)}s"/>`; }).join(""),
+  sun: z => Array.from({ length: 40 }, (_, i) => { const [x, y] = zoneSpot(z, i, 23), r = 4 + srnd(i + 90) * 9;
+    return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r * 2.4).toFixed(0)}" fill="#ff9a3c" opacity=".18"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(0)}" fill="#ffcf5a"/>`; }).join(""),
+  alien: z => [[3900, 1700], [4800, 1750], [3800, 2450], [4900, 2500], [4550, 1500], [4050, 2700]].map(([x, y], i) => `<g transform="translate(${x} ${y})">
+    <path d="M-80,10 Q-60,70 0,74 Q60,70 80,10 Z" fill="#5a5478" ${OL}/><ellipse cx="0" cy="10" rx="80" ry="20" fill="#7d76a0" ${OL}/>
+    <path d="M-50,8 A50,46 0 0 1 50,8 Z" fill="#9fffcf" opacity=".55" ${OL}/><rect x="-14" y="-18" width="28" height="26" rx="6" fill="#3fbf7f" ${OL.replace("5", "3")}/>
+    <circle cx="0" cy="-48" r="7" fill="${["#5cff9a", "#ffd23f", "#ff5c8a"][i % 3]}" class="rblink" style="animation-delay:${i * .3}s"/></g>`).join(""),
+  ice: z => Array.from({ length: 34 }, (_, i) => { const [x, y] = zoneSpot(z, i, 41), sz = 14 + srnd(i + 300) * 30;
+    return `<path d="M${x.toFixed(0)},${(y - sz).toFixed(0)} l${(sz * .6).toFixed(0)},${sz.toFixed(0)} l${(-sz * .6).toFixed(0)},${sz.toFixed(0)} l${(-sz * .6).toFixed(0)},${-sz.toFixed(0)} Z" fill="#dff8ff" stroke="#7cc4ec" stroke-width="3" opacity=".85" transform="rotate(${(srnd(i) * 60 - 30).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }).join(""),
+  belt: z => Array.from({ length: 190 }, (_, i) => { const t = i / 190, x = 1700 + t * 3200 + (srnd(i + 70) - .5) * 60, y = 3600 + Math.sin(t * 7) * 160 + (srnd(i + 140) - .5) * 520, s = 10 + srnd(i + 210) * 30;
+    if (SPACE_BUILDINGS.some(b => b.area && Math.abs(x - b.x) < 330 && y > b.y - 420 && y < b.y + 160)) return "";   // keep the buildings clear
+    const j = k => (.6 + srnd(i * 7 + k) * .8).toFixed(2), pts = Array.from({ length: 7 }, (_, k) => { const a = k / 7 * 6.28; return `${(x + Math.cos(a) * s * j(k)).toFixed(0)},${(y + Math.sin(a) * s * .8 * j(k)).toFixed(0)}`; });
+    return `<path d="M${pts.join(" L")} Z" fill="${i % 3 ? "#7d7f94" : "#9a8f86"}" ${OL.replace("5", "3")}/>`; }).join(""),
+  dark: z => `<ellipse cx="${z.x}" cy="${z.y}" rx="${z.rx}" ry="${z.ry}" fill="url(#zdark)"/>` +
+    [260, 420, 600].map((r, i) => `<ellipse cx="5700" cy="3560" rx="${r * 1.5}" ry="${r * .7}" fill="none" stroke="#b06aff" stroke-width="3" opacity="${.35 - i * .1}" stroke-dasharray="40 30" class="bswirl" style="animation-duration:${20 + i * 10}s"/>`).join(""),
+};
+const zonesArt = () => SPACE_ZONES.map((z, i) => `<radialGradient id="zw${i}"><stop offset="0" stop-color="${z.c}" stop-opacity=".22"/><stop offset=".7" stop-color="${z.c}" stop-opacity=".1"/><stop offset="1" stop-color="${z.c}" stop-opacity="0"/></radialGradient>
+  <ellipse cx="${z.x}" cy="${z.y}" rx="${z.rx * 1.12}" ry="${z.ry * 1.12}" fill="url(#zw${i})"/>`).join("") + SPACE_ZONES.map(z => ZONE_BITS[z.id](z)).join("");
 function spaceArt() {
   const label = b => `<g transform="translate(${b.x} ${b.y + b.ly})" pointer-events="none"><rect x="${-b.name.length * 7.5 - 26}" y="-22" width="${b.name.length * 15 + 52}" height="40" rx="20" fill="#1b1848" opacity=".88"/>
     <text x="0" y="6" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${b.icon} ${b.name}</text></g>`;
-  const stars = Array.from({ length: 760 }, (_, i) => { const x = srnd(i) * SPACE_W, y = srnd(i + 3000) * SPACE_H, r = .8 + srnd(i + 6000) * 2.4;
+  const dark = SPACE_ZONES.find(z => z.id === "dark");
+  const stars = Array.from({ length: 2000 }, (_, i) => { const x = srnd(i) * SPACE_W, y = srnd(i + 3000) * SPACE_H, r = .8 + srnd(i + 6000) * 2.4;
+    if (i % 5 && inZone(dark, x, y)) return "";   // the Deep Dark has hardly any
     return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="${i % 9 ? "#fff" : i % 2 ? "#ffe9a8" : "#bfe0ff"}"${i % 14 ? "" : ` class="tw" style="animation-delay:${(srnd(i + 9) * 2.4).toFixed(2)}s"`}/>`; }).join("");
-  const nebula = [[700, 1200, "#ff6ab4"], [2900, 1250, "#2ee6c5"], [1650, 1950, "#8a5aff"], [3300, 300, "#4aa0ff"], [400, 200, "#ff9a3c"]].map(([x, y, c], i) =>
-    `<radialGradient id="neb${i}"><stop offset="0" stop-color="${c}" stop-opacity=".32"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
-     <ellipse cx="${x}" cy="${y}" rx="${600 + i * 40}" ry="${380 + i * 20}" fill="url(#neb${i})" transform="rotate(${i * 25 - 30} ${x} ${y})"/>`).join("");
-  const belt = Array.from({ length: 70 }, (_, i) => { const x = 1300 + i * 40 + srnd(i + 70) * 30, y = 2380 + Math.sin(i / 6) * 90 + (srnd(i + 140) - .5) * 120, s = 10 + srnd(i + 210) * 26;
-    const j = k => (.6 + srnd(i * 7 + k) * .8).toFixed(2), pts = Array.from({ length: 7 }, (_, k) => { const a = k / 7 * 6.28; return `${(x + Math.cos(a) * s * j(k)).toFixed(0)},${(y + Math.sin(a) * s * .8 * j(k)).toFixed(0)}`; });
-    return `<path d="M${pts.join(" L")} Z" fill="${i % 3 ? "#7d7f94" : "#9a8f86"}" ${OL.replace("5", "3")}/>`; }).join("");
-  const shoots = [[3000, 200], [1900, 120], [3700, 900]].map(([x, y], i) =>
+  const shoots = [[3000, 300], [1900, 120], [3900, 900], [5200, 2300], [2200, 2900], [800, 1400]].map(([x, y], i) =>
     `<path d="M${x},${y} l160,-86" stroke="#fff" stroke-width="5" stroke-linecap="round" class="shoot" style="animation-delay:${i * 2}s"/>`).join("");
   const decor = Object.keys(SPACE_ART).map(id => `<g class="sdecor" data-sp="${id}">${SPACE_ART[id]()}</g>`).join("");
   const blds = SPACE_BUILDINGS.map(b => `<g transform="translate(${b.x} ${b.y})"><g class="bld" data-b="${b.id}">${SPACE_BUILDING_ART[b.id]()}
@@ -121,7 +162,8 @@ function spaceArt() {
   return `<svg viewBox="0 0 ${SPACE_W} ${SPACE_H}" width="${SPACE_W}" height="${SPACE_H}" style="display:block">
     <defs><linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140c3a"/><stop offset=".5" stop-color="#0a0824"/><stop offset="1" stop-color="#1c0f3e"/></linearGradient>
       <radialGradient id="pshade" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs>
-    <rect width="${SPACE_W}" height="${SPACE_H}" fill="url(#sbg)"/>${nebula}${stars}${shoots}${belt}${decor}${blds}
+    <radialGradient id="zdark"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset=".75" stop-color="#05020f" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <rect width="${SPACE_W}" height="${SPACE_H}" fill="url(#sbg)"/>${zonesArt()}${stars}${shoots}${decor}${blds}
     ${SPACE_BUILDINGS.map(label).join("")}</svg>`;
 }
 // Like drawTown, for space: keep redraws without moving the map.

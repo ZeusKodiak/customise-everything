@@ -895,7 +895,9 @@ body.atwed #saveBtn, body.atwed #newBtn, body.atwed #people { display: none; }
 #townmap .shoot { animation: sshoot 6s linear infinite; opacity: 0; }
 #townmap .sdecor { cursor: pointer; }
 #townmap .sdecor:hover { filter: drop-shadow(0 0 14px #ffffffaa); }
-#townmap .bhole { transform-box: fill-box; transform-origin: 50% 50%; animation: sspin 14s linear infinite; }
+#townmap .bhole, #townmap .bswirl { transform-box: fill-box; transform-origin: 50% 50%; animation: sspin 14s linear infinite; }
+#townmap .bswirl { animation-direction: reverse; }
+#townmap .sflare { animation: stw 3s ease-in-out infinite alternate; }
 @keyframes stw { from { opacity: .25; } to { opacity: 1; } }
 @keyframes sshoot { 0% { opacity: 0; transform: translate(0, 0); } 3% { opacity: 1; } 12% { opacity: 0; transform: translate(-700px, 380px); } 100% { opacity: 0; transform: translate(-700px, 380px); } }
 @keyframes sspin { to { transform: rotate(360deg); } }
