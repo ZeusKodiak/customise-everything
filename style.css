@@ -1169,3 +1169,96 @@ body.atsb #saveBtn, body.atsb #newBtn, body.atsb #surprise { display: none; }
 .mcap { overflow-wrap: anywhere; }
 #who { max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.upright #who, html.small #who { max-width: 130px; }
+
+/* The Black Hole (blackhole.js): the edge of the Event Horizon, and the trip in, a scene every 3 seconds like the Cinema's */
+#bhole { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; }
+.bholemode #bhole { display: block; }
+.bholemode #rig, .bholemode #mrig, .bholemode #shadow, .bholemode #mshadow, .bholemode #nametag { display: none !important; }
+#bhole .bhidle, #bhole .bhs { position: absolute; inset: 0; overflow: hidden; }
+#bhole .bhbgsvg, #bhole .bhbg { position: absolute; left: 0; top: 0; width: 560px; height: 480px; }
+#bhole .bhdisk { animation: sspin 9s linear infinite; }
+#bhole .bht { position: absolute; transform-origin: 50% 50%; }
+#bhole .bhthing { position: absolute; line-height: 1; transform-origin: 50% 50%; }
+#bhole .bhemo { font-size: 48px; }
+#bhole .bhs { opacity: 0; animation: msc var(--dur) var(--t) linear both; }
+#bhole .bhs * { --at: calc(var(--t) + var(--d, 0s)); }
+#bhole .bhcap { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 5; text-align: center; font: 800 19px/1.25 "Segoe UI", sans-serif; color: #fff; background: #000b; border: 2px solid #b06aff; border-radius: 12px; padding: 6px 10px; overflow-wrap: anywhere; }
+#bhole .bhsay { position: absolute; z-index: 4; max-width: 230px; background: #fff; color: #1b1640; font: 800 17px/1.2 "Segoe UI", sans-serif; padding: 8px 12px; border-radius: 16px; border: 3px solid #1b1640; animation: bhpop .4s var(--at) ease-out both; }
+#bhole .bhword { font: 900 30px Bangers, Impact, sans-serif; color: #ffd23f; letter-spacing: 2px; text-shadow: 0 3px 0 #1b1640, 0 0 14px #ff5c8a; }
+#bhole .bhword.big { font-size: 64px; }
+#bhole .bhflash { position: absolute; inset: 0; z-index: 6; background: radial-gradient(circle at 66% 42%, #fff, #b06aff 60%, #000); opacity: 0; pointer-events: none; }
+#bhole.playing .bhflash { animation: bhflash .8s var(--t) ease-out both; }
+#bhole .bhend { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; background: radial-gradient(circle, #2a0a4a, #000); color: #fff; padding: 0 30px; }
+#bhole .bhend b { font: 900 30px/1.15 "Segoe UI", sans-serif; color: #ffcf5a; overflow-wrap: anywhere; text-shadow: 0 0 18px #b06aff; }
+#bhole .bhend span { font: 700 18px "Segoe UI", sans-serif; opacity: .85; }
+@keyframes bhflash { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bhpop { from { opacity: 0; transform: scale(.2); } 70% { transform: scale(1.12); } to { opacity: 1; transform: scale(1); } }
+#bhole .bh-pop { animation: bhpop .45s var(--at) ease-out both; }
+/* Waiting at the edge: leaning towards the hole */
+#bhole .bh-lean { transform-origin: 50% 100%; animation: bhlean 1.8s ease-in-out infinite alternate; }
+@keyframes bhlean { from { transform: rotate(2deg); } to { transform: rotate(9deg) translateX(6px); } }
+/* The Pull */
+#bhole .bh-noodle { animation: bhnoodle 2.5s calc(var(--t) + .2s) ease-in both; }
+@keyframes bhnoodle { 0% { transform: none; } 30% { transform: translate(calc(var(--dx) * .25), calc(var(--dy) * .25)) scale(.6, 1.9) rotate(25deg); }
+  70% { transform: translate(calc(var(--dx) * .8), calc(var(--dy) * .8)) scale(.14, 3.4) rotate(220deg); } 100% { transform: translate(var(--dx), var(--dy)) scale(0, 0) rotate(420deg); } }
+#bhole .bh-hoover { animation: bhhoover 2.4s calc(var(--t) + .3s) ease-in both; }
+@keyframes bhhoover { 0% { transform: none; } 20% { transform: rotate(-25deg); } 100% { transform: translate(var(--dx), var(--dy)) rotate(1440deg) scale(0); } }
+#bhole .bh-back { animation: bhback 2.6s calc(var(--t) + .2s) ease-in both; }
+@keyframes bhback { 0% { transform: none; filter: none; } 25% { transform: rotate(180deg); filter: hue-rotate(180deg) saturate(2); } 100% { transform: translate(var(--dx), var(--dy)) rotate(180deg) scale(0); filter: hue-rotate(180deg) saturate(2); } }
+#bhole .bh-into { animation: bhinto 1.2s var(--at) ease-in both; }
+@keyframes bhinto { from { transform: none; } 30% { transform: translateY(-14px); } to { transform: translate(var(--dx), var(--dy)) scale(0) rotate(360deg); } }
+#bhole .bh-walkin { animation: bhwalkin 2.4s calc(var(--t) + .5s) ease-in-out both; }
+@keyframes bhwalkin { 0% { transform: none; opacity: 1; } 80% { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+/* The Inside */
+#bhole .bhblob { width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, #b8ffd8 40%, #3fbf7f); opacity: .75; animation: bhwob 1.2s ease-in-out infinite alternate; }
+@keyframes bhwob { from { transform: scale(1, .8); } to { transform: scale(.8, 1.15) translateY(-10px); } }
+#bhole .bh-ceil { animation: bhceil 1s ease-in-out infinite alternate; }
+@keyframes bhceil { from { transform: translateY(-190px) rotate(180deg) skewX(-10deg); } to { transform: translateY(-190px) rotate(180deg) skewX(10deg) scale(1.05, .92); } }
+#bhole .bhrainbow { width: 1200px; height: 1200px; left: -320px; top: -360px; background: conic-gradient(#ff5c5c, #ffd23f, #5fd06a, #2ee6c5, #4aa0ff, #b06aff, #ff5c8a, #ff5c5c); animation: sspin 2.4s linear infinite; }
+#bhole .bh-throb { animation: bhthrob .35s ease-in-out infinite alternate; }
+@keyframes bhthrob { from { transform: scale(1); filter: hue-rotate(0deg); } to { transform: scale(1.14); filter: hue-rotate(180deg); } }
+#bhole .bh-rain { animation: bhrain 1.1s var(--at) linear infinite; }
+@keyframes bhrain { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(600px) rotate(200deg); } }
+#bhole .bh-look { transform-origin: 50% 100%; animation: bhlook .9s ease-in-out infinite alternate; }
+@keyframes bhlook { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+#bhole .bh-bob { animation: bhbob .7s var(--at) ease-in-out infinite alternate; }
+@keyframes bhbob { from { transform: translateY(0); } to { transform: translateY(-8%); } }
+#bhole .bhccw { animation: sspin 1.2s linear infinite reverse; transform-box: view-box; transform-origin: 50% 50%; }
+#bhole .bhccw.slow { animation-duration: 4s; }
+#bhole .bh-drift { animation: bhdrift 2s ease-in-out infinite alternate; }
+@keyframes bhdrift { from { transform: translateY(0) rotate(-15deg); } to { transform: translateY(-30px) rotate(15deg); } }
+#bhole .bh-float { animation: bhfloat 3s linear both; animation-delay: var(--t); }
+@keyframes bhfloat { from { transform: translateY(0) rotate(0); } to { transform: translateY(-60px) rotate(-360deg); } }
+/* The Someone */
+#bhole .bhiris { animation: bhiris 2.2s ease-in-out infinite; }
+@keyframes bhiris { 0%, 100% { transform: translate(-30px, 18px); } 40% { transform: translate(22px, -10px); } 70% { transform: translate(-6px, 24px); } }
+#bhole .bhlid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: bhblink 2s var(--t) infinite; }
+@keyframes bhblink { 0%, 80%, 100% { transform: scaleY(0); } 88% { transform: scaleY(1); } }
+#bhole .bh-jump { transform-origin: 50% 100%; animation: bhjump .6s var(--at) ease-in-out infinite alternate; }
+@keyframes bhjump { from { transform: translateY(0) scale(1.05, .95); } to { transform: translateY(-50px) scale(.96, 1.04); } }
+#bhole .bh-bobbig { animation: bhbobbig 1s ease-in-out infinite alternate; text-align: center; }
+@keyframes bhbobbig { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-20px) rotate(6deg); } }
+#bhole .bhcrown { position: absolute; left: 50%; top: -46px; font-size: 64px; transform: translateX(-50%) rotate(12deg); }
+#bhole .bh-swim { animation: bhswim 3s var(--t) linear both; }
+@keyframes bhswim { from { transform: translateX(0) translateY(0); } 50% { transform: translateX(-420px) translateY(30px); } to { transform: translateX(-860px) translateY(0); } }
+#bhole .bh-note { opacity: 0; animation: bhnote 1.4s var(--at) ease-out both; }
+@keyframes bhnote { from { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } to { opacity: 0; transform: translateY(-180px) rotate(30deg); } }
+#bhole .bh-ring { animation: bhring .12s linear infinite alternate; }
+@keyframes bhring { from { transform: rotate(-12deg); } to { transform: rotate(12deg) translateY(-4px); } }
+/* The Way Out */
+#bhole .bh-outof { animation: bhoutof 1.3s var(--at) cubic-bezier(.2, .8, .3, 1.2) both; }
+#bhole .bh-outof.spin { animation-name: bhoutspin; animation-duration: 1.6s; }
+@keyframes bhoutof { from { transform: translate(var(--dx), var(--dy)) scale(0); } to { transform: none; } }
+@keyframes bhoutspin { from { transform: translate(var(--dx), var(--dy)) scale(0) rotate(1080deg); } to { transform: none; } }
+#bhole .bh-gift { animation: bhgift 2s calc(var(--t) + .2s) ease-out both; }
+@keyframes bhgift { 0% { transform: translate(var(--dx), var(--dy)) scale(0); } 50% { transform: none; } 62% { transform: rotate(-10deg); } 70% { transform: rotate(10deg) scale(1); opacity: 1; } 100% { transform: scale(2); opacity: 0; } }
+#bhole .bh-appear { animation: bhpop .5s var(--at) ease-out both; }
+#bhole .bhconf { width: 12px; height: 18px; border-radius: 3px; opacity: 0; animation: bhconf 1.2s var(--at) ease-out both; }
+@keyframes bhconf { from { opacity: 1; transform: rotate(var(--a)) translateY(0); } to { opacity: 0; transform: rotate(var(--a)) translateY(-200px) rotate(400deg); } }
+#bhole .bh-post { animation: bhpost 2.4s calc(var(--t) + .2s) ease-in both; }
+@keyframes bhpost { 0% { transform: scale(0); } 25% { transform: scale(1) rotate(-8deg); } 45% { transform: scale(1) rotate(8deg); } 100% { transform: translate(-330px, 120px) scale(.3) rotate(-30deg); } }
+/* The choices' buttons: a made-up symbol only, and what it did once you've seen it */
+.opt.crit.bhopt { height: auto; min-height: 104px; }
+.bhopt .bhglyph { background: radial-gradient(circle, #2a0a4a, #0c0624); }
+.bhopt .bhdid { display: block; max-width: 88px; font-size: 10px; line-height: 1.15; color: var(--dim); padding: 2px 2px 0; }
+.bhgo { background: linear-gradient(135deg, #2a0a4a, #7a3cff) !important; color: #fff !important; }

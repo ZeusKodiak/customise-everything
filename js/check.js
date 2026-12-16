@@ -434,6 +434,35 @@ if (location.search.includes("check")) (async () => {
     if (movieTimers.length) problems.push("leaving the Cinema doesn't stop the movie");
     save.cinema = keep;
   } catch (e) { problems.push(`cinema: ${e.message}`); }
+  // The Black Hole: in space; every tab has Cross; a choice's button shows only its symbol and picking one leaves the
+  // stage as it was; every choice draws; Cross plays four parts and an ending naming the volunteer, marks the four
+  // choices seen (shown on their buttons), and leaving stops it.
+  try {
+    const keep = JSON.parse(JSON.stringify(save.blackhole));
+    world = "space"; area = "Town"; render();
+    if (!$("townmap").querySelector('[data-b="blackhole"]')) problems.push("the Black Hole isn't on the space map");
+    enterBuilding("blackhole");
+    if (area !== "BlackHole") problems.push("the Black Hole doesn't lead inside");
+    save.blackhole.who = save.people.length ? `pid:${save.people[0].id}` : null; save.blackhole.seen = [];
+    for (const t in AREAS.BlackHole.tabs) { tab = t; render(); if (!$("options").querySelector("[data-bhgo]")) problems.push(`the Black Hole's ${t} tab has no Cross button`); }
+    for (const part in BH_PARTS) for (const id in BH[part]) { save.blackhole[part] = id; bhTripHTML(); }
+    tab = "The Inside"; render();
+    const plain = () => $("bhole").innerHTML.replace(/\d+/g, ""), stage = plain(), btn = $("options").querySelector("[data-bh]");
+    if (btn.querySelector(".bhs, .bht, .bhbg") || btn.querySelector(".bhdid")) problems.push("a Black Hole button gives away what it does");
+    $("options").querySelector("[data-bh]:not(.on)").click();
+    if (plain() !== stage) problems.push("picking a Black Hole choice changes the stage before you Cross");
+    $("options").querySelector("[data-bhgo]").click();
+    if ($("bhole").querySelectorAll(".bhs").length !== 5 || !$("bhole").classList.contains("playing")) problems.push("crossing the Event Horizon doesn't play four parts and an ending");
+    if (save.people.length && !$("bhole").querySelector(".bhend").textContent.includes(save.people[0].name)) problems.push("the Black Hole trip doesn't name the volunteer");
+    if (save.blackhole.seen.length !== 4) problems.push("crossing doesn't mark the four choices as seen");
+    if (bhLength() > 15) problems.push("the Black Hole trip is longer than about 14 seconds");
+    area = "Town"; render();
+    if (bhTimers.length || $("bhole").classList.contains("playing")) problems.push("leaving the Black Hole doesn't stop the trip");
+    area = "BlackHole"; tab = "The Inside"; render();
+    if (!$("options").querySelector(".on .bhdid")) problems.push("a Black Hole choice you've seen doesn't say what it did");
+    blackHoleSurprise();
+    save.blackhole = keep; world = "town"; area = "Town";
+  } catch (e) { problems.push(`black hole: ${e.message}`); bhStop(); world = "town"; }
   // First play: with no saved people the town is shut (you're kept in the People Shop, its Town button padlocked).
   try {
     const keepPeople = save.people; townLockOff = false; save.people = [];

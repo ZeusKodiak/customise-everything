@@ -12,6 +12,7 @@ function draw() {
   $("stage").classList.toggle("rocketmode", area === "Rocket");
   $("stage").classList.toggle("alienmode", area === "Aliens");
   $("stage").classList.toggle("cinemamode", area === "Cinema");
+  $("stage").classList.toggle("bholemode", area === "BlackHole");
   $("stage").classList.toggle("shipmode", area === "Shipyard");
   $("stage").classList.toggle("beastmode", area === "Beast");
   $("stage").classList.toggle("sbmode", area === "Beast" && tab === "Space Battle");
@@ -19,10 +20,11 @@ function draw() {
   stopWedding();   // and any wedding still going
   stopRocket();    // and any trip to space
   stopMovie();     // and any movie
+  bhStop();        // and any trip into the Black Hole
   stopFiring();    // and any shots still flying in the shipyard
   stopRoar();      // and the Space Beast's attacks
   sbStop();        // and any space battle
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema");
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole");
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
@@ -39,6 +41,7 @@ function draw() {
   if (area === "Rocket") return drawRocket();
   if (area === "Aliens") return drawAliens();
   if (area === "Cinema") return drawCinema();
+  if (area === "BlackHole") return drawBlackHole();
   if (area === "Shipyard") return drawShipyard();
   if (area === "Beast") return drawBeast();
   if (inRoom) { $("stage").style.background = ""; $("nametag").textContent = ROOMS[save.homeRoom].icon + " " + ROOMS[save.homeRoom].name; drawRoom(); return; }
@@ -102,7 +105,7 @@ function render() {
   }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
-  if (area === "Town") { stopMovie(); beastAway(); return drawTown(); }
+  if (area === "Town") { stopMovie(); bhStop(); beastAway(); return drawTown(); }
   $("areas").innerHTML = townNav();
   const TABS = AREAS[area].tabs, K = kind();
   if (area === "Home" && !TABS[tab]) tab = ROOMS[save.homeRoom].name;   // back into the room you were last in
@@ -126,6 +129,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
   hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
+  bhwho: () => bhWhoPanel(), bhfall: bhPanel("fall"), bhinside: bhPanel("inside"), bhmeet: bhPanel("meet"), bhout: bhPanel("out"),
   sship: () => shipPanel(), shull: () => shipPaintPanel("hull"), strim: () => shipPaintPanel("trim"), sglow: () => shipPaintPanel("glow"), sdecal: () => shipPaintPanel("decal"), sweapon: () => shipWeaponPanel(),
   bbody: () => beastPanel(["body"]), bface: () => beastPanel(["eyes", "mouth"]), bhorns: () => beastPanel(["horns", "wings"]), bpattern: () => beastPanel(["pattern"]),
   bcolour: () => beastPanel(["skin", "second", "glow"]), battack: () => beastPanel(["attack"]), sbattle: () => sbPanel(),
@@ -214,6 +218,7 @@ $("options").onclick = e => {
   if (area === "Wedding") return chapelClick(e);
   if (area === "Rocket") return rocketClick(e);
   if (area === "Cinema") return cinemaClick(e);
+  if (area === "BlackHole") return blackHoleClick(e);
   if (area === "Shipyard") return shipClick(e);
   if (area === "Beast") return beastClick(e);
   if (b) pick(b.dataset.k, b.dataset.v);
@@ -249,6 +254,7 @@ $("surprise").onclick = () => {
   if (area === "Wedding") return weddingSurprise();
   if (area === "Rocket") return rocketSurprise();
   if (area === "Cinema") return cinemaSurprise();
+  if (area === "BlackHole") return blackHoleSurprise();
   if (area === "Shipyard") return shipSurprise();
   if (area === "Beast") return beastSurprise();
   if (area === "Party") partySurprise();

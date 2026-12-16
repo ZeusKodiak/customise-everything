@@ -9,6 +9,7 @@ const SPACE_BUILDINGS = [
   // In the Asteroid Belt, near each other: build a ship, then go and fight your beast with it.
   { id: "shipyard", name: "Galactic Shipyard", icon: "🛰️", area: "Shipyard", x: 2850, y: 3620, ly: 90 },
   { id: "beast", name: "Space Beast", icon: "🐲", area: "Beast", x: 3560, y: 3360, ly: 150 },
+  { id: "blackhole", name: "Black Hole", icon: "🕳️", area: "BlackHole", x: 5700, y: 3730, ly: 110 },   // in the Deep Dark (blackhole.js)
 ];
 // The parts of space, like the town's woods, marsh and fields: each has its own colour wash, its own things floating
 // about (zoneBits) and a signpost buoy (data-sp "z-<id>", which says what it is when tapped). x, y, rx, ry: an ellipse.
@@ -19,7 +20,7 @@ const SPACE_ZONES = [
   { id: "alien", name: "Alien Quarter", icon: "👽", x: 4350, y: 2050, rx: 1000, ry: 720, c: "#5cff9a", sign: [3600, 1700], says: "👽 The Alien Quarter: aliens live in the little domes. Wave hello!" },
   { id: "ice", name: "Ice Fields", icon: "❄️", x: 950, y: 3750, rx: 1150, ry: 720, c: "#9fe8ff", sign: [1750, 3250], says: "❄️ The Ice Fields: frozen rocks and comets. Brrr!" },
   { id: "belt", name: "Asteroid Belt", icon: "🪨", x: 3200, y: 3600, rx: 1450, ry: 620, c: "#c9a27a", sign: [2200, 3150], says: "🪨 The Asteroid Belt: millions of rocks, a shipyard, and a very big beast." },
-  { id: "dark", name: "The Deep Dark", icon: "🕳️", x: 5650, y: 3550, rx: 1050, ry: 900, c: "#7a3cff", sign: [4850, 2900], says: "🕳️ The Deep Dark: hardly any stars, and a black hole in the middle. Spooky!" },
+  { id: "dark", name: "The Deep Dark", icon: "🕳️", x: 5650, y: 3550, rx: 1050, ry: 900, c: "#7a3cff", sign: [4850, 2900], says: "🕳️ The Deep Dark: hardly any stars, and the Black Hole in the middle. Spooky!" },
 ];
 const inZone = (z, x, y, pad = 0) => ((x - z.x) / (z.rx + pad)) ** 2 + ((y - z.y) / (z.ry + pad)) ** 2 < 1;
 const zoneOf = (x, y) => SPACE_ZONES.find(z => inZone(z, x, y));
@@ -34,7 +35,6 @@ const SPACE_SAYS = {
   stripey: "🟠 Big Stripey is a giant ball of gas. There's nowhere to stand!",
   earth: "🌍 That's Earth, way back home! Tap your rocket to fly back.",
   moon: "🌕 A quiet little moon. Nobody lives here... yet!",
-  hole: "🕳️ A black hole! Best not get too close.",
   sun: "☀️ A star, far too bright to look at!",
   sat: "🛰️ A satellite, beaming cartoons down to Earth.",
   comet: "☄️ Whoosh! A comet zooming past.",
@@ -67,9 +67,6 @@ const SPACE_ART = {
   earth: () => planet("earth", 330, 2250, 100, "#7cc4ff", "#2a6fd0", `<path d="M270,2190 q36,-36 72,0 q24,36 -12,60 q-48,12 -60,-60 Z M340,2275 q36,-12 60,24 q-12,48 -48,36 Z M250,2290 q24,0 24,24 q-24,12 -24,-24 Z" fill="#5fc86a"/>
     <ellipse cx="330" cy="2162" rx="48" ry="12" fill="#fff" opacity=".9"/>`),
   moon: () => planet("moon", 760, 1830, 110, "#f1f1f4", "#9a9cb0", craters(760, 1830, 110, 8, "#7d7f94", 21)),
-  hole: () => `<defs><radialGradient id="hdisc"><stop offset=".3" stop-color="#000"/><stop offset=".42" stop-color="#ffcf5a"/><stop offset=".6" stop-color="#ff6a8a" stop-opacity=".8"/><stop offset="1" stop-color="#7a3cff" stop-opacity="0"/></radialGradient></defs>
-    <g class="bhole">${[0, 60, 120].map(a => `<ellipse cx="5700" cy="3560" rx="300" ry="120" fill="url(#hdisc)" transform="rotate(${a} 5700 3560)"/>`).join("")}</g>
-    <circle cx="5700" cy="3560" r="84" fill="#000" stroke="#ffcf5a" stroke-width="5"/>`,
   sun: () => `<defs><radialGradient id="sglow"><stop offset=".45" stop-color="#fff7c2"/><stop offset=".6" stop-color="#ffd23f" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>
     <circle cx="6300" cy="140" r="700" fill="url(#sglow)"/>
     ${[[5720, 300, -30], [6000, 760, 20], [5850, 560, -5]].map(([x, y, r]) => `<path d="M${x},${y} q90,-170 200,-40" fill="none" stroke="#ffb340" stroke-width="16" stroke-linecap="round" opacity=".7" transform="rotate(${r} ${x} ${y})" class="sflare"/>`).join("")}`,
@@ -113,6 +110,13 @@ const SPACE_BUILDING_ART = {
     ${nest(shipArt(save.shipyard, "0 0 440 240", false), -176, -250, 352, 192)}
     <path d="M-190,-190 L-150,-150 M190,-190 L150,-150" stroke="#8a94a6" stroke-width="10" stroke-linecap="round"/>
     <rect x="-46" y="-70" width="92" height="50" rx="10" fill="#c9d1dc" ${OL}/><rect x="-30" y="-58" width="60" height="18" rx="6" fill="#9fe8ff"/>`,
+  // The Black Hole (blackhole.js): a spinning glowing disc round a hole of pure black, and a warning buoy.
+  blackhole: () => `<defs><radialGradient id="hdisc"><stop offset=".3" stop-color="#000"/><stop offset=".42" stop-color="#ffcf5a"/><stop offset=".6" stop-color="#ff6a8a" stop-opacity=".8"/><stop offset="1" stop-color="#7a3cff" stop-opacity="0"/></radialGradient></defs>
+    <g class="bhole">${[0, 60, 120].map(a => `<ellipse cx="0" cy="-170" rx="300" ry="120" fill="url(#hdisc)" transform="rotate(${a} 0 -170)"/>`).join("")}</g>
+    <circle cx="0" cy="-170" r="84" fill="#000" stroke="#ffcf5a" stroke-width="5"/>
+    <g transform="translate(230 20)"><path d="M0,30 V-50" stroke="#8a94a6" stroke-width="7"/><path d="M-50,-110 L40,-110 L64,-80 L40,-50 L-50,-50 Z" fill="#ffd23f" ${OL}/>
+      <text x="0" y="-86" text-anchor="middle" font-size="17" font-weight="900" fill="#1b1640">EVENT</text><text x="0" y="-62" text-anchor="middle" font-size="17" font-weight="900" fill="#1b1640">HORIZON</text>
+      <path d="M-30,30 Q0,70 30,30 Z" fill="#5c6580" ${OL}/></g>`,
   // The Space Beast (beast.js): a giant moon cracked open, the top half floating off, and your beast climbing out.
   beast: () => `${nest(`<svg viewBox="-190 -190 380 380">${moonShell(170, true)}</svg>`, 120, -420, 240, 240).replace("<svg", '<svg class="bmtop"')}
     ${nest(beastArt(save.beast), -230, -400, 460, 356)}<g transform="translate(0 -40) scale(1.25)">${moonShell(170, false)}</g>`,

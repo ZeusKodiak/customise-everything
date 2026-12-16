@@ -113,6 +113,8 @@ const AREAS = {
   Beast: { tabs: { Body: "bbody", Face: "bface", "Horns & wings": "bhorns", Pattern: "bpattern", Colours: "bcolour", Attack: "battack", "Space Battle": "sbattle" } },
   // The Cinema (cinema.js): pick a genre and a beginning, middle and end, then watch the movie.
   Cinema: { tabs: { Genre: "mgenre", Beginning: "mstart", Middle: "mmiddle", End: "mend", Stars: "mstars" } },
+  // The Black Hole (blackhole.js), in space: pick a volunteer and four weird choices, then Cross the Event Horizon.
+  BlackHole: { tabs: { Volunteer: "bhwho", "The Pull": "bhfall", "The Inside": "bhinside", "The Someone": "bhmeet", "The Way Out": "bhout" } },
   // The Alien Spaceship (alien.js), on the space map (space.js): make an alien.
   Aliens: { tabs: { Body: { albody: "Shape", alpattern: "Pattern" }, Face: { aleyes: "Eyes", almouth: "Mouth" }, Antennae: { alant: "On top" },
                "Arms & legs": { alarms: "Arms", allegs: "Legs" }, Colours: { alcol: "Main colour", alcol2: "Second colour" }, Extras: { alextra: "Extras (tap as many as you like)" } } },
