@@ -73,11 +73,30 @@ function padMove(dx, dy) {
 }
 // The map with a controller: scroll, and aim with the ring in the middle.
 const padMapMode = () => padSet.on && document.body.classList.contains("intown") && !townEdit && !document.querySelector("dialog[open]") && !document.documentElement.classList.contains("intro");
+// The ring sits in the middle of the map box; once the map can't scroll any further, moving on slides the ring
+// itself towards that edge (`padOff`, in map pixels from the middle), so things near the edges can be reached too.
+let padOff = { x: 0, y: 0 };
+function padGlideMap(dx, dy) {
+  const m = $("townmap");
+  const axis = (d, k, sk, size, max) => {
+    if (!d) return;
+    const o = padOff[k];
+    if (o && Math.sign(d) !== Math.sign(o)) { const n = o + d; if (Math.sign(n) === Math.sign(o)) { padOff[k] = n; return; } padOff[k] = 0; d = n; }
+    const before = m[sk]; m[sk] = before + d;
+    if (d < 0 ? m[sk] <= 0 : m[sk] >= max - 1) { const lim = size / 2 - 30; padOff[k] = Math.max(-lim, Math.min(lim, padOff[k] + d - (m[sk] - before))); }
+  };
+  axis(dx, "x", "scrollLeft", m.clientWidth, m.scrollWidth - m.clientWidth);
+  axis(dy, "y", "scrollTop", m.clientHeight, m.scrollHeight - m.clientHeight);
+}
 function padAim() {
-  const m = $("townmap"), r = m.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const m = $("townmap"), r = m.getBoundingClientRect(), z = r.width / m.offsetWidth || 1;
+  // An offset left over from before (the map was redrawn or scrolled by hand) only counts while it's still at that edge.
+  if (padOff.x > 0 ? m.scrollLeft < m.scrollWidth - m.clientWidth - 1 : padOff.x < 0 && m.scrollLeft > 0) padOff.x = 0;
+  if (padOff.y > 0 ? m.scrollTop < m.scrollHeight - m.clientHeight - 1 : padOff.y < 0 && m.scrollTop > 0) padOff.y = 0;
+  const cx = r.left + (m.clientLeft + m.clientWidth / 2 + padOff.x) * z, cy = r.top + (m.clientTop + m.clientHeight / 2 + padOff.y) * z;
   let ring = $("padaim");
   if (!ring) { ring = document.createElement("div"); ring.id = "padaim"; $("town").append(ring); }
-  ring.style.left = m.offsetLeft + m.clientWidth / 2 + "px"; ring.style.top = m.offsetTop + m.clientHeight / 2 + "px";
+  ring.style.left = m.offsetLeft + m.clientLeft + m.clientWidth / 2 + padOff.x + "px"; ring.style.top = m.offsetTop + m.clientTop + m.clientHeight / 2 + padOff.y + "px";
   $("town").classList.add("aiming");
   // Right under the ring (secrets too, so they can be found), or else the nearest building or thing close by.
   let el = document.elementFromPoint(cx, cy)?.closest("#townmap [data-b], #townmap [data-d], #townmap [data-sp], #townmap [data-secret]");
@@ -91,7 +110,7 @@ function padAim() {
   if (el !== padEl || !padShown) { document.querySelectorAll(".padfocus").forEach(e => e.classList.remove("padfocus")); padEl = el || null; el?.classList.add("padfocus"); }
   padShown = true;
 }
-const padAimOff = () => $("town")?.classList.remove("aiming");
+const padAimOff = () => { $("town")?.classList.remove("aiming"); padOff = { x: 0, y: 0 }; };
 // The stage with a controller: pick a thing up, move it, put it down, through pretend pointer events.
 let padHold = null;
 const padPointer = (type, target, x, y) => target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 77, isPrimary: true, pointerType: "mouse" }));
@@ -167,10 +186,10 @@ function padTick(gp) {
   const [lx = 0, ly = 0, rx = 0, ry = 0] = gp.axes;
   if (lx < -.5) held.left = true; if (lx > .5) held.right = true; if (ly < -.5) held.up = true; if (ly > .5) held.down = true;
   const now = performance.now(), dirs = ["up", "down", "left", "right"];
-  // During a space battle (spacebattle.js) the stick and D-pad fly the ship, A fires, and B stops the battle.
+  // During a space battle (spacebattle.js) the stick and D-pad fly the ship and A fires. Nothing else works until it's
+  // over, so B or a tab button can't end it by accident.
   if (padSet.on && sbOn() && sbLive()) {
     sbIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, vy: Math.abs(ly) > .2 ? ly : held.up ? -1 : held.down ? 1 : 0, fire: held.a };
-    if (held.b && !padWas.b) drawSpaceBattle();
     padWas = held; return;
   }
   sbIn.pad = null;
@@ -179,7 +198,7 @@ function padTick(gp) {
   if (glide) {
     const vx = Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, vy = Math.abs(ly) > .2 ? ly : held.up ? -1 : held.down ? 1 : 0;
     if (padHold) { if (vx || vy) padCarry(vx * 7, vy * 7); }
-    else if (vx || vy || Object.values(held).some(Boolean)) { if (vx || vy) $("townmap").scrollBy(vx * 16, vy * 16); padAim(); }
+    else if (vx || vy || Object.values(held).some(Boolean)) { if (vx || vy) padGlideMap(vx * 16, vy * 16); padAim(); }
     for (const k of dirs) delete held[k];
   }
   for (const k in held) {

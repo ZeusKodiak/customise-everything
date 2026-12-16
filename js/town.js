@@ -234,6 +234,7 @@ function townArt() {
 function drawTown(keep) {
   if (world === "space") return drawSpace(keep);
   $("town").classList.remove("inspace");
+  $("townmap").style.setProperty("--ground", (SEASONS[save.town.season] || SEASONS.summer).ground);
   document.querySelector(".townhint").textContent = "Tap a building to go in. Drag to look around the town.";
   const el = $("townmap"), z = +document.documentElement.style.zoom || 1, sl = el.scrollLeft, st = el.scrollTop;
   el.style.height = Math.max(300, innerHeight / z - document.querySelector("header").offsetHeight) + "px";

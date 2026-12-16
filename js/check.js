@@ -333,19 +333,33 @@ if (location.search.includes("check")) (async () => {
     for (const w in SHWEAP) { save.shipyard.weapon = w; sbStart(); sbIn.fire = true; sbStep(1 / 30);
       if (!$("sbfx").querySelector(".sbshot")) problems.push(`${SHWEAP[w].name} doesn't fire in the Space Battle`); }
     sbIn.fire = false;
-    // With a controller: the stick flies the ship, A fires, B stops the battle.
+    // With a controller: the stick flies the ship and A fires; B does nothing, so it can't end a battle by accident.
     const keepPad = { ...padSet }; padSet.on = true; padSet.swap = false; sbStart();
     const gp = (a, b, ly) => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: (a && i === PAD_B.a) || (b && i === PAD_B.b) })), axes: [0, ly, 0, 0] });
     const y0 = sb.ship.y; padTick(gp(true, false, 1)); sbStep(1 / 10);
     if (!(sb.ship.y > y0)) problems.push("the controller's stick doesn't fly the ship");
     if (!$("sbfx").querySelector(".sbshot")) problems.push("the controller's A doesn't fire in the Space Battle");
     padTick(gp(false, false, 0)); padTick(gp(false, true, 0));
-    if (sb) problems.push("the controller's B doesn't stop the Space Battle");
+    if (!sbLive()) problems.push("the controller's B stops the Space Battle");
     padTick(gp(false, false, 0)); Object.assign(padSet, keepPad); sbIn.pad = null;
+    // The card's Start on the stage works as an ordinary click (a controller's A is one), and after a battle its button
+    // waits a moment, so a tap meant as firing doesn't start the next one.
+    drawSpaceBattle(); $("sbmsg").querySelector("[data-sbgo]").click();
+    if (!sbLive()) problems.push("Start on the Space Battle's stage doesn't start it");
+    sbEnd(true);
+    const again = $("sbmsg").querySelector("[data-sbgo]");
+    if (!again?.disabled) problems.push("Battle again can be pressed straight after winning");
+    else { again.click(); if (sb?.over !== "win") problems.push("Battle again works before its moment is up");
+      await new Promise(r => setTimeout(r, SB_WAIT + 100)); if (again.disabled) problems.push("Battle again never comes on"); }
+    save.beast.wins = keepB.wins;
     tab = "Body"; render();
     if (sb) problems.push("leaving the Space Battle doesn't stop it");
     save.beast = keepB; save.shipyard = keepS; world = "town"; area = "Town"; render();
   } catch (e) { problems.push(`space battle: ${e.message}`); sbStop(); world = "town"; }
+  // Every pair of wings is painted in the wing colour; names can be NAME_MAX letters long everywhere they're typed.
+  for (const w in BWINGS) if (w !== "none") {
+    if (!BWINGS[w].art(100, 100, "#111112", "#222223", "#333334").includes("#222223")) problems.push(`${BWINGS[w].name} aren't in the wing colour`); }
+  if ($("nameIn").maxLength !== NAME_MAX) problems.push("the name box doesn't take names as long as NAME_MAX");
   // Saving ships and beasts: Save names one and starts a new one, its card shows it and brings it back, and the
   // Space Battle can fly a saved ship.
   const keepSV = { ships: save.ships, beasts: save.beasts, editingShip: save.editingShip, editingBeast: save.editingBeast, shipyard: { ...save.shipyard }, beast: { ...save.beast }, sbShip: save.sbShip };
@@ -438,6 +452,13 @@ if (location.search.includes("check")) (async () => {
     const press = (...names) => { const gp = n => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: n.some(k => PAD_B[k] === i) })), axes: [0, 0, 0, 0] });
       padTick(gp(names)); padTick(gp([])); };
     world = "town"; area = "Town"; render(); padShow(null);
+    // At an edge of the map the ring moves on towards it, so things near the edges can be reached; it comes back after.
+    $("townmap").scrollLeft = 0; $("townmap").scrollTop = 0;
+    for (let i = 0; i < 12; i++) press("left", "up");
+    if (!(padOff.x < -50 && padOff.y < -50)) problems.push("at the map's edge the controller's ring doesn't move towards it");
+    for (let i = 0; i < 12; i++) press("right", "down");
+    if (padOff.x || padOff.y) problems.push("the controller's ring doesn't come back to the middle");
+    padAimOff(); render(); padShow(null);
     const sx = $("townmap").scrollLeft; press("right");
     if ($("townmap").scrollLeft === sx) problems.push("the controller doesn't scroll the map");
     if (!$("town").classList.contains("aiming")) problems.push("the controller's aiming ring doesn't show on the map");

@@ -81,7 +81,7 @@ function restorePick() {
 // A player (not a test profile) takes the backup's name too, so moving to a new computer brings back their name, not "Player 1".
 function restoreBackup(b) {
   try { localStorage.setItem(BACKUP, localStorage.getItem(KEY) || ""); localStorage.setItem(KEY, JSON.stringify(b.save)); } catch (e) {}
-  if (!profile.test && typeof b.name === "string" && b.name.trim()) { profile.name = b.name.trim().slice(0, 14); storeProfiles(); }
+  if (!profile.test && typeof b.name === "string" && b.name.trim()) { profile.name = b.name.trim().slice(0, NAME_MAX); storeProfiles(); }
 }
 // The backup row on the title screen (#backup, drawn by intro.js), and the 💾 mark on the header's player button.
 function showBackup() {

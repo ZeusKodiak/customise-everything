@@ -929,7 +929,7 @@ body.atwed #saveBtn, body.atwed #newBtn, body.atwed #people { display: none; }
 .mbg { position: absolute; left: 0; top: 0; }
 .mtitle { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--gc); }
 .mtitle small, .mposter small { font: 800 12px "Segoe UI", sans-serif; letter-spacing: 3px; opacity: .85; }
-.mtitle b { font-size: 42px; line-height: 1.05; padding: 0 24px; text-shadow: 0 3px 0 #000a, 0 0 18px currentColor; animation: mtz var(--dur) var(--t) ease-out both; }
+.mtitle b { font-size: 42px; line-height: 1.05; padding: 0 30px; overflow-wrap: anywhere; text-shadow: 0 3px 0 #000a, 0 0 18px currentColor; animation: mtz var(--dur) var(--t) ease-out both; }
 @keyframes mtz { from { transform: scale(.6); } }
 .mcap { position: absolute; left: 10px; right: 10px; bottom: 8px; text-align: center; font: 800 17px/1.2 var(--gf); color: #fff; text-shadow: 0 2px 0 #000; background: #000a; border-radius: 8px; padding: 4px 8px; }
 .g-spooky .mcap, .g-fairy .mcap { font-size: 23px; font-weight: 400; color: var(--gc); }
@@ -1017,7 +1017,7 @@ body.atwed #saveBtn, body.atwed #newBtn, body.atwed #people { display: none; }
 
 /* The poster on the screen while you choose */
 .mposter small { position: absolute; top: 14px; width: 100%; text-align: center; color: var(--gc); }
-.mposter b { position: absolute; top: 34px; left: 0; right: 0; text-align: center; font-size: 34px; line-height: 1.05; padding: 0 30px; color: var(--gc); text-shadow: 0 3px 0 #000a, 0 0 16px currentColor; }
+.mposter b { position: absolute; top: 34px; left: 0; right: 0; text-align: center; font-size: 34px; line-height: 1.05; padding: 0 60px; overflow-wrap: anywhere; color: var(--gc); text-shadow: 0 3px 0 #000a, 0 0 16px currentColor; }
 .mposter .micons { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; bottom: 10px; font-size: 18px; background: #0007; border-radius: 10px; padding: 3px 10px; font-family: "Segoe UI Emoji", sans-serif; }
 
 /* The Cinema's option buttons */
@@ -1156,3 +1156,14 @@ body.padholding #stage { outline: 3px dashed var(--gold); outline-offset: 4px; }
 .card .pic.beastpic svg { position: absolute; left: 0; top: 4%; width: 100%; height: 92%; }
 body.atsb #saveBtn, body.atsb #newBtn, body.atsb #surprise { display: none; }
 .sbships { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.sbcard button[disabled] { opacity: .45; filter: grayscale(.6); cursor: default; }
+/* What a phone shows for a moment while it catches up drawing a part of the map it has just scrolled to: the sky in
+   space (it was grass green), and in town the season's ground colour (town.js's drawTown sets --ground). */
+#townmap { background: var(--ground, #7cc76a); }
+#town.inspace #townmap { background: #0f0a2e; }
+/* Long names (up to 24 letters): the stage's label stops at the stage's edge, and a card's name gets two lines. */
+#nametag { max-width: calc(100% - 28px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .nm { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; height: 2.4em; box-sizing: content-box; overflow-wrap: anywhere; }
+.mcap { overflow-wrap: anywhere; }
+#who { max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.upright #who, html.small #who { max-width: 130px; }

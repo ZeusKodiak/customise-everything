@@ -12,6 +12,7 @@ const SB_HP = 120, SB_SHIELDS = 3, SB_SAFE = 1.3;        // the beast's health, 
 let sb = null;   // the battle: {t, ship: {x, y, hit}, hp, shields, shots, foes, next, cool, over, hurt, raf, last}
 const sbIn = { keys: {}, ptr: null, pad: null, fire: false };
 const sbOn = () => area === "Beast" && tab === "Space Battle";
+const SB_WAIT = 1500;   // ms before Battle again / Try again can be pressed
 const sbLive = () => !!(sb && !sb.over);
 
 // What each weapon's shot looks like, flying right.
@@ -150,31 +151,36 @@ function sbEnd(win) {
     if (!location.search.includes("check")) tune([[300, 1], [220, 1], [150, 3]], .16, "sawtooth", .07);
     $("sbmsg").innerHTML = sbCard("💥 Shields down!", "Your Space Beast wins this time.", "🔁 Try again");
   }
+  // The button waits a moment first, so a tap or A press meant as firing doesn't start the next battle straight away.
+  const go = $("sbmsg").querySelector("[data-sbgo]"); go.disabled = true; setTimeout(() => { go.disabled = false; }, SB_WAIT);
 }
 
-// Which ship flies: a saved one (save.sbShip is its id), or null for the one in the Shipyard now.
-const sbShipSaved = () => save.ships.find(s => s.id === save.sbShip);
+// Which ship flies: the saved one whose id is save.sbShip, else the first saved ship; with none saved, the one in the
+// Shipyard now.
+const sbShipSaved = () => save.ships.find(s => s.id === save.sbShip) || save.ships[0];
 const sbShipLook = () => { const s = sbShipSaved(); return s ? { ...SHIP_START, ...s.pick } : save.shipyard; };
 // The tab's panel: Start, which ship, how to play, and how many battles have been won. The beast is the one on the
 // stage, picked from My beasts under it.
 const sbPanel = () => `<div class="brow"><button class="big go" data-sbgo>🚀 Start battle!</button></div>
-  <h3>Your ship</h3><div class="cards sbships">${[{ id: "", name: "Shipyard", pick: save.shipyard }, ...save.ships].map(s =>
-    `<button class="card${(s.id === "" ? !sbShipSaved() : s.id === save.sbShip) ? " on" : ""}" data-sbship="${s.id}">${cardPic("ship", s.pick)}<div class="nm">${esc(s.name)}</div></button>`).join("")}</div>
+  <h3>Your ship</h3>${save.ships.length ? `<div class="cards sbships">${save.ships.map(s =>
+    `<button class="card${s === sbShipSaved() ? " on" : ""}" data-sbship="${s.id}">${cardPic("ship", s.pick)}<div class="nm">${esc(s.name)}</div></button>`).join("")}</div>`
+    : `<p class="ptip">💾 Save a ship in the Galactic Shipyard to pick it here. Until then, the one in the Shipyard flies.</p>`}
   ${save.beasts.length ? `<p class="ptip">🐲 To fight a different beast, tap it in My beasts under the stage.</p>` : ""}
   <p class="ptip">Your ship from the Galactic Shipyard against your Space Beast. Dodge what it throws, and fire back until it's beaten!</p>
-  <ul class="sbhow"><li>👆 Hold your finger or the mouse on space: your ship flies there and fires.</li><li>⌨️ Arrow keys to fly, Space to fire.</li><li>🎮 Stick to fly, A to fire, B to stop.</li></ul>
+  <ul class="sbhow"><li>👆 Hold your finger or the mouse on space: your ship flies there and fires.</li><li>⌨️ Arrow keys to fly, Space to fire.</li><li>🎮 Stick to fly, A to fire.</li></ul>
   <p class="ptip">🛡️ Your ship has ${SB_SHIELDS} shields. Battles won: <b id="sbwins">${save.beast.wins || 0}</b></p>`;
 
 // Finger and mouse: hold on the stage to fly there and fire.
 function sbPoint(e) { const r = $("stage").getBoundingClientRect(), k = 560 / r.width; return { x: (e.clientX - r.left) * k - 40, y: (e.clientY - r.top) * k }; }
 $("stage").addEventListener("pointerdown", e => {
   if (!sbOn()) return;
-  if (e.target.closest("[data-sbgo]")) { sbStart(); return; }
   if (!sbLive()) return;
   sbIn.ptr = sbPoint(e);
   try { $("stage").setPointerCapture(e.pointerId); } catch (err) {}
   e.preventDefault();
 });
+// Start and Battle again on the stage's card are ordinary clicks (a tap, the mouse, a controller's A or Enter on it).
+$("beastpad").addEventListener("click", e => { if (sbOn() && !sbLive() && e.target.closest("[data-sbgo]:not([disabled])")) sbStart(); });
 $("stage").addEventListener("pointermove", e => { if (sbIn.ptr && sbLive()) sbIn.ptr = sbPoint(e); });
 for (const t of ["pointerup", "pointercancel"]) $("stage").addEventListener(t, () => { sbIn.ptr = null; });
 // Keys: arrows or WASD fly, Space fires, Enter starts, Esc stops.
@@ -182,7 +188,7 @@ const SB_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "w", "a
 addEventListener("keydown", e => {
   if (!sbOn() || e.target.closest?.("input, textarea")) return;
   if (sbLive() && e.key === "Escape") { drawSpaceBattle(); return; }
-  if (!sbLive() && e.key === "Enter" && !document.querySelector("dialog[open]")) { e.preventDefault(); sbStart(); return; }
+  if (!sbLive() && e.key === "Enter" && !document.querySelector("dialog[open]") && !$("sbmsg")?.querySelector("[data-sbgo][disabled]")) { e.preventDefault(); sbStart(); return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (sbLive() && SB_KEYS.includes(k)) { sbIn.keys[k] = true; e.preventDefault(); }
 });

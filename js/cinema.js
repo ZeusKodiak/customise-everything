@@ -140,17 +140,19 @@ function movieHTML() {
   }).join("");
   const endT = MTIMES.title[1] + 3 * MTIMES.scene;
   return `<div class="mframe g-${save.cinema.genre}" style="filter:${G.filter};--gf:${G.font};--gc:${G.col}">
-    <div class="msc mtitle" style="--t:0s;--dur:${MTIMES.title[1]}s;background:linear-gradient(${G.poster[0]},${G.poster[1]})"><small>${G.icon} ${G.name.toUpperCase()} PICTURES PRESENTS</small><b>${esc(movieTitle())}</b></div>
+    <div class="msc mtitle" style="--t:0s;--dur:${MTIMES.title[1]}s;background:linear-gradient(${G.poster[0]},${G.poster[1]})"><small>${G.icon} ${G.name.toUpperCase()} PICTURES PRESENTS</small><b style="${mTitleFs(movieTitle(), 42)}">${esc(movieTitle())}</b></div>
     ${scenes}
     <div class="msc mtitle mend" style="--t:${endT}s;--dur:${MTIMES.end}s;background:#000"><b>${save.cinema.end === "cliff" ? "To be continued..." : "The End"}</b></div>
     <div class="gfx">${GENRE_FX[save.cinema.genre]()}</div></div>`;
 }
 const movieLength = () => MTIMES.title[1] + 3 * MTIMES.scene + MTIMES.end;
 // The poster on the screen while you choose.
+// Titles with long names get smaller letters, so they stay on the screen (names can be 24 letters long).
+const mTitleFs = (t, big) => `font-size:${Math.round(big * (t.length <= 22 ? 1 : t.length <= 32 ? .84 : .7))}px`;
 function posterHTML() {
   const G = GENRES[save.cinema.genre], S = movieStars(), B = S[1];
   return `<div class="mframe mposter g-${save.cinema.genre}" style="filter:${G.filter};--gf:${G.font};--gc:${G.col};background:linear-gradient(${G.poster[0]},${G.poster[1]})">
-    <small>NOW SHOWING</small><b>${esc(movieTitle())}</b>
+    <small>NOW SHOWING</small><b style="${mTitleFs(movieTitle(), 34)}">${esc(movieTitle())}</b>
     ${mActor(S[0], B ? 210 : 260, "")}${B ? mActor(B, 320, "", B.k === "petid") : ""}
     <div class="micons">${["start", "middle", "end"].map(p => BLOCKS[p][save.cinema[p]].icon).join(" ➜ ")}</div>
     <div class="gfx">${GENRE_FX[save.cinema.genre]()}</div></div>`;

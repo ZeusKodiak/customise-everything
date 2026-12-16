@@ -78,7 +78,7 @@ function randomName(word = "person") {
       : word === "food" ? fromBag("food", () => NAME_YUM.flatMap(a => NAME_MUNCH.map(b => a + " " + b)))
       : word === "pet" && r < .5 ? fromBag("pet", () => [...NAME_PET])
       : r < (word === "pet" ? .75 : word === "troll" ? .3 : .6) ? fromBag("first", () => [...NAME_FIRST]) : fromBag("titled", titled);
-    if (name.length <= 14 && !taken.has(name.toLowerCase())) return name;   // the name box holds 14 letters
+    if (name.length <= 14 && !taken.has(name.toLowerCase())) return name;   // made-up names stay short, though a typed one can be longer
   }
   return fromBag("first", () => [...NAME_FIRST]);
 }

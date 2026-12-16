@@ -65,7 +65,7 @@ function startIntro() {
         <button class="pren" data-ren="${x.id}" title="Change the name">✎</button>
         ${x.test ? `<button class="pdel" data-del="${x.id}" title="Delete this test profile">✕</button>` : ""}</div>`).join("")}</div>
       <div class="padd"><button data-add="player">+ New player</button><button data-add="test">🧪 New test profile</button></div>
-      <form class="pnew" hidden><input maxlength="14" placeholder="Name" required><button>Start</button><button type="button" class="pcancel">Cancel</button></form>`;
+      <form class="pnew" hidden><input maxlength="${NAME_MAX}" placeholder="Name" required><button>Start</button><button type="button" class="pcancel">Cancel</button></form>`;
     $("players").querySelector(".pgo").focus();
   };
   window.showPlayers = () => { if ($("players")) { players(); fitTitle(); } };
@@ -92,7 +92,7 @@ function startIntro() {
       if (await ask(`Delete the test profile "${x.name}" and everything in it?`, "Delete")) { deleteProfile(x.id); if (x === profile) location.replace(location.pathname + "?intro=title"); else players(); }
     }
     else if (t.dataset.ren) {
-      const x = profiles.list.find(x => x.id === t.dataset.ren), name = ((await ask("New name:", "Rename", "Cancel", x.name)) || "").trim().slice(0, 14);
+      const x = profiles.list.find(x => x.id === t.dataset.ren), name = ((await ask("New name:", "Rename", "Cancel", x.name)) || "").trim().slice(0, NAME_MAX);
       if (name) { x.name = name; storeProfiles(); players(); syncRename(x.id, name); }
     }
     else if (t.dataset.add) { form.hidden = false; form.dataset.test = t.dataset.add === "test" ? "1" : ""; form.querySelector("input").value = t.dataset.add === "test" ? "Test " + (profiles.list.filter(x => x.test).length + 1) : ""; form.querySelector("input").focus(); }

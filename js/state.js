@@ -57,7 +57,9 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&
 // Questions asked inside the page: the browser's own pop-ups take the game out of full screen.
 // ask(question, yes, no) gives a Promise of true or false; with a starting value it asks for a name and
 // gives the typed text, or null for Cancel.
-function ask(question, yes = "Yes", no = "Cancel", value, max = 14) {
+// The longest name anything can have (people, pets, ships… and players). server/worker.js keeps player names to the same.
+const NAME_MAX = 24;
+function ask(question, yes = "Yes", no = "Cancel", value, max = NAME_MAX) {
   let d = $("askBox");
   if (!d) { d = document.createElement("dialog"); d.id = "askBox"; document.body.append(d); }
   d.innerHTML = `<form method="dialog"><h2></h2>${value === undefined ? "" : `<div class="row"><input id="askIn" maxlength="${max}" autocomplete="off"></div>`}
