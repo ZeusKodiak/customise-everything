@@ -68,8 +68,7 @@ const SPACE_ART = {
     <ellipse cx="330" cy="2162" rx="48" ry="12" fill="#fff" opacity=".9"/>`),
   moon: () => planet("moon", 760, 1830, 110, "#f1f1f4", "#9a9cb0", craters(760, 1830, 110, 8, "#7d7f94", 21)),
   sun: () => `<defs><radialGradient id="sglow"><stop offset=".45" stop-color="#fff7c2"/><stop offset=".6" stop-color="#ffd23f" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="6300" cy="140" r="700" fill="url(#sglow)"/>
-    ${[[5720, 300, -30], [6000, 760, 20], [5850, 560, -5]].map(([x, y, r]) => `<path d="M${x},${y} q90,-170 200,-40" fill="none" stroke="#ffb340" stroke-width="16" stroke-linecap="round" opacity=".7" transform="rotate(${r} ${x} ${y})" class="sflare"/>`).join("")}`,
+    <circle cx="6300" cy="140" r="700" fill="url(#sglow)"/>`,
   sat: () => `<g transform="translate(1600 1750) rotate(-20)"><rect x="-150" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/><rect x="50" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/>
     <path d="M-125,-30 v60 M-100,-30 v60 M-75,-30 v60 M75,-30 v60 M100,-30 v60 M125,-30 v60 M-150,0 h100 M50,0 h100" stroke="#9fd0ff" stroke-width="3"/>
     <path d="M-50,0 h100" stroke="#9aa4b4" stroke-width="8"/><rect x="-30" y="-40" width="60" height="80" rx="8" fill="#e4e9f1" ${OL}/>
@@ -110,11 +109,11 @@ const SPACE_BUILDING_ART = {
     ${nest(shipArt(save.shipyard, "0 0 440 240", false), -176, -250, 352, 192)}
     <path d="M-190,-190 L-150,-150 M190,-190 L150,-150" stroke="#8a94a6" stroke-width="10" stroke-linecap="round"/>
     <rect x="-46" y="-70" width="92" height="50" rx="10" fill="#c9d1dc" ${OL}/><rect x="-30" y="-58" width="60" height="18" rx="6" fill="#9fe8ff"/>`,
-  // The Black Hole (blackhole.js): a spinning glowing disc round a hole of pure black, and a warning buoy.
+  // The Black Hole (blackhole.js): a spinning glowing disc round a hole of pure black, and a warning buoy pointing into it.
   blackhole: () => `<defs><radialGradient id="hdisc"><stop offset=".3" stop-color="#000"/><stop offset=".42" stop-color="#ffcf5a"/><stop offset=".6" stop-color="#ff6a8a" stop-opacity=".8"/><stop offset="1" stop-color="#7a3cff" stop-opacity="0"/></radialGradient></defs>
     <g class="bhole">${[0, 60, 120].map(a => `<ellipse cx="0" cy="-170" rx="300" ry="120" fill="url(#hdisc)" transform="rotate(${a} 0 -170)"/>`).join("")}</g>
     <circle cx="0" cy="-170" r="84" fill="#000" stroke="#ffcf5a" stroke-width="5"/>
-    <g transform="translate(230 20)"><path d="M0,30 V-50" stroke="#8a94a6" stroke-width="7"/><path d="M-50,-110 L40,-110 L64,-80 L40,-50 L-50,-50 Z" fill="#ffd23f" ${OL}/>
+    <g transform="translate(230 20)"><path d="M0,30 V-50" stroke="#8a94a6" stroke-width="7"/><path d="M50,-110 L-40,-110 L-64,-80 L-40,-50 L50,-50 Z" fill="#ffd23f" ${OL}/>
       <text x="0" y="-86" text-anchor="middle" font-size="17" font-weight="900" fill="#1b1640">EVENT</text><text x="0" y="-62" text-anchor="middle" font-size="17" font-weight="900" fill="#1b1640">HORIZON</text>
       <path d="M-30,30 Q0,70 30,30 Z" fill="#5c6580" ${OL}/></g>`,
   // The Space Beast (beast.js): a giant moon cracked open, the top half floating off, and your beast climbing out.

@@ -448,7 +448,7 @@ if (location.search.includes("check")) (async () => {
     for (const part in BH_PARTS) for (const id in BH[part]) { save.blackhole[part] = id; bhTripHTML(); }
     tab = "The Inside"; render();
     const plain = () => $("bhole").innerHTML.replace(/\d+/g, ""), stage = plain(), btn = $("options").querySelector("[data-bh]");
-    if (btn.querySelector(".bhs, .bht, .bhbg") || btn.querySelector(".bhdid")) problems.push("a Black Hole button gives away what it does");
+    if (btn.querySelector(".bhs, .bht, .bhbg")) problems.push("a Black Hole button gives away what it does");
     $("options").querySelector("[data-bh]:not(.on)").click();
     if (plain() !== stage) problems.push("picking a Black Hole choice changes the stage before you Cross");
     $("options").querySelector("[data-bhgo]").click();
@@ -459,7 +459,7 @@ if (location.search.includes("check")) (async () => {
     area = "Town"; render();
     if (bhTimers.length || $("bhole").classList.contains("playing")) problems.push("leaving the Black Hole doesn't stop the trip");
     area = "BlackHole"; tab = "The Inside"; render();
-    if (!$("options").querySelector(".on .bhdid")) problems.push("a Black Hole choice you've seen doesn't say what it did");
+    if ($("options").querySelector("[data-bh]").textContent !== Object.values(BH.inside)[0].name) problems.push("a Black Hole button you've crossed with gives away what it did");
     blackHoleSurprise();
     save.blackhole = keep; world = "town"; area = "Town";
   } catch (e) { problems.push(`black hole: ${e.message}`); bhStop(); world = "town"; }

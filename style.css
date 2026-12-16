@@ -897,7 +897,6 @@ body.atwed #saveBtn, body.atwed #newBtn, body.atwed #people { display: none; }
 #townmap .sdecor:hover { filter: drop-shadow(0 0 14px #ffffffaa); }
 #townmap .bhole, #townmap .bswirl { transform-box: fill-box; transform-origin: 50% 50%; animation: sspin 14s linear infinite; }
 #townmap .bswirl { animation-direction: reverse; }
-#townmap .sflare { animation: stw 3s ease-in-out infinite alternate; }
 @keyframes stw { from { opacity: .25; } to { opacity: 1; } }
 @keyframes sshoot { 0% { opacity: 0; transform: translate(0, 0); } 3% { opacity: 1; } 12% { opacity: 0; transform: translate(-700px, 380px); } 100% { opacity: 0; transform: translate(-700px, 380px); } }
 @keyframes sspin { to { transform: rotate(360deg); } }
@@ -1223,8 +1222,6 @@ html.upright #who, html.small #who { max-width: 130px; }
 @keyframes bhlook { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
 #bhole .bh-bob { animation: bhbob .7s var(--at) ease-in-out infinite alternate; }
 @keyframes bhbob { from { transform: translateY(0); } to { transform: translateY(-8%); } }
-#bhole .bhccw { animation: sspin 1.2s linear infinite reverse; transform-box: view-box; transform-origin: 50% 50%; }
-#bhole .bhccw.slow { animation-duration: 4s; }
 #bhole .bh-drift { animation: bhdrift 2s ease-in-out infinite alternate; }
 @keyframes bhdrift { from { transform: translateY(0) rotate(-15deg); } to { transform: translateY(-30px) rotate(15deg); } }
 #bhole .bh-float { animation: bhfloat 3s linear both; animation-delay: var(--t); }
@@ -1253,12 +1250,10 @@ html.upright #who, html.small #who { max-width: 130px; }
 #bhole .bh-gift { animation: bhgift 2s calc(var(--t) + .2s) ease-out both; }
 @keyframes bhgift { 0% { transform: translate(var(--dx), var(--dy)) scale(0); } 50% { transform: none; } 62% { transform: rotate(-10deg); } 70% { transform: rotate(10deg) scale(1); opacity: 1; } 100% { transform: scale(2); opacity: 0; } }
 #bhole .bh-appear { animation: bhpop .5s var(--at) ease-out both; }
-#bhole .bhconf { width: 12px; height: 18px; border-radius: 3px; opacity: 0; animation: bhconf 1.2s var(--at) ease-out both; }
+#bhole .bhconf { width: 12px; height: 18px; border-radius: 3px; opacity: 0; animation: bhconf 1.2s var(--at) ease-out forwards; }   /* forwards: hidden until it bursts */
 @keyframes bhconf { from { opacity: 1; transform: rotate(var(--a)) translateY(0); } to { opacity: 0; transform: rotate(var(--a)) translateY(-200px) rotate(400deg); } }
 #bhole .bh-post { animation: bhpost 2.4s calc(var(--t) + .2s) ease-in both; }
 @keyframes bhpost { 0% { transform: scale(0); } 25% { transform: scale(1) rotate(-8deg); } 45% { transform: scale(1) rotate(8deg); } 100% { transform: translate(-330px, 120px) scale(.3) rotate(-30deg); } }
-/* The choices' buttons: a made-up symbol only, and what it did once you've seen it */
-.opt.crit.bhopt { height: auto; min-height: 104px; }
+/* The choices' buttons: a made-up symbol only, even once you've seen what it does */
 .bhopt .bhglyph { background: radial-gradient(circle, #2a0a4a, #0c0624); }
-.bhopt .bhdid { display: block; max-width: 88px; font-size: 10px; line-height: 1.15; color: var(--dim); padding: 2px 2px 0; }
 .bhgo { background: linear-gradient(135deg, #2a0a4a, #7a3cff) !important; color: #fff !important; }
