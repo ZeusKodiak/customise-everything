@@ -266,6 +266,30 @@ if (location.search.includes("check")) (async () => {
     if (world !== "town" || !$("townmap").querySelector('[data-b="rocket"]')) problems.push("the rocket in space doesn't fly home");
     Object.assign(save, keep);
   } catch (e) { problems.push(`space: ${e.message}`); world = "town"; }
+  // The Town Hall: on the town map; every flag choice draws; the flag on the stage flies over the Town Hall on the map
+  // and is the one planted on the moon; a saved flag's card shows it; the dice makes a flag with different colours.
+  try {
+    const keep = { pick: { ...save.pick }, flags: save.flags, editingFlag: save.editingFlag };
+    for (const s of SLOTS.flshape[0]) for (const k of FLAGSLOTS) for (const v of SLOTS[k][0]) {
+      const svg = flagInner({ ...lookOf(DEFAULT, FLAGSLOTS), flshape: s, [k]: v });
+      if (/undefined|NaN/.test(svg)) { problems.push(`the flag's ${k} "${v}" doesn't draw on the ${s} shape`); break; } }
+    area = "Town"; render();
+    if (!$("townmap").querySelector('[data-b="hall"]')) problems.push("the Town Hall isn't a building on the map");
+    enterBuilding("hall");
+    if (area !== "Hall") problems.push("the Town Hall doesn't lead inside");
+    Object.assign(save.pick, { flpattern: "cross", flc1: "purple", flc2: "gold" }); render();
+    if (!$("hallpad").querySelector(".flag svg")?.innerHTML.includes(FLCOL.purple[0])) problems.push("the Town Hall doesn't show the flag");
+    save.flags = [{ name: randomName("flag"), pick: lookOf(save.pick, FLAGSLOTS), id: 61 }]; save.editingFlag = -1; render();
+    if (!$("gallery").querySelector(".flagpic svg")) problems.push("a saved flag has no picture on its card");
+    if (!save.flags[0].name) problems.push("the dice can't name a flag");
+    if (!luFlagArt().includes(FLCOL.purple[0])) problems.push("the flag planted on the moon isn't the town's flag");
+    area = "Town"; render();
+    if (!$("townmap").querySelector('[data-b="hall"] .tflag')?.innerHTML.includes(FLCOL.purple[0])) problems.push("the town's flag doesn't fly over the Town Hall");
+    area = "Hall"; render();
+    for (let i = 0; i < 20; i++) { $("surprise").onclick(); const p = save.pick;
+      if (p.flc1 === p.flc2 || [p.flc1, p.flc2].includes(p.flc3)) { problems.push("the dice makes a flag with two colours the same"); break; } }
+    Object.assign(save, keep); area = "Town";
+  } catch (e) { problems.push(`town hall: ${e.message}`); }
   // The Droid Factory: on the space map; every part draws on every body and head; saving a droid shows it on the
   // stage, its card and the factory on the map; the dice makes one.
   try {

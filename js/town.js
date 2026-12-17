@@ -18,6 +18,7 @@ const BUILDINGS = [
   { id: "lab", name: "Biomedical Research Institute", icon: "🧬", area: "Lab", x: 5800, y: 2050 },  // Downtown, High Street
   { id: "troll", name: "Troll Hole", icon: "👹", area: "Trolls", x: 5850, y: 3800 },        // Boggy Marsh
   { id: "cinema", name: "Cinema", icon: "🎬", area: "Cinema", x: 5180, y: 2050 },            // Downtown, High Street (cinema.js)
+  { id: "hall", name: "Town Hall", icon: "🏛️", area: "Hall", x: 3000, y: 1950 },              // High Street, by the square: the town's flag (flag.js)
   { id: "rocket", name: "Rocket Ship", icon: "🚀", area: "Rocket", x: 5870, y: 860 },         // up on the hills above Downtown, at the end of Launch Road
 ];
 const buildingOf = a => BUILDINGS.find(b => b.area === a) || SPACE_BUILDINGS.find(b => b.area === a);   // space.js has the space map's
@@ -153,6 +154,8 @@ BUILDING_ART.chapel = () => {
 };
 // The Rocket Ship: the player's own rocket (rocket.js, as customised inside) on a launch pad, with a red launch
 // tower beside it and a little mission-control hut in front, whose door is the way in.
+// The Town Hall: townplan.js's drawing in the building's chosen colours, flying the town's flag (flag.js).
+BUILDING_ART.hall = () => DECOR_ART.townhall().replace('fill="#efe6d2"', `fill="${bc("hall", "wall", "#efe6d2")}"`).replace('L190,-230Z" fill="#d9cdb2"', `L190,-230Z" fill="${bc("hall", "roof", "#d9cdb2")}"`);
 // The cinema: townplan.js's everyday drawing, in the building's chosen colours.
 BUILDING_ART.cinema = () => DECOR_ART.cinema().replace('fill="#3a2a5a"', `fill="${bc("cinema", "wall", "#3a2a5a")}"`).replace('rx="10" fill="#e04848"', `rx="10" fill="${bc("cinema", "roof", "#e04848")}"`);
 BUILDING_ART.rocket = () => {

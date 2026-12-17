@@ -83,9 +83,9 @@ function luSuit(c, x, feet, z, cls = "", style = "") {
     `<div style="position:absolute;width:400px;height:720px;transform:scale(${s});transform-origin:0 0">${inner}</div></div>`;
 }
 const LU_SPOT = [56, 148, 240], LU_FEET = 432, LU_Z = .3, LU_LM = [382, 232, 190], LU_FLAG = 296;   // crew x; the lander's left, top, size
-const luFlagArt = () => `<svg viewBox="0 0 90 140" width="90" height="140"><path d="M8,6 V138" stroke="#c9ced8" stroke-width="5"/><path d="M8,8 H84" stroke="#c9ced8" stroke-width="4"/>
-  <rect x="10" y="8" width="74" height="46" fill="#3f7be0" stroke="#1b1640" stroke-width="3"/><path d="M10,24 H84 M10,38 H84" stroke="#fff" stroke-width="5"/>
-  <path d="M30,16 l4,9 l10,1 l-8,6 l3,10 l-9,-6 l-9,6 l3,-10 l-8,-6 l10,-1 Z" fill="#ffd23f" stroke="#1b1640" stroke-width="2"/></svg>`;
+// The town's flag from the Town Hall (flag.js), held out by a pole along its top, as on the real landings.
+const luFlagArt = () => `<svg viewBox="0 0 90 140" width="90" height="140" overflow="visible"><path d="M8,6 V138" stroke="#c9ced8" stroke-width="5"/>
+  <g transform="translate(10 9) scale(.25 .24)">${flagInner(save.pick)}</g><path d="M8,8 H86" stroke="#c9ced8" stroke-width="4"/></svg>`;
 function luPrint(x, y, i) { return `<ellipse class="luprint" cx="${x}" cy="${y}" rx="7" ry="3.2" fill="#6e6f74" style="animation-delay:${i}"/>`; }
 // The Moonwalk tab's stage: the surface, the Eagle, footprints, the flag, and the crew.
 function luWalkHTML() {
@@ -205,7 +205,7 @@ const LU_ACTS = {
   bounce: { icon: "🦘", name: "Bounce", says: "The moon's gravity is weak, so you can jump six times as high!", ms: 3400 },
   golf: { icon: "⛳", name: "Golf", says: "An astronaut really played golf on the moon. The ball went for miles and miles!", ms: 3400 },
   prints: { icon: "👣", name: "Footprints", says: "There's no wind or rain on the moon, so footprints stay for millions of years.", ms: 3600 },
-  flag: { icon: "🚩", name: "Plant the flag", says: "No wind on the moon either, so the flag has a pole along the top to hold it out!", ms: 2600 },
+  flag: { icon: "🚩", name: "Plant the flag", says: "Our town's flag from the Town Hall! There's no wind on the moon, so a pole along the top holds it out.", ms: 3400 },
   rocks: { icon: "🪨", name: "Moon rocks", says: "", ms: 2800 },
   buggy: { icon: "🚙", name: "Moon buggy", says: "The moon buggy drives at 18 km an hour. Bumpy!", ms: 3800 },
   wave: { icon: "🌍", name: "Wave at Earth", says: "Hello, Earth! It's 384,400 km away.", ms: 3200 },

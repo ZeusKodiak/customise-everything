@@ -12,6 +12,7 @@ function draw() {
   $("stage").classList.toggle("rocketmode", area === "Rocket");
   $("stage").classList.toggle("alienmode", area === "Aliens");
   $("stage").classList.toggle("droidmode", area === "Droids");
+  $("stage").classList.toggle("hallmode", area === "Hall");
   $("stage").classList.toggle("cinemamode", area === "Cinema");
   $("stage").classList.toggle("bholemode", area === "BlackHole");
   $("stage").classList.toggle("moonmode", area === "Moon");
@@ -44,6 +45,7 @@ function draw() {
   if (area === "Rocket") return drawRocket();
   if (area === "Aliens") return drawAliens();
   if (area === "Droids") return drawDroids();
+  if (area === "Hall") return drawHall();
   if (area === "Cinema") return drawCinema();
   if (area === "BlackHole") return drawBlackHole();
   if (area === "Moon") return drawMoon();
@@ -91,6 +93,7 @@ function thumb(k, v) {
   if (CRITSLOTS.includes(k)) return critterThumb(k, v);
   if (ALIENSLOTS.includes(k)) return alienThumb(k, v);
   if (DROIDSLOTS.includes(k)) return droidThumb(k, v);
+  if (FLAGSLOTS.includes(k)) return flagThumb(k, v);
   if (k === "pcolour") { const p = { ...save.pick, pcolour: v }; return `<span class="athumb ${petClass(p)}">${animalFit(p)}</span>`; }
   if (MONSTER_SLOTS.includes(k)) return monsterThumb(k, v);   // the monster, drawn with this choice
   if (v === "none" && k !== "hair") return `<span style="font-size:13px">None</span>`;
@@ -120,7 +123,7 @@ function render() {
   $("tabs").innerHTML = Object.keys(TABS).map(t => `<button class="tab${t === tab ? " on" : ""}" data-tab="${t}">${t}</button>`).join("");
   $("options").innerHTML = typeof TABS[tab] === "string" ? PANELS[TABS[tab]]() : Object.entries(TABS[tab]).map(([k, label]) =>
     `<h3>${label}</h3><div class="opts">` + valuesIn(area, k).map(v =>
-      `<button class="opt${CRITSLOTS.includes(k) || ALIENSLOTS.includes(k) || DROIDSLOTS.includes(k) ? " crit" : ""}${(k === "alextra" ? (v === "none" ? !alExtras(chosen(k)).length : alExtras(chosen(k)).includes(v)) : chosen(k) === v) && !FURN_SLOTS.includes(k) ? " on" : ""}" data-k="${k}" data-v="${v}">${thumb(k, v)}</button>`).join("") + "</div>").join("");
+      `<button class="opt${CRITSLOTS.includes(k) || ALIENSLOTS.includes(k) || DROIDSLOTS.includes(k) || FLAGSLOTS.includes(k) ? " crit" : ""}${(k === "alextra" ? (v === "none" ? !alExtras(chosen(k)).length : alExtras(chosen(k)).includes(v)) : chosen(k) === v) && !FURN_SLOTS.includes(k) ? " on" : ""}" data-k="${k}" data-v="${v}">${thumb(k, v)}</button>`).join("") + "</div>").join("");
   $("galleryTitle").textContent = "My " + K.many;
   $("newBtn").textContent = "✨ New " + K.word;
   $("gallery").innerHTML = K.list.map((pp, i) =>
@@ -142,7 +145,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   bcolour: () => beastPanel(["skin", "second", "glow"]), battack: () => beastPanel(["attack"]), sbattle: () => sbPanel(),
   rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel(), suits: () => suitsPanel() };
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
-const cardPic = (word, p) => word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
+const cardPic = (word, p) => word === "flag" ? `<div class="pic petpic flagpic">${flagArt(p)}</div>` : word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
   : word === "troll" ? `<div class="pic petpic">${monsterMini(p)}</div>`
   : word === "ship" ? `<div class="pic petpic shippic">${shipArt({ ...SHIP_START, ...p }, "0 0 440 240", false)}</div>`
   : word === "beast" ? `<div class="pic petpic beastpic">${beastArt({ ...BEAST_START, ...p })}</div>`
@@ -154,6 +157,7 @@ const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots:
   : area === "Lab" ? { list: save.critters, ed: "editingCritter", slots: CRITSLOTS, word: "creature", many: "creatures", key: "critid" }
   : area === "Aliens" ? { list: save.aliens, ed: "editingAlien", slots: ALIENSLOTS, word: "alien", many: "aliens", key: "alienid" }
   : area === "Droids" ? { list: save.droids, ed: "editingDroid", slots: DROIDSLOTS, word: "droid", many: "droids", key: "droidid" }
+  : area === "Hall" ? { list: save.flags, ed: "editingFlag", slots: FLAGSLOTS, word: "flag", many: "flags", key: "flagid" }
   : area === "Food" ? { list: save.foods, ed: "editingFood", slots: FOODSLOTS, word: "food", many: "food", key: "foodid" }
   // Ships and beasts keep their look in save.shipyard and save.beast instead of save.pick (`own`, with `start` the new look).
   : area === "Shipyard" ? { list: save.ships, ed: "editingShip", own: save.shipyard, start: SHIP_START, word: "ship", many: "ships", key: "shipid" }
@@ -273,7 +277,10 @@ $("surprise").onclick = () => {
   else { const K = kind(); slotsOf(area).forEach(any); save[K.ed] = -1;
     while (area === "Lab" && save.pick.ccol2 === save.pick.ccol) any("ccol2");
     while (area === "Aliens" && save.pick.alcol2 === save.pick.alcol) any("alcol2");
-    if (area === "Droids" && Math.random() < .6) save.pick.drextra = "none"; }   // extras now and then, not every time   // two different colours, so the pattern shows
+    if (area === "Droids" && Math.random() < .6) save.pick.drextra = "none";
+    while (area === "Hall" && save.pick.flc2 === save.pick.flc1) any("flc2");   // every colour of a flag different, so it all shows
+    while (area === "Hall" && [save.pick.flc1, save.pick.flc2].includes(save.pick.flc3)) any("flc3");
+    while (area === "Hall" && save.pick.flemblem !== "none" && [save.pick.flc1, save.pick.flc2].includes(save.pick.flemc)) any("flemc"); }   // extras now and then, not every time   // two different colours, so the pattern shows
   store(); render();
 };
 store(); render();

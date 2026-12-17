@@ -91,8 +91,10 @@ const DRARMS = {
 // Legs from the hips (y = 360) to the ground (y = 450).
 const DRLEGS = {
   legs: (c, g) => drMirror(`<rect x="148" y="350" width="30" height="80" rx="6" fill="${shade(c, .82)}" ${DW}/><path d="M148,390 h30" stroke="${DO}" stroke-width="4"/><rect x="134" y="428" width="50" height="22" rx="6" fill="#4a4860" ${DW}/>`),
-  tracks: (c, g) => `<rect x="178" y="350" width="44" height="50" fill="${shade(c, .82)}" ${DW}/><rect x="106" y="394" width="188" height="56" rx="28" fill="#3a3850" ${DW}/>` +
-    [134, 172, 210, 248, 266].map(x => `<circle cx="${Math.min(x, 266)}" cy="422" r="16" fill="#9aa3b2" ${DW3}/><circle cx="${Math.min(x, 266)}" cy="422" r="5" fill="${DO}"/>`).join("") + `<path d="M110,400 H290" stroke="#5a5870" stroke-width="5" stroke-dasharray="8 6" class="drtread"/>`,
+  // Two tank tracks, one under each side: a rubber belt with treads round the outside and wheels inside, the body on a frame.
+  tracks: (c, g) => `<rect x="128" y="352" width="144" height="24" rx="6" fill="${shade(c, .82)}" ${DW}/>` + drMirror(`<rect x="104" y="372" width="80" height="78" rx="30" fill="#2a2838" ${DW}/>
+    <rect x="104" y="372" width="80" height="78" rx="30" fill="none" stroke="#5a5870" stroke-width="6" stroke-dasharray="7 7" class="drtread"/>
+    <rect x="114" y="382" width="60" height="58" rx="22" fill="#4a4860"/>` + [[128, 396], [160, 396], [128, 426], [160, 426]].map(([x, y]) => `<g class="drwheel" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="11" fill="#9aa3b2" ${DW3}/><path d="M${x - 7},${y} H${x + 7}" stroke="${DO}" stroke-width="3"/></g>`).join("")),
   wheel: (c, g) => `<path d="M170,352 L184,406 M230,352 L216,406" stroke="${DO}" stroke-width="14" stroke-linecap="round"/><path d="M170,352 L184,406 M230,352 L216,406" stroke="${shade(c, .82)}" stroke-width="7" stroke-linecap="round"/>
     <g class="drwheel" style="transform-origin:200px 406px"><circle cx="200" cy="406" r="44" fill="#3a3850" ${DW}/><circle cx="200" cy="406" r="26" fill="#9aa3b2" ${DW3}/><path d="M174,406 H226 M200,380 V432" stroke="${DO}" stroke-width="4"/></g>`,
   hover: (c, g) => `<ellipse cx="200" cy="446" rx="60" ry="10" fill="${g}" opacity=".35" class="drglow"/><path d="M160,350 L148,384 H252 L240,350 Z" fill="${shade(c, .82)}" ${DW}/><ellipse cx="200" cy="388" rx="64" ry="14" fill="#4a4860" ${DW}/>
@@ -103,8 +105,11 @@ const DRLEGS = {
 // Extras: some behind the droid (behind: true), the rest in front.
 const DREXTRA = {
   none: { art: () => "" },
-  jetpack: { behind: true, art: (B, H, c, g) => drMirror(`<rect x="${200 - B.arm[0] + 18}" y="${B.top + 4}" width="34" height="80" rx="14" fill="#9aa3b2" ${DW}/><path d="M${200 - B.arm[0] + 22},${B.top + 84} h26 l-4,12 h-18 Z" fill="#4a4860" ${DW3}/>
-    <path d="M${200 - B.arm[0] + 26},${B.top + 98} Q${200 - B.arm[0] + 35},${B.top + 140} ${200 - B.arm[0] + 44},${B.top + 98} Z" fill="#ffa040" class="drflame"/>`) },
+  // Two tanks on its back: they stick up past the shoulders and out at the sides, with flames under them.
+  jetpack: { behind: true, art: (B, H, c, g) => { const x = 200 - Math.max(B.arm[0] + 6, 70) - 18, y = B.top - 40, e = Math.min(340, B.top + 112);
+    return drMirror(`<rect x="${x}" y="${y}" width="36" height="${e - y}" rx="16" fill="#e85a5a" ${DW}/><path d="M${x + 6},${y + 14} V${e - 10}" stroke="#fff" stroke-width="5" opacity=".45" stroke-linecap="round"/>
+      <rect x="${x + 2}" y="${y + 30}" width="32" height="10" fill="#9aa3b2" ${DW3}/><path d="M${x + 6},${e} h24 l-4,14 h-16 Z" fill="#4a4860" ${DW3}/>
+      <path d="M${x + 8},${e + 14} Q${x + 18},${e + 84} ${x + 28},${e + 14} Z" fill="#ffa040" class="drflame"/><path d="M${x + 12},${e + 14} Q${x + 18},${e + 50} ${x + 24},${e + 14} Z" fill="#fff3a0" class="drflame"/>`); } },
   cape: { behind: true, art: (B, H, c, g) => `<path d="M${200 - B.arm[0] + 10},${B.top + 6} L${200 - B.arm[0] - 30},430 Q200,448 ${200 + B.arm[0] + 30},430 L${200 + B.arm[0] - 10},${B.top + 6} Z" fill="#c03a5a" ${DW}/>` },
   tophat: { art: (B, H) => `<rect x="146" y="${H.top - 10}" width="108" height="14" rx="5" fill="#2a2840" ${DW}/><rect x="162" y="${H.top - 76}" width="76" height="68" rx="4" fill="#2a2840" ${DW}/><rect x="162" y="${H.top - 28}" width="76" height="12" fill="#e85a5a"/>` },
   bowtie: { art: (B, H, c, g) => `<path d="M200,${B.top - 2} L172,${B.top - 16} V${B.top + 14} Z M200,${B.top - 2} L228,${B.top - 16} V${B.top + 14} Z" fill="#e85a5a" ${DW3}/><circle cx="200" cy="${B.top - 2}" r="7" fill="#c03a3a" ${DW3}/>` },
@@ -123,7 +128,7 @@ function droidArt(p, view = "0 0 400 480") {
     `<rect x="186" y="${B.top - 18}" width="28" height="22" fill="#7f8a9c" ${DW3}/><path d="M186,${B.top - 10} h28" stroke="${DO}" stroke-width="3"/>` +
     head + (DREYES[p.dreyes] || DREYES.lenses)(H.fy, g) + (DRMOUTH[p.drmouth] || DRMOUTH.grille)(H.my, g) + (DRTOP[p.drtop] || DRTOP.antenna)(H.top, H.w, H.fy, c, g) + (X.behind ? "" : X.art(B, H, c, g));
   return `<svg viewBox="${view}" width="100%" height="100%" overflow="visible"><defs><linearGradient id="drshine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>` +
-    `<g class="${p.drlegs === "hover" ? "drhover" : ""}">${drawn}</g></svg>`;
+    `<g class="${p.drlegs === "hover" || p.drextra === "jetpack" ? "drhover" : ""}">${drawn}</g></svg>`;
 }
 // An option button: the head, face and top close up; everything else the whole droid.
 function droidThumb(k, v) {

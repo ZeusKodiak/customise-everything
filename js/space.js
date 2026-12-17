@@ -4,12 +4,12 @@
 const SPACE_W = 6400, SPACE_H = 4400;   // as big as the town (town.js's TOWN_W × TOWN_H)
 // Like BUILDINGS: x, y is the door. The rocket has no area: it takes you home (town.js's enterBuilding).
 const SPACE_BUILDINGS = [
-  { id: "saucer", name: "Alien Spaceship", icon: "🛸", area: "Aliens", x: 4300, y: 2250, ly: 110 },
-  { id: "ship", name: "Your rocket", icon: "🚀", x: 1150, y: 2300, ly: 90 },
+  { id: "saucer", name: "Alien Spaceship", icon: "🛸", area: "Aliens", x: 4300, y: 2250, ly: 80 },
+  { id: "ship", name: "Earth: fly home", icon: "🌍", x: 700, y: 2660, ly: 70 },   // Earth, with your rocket going round it: tap to fly home
   // In the Asteroid Belt, near each other: build a ship, then go and fight your beast with it.
   { id: "shipyard", name: "Galactic Shipyard", icon: "🛰️", area: "Shipyard", x: 2850, y: 3620, ly: 90 },
   { id: "droids", name: "Droid Factory", icon: "🤖", area: "Droids", x: 4800, y: 1240, ly: 150 },   // solar powered, on Sun Side (droid.js)
-  { id: "moon", name: "Moon Landing", icon: "🌙", area: "Moon", x: 760, y: 2040, ly: 70 },   // Earth's moon, in Home Orbit (moon.js)
+  { id: "moon", name: "Moon Landing", icon: "🌙", area: "Moon", x: 1480, y: 1900, ly: 60 },   // Earth's moon, in Home Orbit (moon.js)
   { id: "beast", name: "Space Beast", icon: "🐲", area: "Beast", x: 3560, y: 3360, ly: 150 },
   { id: "blackhole", name: "Black Hole", icon: "🕳️", area: "BlackHole", x: 5700, y: 3730, ly: 110 },   // in the Deep Dark (blackhole.js)
 ];
@@ -35,7 +35,6 @@ const SPACE_SAYS = {
   ringo: "🪐 Planet Ringo. Its rings are made of ice and rock.",
   frostia: "❄️ Brrr! Frostia is the coldest planet in space.",
   stripey: "🟠 Big Stripey is a giant ball of gas. There's nowhere to stand!",
-  earth: "🌍 That's Earth, way back home! Tap your rocket to fly back.",
   sun: "☀️ A star, far too bright to look at!",
   sat: "🛰️ A satellite, beaming cartoons down to Earth.",
   comet: "☄️ Whoosh! A comet zooming past.",
@@ -65,8 +64,6 @@ const SPACE_ART = {
   stripey: () => planet("stripey", 2450, 2250, 330, "#ffe2b0", "#d98a3c", [-240, -150, -60, 30, 120, 210].map((d, i) =>
     `<path d="M1750,${2250 + d} q175,${i % 2 ? 40 : -40} 350,0 t350,0 t350,0 t350,0" stroke="${["#e8a25a", "#fff0d0", "#c97a3a"][i % 3]}" stroke-width="46" fill="none" opacity=".8"/>`).join("") +
     `<ellipse cx="2560" cy="2160" rx="70" ry="38" fill="#c2552e" ${OL}/>`),
-  earth: () => planet("earth", 330, 2250, 100, "#7cc4ff", "#2a6fd0", `<path d="M270,2190 q36,-36 72,0 q24,36 -12,60 q-48,12 -60,-60 Z M340,2275 q36,-12 60,24 q-12,48 -48,36 Z M250,2290 q24,0 24,24 q-24,12 -24,-24 Z" fill="#5fc86a"/>
-    <ellipse cx="330" cy="2162" rx="48" ry="12" fill="#fff" opacity=".9"/>`),
   sun: () => `<defs><radialGradient id="sglow"><stop offset=".45" stop-color="#fff7c2"/><stop offset=".6" stop-color="#ffd23f" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>
     <circle cx="6300" cy="140" r="700" fill="url(#sglow)"/>`,
   sat: () => `<g transform="translate(1600 1750) rotate(-20)"><rect x="-150" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/><rect x="50" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/>
@@ -103,7 +100,8 @@ const SPACE_BUILDING_ART = {
     <path d="M-60,0 V-100 H60 V0 Z" fill="#2a2d3a" ${OL}/><path d="M-60,-100 H60" stroke="#ffd23f" stroke-width="10" stroke-dasharray="12 12"/>
     ${nest(droidArt(look), 70, -176, 160, 192)}
     <rect x="-120" y="-262" width="240" height="44" rx="10" fill="#1d2030" ${OL}/><text x="0" y="-231" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="900" font-size="26" fill="#4ff0ff">DROID FACTORY</text>`; },
-  saucer: () => { const look = save.aliens.at(-1)?.pick || lookOf(DEFAULT, ALIENSLOTS);
+  saucer: () => `<g transform="scale(.62)">${SPACE_BUILDING_ART.saucerBig()}</g>`,   // drawn smaller than it was
+  saucerBig: () => { const look = save.aliens.at(-1)?.pick || lookOf(DEFAULT, ALIENSLOTS);
     return `<path d="M-300,24 Q-250,180 -60,200 Q0,236 60,200 Q250,180 300,24 Z" fill="#4a3d80" ${OL}/>${craters(0, 110, 120, 5, "#2f2660", 7)}
     <ellipse cx="0" cy="24" rx="300" ry="52" fill="#8b78c8" ${OL}/><ellipse cx="0" cy="20" rx="250" ry="36" fill="#9d8bd6"/>
     <path d="M-150,-110 L-196,14 M150,-110 L196,14" stroke="#7d8798" stroke-width="14" stroke-linecap="round"/><ellipse cx="-198" cy="16" rx="26" ry="8" fill="#7d8798" ${OL}/><ellipse cx="198" cy="16" rx="26" ry="8" fill="#7d8798" ${OL}/>
@@ -124,7 +122,7 @@ const SPACE_BUILDING_ART = {
     <path d="M-190,-190 L-150,-150 M190,-190 L150,-150" stroke="#8a94a6" stroke-width="10" stroke-linecap="round"/>
     <rect x="-46" y="-70" width="92" height="50" rx="10" fill="#c9d1dc" ${OL}/><rect x="-30" y="-58" width="60" height="18" rx="6" fill="#9fe8ff"/>`,
   // Moon Landing (moon.js): Earth's moon as it really looks, with the Eagle landed on top and a flag.
-  moon: () => realMoon(0, -205, 190, "map") + nest(lmArt(), -60, -466, 76, 76) + `<g transform="translate(40 -398) scale(.5)">${luFlagArt().replace(/<\/?svg[^>]*>/g, "")}</g>`,
+  moon: () => realMoon(0, -140, 130, "map") + nest(lmArt(), -42, -318, 54, 54) + `<g transform="translate(26 -332) scale(.44)">${luFlagArt().replace(/<\/?svg[^>]*>/g, "")}</g>`,
   // The Black Hole (blackhole.js): a spinning glowing disc round a hole of pure black, and a warning buoy pointing into it.
   blackhole: () => `<defs><radialGradient id="hdisc"><stop offset=".3" stop-color="#000"/><stop offset=".42" stop-color="#ffcf5a"/><stop offset=".6" stop-color="#ff6a8a" stop-opacity=".8"/><stop offset="1" stop-color="#7a3cff" stop-opacity="0"/></radialGradient></defs>
     <g class="bhole">${[0, 60, 120].map(a => `<ellipse cx="0" cy="-170" rx="300" ry="120" fill="url(#hdisc)" transform="rotate(${a} 0 -170)"/>`).join("")}</g>
@@ -135,17 +133,20 @@ const SPACE_BUILDING_ART = {
   // The Space Beast (beast.js): a giant moon cracked open, the top half floating off, and your beast climbing out.
   beast: () => `${nest(`<svg viewBox="-190 -190 380 380">${moonShell(170, true)}</svg>`, 120, -420, 240, 240).replace("<svg", '<svg class="bmtop"')}
     ${nest(beastArt(save.beast), -230, -400, 460, 356)}<g transform="translate(0 -40) scale(1.25)">${moonShell(170, false)}</g>`,
-  ship: () => `<path d="M-160,30 Q-120,130 0,140 Q120,130 160,30 Z" fill="#7d7f94" ${OL}/><ellipse cx="0" cy="30" rx="160" ry="40" fill="#c9cbd6" ${OL}/>
-    ${[[-90, 26, 16], [60, 44, 12], [-20, 50, 9], [100, 22, 8]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.6}" ry="${r * .6}" fill="#9a9cb0"/>`).join("")}
-    ${nest(rocketArt(save.rocket.look), -80, -288, 160, 320)}
-    <path d="M110,20 L110,-110" stroke="#9aa4b4" stroke-width="6"/><path d="M110,-110 L170,-92 L110,-74 Z" fill="#ff5c5c" ${OL.replace("5", "3")}/>`,
+  // Earth, as big as a home planet should be next to its moon, with your rocket going round it on a dashed orbit.
+  // Tapping it flies you home (town.js). The rocket is drawn by rocket.js's rocketArt, its flame on.
+  ship: () => `<ellipse cx="0" cy="-330" rx="470" ry="150" fill="none" stroke="#9fe8ff" stroke-width="5" stroke-dasharray="18 16" opacity=".55" transform="rotate(-12 0 -330)"/>
+    <g transform="translate(0 -330)">${planet("earth", 0, 0, 300, "#7cc4ff", "#2a6fd0", `<path d="M-230,-150 c40,-60 150,-70 180,-15 c20,40 -25,60 -5,100 c25,50 -35,100 -90,80 c-45,-15 -30,-65 -75,-85 c-40,-20 -45,-50 -10,-80 Z M20,-70 c55,-45 145,-35 185,20 c30,45 0,90 -45,100 c-35,10 -30,70 -75,80 c-45,10 -70,-30 -55,-75 c10,-45 -40,-80 -10,-125 Z M-140,130 c35,-12 80,10 70,45 c-20,25 -70,15 -70,-45 Z M150,150 c30,-5 50,20 30,40 c-25,15 -45,-20 -30,-40 Z" fill="#5fc86a"/><path d="M-200,-130 c30,-30 90,-40 120,-10 M50,-60 c40,-30 100,-20 130,15" stroke="#8fe08f" stroke-width="12" fill="none" opacity=".6" stroke-linecap="round"/>
+      <ellipse cx="-40" cy="-262" rx="140" ry="30" fill="#fff" opacity=".85"/><ellipse cx="30" cy="268" rx="120" ry="26" fill="#fff" opacity=".85"/>
+      <path d="M-250,-20 q120,-40 240,10 M-150,160 q120,-30 260,0" stroke="#fff" stroke-width="16" fill="none" opacity=".35" stroke-linecap="round"/>`)}</g>
+    <g transform="rotate(-12 0 -330)"><g><g transform="rotate(90)">${nest(rocketArt(save.rocket.look, { fire: true }, "0 0 240 480"), -30, -60, 60, 120)}</g>
+      <animateMotion dur="16s" repeatCount="indefinite" rotate="auto" path="M470,-330 A470,150 0 1 1 -470,-330 A470,150 0 1 1 470,-330"/></g></g>`,
 };
 
 // Each zone's colour wash and its own scattered things (drawn under the planets and buildings).
 const zoneSpot = (z, i, k = 0) => { const a = srnd(i * 3 + k) * 6.28, d = Math.sqrt(srnd(i * 5 + k + 1)) * .92; return [z.x + Math.cos(a) * z.rx * d, z.y + Math.sin(a) * z.ry * d]; };
 const ZONE_BITS = {
-  home: z => `<ellipse cx="330" cy="2250" rx="300" ry="110" fill="none" stroke="#9fd0ff" stroke-width="4" stroke-dasharray="14 18" opacity=".5"/>
-    <ellipse cx="330" cy="2250" rx="520" ry="200" fill="none" stroke="#9fd0ff" stroke-width="3" stroke-dasharray="10 22" opacity=".35"/>`,
+  home: z => `<circle cx="700" cy="2330" r="960" fill="none" stroke="#9fd0ff" stroke-width="3" stroke-dasharray="10 22" opacity=".3"/>`,   // the moon's orbit round Earth
   nebula: z => ["#ff6ab4", "#b06aff", "#ff9ad6"].map((c, i) => `<radialGradient id="nbl${i}"><stop offset="0" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join("") + Array.from({ length: 26 }, (_, i) => { const [x, y] = zoneSpot(z, i, 11), r = 90 + srnd(i + 400) * 180;
     return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(0)}" fill="url(#nbl${i % 3})"/>`; }).join("") +
     Array.from({ length: 30 }, (_, i) => { const [x, y] = zoneSpot(z, i, 77); return `<path d="M${x.toFixed(0)},${(y - 14).toFixed(0)} l4,10 l10,4 l-10,4 l-4,10 l-4,-10 l-10,-4 l10,-4 Z" fill="#ffe0f4" class="tw" style="animation-delay:${(srnd(i) * 2).toFixed(2)}s"/>`; }).join(""),
@@ -193,7 +194,7 @@ function drawSpace(keep) {
   el.innerHTML = spaceArt();
   $("town").classList.add("inspace"); $("town").classList.remove("editing", "popopen");
   $("townpanel").innerHTML = "";
-  document.querySelector(".townhint").textContent = "Drag to look around space. Tap a building to go in, or your rocket to fly home.";
+  document.querySelector(".townhint").textContent = "Drag to look around space. Tap a building to go in, or Earth to fly home.";
   if (keep) { el.scrollLeft = sl; el.scrollTop = st; return; }
   const b = SPACE_BUILDINGS.find(b => b.id === (lastSpace || "ship"));
   el.scrollLeft = b.x - el.clientWidth / 2; el.scrollTop = b.y - 150 - el.clientHeight / 2;

@@ -1357,3 +1357,17 @@ html.upright #who, html.small #who { max-width: 130px; }
 .drflame { transform-box: fill-box; transform-origin: 50% 0; animation: luflick .12s linear infinite alternate; }
 .drsmoke { animation: drsmoke 3s ease-out infinite; }
 @keyframes drsmoke { from { transform: translateY(20px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-30px); opacity: 0; } }
+
+/* The Town Hall (flag.js): the flag on its pole, waving */
+#hallpad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+.hallmode #hallpad { display: block; }
+.hallmode #rig, .hallmode #mrig, .hallmode #shadow, .hallmode #mshadow { display: none !important; }
+.hallmode #nametag { z-index: 3; pointer-events: none; }
+#hallpad .flpole { position: absolute; left: 90px; top: 56px; width: 12px; height: 360px; border-radius: 6px; background: linear-gradient(90deg, #b8860b, #ffd86a, #b8860b); border: 3px solid #1b1640; }
+#hallpad .flknob { position: absolute; left: 84px; top: 40px; width: 24px; height: 24px; border-radius: 50%; background: #ffd23f; border: 3px solid #1b1640; }
+#hallpad .flag { position: absolute; transform-origin: 0 50%; animation: flwave 2.6s ease-in-out infinite; }
+#hallpad .flag svg { display: block; overflow: visible; }
+@keyframes flwave { 0%, 100% { transform: skewY(0) scaleX(1); } 30% { transform: skewY(2.5deg) scaleX(.97); } 65% { transform: skewY(-2deg) scaleX(.99); } }
+#townmap .tflag { animation: none; }
+.card .pic.flagpic svg { position: absolute; left: 8%; top: 22%; width: 84%; height: 56%; }
+.opt .flthumb svg { display: block; }

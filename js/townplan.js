@@ -42,7 +42,6 @@ const HILLS = [[5100, 700, 520, 300], [5800, 560, 640, 360], [6250, 900, 380, 26
 // The buildings you can't go into. Each is drawn by DECOR_ART[kind] with its front door at (0, 0), like the others;
 // w is half its width and h its height (for keeping trees and lamps off it), and a tap on it says one of its lines.
 const DECOR = [
-  { id: "townhall", kind: "townhall", x: 3000, y: 1950 },
   { id: "bakery", kind: "bakery", x: 1950, y: 2050 },
   { id: "cafe", kind: "cafe", x: 3980, y: 2050 },
   { id: "toys", kind: "toyshop", x: 2700, y: 2750 },
@@ -443,7 +442,7 @@ const HOUSE_LOOKS = [["#f4d9a8", "#c0504d", "#3f7be0"], ["#cfe7f2", "#3a3f8f", "
 const DECOR_ART = {
   townhall: () => `<rect x="-170" y="-230" width="340" height="230" fill="#efe6d2" ${ol()}/><path d="M-190,-230 L0,-330 L190,-230Z" fill="#d9cdb2" ${ol()}/>
     <circle cx="0" cy="-268" r="30" fill="#fff" ${ol()}/><path d="M0,-268 v-20 M0,-268 l14,8" stroke="#2a2550" stroke-width="4" stroke-linecap="round"/>
-    <path d="M0,-330 v-50" stroke="#2a2550" stroke-width="5"/><path d="M3,-380 q24,-10 46,4 q-6,12 0,24 q-22,-12 -46,-4Z" fill="#3f7be0" ${ol(undefined, 3)}/>
+    <path d="M0,-330 v-76" stroke="#2a2550" stroke-width="6"/><circle cx="0" cy="-408" r="6" fill="#ffd23f" ${ol(undefined, 3)}/><g class="tflag" transform="translate(3 -402) scale(.28)">${flagInner(save.pick)}</g>
     ${[-140, -84, 84, 140].map(x => `<rect x="${x - 12}" y="-214" width="24" height="200" fill="#fff" ${ol(undefined, 3)}/>`).join("")}
     ${[-112, 112].map(x => `<path d="M${x - 14},-120 v-50 a14,14 0 0,1 28,0 v50Z" fill="#9fd8f0" ${ol(undefined, 3)}/>`).join("")}
     ${signBoard(-224, 200, "TOWN HALL", "#3a3f8f", "#fff", 20)}

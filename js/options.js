@@ -83,6 +83,15 @@ const SLOTS = {
   drcol:    [["silver", "steel", "gold", "copper", "red", "blue", "green", "orange", "yellow", "white", "black", "purple"], null],
   drglow:   [["cyan", "green", "red", "yellow", "pink", "purple", "white", "orange"], null],
   drextra:  [["none", "jetpack", "cape", "tophat", "bowtie", "toolbelt"], null],
+  // The Town Hall's flag (flag.js draws it): the town's flag, which also goes to the moon.
+  flshape:   [["rect", "swallow", "pennant"], null],
+  flpattern: [["stripes", "plain", "halves", "bands", "cross", "nordic", "saltire", "diagonal", "quarters", "border", "triangle", "checks", "sunburst"], null],
+  flc1:      [["blue", "white", "red", "yellow", "green", "navy", "orange", "purple", "pink", "teal", "black", "gold"], null],
+  flc2:      [["white", "blue", "red", "yellow", "green", "navy", "orange", "purple", "pink", "teal", "black", "gold"], null],
+  flc3:      [["red", "white", "blue", "yellow", "green", "navy", "orange", "purple", "pink", "teal", "black", "gold"], null],
+  flemblem:  [["star", "none", "stars", "moon", "sun", "heart", "crown", "bolt", "paw", "tree", "planet", "rocket"], null],
+  flemc:     [["yellow", "white", "red", "blue", "green", "navy", "orange", "purple", "pink", "teal", "black", "gold"], null],
+  flspot:    [["middle", "hoist", "corner"], null],
   // The room: paint, and the furniture tabs from furniture.js. Picking furniture puts a new piece in the room.
   wall:    [Object.keys(WALLS), null],
   floor:   [Object.keys(FLOORS), null],
@@ -135,6 +144,9 @@ const AREAS = {
   // The Droid Factory (droid.js), on the space map's Sun Side: build a robot.
   Droids: { tabs: { Head: { drhead: "Head", drtop: "On top" }, Face: { dreyes: "Eyes", drmouth: "Mouth" }, Body: { drbody: "Body", drchest: "Chest" },
                "Arms & legs": { drarms: "Arms", drlegs: "Legs" }, Colours: { drcol: "Metal", drglow: "Lights" }, Extras: { drextra: "Extra" } } },
+  // The Town Hall (flag.js): design the town's flag.
+  Hall: { tabs: { "Shape & pattern": { flshape: "Shape", flpattern: "Pattern" }, Colours: { flc1: "First colour", flc2: "Second colour", flc3: "Third colour" },
+               Emblem: { flemblem: "Emblem", flemc: "Emblem colour", flspot: "Where it goes" } } },
   Pets: { tabs: { Animal: { pet: "Animal" }, "Colour & size": { pcolour: "Colour", psize: "Size" } } },
   // The Troll Hole: build a troll (called the monster in the code, and in older saves).
   Trolls: { tabs: { Body: { mbody: "Shape", mbodyc: "Colour", msize: "Size" },
@@ -149,7 +161,7 @@ const ROOM_OF_TAB = Object.fromEntries(Object.entries(ROOMS).map(([r, R]) => [R.
 const PERSON_AREAS = ["People", "Wizard", "Hero"];
 // The slots a saved person, pet or monster keeps. A person keeps what all three buildings offer, and the scene
 // from before scenes moved out (the Party Zone will use them).
-const PERSON = [...new Set([...PERSON_AREAS.flatMap(slotsOf), "scene"])], PETSLOTS = slotsOf("Pets"), MONSTER = slotsOf("Trolls"), FOODSLOTS = slotsOf("Food"), CRITSLOTS = slotsOf("Lab"), ALIENSLOTS = slotsOf("Aliens"), DROIDSLOTS = slotsOf("Droids");
+const PERSON = [...new Set([...PERSON_AREAS.flatMap(slotsOf), "scene"])], PETSLOTS = slotsOf("Pets"), MONSTER = slotsOf("Trolls"), FOODSLOTS = slotsOf("Food"), CRITSLOTS = slotsOf("Lab"), ALIENSLOTS = slotsOf("Aliens"), DROIDSLOTS = slotsOf("Droids"), FLAGSLOTS = slotsOf("Hall");
 // The special choices of the Wizard's Tower (MAGIC) and Superhero HQ (HERO): shown in their own building and not in
 // the People Shop. Those buildings also show each slot's first, everyday choice ("none", or the ordinary skin), so it
 // can be taken off again.
