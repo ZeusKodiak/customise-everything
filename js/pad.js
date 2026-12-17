@@ -193,6 +193,9 @@ function padTick(gp) {
     padWas = held; return;
   }
   sbIn.pad = null;
+  // The same while landing on the moon (moon.js): the stick or D-pad steers, up or A fires the engine.
+  if (padSet.on && luOn() && luLive()) { luIn.pad = { x: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, up: held.up || held.a || ly < -.4 }; padWas = held; return; }
+  luIn.pad = null;
   // Moving on the map scrolls it, and moving while holding something on the stage carries it: no jumping about.
   const glide = padSet.on && (padHold || padMapMode());
   if (glide) {

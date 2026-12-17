@@ -114,6 +114,8 @@ const AREAS = {
   // The Cinema (cinema.js): pick a genre and a beginning, middle and end, then watch the movie.
   Cinema: { tabs: { Genre: "mgenre", Beginning: "mstart", Middle: "mmiddle", End: "mend", Stars: "mstars" } },
   // The Black Hole (blackhole.js), in space: pick a volunteer and four weird choices, then Cross the Event Horizon.
+  // Moon Landing (moon.js), on Earth's moon in space: pick a crew, land the Eagle, then things to do on the moon.
+  Moon: { tabs: { Crew: "lucrew", Landing: "luland", Moonwalk: "luwalk" } },
   BlackHole: { tabs: { Volunteer: "bhwho", "The Pull": "bhfall", "The Inside": "bhinside", "The Someone": "bhmeet", "The Way Out": "bhout" } },
   // The Alien Spaceship (alien.js), on the space map (space.js): make an alien.
   Aliens: { tabs: { Body: { albody: "Shape", alpattern: "Pattern" }, Face: { aleyes: "Eyes", almouth: "Mouth" }, Antennae: { alant: "On top" },

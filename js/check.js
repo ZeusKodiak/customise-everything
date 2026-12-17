@@ -463,6 +463,48 @@ if (location.search.includes("check")) (async () => {
     blackHoleSurprise();
     save.blackhole = keep; world = "town"; area = "Town";
   } catch (e) { problems.push(`black hole: ${e.message}`); bhStop(); world = "town"; }
+  // Moon Landing: on the space map; the crew panel picks; the landing game bounces a bad landing off for another pass,
+  // lands a good one (counted), and the first step names the first of the crew; every moonwalk thing plays; leaving
+  // stops it all, and the Moonwalk waits for a landing again next visit.
+  try {
+    const keep = JSON.parse(JSON.stringify(save.moon));
+    world = "space"; area = "Town"; render();
+    if (!$("townmap").querySelector('[data-b="moon"]')) problems.push("the Moon Landing isn't on the space map");
+    enterBuilding("moon");
+    if (area !== "Moon") problems.push("the Moon Landing doesn't lead inside");
+    save.moon.crew = [];
+    if (save.people.length) { tab = "Crew"; render(); $("options").querySelector("[data-lucrew^=\"pid:\"]").click();
+      if (save.moon.crew[0] !== `pid:${save.people[0].id}`) problems.push("tapping a crew card doesn't pick them for the moon"); }
+    tab = "Moonwalk"; render();
+    if (luLanded || !$("options").querySelector("[data-luland]")) problems.push("the Moonwalk is open before landing");
+    tab = "Landing"; render();
+    if (!$("moonpad").querySelector("#lumsg [data-lugo]")) problems.push("the landing has no Start on the stage");
+    $("moonpad").querySelector("#lumsg [data-lugo]").click();
+    if (!luLive()) problems.push("Start doesn't start the landing");
+    const was = save.moon.landings || 0;
+    luIn.keys.ArrowUp = true; for (let i = 0; i < 20; i++) luStep(.05); luIn.keys = {};
+    if (lu.vy >= 8) problems.push("the engine doesn't slow the Eagle down");
+    Object.assign(lu, { x: lu.pad.x + 100, y: LU_GROUND - 1, vx: 0, vy: 30 }); luStep(.05);
+    if (lu.over || lu.bounce <= 0 || lu.vy >= 0) problems.push("landing off the spot doesn't bounce off");
+    for (let i = 0; i < 60; i++) luStep(.05);
+    if (lu.pass !== 2) problems.push("after a bounce the Eagle doesn't go round for another pass");
+    Object.assign(lu, { x: lu.pad.x, y: LU_GROUND - 1, vx: 0, vy: 120 }); luStep(.05);
+    if (lu.over === "landed" || lu.bounce <= 0) problems.push("landing too fast doesn't bounce off");
+    lu.bounce = .01; luStep(.05);
+    Object.assign(lu, { x: lu.pad.x, y: LU_GROUND - 1, vx: 0, vy: 20 }); luStep(.05);
+    if (lu.over !== "landed" || save.moon.landings !== was + 1) problems.push("a gentle landing on the spot doesn't land");
+    luFirstStep();
+    const kind = LU_KIND[save.moon.crew[0]?.split(":")[0] || "pid"], cap = $("lucap").textContent;
+    if (tab !== "Moonwalk" || !cap.includes("one giant leap for " + kind) || (save.people.length && !cap.includes("step for " + save.people[0].name))) problems.push("landing doesn't take one small step");
+    if (!$("moonpad").querySelector(".lucrew")) problems.push("the crew isn't on the moon");
+    for (const id in LU_ACTS) { $("options").querySelector(`[data-luact="${id}"]`).click();
+      if (!$("moonpad").classList.contains("act-" + id)) problems.push(`the moonwalk's ${LU_ACTS[id].name} doesn't play`); }
+    if (!luPrints.length) problems.push("footprints don't stay");
+    tab = "Landing"; render(); luStart(); area = "Town"; render();
+    if (lu || luTimers.length || luLanded) problems.push("leaving the Moon Landing doesn't stop it");
+    lunarSurprise();
+    save.moon = keep; world = "town"; area = "Town";
+  } catch (e) { problems.push(`moon landing: ${e.message}`); luStop(); world = "town"; }
   // First play: with no saved people the town is shut (you're kept in the People Shop, its Town button padlocked).
   try {
     const keepPeople = save.people; townLockOff = false; save.people = [];

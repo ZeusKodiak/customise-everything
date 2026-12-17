@@ -1257,3 +1257,71 @@ html.upright #who, html.small #who { max-width: 130px; }
 /* The choices' buttons: a made-up symbol only, even once you've seen what it does */
 .bhopt .bhglyph { background: radial-gradient(circle, #2a0a4a, #0c0624); }
 .bhgo { background: linear-gradient(135deg, #2a0a4a, #7a3cff) !important; color: #fff !important; }
+
+/* Moon Landing (moon.js): orbit, the landing game and the moonwalk, all on the 560 × 480 stage */
+#moonpad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; touch-action: none; }
+.moonmode #moonpad { display: block; }
+.moonmode #rig, .moonmode #mrig, .moonmode #shadow, .moonmode #mshadow { display: none !important; }
+#moonpad .lucrew, #moonpad .lulm, #moonpad .luflag { position: absolute; }
+#moonpad .lucrew { transform-origin: 50% 100%; }
+#moonpad .lufloat { animation: lufloat 3.2s ease-in-out infinite alternate; }
+@keyframes lufloat { from { transform: translateY(-8px) rotate(-4deg); } to { transform: translateY(10px) rotate(4deg); } }
+#moonpad .luflame, #moonpad .lujet { opacity: 0; transition: opacity .1s; }
+#moonpad .lulm.up .luflame, #moonpad .lulm.left .lujet.l, #moonpad .lulm.right .lujet.r { opacity: 1; }
+#moonpad .luflame { animation: luflick .12s linear infinite alternate; transform-origin: 100px 160px; }
+@keyframes luflick { from { transform: scaleY(.85); } to { transform: scaleY(1.15); } }
+#moonpad #luprints { position: absolute; left: 0; top: 0; pointer-events: none; }
+#moonpad .luprint { opacity: 0; animation: lupop .2s ease-out forwards; }
+@keyframes lupop { to { opacity: .9; } }
+/* The landing game */
+#luship { left: 0; top: 0; width: 80px; height: 80px; z-index: 2; }
+#lupad { position: absolute; top: 424px; height: 10px; background: #5cff9a; border-radius: 5px; box-shadow: 0 0 18px #5cff9a, 0 0 40px #5cff9a88; display: flex; justify-content: space-between; animation: lupad 1s ease-in-out infinite alternate; }
+#lupad i { width: 8px; height: 8px; margin-top: -10px; border-radius: 50%; background: #ffd23f; box-shadow: 0 0 8px #ffd23f; }
+@keyframes lupad { from { opacity: .65; } to { opacity: 1; } }
+#luhud { position: absolute; left: 14px; top: 52px; display: flex; gap: 14px; align-items: center; color: #fff; font: 800 16px "Segoe UI", sans-serif; z-index: 3; }
+#luhud .lumeter { display: flex; align-items: center; gap: 6px; }
+#luhud .lubar { width: 110px; height: 12px; border-radius: 6px; background: #fff3; overflow: hidden; }
+#luhud .lubar i { display: block; height: 100%; width: 0; background: #5cff9a; }
+#luhud .lubar i.bad { background: #ff5c5c; }
+#lumsg { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+#lumsg > * { pointer-events: auto; }
+#lumsg .lubounce { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; font: 800 18px "Segoe UI", sans-serif; text-shadow: 0 2px 0 #000; animation: bhpop .3s ease-out both; }
+#lumsg .lubounce b { font: 900 54px Bangers, Impact, sans-serif; color: #ffd23f; letter-spacing: 3px; }
+#moonpad .lukeys { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: space-between; padding: 0 14px; z-index: 3; pointer-events: none; }
+#moonpad .lukeys .lubtn { pointer-events: auto; width: 54px; height: 54px; border-radius: 50%; border: 3px solid #fff6; background: #0005; color: #fff; font-size: 26px; touch-action: none; }
+#moonpad .lukeys span { display: flex; gap: 10px; }
+#moonpad .lukeys .lubtn.on { background: #5cff9a66; }
+#moonpad #lufx { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+#moonpad .ludust { position: absolute; width: 16px; height: 10px; border-radius: 50%; background: #cfcfcc; animation: ludust 1.1s ease-out forwards; }
+@keyframes ludust { from { opacity: .9; transform: translate(0, 0) scale(.6); } to { opacity: 0; transform: translate(var(--dx), -26px) scale(2.2); } }
+/* The first step: down the ladder, a slow bounce over to its place, the others following */
+#moonpad .lu-step { animation: lustep 2.6s ease-in-out both; }
+@keyframes lustep { 0% { transform: translate(var(--dx), -30px) scale(.8); } 30% { transform: translate(var(--dx), 0) scale(.8); } 55% { transform: translate(calc(var(--dx) * .5), -60px) scale(.9); } 100% { transform: none; } }
+#moonpad .lu-join { animation: lujoin 2s calc(2s + var(--i) * .5s) ease-in-out both; }
+@keyframes lujoin { from { transform: translate(var(--dx), 0) scale(.7); opacity: 0; } 15% { opacity: 1; } 55% { transform: translate(calc(var(--dx) * .4), -50px) scale(.85); } to { transform: none; } }
+#moonpad #lucap { position: absolute; left: 14px; right: 14px; top: 52px; z-index: 5; text-align: center; pointer-events: none; }
+#moonpad #lucap span { display: inline-block; background: #000b; border: 2px solid #c9ced8; border-radius: 12px; padding: 6px 12px; color: #fff; font: 800 17px/1.25 "Segoe UI", sans-serif; animation: bhpop .4s ease-out both; overflow-wrap: anywhere; }
+#moonpad #lucap span:empty { display: none; }
+#moonpad #lucap.big span { font: 400 26px/1.2 "Special Elite", serif; color: #ffe9a8; padding: 10px 16px; animation-delay: 1.2s; }
+/* Moonwalk activities */
+.luact .luicon { display: flex; align-items: center; justify-content: center; font-size: 40px; background: radial-gradient(circle, #3a3a48, #0c0c1c); }
+#moonpad.act-bounce .lucrew { animation: luhop 1.5s ease-in-out calc(var(--i) * .2s) 2; }
+@keyframes luhop { 0%, 100% { transform: none; } 50% { transform: translateY(-150px) rotate(-6deg); } }
+#moonpad .luclub { position: absolute; width: 6px; height: 70px; background: #c9ced8; border-radius: 3px; transform-origin: 50% 0; animation: luswing .7s ease-in both; }
+#moonpad .luclub::after { content: ""; position: absolute; left: -4px; bottom: -4px; width: 22px; height: 9px; border-radius: 4px; background: #8a94a6; }
+@keyframes luswing { from { transform: rotate(80deg); } 60% { transform: rotate(-20deg); } to { transform: rotate(-70deg); } }
+#moonpad .luball { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #fff; animation: luball 2.6s .45s cubic-bezier(.2, .6, .5, 1) both; }
+@keyframes luball { from { transform: translate(0, 0); } 50% { transform: translate(260px, -380px); } to { transform: translate(560px, -280px) scale(.3); opacity: .6; } }
+#moonpad.act-prints .lucrew.c0 { animation: luwalk 3.4s linear both; }
+@keyframes luwalk { from { transform: none; } 92% { transform: translateX(240px); } to { transform: translateX(240px); } }
+#moonpad .luflag.drop { animation: luflag .7s cubic-bezier(.5, 0, 1, 1) both; }
+@keyframes luflag { from { transform: translateY(-300px); } to { transform: none; } }
+#moonpad .lurock { position: absolute; width: 16px; height: 12px; border-radius: 40% 50% 30% 50%; background: #9a9ba0; border: 2px solid #55565c; animation: lurock 1.2s ease-in both; }
+@keyframes lurock { 0% { box-shadow: 0 0 0 #ffd23f; } 40% { box-shadow: 0 0 16px #ffd23f; transform: none; } 100% { transform: translate(var(--dx), var(--dy)) scale(.4); opacity: 0; } }
+#moonpad .lubuggy { position: absolute; left: 0; top: 330px; animation: lubuggy 3.6s linear both; }
+@keyframes lubuggy { from { transform: translateX(-240px); } 25% { transform: translateX(0) translateY(-6px); } 50% { transform: translateX(170px); } 75% { transform: translateX(340px) translateY(-8px); } to { transform: translateX(600px); } }
+#moonpad .luwheel { animation: sspin .6s linear infinite; }
+#moonpad.act-wave .lucrew { animation: luwave .6s ease-in-out calc(var(--i) * .15s) 5 alternate; }
+@keyframes luwave { from { transform: rotate(-8deg); } to { transform: rotate(8deg) translateY(-12px); } }
+#moonpad.act-wave .luearth { animation: luglow .6s ease-in-out 5 alternate; }
+@keyframes luglow { to { opacity: .6; } }

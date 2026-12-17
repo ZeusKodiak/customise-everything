@@ -12,7 +12,7 @@ const ALCOL = { green: ["#7ed957", "Green"], lime: ["#c4f04a", "Lime"], teal: ["
 const AL_NAME = { blob: "Blob", bean: "Bean", brainy: "Big brain", squat: "Squishy", jelly: "Jelly", one: "One eye", two: "Two eyes",
   three: "Three eyes", many: "Lots of eyes", stalks: "On stalks", smile: "Smile", grin: "Grin", o: "Ooh!", tongue: "Tongue out",
   fangs: "Fangs", zigzag: "Wiggly", none: "None", bobbles: "Bobbles", zap: "Zigzag", curly: "Curly", dish: "Dish", horns: "Horns",
-  light: "Light", noodle: "Noodly", claws: "Claws", tentacles: "Tentacles", robot: "Robot", stubby: "Stubby", springs: "Springs",
+  light: "Light", noodle: "Noodly", claws: "Claws", tentacles: "Tentacles", robot: "Cyborg", stubby: "Stubby", springs: "Springs",
   hover: "Hover disc", wheel: "Wheel", spider: "Spider", plain: "Plain", spots: "Spots", stripes: "Stripes", glow: "Glow",
   stars: "Stars", belly: "Tummy", raygun: "Ray gun", crown: "Crown", bowtie: "Bow tie", cape: "Cape", visor: "Shades", helmet: "Space helmet" };
 

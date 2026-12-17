@@ -8,13 +8,14 @@ const SPACE_BUILDINGS = [
   { id: "ship", name: "Your rocket", icon: "🚀", x: 1150, y: 2300, ly: 90 },
   // In the Asteroid Belt, near each other: build a ship, then go and fight your beast with it.
   { id: "shipyard", name: "Galactic Shipyard", icon: "🛰️", area: "Shipyard", x: 2850, y: 3620, ly: 90 },
+  { id: "moon", name: "Moon Landing", icon: "🌙", area: "Moon", x: 760, y: 2040, ly: 70 },   // Earth's moon, in Home Orbit (moon.js)
   { id: "beast", name: "Space Beast", icon: "🐲", area: "Beast", x: 3560, y: 3360, ly: 150 },
   { id: "blackhole", name: "Black Hole", icon: "🕳️", area: "BlackHole", x: 5700, y: 3730, ly: 110 },   // in the Deep Dark (blackhole.js)
 ];
 // The parts of space, like the town's woods, marsh and fields: each has its own colour wash, its own things floating
 // about (zoneBits) and a signpost buoy (data-sp "z-<id>", which says what it is when tapped). x, y, rx, ry: an ellipse.
 const SPACE_ZONES = [
-  { id: "home", name: "Home Orbit", icon: "🌍", x: 900, y: 2250, rx: 1000, ry: 760, c: "#4aa0ff", sign: [620, 1560], says: "🌍 Home Orbit: Earth, its moon, and your rocket waiting to fly you home." },
+  { id: "home", name: "Home Orbit", icon: "🌍", x: 900, y: 2250, rx: 1000, ry: 760, c: "#4aa0ff", sign: [1560, 2620], says: "🌍 Home Orbit: Earth, its moon, and your rocket waiting to fly you home." },
   { id: "nebula", name: "The Nebula", icon: "🌸", x: 1500, y: 820, rx: 1650, ry: 860, c: "#ff6ab4", sign: [1450, 1520], says: "🌸 The Nebula: giant glowing clouds where new stars are born." },
   { id: "sun", name: "Sun Side", icon: "☀️", x: 5650, y: 700, rx: 1250, ry: 900, c: "#ff9a3c", sign: [4600, 380], says: "☀️ Sun Side: it's roasting here! Don't forget your sun cream." },
   { id: "alien", name: "Alien Quarter", icon: "👽", x: 4350, y: 2050, rx: 1000, ry: 720, c: "#5cff9a", sign: [3600, 1700], says: "👽 The Alien Quarter: aliens live in the little domes. Wave hello!" },
@@ -34,7 +35,6 @@ const SPACE_SAYS = {
   frostia: "❄️ Brrr! Frostia is the coldest planet in space.",
   stripey: "🟠 Big Stripey is a giant ball of gas. There's nowhere to stand!",
   earth: "🌍 That's Earth, way back home! Tap your rocket to fly back.",
-  moon: "🌕 A quiet little moon. Nobody lives here... yet!",
   sun: "☀️ A star, far too bright to look at!",
   sat: "🛰️ A satellite, beaming cartoons down to Earth.",
   comet: "☄️ Whoosh! A comet zooming past.",
@@ -49,7 +49,7 @@ const OL = `stroke="#1b1640" stroke-width="5"`;
 // A round planet: its own colours, extra markings kept inside it, and shading on the dark side.
 const planet = (id, x, y, r, c1, c2, inside = "") => `<defs><radialGradient id="pg-${id}" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
   <clipPath id="pc-${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath></defs>
-  <circle cx="${x}" cy="${y}" r="${r}" fill="url(#pg-${id})" ${OL}/><g clip-path="url(#pc-${id})">${inside}<circle cx="${x}" cy="${y}" r="${r}" fill="url(#pshade)"/></g>`;
+  <circle cx="${x}" cy="${y}" r="${r}" fill="url(#pg-${id})" ${OL}/><g clip-path="url(#pc-${id})">${inside}<circle cx="${x}" cy="${y}" r="${r}" fill="url(#pshade)"/></g><circle cx="${x}" cy="${y}" r="${r}" fill="none" ${OL}/>`;   // the outline again on top, so stripes and craters never cover its inner half
 const craters = (x, y, r, n, c, seed) => Array.from({ length: n }, (_, i) => {
   const a = srnd(seed + i) * 6.28, d = srnd(seed + i + 50) * r * .75, cr = r * (.08 + srnd(seed + i + 9) * .12);
   return `<circle cx="${(x + Math.cos(a) * d).toFixed(0)}" cy="${(y + Math.sin(a) * d).toFixed(0)}" r="${cr.toFixed(0)}" fill="${c}" opacity=".55"/>`; }).join("");
@@ -62,11 +62,10 @@ const SPACE_ART = {
   frostia: () => planet("frostia", 820, 3780, 210, "#f2fbff", "#7cc4ec", `<ellipse cx="820" cy="3580" rx="190" ry="64" fill="#fff"/><ellipse cx="820" cy="3980" rx="180" ry="56" fill="#fff"/>
     <path d="M690,3750 l60,30 l40,-40 l70,50 M790,3840 l50,-20 l60,40" stroke="#5fa8d6" stroke-width="5" fill="none" opacity=".7"/>`),
   stripey: () => planet("stripey", 2450, 2250, 330, "#ffe2b0", "#d98a3c", [-240, -150, -60, 30, 120, 210].map((d, i) =>
-    `<path d="M2100,${2250 + d} q175,${i % 2 ? 40 : -40} 350,0 t350,0" stroke="${["#e8a25a", "#fff0d0", "#c97a3a"][i % 3]}" stroke-width="46" fill="none" opacity=".8"/>`).join("") +
+    `<path d="M1750,${2250 + d} q175,${i % 2 ? 40 : -40} 350,0 t350,0 t350,0 t350,0" stroke="${["#e8a25a", "#fff0d0", "#c97a3a"][i % 3]}" stroke-width="46" fill="none" opacity=".8"/>`).join("") +
     `<ellipse cx="2560" cy="2160" rx="70" ry="38" fill="#c2552e" ${OL}/>`),
   earth: () => planet("earth", 330, 2250, 100, "#7cc4ff", "#2a6fd0", `<path d="M270,2190 q36,-36 72,0 q24,36 -12,60 q-48,12 -60,-60 Z M340,2275 q36,-12 60,24 q-12,48 -48,36 Z M250,2290 q24,0 24,24 q-24,12 -24,-24 Z" fill="#5fc86a"/>
     <ellipse cx="330" cy="2162" rx="48" ry="12" fill="#fff" opacity=".9"/>`),
-  moon: () => planet("moon", 760, 1830, 110, "#f1f1f4", "#9a9cb0", craters(760, 1830, 110, 8, "#7d7f94", 21)),
   sun: () => `<defs><radialGradient id="sglow"><stop offset=".45" stop-color="#fff7c2"/><stop offset=".6" stop-color="#ffd23f" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>
     <circle cx="6300" cy="140" r="700" fill="url(#sglow)"/>`,
   sat: () => `<g transform="translate(1600 1750) rotate(-20)"><rect x="-150" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/><rect x="50" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/>
@@ -109,6 +108,8 @@ const SPACE_BUILDING_ART = {
     ${nest(shipArt(save.shipyard, "0 0 440 240", false), -176, -250, 352, 192)}
     <path d="M-190,-190 L-150,-150 M190,-190 L150,-150" stroke="#8a94a6" stroke-width="10" stroke-linecap="round"/>
     <rect x="-46" y="-70" width="92" height="50" rx="10" fill="#c9d1dc" ${OL}/><rect x="-30" y="-58" width="60" height="18" rx="6" fill="#9fe8ff"/>`,
+  // Moon Landing (moon.js): Earth's moon as it really looks, with the Eagle landed on top and a flag.
+  moon: () => realMoon(0, -205, 190, "map") + nest(lmArt(), -60, -466, 76, 76) + `<g transform="translate(40 -398) scale(.5)">${luFlagArt().replace(/<\/?svg[^>]*>/g, "")}</g>`,
   // The Black Hole (blackhole.js): a spinning glowing disc round a hole of pure black, and a warning buoy pointing into it.
   blackhole: () => `<defs><radialGradient id="hdisc"><stop offset=".3" stop-color="#000"/><stop offset=".42" stop-color="#ffcf5a"/><stop offset=".6" stop-color="#ff6a8a" stop-opacity=".8"/><stop offset="1" stop-color="#7a3cff" stop-opacity="0"/></radialGradient></defs>
     <g class="bhole">${[0, 60, 120].map(a => `<ellipse cx="0" cy="-170" rx="300" ry="120" fill="url(#hdisc)" transform="rotate(${a} 0 -170)"/>`).join("")}</g>
