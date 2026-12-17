@@ -266,6 +266,29 @@ if (location.search.includes("check")) (async () => {
     if (world !== "town" || !$("townmap").querySelector('[data-b="rocket"]')) problems.push("the rocket in space doesn't fly home");
     Object.assign(save, keep);
   } catch (e) { problems.push(`space: ${e.message}`); world = "town"; }
+  // The Droid Factory: on the space map; every part draws on every body and head; saving a droid shows it on the
+  // stage, its card and the factory on the map; the dice makes one.
+  try {
+    const keep = { pick: { ...save.pick }, droids: save.droids, editingDroid: save.editingDroid };
+    for (const b of SLOTS.drbody[0]) for (const h of SLOTS.drhead[0]) for (const k of DROIDSLOTS) for (const v of SLOTS[k][0]) {
+      const svg = droidArt({ ...lookOf(DEFAULT, DROIDSLOTS), drbody: b, drhead: h, [k]: v });
+      if (/undefined|NaN/.test(svg)) { problems.push(`the droid's ${k} "${v}" doesn't draw on the ${b} body and ${h} head`); break; } }
+    for (const k of DROIDSLOTS) for (const v of SLOTS[k][0]) if (/undefined|NaN/.test(droidThumb(k, v))) problems.push(`the droid's ${k} button "${v}" doesn't draw`);
+    world = "space"; area = "Town"; render();
+    if (!$("townmap").querySelector('[data-b="droids"]')) problems.push("the Droid Factory isn't on the space map");
+    enterBuilding("droids");
+    if (area !== "Droids") problems.push("the Droid Factory doesn't lead inside");
+    save.pick.drhead = "tv"; save.pick.drlegs = "tracks";
+    save.droids = [{ name: randomName("droid"), pick: lookOf(save.pick, DROIDSLOTS), id: 51 }]; save.editingDroid = -1; render();
+    if (!$("droidpad").querySelector(".droid svg")) problems.push("the Droid Factory doesn't show the droid");
+    if (!$("gallery").querySelector(".droidpic svg")) problems.push("a saved droid has no picture on its card");
+    if (!save.droids[0].name || save.droids[0].name.length > 14) problems.push("the dice can't name a droid");
+    $("surprise").onclick();
+    if (!DROIDSLOTS.every(k => SLOTS[k][0].includes(save.pick[k]))) problems.push("the dice makes a droid with a part that doesn't exist");
+    area = "Town"; render();
+    if (!$("townmap").querySelector('[data-b="droids"] svg')) problems.push("the Droid Factory on the map doesn't show your droid");
+    Object.assign(save, keep); world = "town";
+  } catch (e) { problems.push(`droid factory: ${e.message}`); world = "town"; }
   // The Galactic Shipyard: it stands on the space map, every model, colour, decal and weapon draws, every tab has Fire!,
   // every weapon fires at the asteroid and hits it, and leaving stops the shots.
   try {

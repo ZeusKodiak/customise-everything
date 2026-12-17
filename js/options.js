@@ -71,6 +71,18 @@ const SLOTS = {
   alextra:  [["none", "raygun", "crown", "bowtie", "cape", "visor", "helmet"], null],
   alcol:    [["green", "lime", "teal", "blue", "purple", "pink", "orange", "red", "yellow", "silver", "white", "black"], null],
   alcol2:   [["purple", "pink", "yellow", "green", "lime", "teal", "blue", "orange", "red", "silver", "white", "black"], null],
+  // The Droid Factory's robots (droid.js draws them), out in space.
+  drhead:   [["box", "dome", "tv", "can", "bug"], null],
+  drtop:    [["antenna", "none", "siren", "propeller", "dish", "bolts"], null],
+  dreyes:   [["lenses", "visor", "cyclops", "pixel", "goggles"], null],
+  drmouth:  [["grille", "speaker", "smile", "teeth", "none"], null],
+  drbody:   [["box", "barrel", "ball", "tank", "slim"], null],
+  drchest:  [["dials", "heart", "core", "buttons", "vent", "none"], null],
+  drarms:   [["hands", "pincers", "drills", "springs", "blasters", "none"], null],
+  drlegs:   [["legs", "tracks", "wheel", "hover", "springs"], null],
+  drcol:    [["silver", "steel", "gold", "copper", "red", "blue", "green", "orange", "yellow", "white", "black", "purple"], null],
+  drglow:   [["cyan", "green", "red", "yellow", "pink", "purple", "white", "orange"], null],
+  drextra:  [["none", "jetpack", "cape", "tophat", "bowtie", "toolbelt"], null],
   // The room: paint, and the furniture tabs from furniture.js. Picking furniture puts a new piece in the room.
   wall:    [Object.keys(WALLS), null],
   floor:   [Object.keys(FLOORS), null],
@@ -120,6 +132,9 @@ const AREAS = {
   // The Alien Spaceship (alien.js), on the space map (space.js): make an alien.
   Aliens: { tabs: { Body: { albody: "Shape", alpattern: "Pattern" }, Face: { aleyes: "Eyes", almouth: "Mouth" }, Antennae: { alant: "On top" },
                "Arms & legs": { alarms: "Arms", allegs: "Legs" }, Colours: { alcol: "Main colour", alcol2: "Second colour" }, Extras: { alextra: "Extras (tap as many as you like)" } } },
+  // The Droid Factory (droid.js), on the space map's Sun Side: build a robot.
+  Droids: { tabs: { Head: { drhead: "Head", drtop: "On top" }, Face: { dreyes: "Eyes", drmouth: "Mouth" }, Body: { drbody: "Body", drchest: "Chest" },
+               "Arms & legs": { drarms: "Arms", drlegs: "Legs" }, Colours: { drcol: "Metal", drglow: "Lights" }, Extras: { drextra: "Extra" } } },
   Pets: { tabs: { Animal: { pet: "Animal" }, "Colour & size": { pcolour: "Colour", psize: "Size" } } },
   // The Troll Hole: build a troll (called the monster in the code, and in older saves).
   Trolls: { tabs: { Body: { mbody: "Shape", mbodyc: "Colour", msize: "Size" },
@@ -134,7 +149,7 @@ const ROOM_OF_TAB = Object.fromEntries(Object.entries(ROOMS).map(([r, R]) => [R.
 const PERSON_AREAS = ["People", "Wizard", "Hero"];
 // The slots a saved person, pet or monster keeps. A person keeps what all three buildings offer, and the scene
 // from before scenes moved out (the Party Zone will use them).
-const PERSON = [...new Set([...PERSON_AREAS.flatMap(slotsOf), "scene"])], PETSLOTS = slotsOf("Pets"), MONSTER = slotsOf("Trolls"), FOODSLOTS = slotsOf("Food"), CRITSLOTS = slotsOf("Lab"), ALIENSLOTS = slotsOf("Aliens");
+const PERSON = [...new Set([...PERSON_AREAS.flatMap(slotsOf), "scene"])], PETSLOTS = slotsOf("Pets"), MONSTER = slotsOf("Trolls"), FOODSLOTS = slotsOf("Food"), CRITSLOTS = slotsOf("Lab"), ALIENSLOTS = slotsOf("Aliens"), DROIDSLOTS = slotsOf("Droids");
 // The special choices of the Wizard's Tower (MAGIC) and Superhero HQ (HERO): shown in their own building and not in
 // the People Shop. Those buildings also show each slot's first, everyday choice ("none", or the ordinary skin), so it
 // can be taken off again.

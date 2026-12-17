@@ -8,6 +8,7 @@ const SPACE_BUILDINGS = [
   { id: "ship", name: "Your rocket", icon: "🚀", x: 1150, y: 2300, ly: 90 },
   // In the Asteroid Belt, near each other: build a ship, then go and fight your beast with it.
   { id: "shipyard", name: "Galactic Shipyard", icon: "🛰️", area: "Shipyard", x: 2850, y: 3620, ly: 90 },
+  { id: "droids", name: "Droid Factory", icon: "🤖", area: "Droids", x: 4800, y: 1240, ly: 150 },   // solar powered, on Sun Side (droid.js)
   { id: "moon", name: "Moon Landing", icon: "🌙", area: "Moon", x: 760, y: 2040, ly: 70 },   // Earth's moon, in Home Orbit (moon.js)
   { id: "beast", name: "Space Beast", icon: "🐲", area: "Beast", x: 3560, y: 3360, ly: 150 },
   { id: "blackhole", name: "Black Hole", icon: "🕳️", area: "BlackHole", x: 5700, y: 3730, ly: 110 },   // in the Deep Dark (blackhole.js)
@@ -88,6 +89,20 @@ const SPACE_ART = {
 };
 // The buildings, each with its door at (0, 0).
 const SPACE_BUILDING_ART = {
+  // The Droid Factory: a floating metal platform, a factory with a sawtooth roof and solar panels facing the Sun, a
+  // spinning gear, a smoking chimney, and your newest droid at the door.
+  droids: () => { const look = save.droids.at(-1)?.pick || lookOf(DEFAULT, DROIDSLOTS);
+    return `<path d="M-260,20 L-220,110 H220 L260,20 Z" fill="#4a5162" ${OL}/>${[-180, -100, -20, 60, 140].map(x => `<rect x="${x}" y="40" width="40" height="14" rx="4" fill="#ffd23f" class="rblink" style="animation-delay:${(x + 180) / 400}s"/>`).join("")}
+    <rect x="-260" y="0" width="520" height="24" fill="#8a94a6" ${OL}/>
+    <rect x="110" y="-300" width="50" height="170" fill="#7f8a9c" ${OL}/><rect x="104" y="-312" width="62" height="18" fill="#4a5162" ${OL}/>
+    <g class="drsmoke"><circle cx="135" cy="-340" r="18" fill="#c9d1dc" opacity=".6"/><circle cx="150" cy="-376" r="24" fill="#c9d1dc" opacity=".45"/><circle cx="170" cy="-420" r="30" fill="#c9d1dc" opacity=".3"/></g>
+    <path d="M-220,0 V-150 L-160,-210 V-150 L-100,-210 V-150 L-40,-210 V-150 L20,-210 V-150 L80,-210 V-150 L200,-150 V0 Z" fill="#5a6a86" ${OL}/>
+    ${[-220, -160, -100, -40, 20].map(x => `<path d="M${x + 4},-154 L${x + 56},-204" stroke="#4ff0ff" stroke-width="10" opacity=".7"/>`).join("")}
+    ${[[-190, -110], [-120, -110], [130, -110]].map(([x, y]) => `<rect x="${x}" y="${y}" width="50" height="40" rx="4" fill="#ffe9a8" ${OL.replace("5", "4")}/>`).join("")}
+    <g class="drgear" style="transform-origin:-150px -40px"><circle cx="-150" cy="-40" r="34" fill="none" stroke="#ffd23f" stroke-width="16" stroke-dasharray="12 9"/><circle cx="-150" cy="-40" r="26" fill="#c9a032" ${OL.replace("5", "4")}/><circle cx="-150" cy="-40" r="8" fill="#4a5162"/></g>
+    <path d="M-60,0 V-100 H60 V0 Z" fill="#2a2d3a" ${OL}/><path d="M-60,-100 H60" stroke="#ffd23f" stroke-width="10" stroke-dasharray="12 12"/>
+    ${nest(droidArt(look), 70, -176, 160, 192)}
+    <rect x="-120" y="-262" width="240" height="44" rx="10" fill="#1d2030" ${OL}/><text x="0" y="-231" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="900" font-size="26" fill="#4ff0ff">DROID FACTORY</text>`; },
   saucer: () => { const look = save.aliens.at(-1)?.pick || lookOf(DEFAULT, ALIENSLOTS);
     return `<path d="M-300,24 Q-250,180 -60,200 Q0,236 60,200 Q250,180 300,24 Z" fill="#4a3d80" ${OL}/>${craters(0, 110, 120, 5, "#2f2660", 7)}
     <ellipse cx="0" cy="24" rx="300" ry="52" fill="#8b78c8" ${OL}/><ellipse cx="0" cy="20" rx="250" ry="36" fill="#9d8bd6"/>

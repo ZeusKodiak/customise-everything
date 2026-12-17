@@ -1325,3 +1325,35 @@ html.upright #who, html.small #who { max-width: 130px; }
 @keyframes luwave { from { transform: rotate(-8deg); } to { transform: rotate(8deg) translateY(-12px); } }
 #moonpad.act-wave .luearth { animation: luglow .6s ease-in-out 5 alternate; }
 @keyframes luglow { to { opacity: .6; } }
+
+/* Droid Factory (droid.js): the stage, and the droids' moving parts (also on cards and the map) */
+#droidpad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+.droidmode #droidpad { display: block; }
+.droidmode #rig, .droidmode #mrig, .droidmode #shadow, .droidmode #mshadow { display: none !important; }
+.droidmode #nametag { z-index: 3; pointer-events: none; }
+#droidpad .droid { position: absolute; }
+#droidpad .droid svg { display: block; overflow: visible; }
+.card .pic.droidpic svg { position: absolute; left: 6%; top: 2%; width: 88%; height: 96%; }
+.drhover { animation: c-hover 1.6s ease-in-out infinite; }
+.drblink { animation: rblink 1.2s ease-in-out infinite; }
+.drglow { animation: drglow 2s ease-in-out infinite alternate; }
+@keyframes drglow { from { opacity: .75; } to { opacity: 1; filter: brightness(1.3); } }
+.drscan { animation: drscan 1.6s ease-in-out infinite alternate; }
+@keyframes drscan { to { transform: translateX(74px); } }
+.drblinkeye { opacity: 0; animation: drblinkeye 4s steps(1) infinite; }
+@keyframes drblinkeye { 0%, 92% { opacity: 0; } 94%, 98% { opacity: 1; } 100% { opacity: 0; } }
+.drprop { animation: drprop .3s linear infinite; }
+@keyframes drprop { 0% { transform: scaleX(1); } 50% { transform: scaleX(.1); } 100% { transform: scaleX(1); } }
+.drsiren { animation: sspin 1.2s linear infinite; }
+.drdrill { animation: drdrill .25s linear infinite; }
+@keyframes drdrill { 50% { transform: scaleX(-1); } }
+.drneedle { animation: drneedle 1.4s ease-in-out infinite alternate; }
+@keyframes drneedle { to { transform: rotate(70deg); } }
+.drbeat { animation: drbeat 1s ease-in-out infinite; }
+@keyframes drbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+.drwheel, .drgear { animation: sspin 3s linear infinite; }
+.drtread { animation: drtread .6s linear infinite; }
+@keyframes drtread { to { stroke-dashoffset: -14; } }
+.drflame { transform-box: fill-box; transform-origin: 50% 0; animation: luflick .12s linear infinite alternate; }
+.drsmoke { animation: drsmoke 3s ease-out infinite; }
+@keyframes drsmoke { from { transform: translateY(20px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-30px); opacity: 0; } }
