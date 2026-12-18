@@ -93,6 +93,8 @@ function suitArt(pick, fit = {}, viewBox) {
   const q = { ...pick }, on = fit.colour && fit.colour !== "none";
   if (fit.helmet && fit.helmet !== "none") q.hat = "none";
   if (fit.pack && fit.pack !== "none") q.back = "none";
+  if (on) q.chest = q.greaves = q.weapon = q.cshield = "none";   // a spacesuit goes on instead of armour
+  if (on || q.hat === "none" && fit.helmet && fit.helmet !== "none") q.helm = "none";
   let s = personArt(q, viewBox);
   const put = (at, add, before = true) => { const i = s.indexOf(at); if (i >= 0 && add) s = s.slice(0, before ? i : i + at.length) + add + s.slice(before ? i : i + at.length); };
   const c = SUIT_COL[fit.colour] || SUIT_COL.white, d = shade(c, .72), sl = `stroke="${d}" stroke-width="3" stroke-linejoin="round"`, metal = `fill="#dfe3ea" stroke="#7d8694" stroke-width="3"`;

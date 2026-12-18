@@ -40,7 +40,8 @@ const EXTRAS = { none: { name: "None", icon: "" }, flowers: { name: "Flowers", i
   flag: { name: "Flag", icon: "🚩" }, balloons: { name: "Balloons", icon: "🎈" }, sparkles: { name: "Sparkles", icon: "✨" } };
 const BSHAPE = { people: [140, -226, 0, -226], pets: [140, -226, 0, -226], house: [140, -190, 0, -300], troll: [140, -250, 18, -276],
   wizard: [60, -300, 0, -460], hero: [130, -280, 0, -344], party: [160, -120, 0, -310], market: [180, -200, 0, -252], lab: [170, -232, 0, -328], hypno: [170, -218, 0, -322], chapel: [136, -200, 0, -440],
-  rocket: [150, -92, -134, -580], cinema: [150, -210, 0, -290], hall: [190, -230, 0, -410] };
+  rocket: [150, -92, -134, -580], cinema: [150, -210, 0, -290], hall: [190, -230, 0, -410],
+  castle: [270, -150, 0, -420], library: [145, -230, 0, -292] };
 
 function extraArt(id) {
   const ex = save.town.b[id]?.extra, [w, top, px, py] = BSHAPE[id];
@@ -116,6 +117,7 @@ function buildingPopup(id) {
 }
 // Picks a building (or none) while customising, and brings it and its pop-up into view.
 function pickBuilding(id) {
+  if (!BUILDINGS.some(b => b.id === id)) id = null;   // a quest's building can't be customised
   townSel = id;
   drawTown(true);
   if (!id) return;

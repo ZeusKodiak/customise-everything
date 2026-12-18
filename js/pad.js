@@ -167,6 +167,7 @@ function padBack() {
   const home = document.querySelector("[data-town]"); if (home && !document.body.classList.contains("intown")) { home.click(); padShow(null); }
 }
 function padTab(step) {
+  if (reading) return turnPage(step);   // LB and RB turn a book's pages (library.js)
   const T = [...document.querySelectorAll("#tabs .tab")]; if (!T.length || document.body.classList.contains("intown")) return;
   const i = T.findIndex(t => t.classList.contains("on")), next = T[(i + step + T.length) % T.length];
   next.click(); padShow(null);
@@ -201,6 +202,18 @@ function padTick(gp) {
     if (!busy && now - sb.overAt > SB_WAIT) { sb.padLock = false; const go = $("sbmsg")?.querySelector("[data-sbgo]"); if (go) padShow(go); }
     padWas = held; return;
   }
+  // A quest's game (questgames.js): the stick or D-pad moves the hero, and A swings. Afterwards it waits, like a battle.
+  if (padSet.on && qgOn() && qgLive()) {
+    qgIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, vy: Math.abs(ly) > .2 ? ly : held.up ? -1 : held.down ? 1 : 0 };
+    if (held.a && !padWas.a) qg.G.hit(null);
+    padWas = held; return;
+  }
+  qgIn.pad = null;
+  if (padSet.on && qgOn() && qg?.padLock) {
+    const busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
+    if (!busy && now - qg.overAt > QG_WAIT) { qg.padLock = false; const go = $("qgmsg")?.querySelector("[data-qggo]"); if (go) padShow(go); }
+    padWas = held; return;
+  }
   // The same while landing on the moon (moon.js): the stick or D-pad steers, up or A fires the engine.
   if (padSet.on && luOn() && luLive()) { luIn.pad = { x: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, up: held.up || held.a || ly < -.4 }; padWas = held; return; }
   luIn.pad = null;
@@ -220,7 +233,7 @@ function padTick(gp) {
   padWas = held;
   if (padSet.on && (Math.abs(rx) > .2 || Math.abs(ry) > .2)) {
     const map = document.body.classList.contains("intown");
-    (map ? $("townmap") : document.scrollingElement).scrollBy(rx * 18, ry * 18);
+    (reading ? $("bktext") : map ? $("townmap") : document.scrollingElement).scrollBy(rx * 18, ry * 18);
     if (map && padMapMode()) padAim();
   }
 }

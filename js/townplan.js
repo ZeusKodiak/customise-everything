@@ -25,6 +25,7 @@ const ROADS = [
   { w: 64, pts: [[2650, 3450], [2830, 3680], [3250, 3880]] },
   { w: 72, pts: [[4150, 2850], [3990, 3250], [3700, 3740]] },
   { w: 80, pts: [[4800, 2150], [4800, 1550], [6250, 1550]] },
+  { name: "Castle Road", w: 72, pts: [[1700, 2520], [1480, 2560], [1240, 2690], [880, 2710]] },   // west to the Castle
   { name: "Launch Road", w: 58, pts: [[5870, 1550], [5870, 1080]] },   // up the hill to the Rocket Ship
   { w: 72, pts: [[2680, 2150], [2680, 1620], [2850, 1340], [3300, 1300], [4000, 1300]] },
   { w: 58, pts: [[4700, 2850], [5250, 2960], [5620, 3280], [5560, 3640], [5760, 3900], [6150, 3900]] },
@@ -45,7 +46,6 @@ const DECOR = [
   { id: "bakery", kind: "bakery", x: 1950, y: 2050 },
   { id: "cafe", kind: "cafe", x: 3980, y: 2050 },
   { id: "toys", kind: "toyshop", x: 2700, y: 2750 },
-  { id: "library", kind: "library", x: 3850, y: 2750 },
   { id: "h1", kind: "house", x: 800, y: 3350, seed: 1 }, { id: "h2", kind: "house", x: 1220, y: 3350, seed: 2 },
   { id: "h3", kind: "house", x: 2100, y: 3350, seed: 3 }, { id: "h4", kind: "house", x: 2500, y: 3350, seed: 4 },
   { id: "h5", kind: "house", x: 760, y: 3950, seed: 5 }, { id: "h6", kind: "house", x: 1170, y: 3950, seed: 6 },
@@ -65,7 +65,7 @@ const DECOR = [
   { id: "s-beach", kind: "sign", x: 4240, y: 3010, text: "Beach", dir: -1 },
   { id: "s-maple", kind: "sign", x: 1600, y: 3040, text: "Maple Lane", dir: -1 },
 ];
-const DECOR_SIZE = { townhall: [190, 360], bakery: [125, 260], cafe: [125, 250], toyshop: [135, 270], library: [145, 290], house: [130, 300],
+const DECOR_SIZE = { townhall: [190, 360], bakery: [125, 260], cafe: [125, 250], toyshop: [135, 270], house: [130, 300],
   barn: [165, 280], windmill: [130, 400], office: [95, 560], cinema: [155, 290], icecream: [95, 230], lighthouse: [80, 460], hut: [120, 260],
   playground: [200, 220], stones: [180, 120], sign: [80, 150] };
 const DECOR_SAYS = {
@@ -73,7 +73,6 @@ const DECOR_SAYS = {
   bakery: ["Mmm, fresh bread! 🥐", "Someone's buying a giant cake. 🎂"],
   cafe: ["Hot chocolate, anyone? ☕", "Two marshmallows, please!"],
   toyshop: ["So many toys! 🧸", "A wind-up robot just walked past the window. 🤖"],
-  library: ["Shh! Everyone's reading. 📚", "A book about trolls has gone missing…"],
   house: ["Nobody's home.", "Someone's baking cookies in there. 🍪", "A dog barks inside! 🐕", "Someone's practising the drums! 🥁"],
   barn: ["Moo! 🐄", "Cluck cluck! 🐔", "Oink! 🐖"],
   windmill: ["Whoosh! The sails go round and round."],
@@ -123,9 +122,9 @@ const SPOTS = [
   [6170, 3480, "swamp"], [5950, 4150, "swamp"], [6300, 4250, "swamp"], [5500, 4300, "swamp"], [6250, 3200, "swamp"],
   [4560, 4330, "beach"], [4080, 4060, "beach"], [5250, 4220, "beach"], [4000, 3900, "beach"],
   [2150, 4200, "park"], [2700, 3640, "park"], [2760, 3880, "park"],
-  [330, 3420, "meadow"], [300, 2400, "meadow"], [900, 2400, "meadow"], [1200, 2800, "meadow"], [3450, 3330, "meadow"], [5300, 2560, "meadow"],
+  [330, 3420, "meadow"], [300, 2400, "meadow"], [420, 2820, "meadow"], [1250, 2860, "meadow"], [3450, 3330, "meadow"], [5300, 2560, "meadow"],
   [6100, 2700, "meadow"], [4250, 1760, "meadow"], [2450, 1450, "meadow"],
-  [6060, 420, "hills"], [5050, 640, "hills"], [5600, 520, "hills"], [6280, 860, "hills"],
+  [6060, 420, "hills"], [5380, 700, "hills"], [5600, 520, "hills"], [6280, 860, "hills"],
 ];
 const HUNT_SIZE = 10;
 function newHunt() {
@@ -187,6 +186,7 @@ function townLayout() {
   const river = curvePts(RIVER, false, 20), woods = curvePts(WOODS, true, 40), marsh = curvePts(MARSH, true, 40);
   // What stands on the map, as boxes: every building (with its name tag below) and everything else.
   const things = [...BUILDINGS.map(b => { const [w, , , top] = BSHAPE[b.id]; return { x: b.x, y: b.y, w: Math.max(w, 150) + 20, h: -top + 20 }; }),
+    ...QUEST_BUILDINGS.map(b => { const [w, h] = QUEST_SIZE[b.id]; return { x: b.x, y: b.y + 130, w: w + 10, h: h + 130, open: true }; }),   // a clearing, kept even when the quest isn't on
     ...DECOR.map(d => { const [w, h] = DECOR_SIZE[d.kind]; return { x: d.x, y: d.y, w, h, open: ["sign", "stones", "playground"].includes(d.kind) }; })];
   // A driveway from each door down to the nearest point of a road.
   const drives = things.filter(t => !t.open).map(t => {
@@ -463,11 +463,6 @@ const DECOR_ART = {
     <rect x="-104" y="-170" width="100" height="100" fill="#cfeefa" ${ol(undefined, 3)}/><text x="-96" y="-102" font-size="44">🧸</text>
     <rect x="34" y="-170" width="70" height="100" fill="#cfeefa" ${ol(undefined, 3)}/><text x="44" y="-110" font-size="34">🚀</text><text x="48" y="-78" font-size="22">⚽</text>
     ${doorArt(44, 100, "#3fae5a")}`,
-  library: () => `<rect x="-130" y="-230" width="260" height="230" fill="#b85a46" ${ol()}/>
-    ${Array.from({ length: 9 }, (_, i) => `<path d="M-130,${-24 * i - 24} h260" stroke="#9a4636" stroke-width="2"/>`).join("")}
-    <path d="M-145,-230 L0,-292 L145,-230Z" fill="#6b3f2a" ${ol()}/>${signBoard(-224, 180, "LIBRARY", "#fff4e0", "#6b3f2a", 20)}
-    ${[-88, 88].map(x => `<path d="M${x - 26},-60 v-70 a26,26 0 0,1 52,0 v70Z" fill="#9fd8f0" ${ol(undefined, 3)}/><path d="M${x - 20},-70 h40 M${x - 20},-100 h40" stroke="#8a5a36" stroke-width="5"/>${[0, 1, 2, 3].map(i => `<rect x="${x - 18 + i * 9}" y="-92" width="7" height="20" fill="${["#e04848", "#3f7be0", "#ffd54a", "#3fae5a"][i]}"/>`).join("")}`).join("")}
-    <path d="M-34,0 v-90 a34,30 0 0,1 68,0 v90Z" fill="#3a3f8f" ${ol()}/><path d="M0,-120 V0" stroke="#2a2550" stroke-width="3"/>`,
   house: s => {
     const [wall, roof, door] = HOUSE_LOOKS[(s - 1) % HOUSE_LOOKS.length], flat = s % 3 === 0, tall = s % 2 === 0;
     const h = tall ? 220 : 170;
@@ -550,7 +545,7 @@ const DECOR_ART = {
     <text x="${d.dir * -2}" y="-100" text-anchor="middle" font-size="${d.text.length > 10 ? 15 : 17}" font-weight="900" fill="#3a2416">${d.text}</text>`,
 };
 // Where each everyday building's windows light up at night.
-const DECOR_LIGHT = { townhall: [[0, -120]], bakery: [[-50, -70]], cafe: [[0, -110]], toyshop: [[-50, -120]], library: [[0, -90]], house: [[0, -120]],
+const DECOR_LIGHT = { townhall: [[0, -120]], bakery: [[-50, -70]], cafe: [[0, -110]], toyshop: [[-50, -120]], house: [[0, -120]],
   cinema: [[0, -230]], icecream: [[0, -70]], lighthouse: [[0, -347]], hut: [[-50, -90]], office: [[0, -240]], barn: [], windmill: [[0, -180]], playground: [], stones: [[0, -60]], sign: [] };
 function decorArt(d) {
   return `<g transform="translate(${d.x} ${d.y})"><g class="dec" data-d="${d.id}">${d.kind === "sign" || d.kind === "stones" || d.kind === "playground" ? "" : `<ellipse cx="0" cy="4" rx="${DECOR_SIZE[d.kind][0]}" ry="20" fill="#0002"/>`}${DECOR_ART[d.kind](d.seed, d)}</g></g>`;

@@ -13,7 +13,7 @@ if (location.search.includes("check")) (async () => {
   // (The scene is kept in saved people for the Party Zone, so it has no tab until then.)
   for (const k in SLOTS) if (!shown.has(k) && k !== "scene") problems.push(`${k} is not in any tab`);
   // Every choice can be picked somewhere: magic ones in the tower, the rest in the shop.
-  for (const k in SLOTS) for (const v of SLOTS[k][0]) if (k !== "scene" && !Object.keys(AREAS).some(a => slotsOf(a).includes(k) && valuesIn(a, k).includes(v))) problems.push(`${k}:${v} can't be picked anywhere`);
+  for (const k in SLOTS) for (const v of SLOTS[k][0]) if (k !== "scene" && !Object.keys(AREAS).some(a => slotsOf(a).includes(k) && valuesIn(a, k).includes(v)) && !Object.values(QUEST_PRIZES).some(([s, p]) => s === k && p === v)) problems.push(`${k}:${v} can't be picked anywhere`);
   for (const s in SCENES) if (!SCENE_NAME[s]) problems.push(`the scene ${s} has no name`);
   // Every tab of every area, with every button drawn.
   let buttons = 0;
@@ -682,6 +682,65 @@ if (location.search.includes("check")) (async () => {
     $("padBox").open && $("padBox").close();
     Object.assign(padSet, keep); padShow(null); world = "town"; area = "Town"; render();
   } catch (e) { problems.push(`controller: ${e.message}`); }
+  // The Castle: every piece of armour draws, new clothes come out from under it, and a whole quest, then both games.
+  try {
+    const was = { pick: { ...save.pick }, castle: save.castle, people: save.people, editing: save.editing, lib: save.library }, ids = ["helm", "chest", "greaves", "weapon", "cshield"];
+    save.castle = { done: {}, gold: 0, lairBest: 0, goblinBest: 0 }; save.people = [{ name: "Knight", id: 77, pick: lookOf(save.pick, PERSON) }]; save.editing = 0;
+    if (quest || questBuildings().length) problems.push("a new game starts with a quest on");
+    for (const k of ids) for (const v of SLOTS[k][0]) for (const m of SLOTS.metalc[0]) { const a = personArt({ ...DEFAULT, [k]: v, metalc: m, trimc: SLOTS.trimc[0].at(-1) }); if (/undefined|NaN/.test(a)) problems.push(`${k}:${v} in ${m} isn't drawn properly`); }
+    for (const v of SLOTS.chest[0]) if (v !== "none" && personArt({ ...DEFAULT, chest: v }) === personArt(DEFAULT)) problems.push(`the ${v} armour doesn't show`);
+    for (const [slot, val] of Object.values(QUEST_PRIZES)) if (valuesIn("Castle", slot).includes(val)) problems.push(`${val} shows before it's won`);
+    world = "town"; area = "Town"; render(); enterBuilding("castle");
+    if (area !== "Castle") problems.push("tapping the Castle doesn't go in");
+    for (const t of Object.keys(AREAS.Castle.tabs)) { tab = t; render(); }
+    Object.assign(save.pick, { helm: "knight", chest: "plate", greaves: "plate" });
+    area = "People"; tab = ""; render(); pick("hat", SLOTS.hat[0][1]); if (save.pick.helm !== "none" || save.pick.chest !== "plate") problems.push("putting on a hat should take off only the helmet");
+    for (const [q, b] of QUEST_BUILDINGS.map(b => [b.quest, b])) {
+      toCastle(); $("options").querySelector(`[data-vow="${q}"]`).click();
+      if (questBuildings().length !== 1 || questBuilding().id !== b.id) problems.push(`vowing to ${QUESTS[q].vow} should put only the ${b.name} on the map`);
+      $("options").querySelector("[data-qmap]").click();
+      const on = [...$("townmap").querySelectorAll(".qbld")].map(e => e.dataset.b).join();
+      if (on !== b.id) problems.push(`the map should show just the ${b.name}, not "${on}"`);
+    }
+    // The portal, there and back, then claiming the reward.
+    enterBuilding("portal");
+    if (world !== "monster" || !$("townmap").querySelector('[data-b="mportal"]')) problems.push("the Dark Portal doesn't lead to the Monster Dimension");
+    if ($("townmap").querySelectorAll("[data-b]").length !== 1) problems.push("only the Dark Portal should be in the Monster Dimension");
+    if (/undefined|NaN/.test($("townmap").innerHTML)) problems.push("the Monster Dimension isn't drawn properly");
+    for (const el of $("townmap").querySelectorAll("[data-sp]")) spaceTap(el.dataset.sp);
+    enterBuilding("mportal"); if (world !== "town" || $("town").classList.contains("inmonster")) problems.push("the Dark Portal doesn't lead back to the town");
+    enterBuilding("castle"); tab = "Quests"; render();
+    const done = $("options").querySelector("[data-qdone]"); if (!done) problems.push("there's no Complete Quest button after exploring");
+    done?.click(); if ($("askBox")?.open) $("askBox").close();
+    if (quest || save.castle.gold !== QUEST_GOLD || !valuesIn("Castle", "weapon").includes("shadow")) problems.push("completing a quest doesn't give the reward and end it");
+    lastBuilding = "portal"; area = "Town"; render(); if ($("townmap").querySelector(".qbld")) problems.push("a finished quest's building is still on the map");
+    // The goblins: bashing every one wins. A controller moves the hero.
+    vowQuest("goblins"); questToMap(); enterBuilding("camp"); qgStart();
+    const x0 = qg.hero.x; qgIn.pad = { vx: 1, vy: 0 }; for (let i = 0; i < 20; i++) qgStep(.03); qgIn.pad = null; if (!(qg.hero.x > x0 + 30)) problems.push("a controller doesn't move the hero");
+    for (let i = 0; i < 9000 && !qg.over; i++) { qgStep(.03); const o = qg.things[0]; if (o && i % 8 === 0) qg.G.hit({ x: o.x, y: o.y - GOB[o.kind].size * .5 }); }
+    if (qg.over !== "win" || qg.beaten !== GOB_ALL || !quest.explored) problems.push(`the goblins can't be beaten (${qg.beaten} of ${GOB_ALL})`);
+    // The dragon: standing still loses all three hearts and, with no gold, doesn't count; stealing some does, and is the high score.
+    vowQuest("lair"); questToMap(); enterBuilding("lair"); qgStart(); qg.things.forEach(o => { o.x = 60; o.y = 290; });
+    for (let i = 0; i < 4000 && !qg.over; i++) { qg.things.forEach(o => { o.x = qg.hero.x > 430 ? 60 : 800; }); qgStep(.03); }
+    if (!qg.over || qg.gold || quest.explored) problems.push("standing still in the Dragon's Lair should lose, with no gold");
+    qgStart(); for (let i = 0; i < 4000 && !qg.over; i++) { const o = qg.things[0]; if (i < 200 && o) { qg.hero.x = o.x; qg.hero.y = o.y; } qgStep(.03); }
+    if (!qg.over || !qg.gold || save.castle.lairBest !== qg.gold || !quest.explored) problems.push("stolen treasure isn't counted as the high score");
+    toCastle(); if (qg) problems.push("leaving doesn't stop a quest's game");
+    quest = null; world = "town"; area = "Town"; tab = ""; render();
+    // The Library: all seven books open at every chapter, and your place is kept.
+    enterBuilding("library"); if (area !== "Library" || BOOKS.length !== 7 || $("options").querySelectorAll("[data-read]").length !== 7) problems.push("the Library doesn't show its seven books");
+    save.library = { at: {}, done: {}, size: 22, book: 0 };
+    BOOKS.forEach((B, b) => { openBook(b, 0); B.chapters.forEach((C, c) => { if (c) turnPage(1); if (reading.c !== c || !$("bktext").textContent.includes(C.name) || $("bktext").textContent.length < 60) problems.push(`${B.title}: ${C.name} doesn't open`); }); turnPage(1); if ($("bookbox").open) problems.push(`${B.title} doesn't close at the end`); });
+    if (Object.keys(save.library.done).length !== 7) problems.push("finished books aren't marked");
+    save.library.done = {}; openBook(0, 2); $("bookbox").close(); reading = null; openBook(0); if (reading.c !== 2) problems.push("a book doesn't open where you left it");
+    bookSize(1); if (save.library.size !== 26) problems.push("the book's words don't get bigger");
+    $("bookbox").close(); reading = null;
+    Object.assign(save.pick, was.pick); save.castle = was.castle; save.people = was.people; save.editing = was.editing; save.library = was.lib; world = "town"; area = "Town"; tab = ""; render();
+  } catch (e) { problems.push(`castle: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
+  // The quests' clearings: clear of buildings, roads and hiding places.
+  for (const b of QUEST_BUILDINGS) { const [w, h] = QUEST_SIZE[b.id];
+    for (const [n, x, y, w2, h2] of [...BUILDINGS.map(b => [b.name, b.x, b.y, BSHAPE[b.id][0], -BSHAPE[b.id][3]]), ...DECOR.map(d => [d.id, d.x, d.y, ...DECOR_SIZE[d.kind]]), ...SPOTS.map(([x, y]) => [`the hiding place at ${x}, ${y}`, x, y, 40, 60])]) if (Math.abs(b.x - x) < w + w2 - 10 && b.y > y - h2 + 10 && y > b.y - h + 10) problems.push(`on the map, the ${b.name} and ${n} overlap`);
+    if (townLayout().roads.some(r => near(b.x, b.y, r.at, r.w / 2 + 20) || near(b.x - w, b.y, r.at, r.w / 2) || near(b.x + w, b.y, r.at, r.w / 2))) problems.push(`the ${b.name} stands on a road`); }
   // A battle in the arena: both fighters drawn, every power used both ways, the loser falls over, and leaving ends it.
   area = "Hero"; tab = "Battle"; save.battle = { me: 11, foe: "random" }; render();
   if ($("battle").querySelectorAll(".fighter").length !== 2) problems.push("the battle arena doesn't show two fighters");

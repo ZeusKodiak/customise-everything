@@ -43,7 +43,7 @@ const SPACE_SAYS = {
   zag: "🩷 Planet Zag spins round so fast it's dizzy.", tiny: "🔵 The tiniest planet in space. Only room for one!",
   wib: "🟠 Planet Wib has volcanoes that burp out bubbles.", glim: "🟣 Planet Glim glows in the dark.",
 };
-function spaceTap(id) { toast(SPACE_SAYS[id] || SPACE_ZONES.find(z => "z-" + z.id === id)?.says || "✨ Space is big!", 2600); }
+function spaceTap(id) { if (world === "monster") return monsterTap(id); toast(SPACE_SAYS[id] || SPACE_ZONES.find(z => "z-" + z.id === id)?.says || "✨ Space is big!", 2600); }
 
 const OL = `stroke="#1b1640" stroke-width="5"`;
 // A round planet: its own colours, extra markings kept inside it, and shading on the dark side.
@@ -193,7 +193,7 @@ function drawSpace(keep) {
   el.style.height = Math.max(300, innerHeight / z - document.querySelector("header").offsetHeight) + "px";
   townEdit = false;
   el.innerHTML = spaceArt();
-  $("town").classList.add("inspace"); $("town").classList.remove("editing", "popopen");
+  $("town").classList.add("inspace"); $("town").classList.remove("inmonster"); $("town").classList.remove("editing", "popopen");
   $("townpanel").innerHTML = "";
   document.querySelector(".townhint").textContent = "Drag to look around space. Tap a building to go in, or Earth to fly home.";
   if (keep) { el.scrollLeft = sl; el.scrollTop = st; return; }

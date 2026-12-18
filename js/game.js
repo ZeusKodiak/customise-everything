@@ -13,6 +13,8 @@ function draw() {
   $("stage").classList.toggle("alienmode", area === "Aliens");
   $("stage").classList.toggle("droidmode", area === "Droids");
   $("stage").classList.toggle("hallmode", area === "Hall");
+  $("stage").classList.toggle("librarymode", area === "Library");
+  $("stage").classList.toggle("questmode", qgOn());
   $("stage").classList.toggle("cinemamode", area === "Cinema");
   $("stage").classList.toggle("bholemode", area === "BlackHole");
   $("stage").classList.toggle("moonmode", area === "Moon");
@@ -28,14 +30,19 @@ function draw() {
   stopFiring();    // and any shots still flying in the shipyard
   stopRoar();      // and the Space Beast's attacks
   sbStop();        // and any space battle
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon");
+  qgStop();        // and any quest game
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library");
+  document.body.classList.toggle("atquest", qgOn());
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
-  document.body.classList.toggle("atparty", area === "Party" || inBattle());
+  document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn());
   fit();   // the wide stage needs a different zoom on a small screen (index.html)
   if (area !== "Party") partyMusic(false);
   if (!inBattle() && fight) stopBattle();   // leaving the arena ends the fight
+  castleStage();   // the Castle's gold, and the quest's hero (castle.js)
+  if (area === "Library") return drawLibrary();
+  if (qgOn()) return drawQuestGame();
   if (area === "Party") return drawParty();
   if (inBattle()) return drawBattle();
   if (area === "Food") return drawFood();
@@ -78,6 +85,7 @@ function showNext() {
 const PAINT = ["wall", "floor"];
 const chosen = k => PAINT.includes(k) ? here()[k] : save.pick[k];
 function pick(k, v) {
+  if (area !== "Castle") armourOff(save.pick, k);   // new clothes come out from under the armour (armour.js)
   if (FURN_SLOTS.includes(k)) addFurniture(v); else if (PAINT.includes(k)) here()[k] = v; else save.pick[k] = k === "alextra" ? alExtraToggle(save.pick[k], v) : v;   // alien extras: several at once (alien.js)
   store(); render();
 }
@@ -138,6 +146,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
   hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
+  quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), books: () => booksPanel(),
   lucrew: () => luCrewPanel(), luship: () => luShipPanel(), luland: () => luLandPanel(), luwalk: () => luWalkPanel(),
   bhwho: () => bhWhoPanel(), bhfall: bhPanel("fall"), bhinside: bhPanel("inside"), bhmeet: bhPanel("meet"), bhout: bhPanel("out"),
   sship: () => shipPanel(), shull: () => shipPaintPanel("hull"), strim: () => shipPaintPanel("trim"), sglow: () => shipPaintPanel("glow"), sdecal: () => shipPaintPanel("decal"), sweapon: () => shipWeaponPanel(),
@@ -227,6 +236,9 @@ $("options").onclick = e => {
   if (inBattle() && battleClick(e)) return;
   if (area === "Food" && foodClick(e)) return;
   if (area === "Hypno" && hypnoClick(e)) return;
+  if (area === "Castle" && castleClick(e)) return;
+  if (area === "Library") return libraryClick(e);
+  if (qgOn()) return questGameClick(e);
   if (area === "Wedding") return chapelClick(e);
   if (area === "Rocket") return rocketClick(e);
   if (area === "Cinema") return cinemaClick(e);
@@ -263,7 +275,8 @@ $("who").textContent = (profile.test ? "🧪 " : "👤 ") + profile.name;
 $("who").onclick = () => location.replace(location.pathname + "?intro=title");
 $("surprise").onclick = () => {
   // A random look from what this building offers (the People Shop never picks magic, the tower only picks magic).
-  const any = k => { const vs = valuesIn(area, k); save.pick[k] = vs[Math.floor(Math.random() * vs.length)]; };
+  const any = k => { if (area !== "Castle") armourOff(save.pick, k); const vs = valuesIn(area, k); save.pick[k] = vs[Math.floor(Math.random() * vs.length)]; };
+  if (area === "Library") return librarySurprise();
   if (area === "Hypno") return hypnoSurprise();
   if (area === "Wedding") return weddingSurprise();
   if (area === "Rocket") return rocketSurprise();

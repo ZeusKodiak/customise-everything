@@ -24,6 +24,14 @@ const SLOTS = {
   tail:    [["none", "cat", "fox", "dragon", "devil", "lightning"], null],
   held:    [["none", "balloon", "wand", "sword", "icecream", "shield"], null],
   magicc:  [Object.keys(PC.magic), null],
+  // Armour and medieval weapons, from the Castle (armour.js draws them).
+  helm:    [["none", "knight", "great", "barbute", "horned", "kinghelm", "coif"], null],
+  chest:   [["none", "plate", "mail", "crusader", "leather", "royal", "dragon"], null],
+  greaves: [["none", "plate", "mail", "leather"], null],
+  weapon:  [["none", "sword", "greatsword", "axe", "mace", "hammer", "spear", "flail", "bow", "smasher", "shadow"], null],
+  cshield: [["none", "heater", "round", "kite", "tower"], null],
+  metalc:  [Object.keys(METAL), null],
+  trimc:   [Object.keys(TRIM), null],
   scene:   [Object.keys(SCENES), null],
   // The monster, drawn in shapes by monster.js. It has its own area (Monsters), apart from the animal pets.
   mbody:   ["ABCDEF".split(""), null],
@@ -110,6 +118,14 @@ const AREAS = {
   // Superhero HQ: the same person as a superhero, and powers to use (also spells.js).
   Hero: { tabs: { Suit: { shirt: "Suit", shirtc: "Colour", belt: "Belt" }, "Mask & cape": { extra: "Mask", back: "On your back", magicc: "Colour" },
                Gear: { held: "In your hand", shoes: "Boots", shoesc: "Colour" }, Powers: "powers", Battle: "battle" } },
+  // The Castle (castle.js): armour and weapons for the same person, and quests to go on.
+  Castle: { tabs: { Armour: { helm: "Helmet", chest: "Body armour", greaves: "Leg armour" }, Weapons: { weapon: "Weapon", cshield: "Shield" },
+               Colours: { metalc: "Metal", trimc: "Plumes, cloth and shield" }, Quests: "quests" } },
+  // Where quests lead (questgames.js): only on the map during their quest.
+  Goblins: { tabs: { "Bandit Camp": "goblins" } },
+  Lair: { tabs: { "Dragon's Lair": "lair" } },
+  // The Library (library.js): books to read.
+  Library: { tabs: { Books: "books" } },
   // The Party Zone (party.js): every tab is a panel of its own.
   Party: { tabs: { Scene: "pscene", Guests: "guests", "Party effects": "pfx" } },
   // The home: one tab per room (furniture.js ROOMS), each with its own furniture and paint, then the visitors.
@@ -158,7 +174,7 @@ const slotsOf = a => [...new Set(Object.values(AREAS[a].tabs).filter(t => typeof
 // Which room each Home tab shows.
 const ROOM_OF_TAB = Object.fromEntries(Object.entries(ROOMS).map(([r, R]) => [R.name, r]));
 // The buildings where a person is made: the People Shop, the Wizard's Tower and Superhero HQ.
-const PERSON_AREAS = ["People", "Wizard", "Hero"];
+const PERSON_AREAS = ["People", "Wizard", "Hero", "Castle"];
 // The slots a saved person, pet or monster keeps. A person keeps what all three buildings offer, and the scene
 // from before scenes moved out (the Party Zone will use them).
 const PERSON = [...new Set([...PERSON_AREAS.flatMap(slotsOf), "scene"])], PETSLOTS = slotsOf("Pets"), MONSTER = slotsOf("Trolls"), FOODSLOTS = slotsOf("Food"), CRITSLOTS = slotsOf("Lab"), ALIENSLOTS = slotsOf("Aliens"), DROIDSLOTS = slotsOf("Droids"), FLAGSLOTS = slotsOf("Hall");
@@ -169,9 +185,13 @@ const MAGIC = { skin: ["alien", "ice", "violet", "gold"], eyes: ["cat", "star", 
   hat: ["wizard", "halo", "horns", "antennae", "bunny", "cat"], back: ["angel", "bat", "butterfly", "dragon"],
   tail: SLOTS.tail[0].filter(v => v !== "none"), held: ["wand"] };
 const HERO = { shirt: ["armour", "superhero"], belt: ["utility"], extra: ["mask", "visor"], back: ["cape", "jetpack"], held: ["shield"], shoes: ["rocket"] };
-const SPECIAL = { Wizard: MAGIC, Hero: HERO };
+const KNIGHT = Object.fromEntries(slotsOf("Castle").map(k => [k, SLOTS[k][0].slice(1)]));
+const SPECIAL = { Wizard: MAGIC, Hero: HERO, Castle: KNIGHT };
+// What the first time through each quest wins: a slot and its value, shown in the Castle only once it's won.
+const QUEST_PRIZES = { goblins: ["weapon", "smasher", "Goblin Smasher"], lair: ["chest", "dragon", "Dragon Scale armour"], portal: ["weapon", "shadow", "Shadow Sword"] };
+const notWon = (k, v) => Object.entries(QUEST_PRIZES).some(([q, [slot, val]]) => slot === k && val === v && !save.castle?.done?.[q]);
 // The choices of slot k shown in area a.
-const valuesIn = (a, k) => SPECIAL[a] && SPECIAL[a][k] ? SLOTS[k][0].filter((v, i) => SPECIAL[a][k].includes(v) || i === 0)
+const valuesIn = (a, k) => SPECIAL[a] && SPECIAL[a][k] ? SLOTS[k][0].filter((v, i) => (SPECIAL[a][k].includes(v) || i === 0) && !(a === "Castle" && notWon(k, v)))
   : SPECIAL[a] ? SLOTS[k][0] : SLOTS[k][0].filter(v => !Object.values(SPECIAL).some(L => (L[k] || []).includes(v)));
 
 // Everything is open from the start. (The challenges that used to unlock things are kept in parked/, for later.)

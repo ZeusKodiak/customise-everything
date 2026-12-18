@@ -19,10 +19,14 @@ const BUILDINGS = [
   { id: "troll", name: "Troll Hole", icon: "👹", area: "Trolls", x: 5850, y: 3800 },        // Boggy Marsh
   { id: "cinema", name: "Cinema", icon: "🎬", area: "Cinema", x: 5180, y: 2050 },            // Downtown, High Street (cinema.js)
   { id: "hall", name: "Town Hall", icon: "🏛️", area: "Hall", x: 3000, y: 1950 },              // High Street, by the square: the town's flag (flag.js)
+  { id: "castle", name: "Castle", icon: "🏰", area: "Castle", x: 880, y: 2600 },              // the meadow in the west, at the end of Castle Road (castle.js)
+  { id: "library", name: "Library", icon: "📚", area: "Library", x: 3850, y: 2750 },         // Market Street (library.js)
   { id: "rocket", name: "Rocket Ship", icon: "🚀", area: "Rocket", x: 5870, y: 860 },         // up on the hills above Downtown, at the end of Launch Road
 ];
-const buildingOf = a => BUILDINGS.find(b => b.area === a) || SPACE_BUILDINGS.find(b => b.area === a);   // space.js has the space map's
-let world = "town";   // which map the map screen shows: "town" or "space" (space.js). Not saved: a new game starts in town.
+const buildingOf = a => allBuildings().find(b => b.area === a);   // space.js has the space map's
+// Every building on any map: the town's, space's (space.js), the quest's (castle.js) and the Monster Dimension's (monsterworld.js).
+const allBuildings = () => [...BUILDINGS, ...SPACE_BUILDINGS, ...QUEST_BUILDINGS, ...MONSTER_BUILDINGS];
+let world = "town";   // which map the map screen shows: "town", "space" (space.js) or "monster" (monsterworld.js). Not saved: a new game starts in town.
 let lastBuilding = null;   // the building you came out of, so the map opens on it
 
 // Puts one of the game's own drawings (a person, an animal) inside the map at x, y, w x h.
@@ -214,13 +218,15 @@ function townArt() {
       return [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld${b.soon ? " soon" : ""}${townEdit && townSel === b.id ? " picked" : ""}" data-b="${b.id}">
       <ellipse cx="0" cy="4" rx="${w + 40}" ry="26" fill="#0002"/>${BUILDING_ART[b.id]()}${extraArt(b.id)}${b.soon ? soonArt(150) : ""}
       <rect x="${-w - 30}" y="${top - 20}" width="${2 * w + 60}" height="${-top + 90}" fill="transparent"/></g></g>`]; }),
+    ...questBuildings().map(b => { const [w, h] = QUEST_SIZE[b.id];   // the quest's own building, while the quest is on (castle.js)
+      return [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld qbld" data-b="${b.id}"><ellipse cx="0" cy="4" rx="${w + 30}" ry="28" fill="#0003"/>${QUEST_ART[b.id]()}<rect x="${-w - 20}" y="${-h - 20}" width="${2 * w + 40}" height="${h + 100}" fill="transparent"/></g></g>`]; }),
     ...DECOR.map(d => [d.y, decorArt(d)]),
     ...(F.lamps === "none" ? [] : L.lamps.map(([x, y]) => [y, lampArt(x, y, F.lamps)])),
     ...(F.woods === "mushrooms" || F.woods === "all" ? L.glow.map(g => [g[1], shroom(g)]) : []),
     ...SECRETS.map(s => [s.z || s.y, secretArt(s)]),
     [SQUARE[1] + 40, squareMiddle(F.square, T)],
   ].sort((a, b) => a[0] - b[0]).map(x => x[1]).join("");
-  const labels = BUILDINGS.map(b => `<g transform="translate(${b.x} ${b.y})" pointer-events="none">${label(b)}</g>`).join("");
+  const labels = [...BUILDINGS, ...questBuildings()].map(b => `<g transform="translate(${b.x} ${b.y})" pointer-events="none">${label(b)}</g>`).join("");
   return `<svg viewBox="0 0 ${TOWN_W} ${TOWN_H}" width="${TOWN_W}" height="${TOWN_H}" style="display:block">
     <rect width="${TOWN_W}" height="${TOWN_H}" fill="${T.ground}"/>
     ${Array.from({ length: 300 }, (_, i) => `<ellipse cx="${(i * 557) % TOWN_W}" cy="${(i * 331) % TOWN_H}" rx="${90 + (i * 37) % 120}" ry="${50 + (i * 23) % 60}" fill="${T.blot}" opacity=".5"/>`).join("")}
@@ -236,7 +242,8 @@ function townArt() {
 // keep: redraw without moving the map (after a change while customising).
 function drawTown(keep) {
   if (world === "space") return drawSpace(keep);
-  $("town").classList.remove("inspace");
+  if (world === "monster") return drawMonsterWorld(keep);
+  $("town").classList.remove("inspace", "inmonster");
   $("townmap").style.setProperty("--ground", (SEASONS[save.town.season] || SEASONS.summer).ground);
   document.querySelector(".townhint").textContent = "Tap a building to go in. Drag to look around the town.";
   const el = $("townmap"), z = +document.documentElement.style.zoom || 1, sl = el.scrollLeft, st = el.scrollTop;
@@ -249,7 +256,7 @@ function drawTown(keep) {
     $("secrets").classList.toggle("done", all);
     $("secrets").innerHTML = `${all ? "🏆" : "🔍"} ${found().length} / ${SECRETS.length} secrets found${all ? "!" : ""}`; }
   if (keep) { el.scrollLeft = sl; el.scrollTop = st; return; }
-  const b = BUILDINGS.find(b => b.id === (lastBuilding || "house"));
+  const b = [...BUILDINGS, ...QUEST_BUILDINGS].find(b => b.id === (lastBuilding || "house"));
   const fx = b.x, fy = b.y - 150;
   el.scrollLeft = fx - el.clientWidth / 2; el.scrollTop = fy - el.clientHeight / 2;
 }
@@ -258,11 +265,12 @@ addEventListener("resize", () => { if (area === "Town") drawTown(); });
 const townNav = () => { const b = buildingOf(area);
   return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + b.name : area}</span>`; };
 function enterBuilding(id) {
-  const b = BUILDINGS.find(b => b.id === id) || SPACE_BUILDINGS.find(b => b.id === id);
+  const b = allBuildings().find(b => b.id === id);
+  if (id === "portal" || id === "mportal") return throughPortal(id === "portal");   // to the Monster Dimension and back (monsterworld.js)
   // Your rocket, parked in space: asks first, so a stray tap doesn't fly you home.
   if (b.id === "ship") return ask("Fly home in your rocket?", "🚀 Fly home", "Stay in space").then(yes => yes && flyHome());
   if (b.soon) return toast(`${b.icon} The ${b.name} is still being built. Coming soon!`, 2600);
-  if (BUILDINGS.includes(b)) lastBuilding = id; else lastSpace = id;
+  if (SPACE_BUILDINGS.includes(b)) lastSpace = id; else lastBuilding = id;
   area = b.area; tab = "";
   render();
   scrollTo(0, 0);

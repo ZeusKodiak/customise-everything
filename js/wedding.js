@@ -40,6 +40,9 @@ function wedArt(pick, fit = {}, viewBox) {
   if (fit.head && fit.head !== "none") q.hat = "none";
   if (fit.held && fit.held !== "none") q.held = "none";
   if (fit.body === "dress") q.sleeves = "none";
+  if (fit.head && fit.head !== "none") q.helm = "none";   // wedding clothes go on instead of armour
+  if (fit.body && fit.body !== "none") q.chest = q.greaves = "none";
+  if (fit.held && fit.held !== "none") q.weapon = q.cshield = "none";
   let s = personArt(q, viewBox);
   const skin = PC.skin[q.skin] || PC.skin[1];
   const put = (at, add, before = true) => { const i = s.indexOf(at); if (i >= 0 && add) s = s.slice(0, before ? i : i + at.length) + add + s.slice(before ? i : i + at.length); };
