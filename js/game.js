@@ -138,7 +138,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
   hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
-  lucrew: () => luCrewPanel(), luland: () => luLandPanel(), luwalk: () => luWalkPanel(),
+  lucrew: () => luCrewPanel(), luship: () => luShipPanel(), luland: () => luLandPanel(), luwalk: () => luWalkPanel(),
   bhwho: () => bhWhoPanel(), bhfall: bhPanel("fall"), bhinside: bhPanel("inside"), bhmeet: bhPanel("meet"), bhout: bhPanel("out"),
   sship: () => shipPanel(), shull: () => shipPaintPanel("hull"), strim: () => shipPaintPanel("trim"), sglow: () => shipPaintPanel("glow"), sdecal: () => shipPaintPanel("decal"), sweapon: () => shipWeaponPanel(),
   bbody: () => beastPanel(["body"]), bface: () => beastPanel(["eyes", "mouth"]), bhorns: () => beastPanel(["horns", "wings"]), bpattern: () => beastPanel(["pattern"]),
@@ -239,6 +239,7 @@ $("options").onclick = e => {
   else if (guest) addPerson(+guest.dataset.pid);
   else if (pet) addPet(+pet.dataset.petid);
   else if (mon) addMonster(+mon.dataset.monid);
+  else if (e.target.closest("[data-folk]")) { const [k, id] = e.target.closest("[data-folk]").dataset.folk.split(":"); addFolk(k, +id); }
 };
 // Reset, for testing: start again from scratch, clearing saved people, pets, monsters and the home.
 // The old save is kept under BACKUP, so it can be brought back.

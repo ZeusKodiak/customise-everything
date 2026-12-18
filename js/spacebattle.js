@@ -137,7 +137,7 @@ function sbOuch() {
 }
 // The end: the beast gets dizzy and flops, or the ship's shields are gone.
 function sbEnd(win) {
-  sb.over = win ? "win" : "lose";
+  sb.over = win ? "win" : "lose"; sb.overAt = performance.now(); sb.padLock = true;   // pad.js: the controller waits
   for (const o of [...sb.shots, ...sb.foes]) o.el.remove();
   sb.shots = []; sb.foes = []; sbIn.ptr = null;
   if (win) {

@@ -5,6 +5,10 @@
 // moon, from the real landings: bounce in low gravity, golf, footprints, the flag, moon rocks, the moon buggy.
 // Everything is in stage pixels (560 × 480). Its own names start with lu/LU (lunar), to keep clear of other files'.
 save.moon = { crew: [...(save.rocket?.crew || [])].slice(0, 3), landings: 0, rocks: 0, ...(save.moon || {}) };
+// The lander's look and name, from the Lander tab.
+const LU_LOOK0 = { name: "Eagle", body: "gold", cabin: "silver", legs: "classic", extra: "dish" };
+save.moon.lander = { ...LU_LOOK0, ...(save.moon.lander || {}) };
+const luName = () => save.moon.lander.name || "Eagle";
 const LU_CREW_MAX = 3;
 const luCrew = () => save.moon.crew.map(partnerOf).filter(Boolean);   // wedding.js
 const LU_KIND = { pid: "mankind", petid: "petkind", monid: "trollkind" };
@@ -35,24 +39,57 @@ function realMoon(cx, cy, r, id) {
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#pshade)" opacity=".7"/></g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" ${OL}/>`;
 }
 
-// --- The Eagle: the lunar module, in a 200 × 200 box, feet at the bottom, middle x = 100. ----------------------------
+// --- The lander (the Eagle, unless renamed): the lunar module, in a 200 × 200 box, feet at the bottom, middle x = 100.
+// Its look (save.moon.lander, the Lander tab): the colour of its foil-wrapped base, of its cabin, its legs and an extra.
 const LU_OL = `stroke="#1b1640" stroke-width="4" stroke-linejoin="round"`;
-const lmArt = () => `<svg viewBox="0 0 200 200" width="100%" height="100%" overflow="visible">
+// [colour, light, dark]
+const LU_FOIL = { gold: ["#e8b53a", "#f5d57a", "#c98f1e", "Gold foil"], silver: ["#c9ced8", "#eef1f6", "#9aa3b2", "Silver"], copper: ["#d07a3a", "#f0a870", "#a0522d", "Copper"],
+  red: ["#e05050", "#ff9a9a", "#a83030", "Red"], blue: ["#3f7be0", "#8ab8ff", "#2a56a8", "Blue"], green: ["#4cbf6a", "#9be8a8", "#2e8a48", "Green"],
+  purple: ["#8a5ce0", "#c4a8ff", "#5e3aa8", "Purple"], black: ["#3a3850", "#6a6880", "#22202e", "Black"] };
+const LU_CABIN = { silver: ["#c9ced8", "#9aa3b2", "Silver"], white: ["#f4f6fa", "#c9ced8", "White"], gold: ["#f0c850", "#c9a032", "Gold"], blue: ["#8ab8ff", "#5a88d0", "Blue"],
+  red: ["#ff8a8a", "#d05a5a", "Red"], green: ["#9be8a8", "#5fb870", "Green"], purple: ["#c4a8ff", "#8a6ad0", "Purple"], black: ["#6a6880", "#3a3850", "Black"] };
+const LU_LEGS = {
+  classic: ["Classic", (f, d) => `<path d="M60,128 L18,186 M140,128 L182,186 M100,146 L100,186 M66,140 L30,172 M134,140 L170,172" stroke="${d}" stroke-width="5" ${LU_OL.replace('stroke="#1b1640" ', "")}/>
+    <path d="M60,128 L18,186 M140,128 L182,186 M100,146 L100,186" stroke="${f}" stroke-width="5" fill="none"/>
+    ${[[18, 190], [182, 190], [100, 191]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="14" ry="5" fill="${d}" ${LU_OL}/>`).join("")}`],
+  spider: ["Spider", (f, d) => [-1, 1].map(s => `<path d="M${100 + s * 44},124 L${100 + s * 92},104 L${100 + s * 96},188 M${100 + s * 40},140 L${100 + s * 66},132 L${100 + s * 62},188" stroke="#1b1640" stroke-width="11" fill="none" stroke-linejoin="round"/>
+    <path d="M${100 + s * 44},124 L${100 + s * 92},104 L${100 + s * 96},188 M${100 + s * 40},140 L${100 + s * 66},132 L${100 + s * 62},188" stroke="${f}" stroke-width="5" fill="none" stroke-linejoin="round"/>
+    <circle cx="${100 + s * 92}" cy="104" r="6" fill="${d}" ${LU_OL}/><circle cx="${100 + s * 96}" cy="190" r="6" fill="${d}" ${LU_OL}/><circle cx="${100 + s * 62}" cy="190" r="6" fill="${d}" ${LU_OL}/>`).join("")],
+  springs: ["Springs", (f, d) => [62, 138].map(x => `<path d="M${x},140 ${[0, 1, 2, 3, 4].map(i => `L${x - 12},${146 + i * 8} L${x + 12},${150 + i * 8}`).join(" ")} L${x},184" stroke="#1b1640" stroke-width="9" fill="none" stroke-linejoin="round"/>
+    <path d="M${x},140 ${[0, 1, 2, 3, 4].map(i => `L${x - 12},${146 + i * 8} L${x + 12},${150 + i * 8}`).join(" ")} L${x},184" stroke="#c9ced8" stroke-width="4" fill="none" stroke-linejoin="round"/>
+    <rect x="${x - 20}" y="182" width="40" height="10" rx="5" fill="${d}" ${LU_OL}/>`).join("")],
+  skis: ["Skis", (f, d) => `<path d="M66,140 L56,180 M134,140 L144,180 M80,146 L80,180 M120,146 L120,180" stroke="#1b1640" stroke-width="10"/><path d="M66,140 L56,180 M134,140 L144,180 M80,146 L80,180 M120,146 L120,180" stroke="${f}" stroke-width="4"/>
+    <path d="M14,178 Q8,190 22,190 H178 Q192,190 186,178" stroke="#1b1640" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M14,178 Q8,190 22,190 H178 Q192,190 186,178" stroke="${d}" stroke-width="6" fill="none" stroke-linecap="round"/>`],
+  wheels: ["Wheels", (f, d) => [36, 164].map(x => `<path d="M${x < 100 ? 62 : 138},132 L${x},170" stroke="#1b1640" stroke-width="11"/><path d="M${x < 100 ? 62 : 138},132 L${x},170" stroke="${f}" stroke-width="5"/>
+    <g class="luwheel" style="transform-origin:${x}px 172px"><circle cx="${x}" cy="172" r="19" fill="#4a5060" ${LU_OL}/><path d="M${x - 13},172 H${x + 13} M${x},159 V185" stroke="#c9ced8" stroke-width="4"/></g>`).join("")],
+};
+const LU_EXTRA = {
+  dish: ["Dish", () => `<path d="M128,32 L150,12" stroke="#8a94a6" stroke-width="4"/><path d="M140,6 A14,14 0 0 0 162,20 Z" fill="#e4e9f1" stroke="#1b1640" stroke-width="3"/>`],
+  solar: ["Solar panels", () => [-1, 1].map(s => `<path d="M${100 + s * 40},60 H${100 + s * 52}" stroke="#8a94a6" stroke-width="4"/>
+    <rect x="${s < 0 ? 4 : 148}" y="38" width="48" height="40" fill="#2a56a8" ${LU_OL}/><path d="M${s < 0 ? 20 : 164},38 V78 M${s < 0 ? 36 : 180},38 V78 M${s < 0 ? 4 : 148},58 H${s < 0 ? 52 : 196}" stroke="#8ab8ff" stroke-width="2"/>`).join("")],
+  lights: ["Lights", () => [[66, 52, "#ff5c8a"], [134, 52, "#5cff9a"], [56, 104, "#ffd23f"], [144, 104, "#4ff0ff"], [100, 26, "#ff5c8a"]].map(([x, y, c], i) =>
+    `<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#1b1640" stroke-width="2.5" class="rblink" style="animation-delay:${i * .25}s"/>`).join("")],
+  boosters: ["Boosters", (f, d) => [-1, 1].map(s => `<rect x="${s < 0 ? 30 : 152}" y="92" width="18" height="50" rx="8" fill="#e4e9f1" ${LU_OL}/><path d="M${s < 0 ? 31 : 153},142 l2,8 h12 l2,-8 Z" fill="#4a5060" ${LU_OL}/>
+    <path d="M${s < 0 ? 33 : 155},106 h12" stroke="#e05050" stroke-width="5"/>`).join("")],
+  none: ["Nothing", () => ""],
+};
+const LU_LOOK_TABS = [["body", "Base", LU_FOIL], ["cabin", "Cabin", LU_CABIN], ["legs", "Legs", LU_LEGS], ["extra", "Extra", LU_EXTRA]];
+const lmArt = (L = save.moon.lander) => { const [f, fl, fd] = LU_FOIL[L.body] || LU_FOIL.gold, [cb, cd] = LU_CABIN[L.cabin] || LU_CABIN.silver;
+  const legs = (LU_LEGS[L.legs] || LU_LEGS.classic)[1](f, fd), extra = (LU_EXTRA[L.extra] || LU_EXTRA.none)[1](f, fd);
+  return `<svg viewBox="0 0 200 200" width="100%" height="100%" overflow="visible">
   <g class="luflame"><path d="M86,160 Q100,214 114,160 Z" fill="#ffd23f"/><path d="M92,160 Q100,190 108,160 Z" fill="#fff"/></g>
   <g class="lujet l"><path d="M40,64 L20,58 L20,70 Z" fill="#fff"/></g><g class="lujet r"><path d="M160,64 L180,58 L180,70 Z" fill="#fff"/></g>
-  <path d="M60,128 L18,186 M140,128 L182,186 M100,146 L100,186 M66,140 L30,172 M134,140 L170,172" stroke="#c9a032" stroke-width="5" ${LU_OL.replace('stroke="#1b1640" ', "")}/>
-  <path d="M60,128 L18,186 M140,128 L182,186 M100,146 L100,186" stroke="#e8c050" stroke-width="5" fill="none"/>
-  ${[96, 104].map(x => `<path d="M${x},148 V186" stroke="#8a94a6" stroke-width="2"/>`).join("")}${[154, 164, 174].map(y => `<path d="M96,${y} H104" stroke="#8a94a6" stroke-width="2"/>`).join("")}
-  ${[[18, 190], [182, 190], [100, 191]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="14" ry="5" fill="#c9a032" ${LU_OL}/>`).join("")}
+  ${legs}
   <path d="M88,150 L84,162 H116 L112,150 Z" fill="#4a5060" ${LU_OL}/>
-  <path d="M50,100 L70,88 H130 L150,100 V140 L130,152 H70 L50,140 Z" fill="#e8b53a" ${LU_OL}/>
-  <path d="M58,104 L78,96 L84,146 L62,138 Z M118,94 L140,102 L138,138 L122,146 Z" fill="#f5d57a" opacity=".8"/><path d="M90,96 L108,98 L106,148 L92,146 Z" fill="#c98f1e" opacity=".6"/>
-  <path d="M62,88 L58,52 L80,30 H122 L142,52 L138,88 Z" fill="#c9ced8" ${LU_OL}/><path d="M122,30 L142,52 L138,88 H118 Z" fill="#9aa3b2"/><path d="M62,88 L58,52 L80,30 H122 L142,52 L138,88 Z" fill="none" ${LU_OL}/>
+  <path d="M50,100 L70,88 H130 L150,100 V140 L130,152 H70 L50,140 Z" fill="${f}" ${LU_OL}/>
+  <path d="M58,104 L78,96 L84,146 L62,138 Z M118,94 L140,102 L138,138 L122,146 Z" fill="${fl}" opacity=".8"/><path d="M90,96 L108,98 L106,148 L92,146 Z" fill="${fd}" opacity=".6"/>
+  <path d="M62,88 L58,52 L80,30 H122 L142,52 L138,88 Z" fill="${cb}" ${LU_OL}/><path d="M122,30 L142,52 L138,88 H118 Z" fill="${cd}"/><path d="M62,88 L58,52 L80,30 H122 L142,52 L138,88 Z" fill="none" ${LU_OL}/>
   <path d="M76,52 L92,40 L92,62 Z M124,52 L108,40 L108,62 Z" fill="#2a3550" stroke="#1b1640" stroke-width="3"/><path d="M80,52 L88,46" stroke="#9fe8ff" stroke-width="3"/>
   <rect x="91" y="66" width="18" height="20" rx="2" fill="#aab3c2" stroke="#1b1640" stroke-width="3"/>
   <rect x="44" y="58" width="14" height="12" fill="#aab3c2" stroke="#1b1640" stroke-width="3"/><rect x="142" y="58" width="14" height="12" fill="#aab3c2" stroke="#1b1640" stroke-width="3"/>
-  <path d="M128,32 L150,12" stroke="#8a94a6" stroke-width="4"/><path d="M140,6 A14,14 0 0 0 162,20 Z" fill="#e4e9f1" stroke="#1b1640" stroke-width="3"/></svg>`;
-
+  ${extra}</svg>`; };
+// Names for the dice: the real Apollo landers, and some made up.
+const LU_NAMES = ["Eagle", "Intrepid", "Aquarius", "Antares", "Falcon", "Orion", "Challenger", "Spider", "Snoopy", "Moonhopper", "Star Bug", "Dusty", "Crater Cat", "Lunar Lark", "Space Frog", "Silver Moth"];
 // --- The moon's surface (the Moonwalk tab, the landing game): black sky, Earth half lit, grey ground with craters. ---
 const LU_GROUND = 430;   // where the lander's feet touch down
 function luEarth(x, y, r) {
@@ -128,7 +165,7 @@ function luNewPass(pass) {
 }
 function drawLanding() {
   luStop();
-  luLayout(luCard("🌙 Land the Eagle", "Steer onto the glowing landing spot and touch down gently.", "🚀 Start!"));
+  luLayout(luCard(`🌙 Land the ${esc(luName())}`, "Steer onto the glowing landing spot and touch down gently.", "🚀 Start!"));
   lu = null; luPlace({ ...luNewPass(1), over: "ready" });
 }
 function luStart() {
@@ -165,7 +202,7 @@ function luTouch() {
   if (onPad && soft && slow) {
     L.over = "landed"; L.vx = L.vy = 0; L.fire = {};
     save.moon.landings = (save.moon.landings || 0) + 1; store();
-    $("lumsg").innerHTML = luCard("The Eagle has landed!", L.pass > 1 ? `Landed on pass ${L.pass}. Well flown!` : "First time! Amazing flying!", "");
+    $("lumsg").innerHTML = luCard(`The ${esc(luName())} has landed!`, L.pass > 1 ? `Landed on pass ${L.pass}. Well flown!` : "First time! Amazing flying!", "");
     tune([[523, 1], [659, 1], [784, 1], [1047, 3]], .14, "triangle", .07);
     if (!location.search.includes("check")) luTimers.push(setTimeout(luFirstStep, 2200));   // the check calls it itself
     return;
@@ -243,6 +280,11 @@ function luCrewPanel() {
   return `<p class="ptip">Who's going to the moon? Tap up to ${LU_CREW_MAX}. Number 1 takes the first step. They wear the spacesuits from the Rocket Ship.</p>` +
     part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid");
 }
+function luShipPanel() {
+  const L = save.moon.lander;
+  return `<div class="brow"><button class="big" data-luname>✏️ Name it: ${esc(luName())}</button></div>` + LU_LOOK_TABS.map(([k, title, set]) => `<h3>${title}</h3><div class="opts">` +
+    Object.keys(set).map(v => `<button class="opt crit${L[k] === v ? " on" : ""}" data-lulook="${k}:${v}"><span class="athumb luthumb">${lmArt({ ...L, [k]: v })}</span><span class="scenename">${set[v][set[v].length - 1] && typeof set[v][set[v].length - 1] === "string" ? set[v][set[v].length - 1] : set[v][0]}</span></button>`).join("") + "</div>").join("");
+}
 const luLandPanel = () => `<div class="brow"><button class="big go" data-lugo>🚀 Start landing</button></div>
   <ul class="sbhow"><li>👆 Hold the ◀ ▲ ▶ buttons on the stage.</li><li>⌨️ Arrow keys: ▲ fires the engine to slow down, ◀ ▶ steer.</li><li>🎮 Stick or D-pad, A for the engine.</li></ul>
   <p class="ptip">Land on the glowing spot, slowly (keep the ⬇️ bar green). Miss, and you go round again. Landings so far: <b>${save.moon.landings || 0}</b></p>`;
@@ -258,13 +300,18 @@ function drawMoon() {
   if (tab === "Landing") return drawLanding();
   luStop();
   $("stage").style.background = "#000";
-  P.innerHTML = luLanded && tab === "Moonwalk" ? luWalkHTML() : luOrbitHTML();
+  P.innerHTML = tab === "Lander" ? luSurface() + `<div class="lulm" style="left:150px;top:150px;width:260px;height:260px">${lmArt()}</div>`
+    : luLanded && tab === "Moonwalk" ? luWalkHTML() : luOrbitHTML();
+  if (tab === "Lander") $("nametag").textContent = "🚀 The " + luName();
 }
 function lunarClick(e) {
   const c = e.target.closest("[data-lucrew]"), a = e.target.closest("[data-luact]");
   if (e.target.closest("[data-lugo]")) { if (!luOn()) { tab = "Landing"; render(); } luStart(); return true; }
   if (e.target.closest("[data-luland]")) { tab = "Landing"; render(); return true; }
   if (a) { luAct(a.dataset.luact); return true; }
+  const look = e.target.closest("[data-lulook]");
+  if (look) { const [k, v] = look.dataset.lulook.split(":"); save.moon.lander[k] = v; store(); render(); return true; }
+  if (e.target.closest("[data-luname]")) { ask("What's your lander called?", "Save", "Cancel", luName(), 16).then(n => { n = (n || "").trim(); if (n) { save.moon.lander.name = n; store(); render(); } }); return true; }
   if (c) { const P = save.moon.crew, key = c.dataset.lucrew, i = P.indexOf(key);
     if (i >= 0) P.splice(i, 1); else { P.push(key); if (P.length > LU_CREW_MAX) P.shift(); }
     store(); render(); }
@@ -272,6 +319,8 @@ function lunarClick(e) {
 }
 // The dice: a random crew.
 function lunarSurprise() {
+  if (tab === "Lander") { const any = o => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
+    save.moon.lander = { name: LU_NAMES[Math.floor(Math.random() * LU_NAMES.length)], body: any(LU_FOIL), cabin: any(LU_CABIN), legs: any(LU_LEGS), extra: any(LU_EXTRA) }; store(); render(); return; }
   const all = Object.keys(WED_KINDS).flatMap(k => WED_KINDS[k][1]().map(s => `${k}:${s.id}`)).sort(() => Math.random() - .5);
   save.moon.crew = all.slice(0, 1 + Math.floor(Math.random() * LU_CREW_MAX)); store(); render();
 }

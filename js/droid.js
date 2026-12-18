@@ -91,10 +91,11 @@ const DRARMS = {
 // Legs from the hips (y = 360) to the ground (y = 450).
 const DRLEGS = {
   legs: (c, g) => drMirror(`<rect x="148" y="350" width="30" height="80" rx="6" fill="${shade(c, .82)}" ${DW}/><path d="M148,390 h30" stroke="${DO}" stroke-width="4"/><rect x="134" y="428" width="50" height="22" rx="6" fill="#4a4860" ${DW}/>`),
-  // Two tank tracks, one under each side: a rubber belt with treads round the outside and wheels inside, the body on a frame.
-  tracks: (c, g) => `<rect x="128" y="352" width="144" height="24" rx="6" fill="${shade(c, .82)}" ${DW}/>` + drMirror(`<rect x="104" y="372" width="80" height="78" rx="30" fill="#2a2838" ${DW}/>
-    <rect x="104" y="372" width="80" height="78" rx="30" fill="none" stroke="#5a5870" stroke-width="6" stroke-dasharray="7 7" class="drtread"/>
-    <rect x="114" y="382" width="60" height="58" rx="22" fill="#4a4860"/>` + [[128, 396], [160, 396], [128, 426], [160, 426]].map(([x, y]) => `<g class="drwheel" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="11" fill="#9aa3b2" ${DW3}/><path d="M${x - 7},${y} H${x + 7}" stroke="${DO}" stroke-width="3"/></g>`).join("")),
+  // One tank track across the bottom: a rubber belt with treads running round it, and five wheels spaced evenly inside.
+  tracks: (c, g) => `<rect x="178" y="350" width="44" height="46" fill="${shade(c, .82)}" ${DW}/><rect x="104" y="392" width="192" height="60" rx="30" fill="#2a2838" ${DW}/>
+    <rect x="104" y="392" width="192" height="60" rx="30" fill="none" stroke="#5a5870" stroke-width="6" stroke-dasharray="8 7" class="drtread"/>
+    <rect x="114" y="402" width="172" height="40" rx="20" fill="#4a4860"/>` +
+    [134, 167, 200, 233, 266].map(x => `<g class="drwheel" style="transform-origin:${x}px 422px"><circle cx="${x}" cy="422" r="15" fill="#9aa3b2" ${DW3}/><path d="M${x - 9},422 H${x + 9} M${x},413 V431" stroke="${DO}" stroke-width="3"/></g>`).join(""),
   wheel: (c, g) => `<path d="M170,352 L184,406 M230,352 L216,406" stroke="${DO}" stroke-width="14" stroke-linecap="round"/><path d="M170,352 L184,406 M230,352 L216,406" stroke="${shade(c, .82)}" stroke-width="7" stroke-linecap="round"/>
     <g class="drwheel" style="transform-origin:200px 406px"><circle cx="200" cy="406" r="44" fill="#3a3850" ${DW}/><circle cx="200" cy="406" r="26" fill="#9aa3b2" ${DW3}/><path d="M174,406 H226 M200,380 V432" stroke="${DO}" stroke-width="4"/></g>`,
   hover: (c, g) => `<ellipse cx="200" cy="446" rx="60" ry="10" fill="${g}" opacity=".35" class="drglow"/><path d="M160,350 L148,384 H252 L240,350 Z" fill="${shade(c, .82)}" ${DW}/><ellipse cx="200" cy="388" rx="64" ry="14" fill="#4a4860" ${DW}/>
@@ -160,3 +161,12 @@ function drawDroids() {
   $("nametag").textContent = save[K.ed] >= 0 ? K.list[save[K.ed]].name : "New droid";
   $("droidpad").innerHTML = `<div class="droid" style="left:80px;top:-6px;width:400px;height:480px;transform:scale(.92);transform-origin:200px 446px">${droidArt(save.pick)}</div>`;
 }
+
+// --- Aliens and droids visiting the town: the party (party.js) and the house (room.js). Only saved ones, so there's
+// nobody to invite until someone has been to space and made one. Both are drawn in a 400 × 480 box, feet at y 450. ---
+const FOLK_FEET = 450;
+const alienById = id => (save.aliens || []).find(a => a.id === id), droidById = id => (save.droids || []).find(d => d.id === id);
+const folkOf = it => it.alienid ? alienById(it.alienid) : it.droidid ? droidById(it.droidid) : null;
+const folkArt = it => it.alienid ? alienArt(folkOf(it).pick) : droidArt(folkOf(it).pick);
+// One drawn at scale z with its feet at (x, y), as a box of its own (class, data and style added by the caller).
+const folkInner = (it, z) => `<div style="position:absolute;left:0;top:0;width:400px;height:480px;transform:scale(${z});transform-origin:0 0">${folkArt(it)}</div>`;

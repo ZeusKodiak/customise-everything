@@ -1371,3 +1371,7 @@ html.upright #who, html.small #who { max-width: 130px; }
 #townmap .tflag { animation: none; }
 .card .pic.flagpic svg { position: absolute; left: 8%; top: 22%; width: 84%; height: 56%; }
 .opt .flthumb svg { display: block; }
+
+/* The Moon Landing's Lander tab: option pictures of the lander */
+.luthumb svg { width: 100%; height: 100%; padding: 6px; box-sizing: border-box; }
+.luthumb .luflame, .luthumb .lujet { display: none; }

@@ -16,11 +16,11 @@ const SPACE_BUILDINGS = [
 // The parts of space, like the town's woods, marsh and fields: each has its own colour wash, its own things floating
 // about (zoneBits) and a signpost buoy (data-sp "z-<id>", which says what it is when tapped). x, y, rx, ry: an ellipse.
 const SPACE_ZONES = [
-  { id: "home", name: "Home Orbit", icon: "🌍", x: 900, y: 2250, rx: 1000, ry: 760, c: "#4aa0ff", sign: [1560, 2620], says: "🌍 Home Orbit: Earth, its moon, and your rocket waiting to fly you home." },
-  { id: "nebula", name: "The Nebula", icon: "🌸", x: 1500, y: 820, rx: 1650, ry: 860, c: "#ff6ab4", sign: [1450, 1520], says: "🌸 The Nebula: giant glowing clouds where new stars are born." },
+  { id: "home", name: "Home Orbit", icon: "🌍", x: 900, y: 2250, rx: 1000, ry: 760, c: "#4aa0ff", sign: [1280, 2980], says: "🌍 Home Orbit: Earth, its moon, and your rocket waiting to fly you home." },
+  { id: "nebula", name: "The Nebula", icon: "🌸", x: 1500, y: 820, rx: 1650, ry: 860, c: "#ff6ab4", sign: [1700, 1000], says: "🌸 The Nebula: giant glowing clouds where new stars are born." },
   { id: "sun", name: "Sun Side", icon: "☀️", x: 5650, y: 700, rx: 1250, ry: 900, c: "#ff9a3c", sign: [4600, 380], says: "☀️ Sun Side: it's roasting here! Don't forget your sun cream." },
   { id: "alien", name: "Alien Quarter", icon: "👽", x: 4350, y: 2050, rx: 1000, ry: 720, c: "#5cff9a", sign: [3600, 1700], says: "👽 The Alien Quarter: aliens live in the little domes. Wave hello!" },
-  { id: "ice", name: "Ice Fields", icon: "❄️", x: 950, y: 3750, rx: 1150, ry: 720, c: "#9fe8ff", sign: [1750, 3250], says: "❄️ The Ice Fields: frozen rocks and comets. Brrr!" },
+  { id: "ice", name: "Ice Fields", icon: "❄️", x: 950, y: 3750, rx: 1150, ry: 720, c: "#9fe8ff", sign: [380, 3260], says: "❄️ The Ice Fields: frozen rocks and comets. Brrr!" },
   { id: "belt", name: "Asteroid Belt", icon: "🪨", x: 3200, y: 3600, rx: 1450, ry: 620, c: "#c9a27a", sign: [2200, 3150], says: "🪨 The Asteroid Belt: millions of rocks, a shipyard, and a very big beast." },
   { id: "dark", name: "The Deep Dark", icon: "🕳️", x: 5650, y: 3550, rx: 1050, ry: 900, c: "#7a3cff", sign: [4850, 2900], says: "🕳️ The Deep Dark: hardly any stars, and the Black Hole in the middle. Spooky!" },
 ];

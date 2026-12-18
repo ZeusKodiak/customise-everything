@@ -193,6 +193,14 @@ function padTick(gp) {
     padWas = held; return;
   }
   sbIn.pad = null;
+  // Just after a battle ends the controller does nothing until the card's button is ready and every button and the
+  // stick have been let go, so a press meant as firing or flying can't leave the battle or start the next one. Then the
+  // highlight goes on Battle again.
+  if (padSet.on && sbOn() && sb?.padLock) {
+    const busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
+    if (!busy && now - sb.overAt > SB_WAIT) { sb.padLock = false; const go = $("sbmsg")?.querySelector("[data-sbgo]"); if (go) padShow(go); }
+    padWas = held; return;
+  }
   // The same while landing on the moon (moon.js): the stick or D-pad steers, up or A fires the engine.
   if (padSet.on && luOn() && luLive()) { luIn.pad = { x: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, up: held.up || held.a || ly < -.4 }; padWas = held; return; }
   luIn.pad = null;

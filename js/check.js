@@ -398,6 +398,16 @@ if (location.search.includes("check")) (async () => {
     if (!again?.disabled) problems.push("Battle again can be pressed straight after winning");
     else { again.click(); if (sb?.over !== "win") problems.push("Battle again works before its moment is up");
       await new Promise(r => setTimeout(r, SB_WAIT + 100)); if (again.disabled) problems.push("Battle again never comes on"); }
+    // With a controller, just after a battle ends nothing works until its moment is up and every button is let go;
+    // then the highlight is on Battle again.
+    { const keepPad2 = { ...padSet }; padSet.on = true; padSet.swap = false; sbStart(); sbEnd(false);
+      const areaWas = area; padTick(gp(false, true, 0)); padTick(gp(false, false, 0)); padTick(gp(false, true, 0));
+      if (area !== areaWas || !sb?.padLock) problems.push("the controller's B leaves the Space Battle's end screen straight away");
+      sb.overAt -= SB_WAIT + 10; padTick(gp(true, false, 0));
+      if (!sb.padLock) problems.push("the controller works again after a battle while A is still held");
+      padTick(gp(false, false, 0));
+      if (sb.padLock) problems.push("the controller stays locked after a battle");
+      Object.assign(padSet, keepPad2); padShow(null); }
     save.beast.wins = keepB.wins;
     tab = "Body"; render();
     if (sb) problems.push("leaving the Space Battle doesn't stop it");
@@ -524,7 +534,15 @@ if (location.search.includes("check")) (async () => {
       if (save.moon.crew[0] !== `pid:${save.people[0].id}`) problems.push("tapping a crew card doesn't pick them for the moon"); }
     tab = "Moonwalk"; render();
     if (luLanded || !$("options").querySelector("[data-luland]")) problems.push("the Moonwalk is open before landing");
+    // The Lander tab: every look draws; picking one changes the lander; the dice makes one; its name is on the cards.
+    for (const [k, , set] of LU_LOOK_TABS) for (const v in set) if (/undefined|NaN/.test(lmArt({ ...save.moon.lander, [k]: v }))) problems.push(`the lander's ${k} "${v}" doesn't draw`);
+    tab = "Lander"; render();
+    $("options").querySelector('[data-lulook="legs:wheels"]')?.click();
+    if (save.moon.lander.legs !== "wheels" || !$("moonpad").querySelector(".luwheel")) problems.push("picking the lander's legs doesn't change it");
+    lunarSurprise(); if (!LU_NAMES.includes(save.moon.lander.name)) problems.push("the dice doesn't make a lander");
+    save.moon.lander.name = "Zoomer";
     tab = "Landing"; render();
+    if (!$("lumsg").textContent.includes("Land the Zoomer")) problems.push("the landing doesn't use the lander's name");
     if (!$("moonpad").querySelector("#lumsg [data-lugo]")) problems.push("the landing has no Start on the stage");
     $("moonpad").querySelector("#lumsg [data-lugo]").click();
     if (!luLive()) problems.push("Start doesn't start the landing");
@@ -540,6 +558,7 @@ if (location.search.includes("check")) (async () => {
     lu.bounce = .01; luStep(.05);
     Object.assign(lu, { x: lu.pad.x, y: LU_GROUND - 1, vx: 0, vy: 20 }); luStep(.05);
     if (lu.over !== "landed" || save.moon.landings !== was + 1) problems.push("a gentle landing on the spot doesn't land");
+    if (!$("lumsg").textContent.includes("The Zoomer has landed")) problems.push("landing doesn't say the lander's name");
     luFirstStep();
     const kind = LU_KIND[save.moon.crew[0]?.split(":")[0] || "pid"], cap = $("lucap").textContent;
     if (tab !== "Moonwalk" || !cap.includes("one giant leap for " + kind) || (save.people.length && !cap.includes("step for " + save.people[0].name))) problems.push("landing doesn't take one small step");
@@ -552,6 +571,23 @@ if (location.search.includes("check")) (async () => {
     lunarSurprise();
     save.moon = keep; world = "town"; area = "Town";
   } catch (e) { problems.push(`moon landing: ${e.message}`); luStop(); world = "town"; }
+  // Aliens and droids at the party and in the house: none to pick until some are saved; then they come and are drawn.
+  try {
+    const keepA = save.aliens, keepD = save.droids, keepParty = JSON.parse(JSON.stringify(save.party)), keepHome = JSON.parse(JSON.stringify(save.home));
+    save.aliens = []; save.droids = [];
+    area = "Party"; tab = "Guests"; render();
+    if (/Aliens|Droids/.test($("options").textContent)) problems.push("the party offers aliens or droids before any are made");
+    area = "Home"; tab = "Visitors"; render();
+    if ($("options").querySelector("[data-folk]")) problems.push("the house offers aliens or droids before any are made");
+    save.aliens = [{ name: "Zib", pick: lookOf(DEFAULT, ALIENSLOTS), id: 9951 }]; save.droids = [{ name: "Bolt", pick: lookOf(DEFAULT, DROIDSLOTS), id: 9952 }];
+    area = "Party"; tab = "Guests"; render();
+    for (const g of ["alienid:9951", "droidid:9952"]) $("options").querySelector(`[data-guest="${g}"]`)?.click();
+    if (save.party.guests.filter(g => g.alienid || g.droidid).length !== 2 || $("party").querySelectorAll(".guest svg").length < 2) problems.push("aliens and droids don't come to the party");
+    area = "Home"; tab = "Visitors"; render();
+    for (const g of ["alienid:9951", "droidid:9952"]) $("options").querySelector(`[data-folk="${g}"]`)?.click();
+    if (here().items.filter(it => it.alienid || it.droidid).length !== 2 || $("room").querySelectorAll(".it svg").length < 2) problems.push("aliens and droids can't come into the house");
+    Object.assign(save, { aliens: keepA, droids: keepD, party: keepParty, home: keepHome }); area = "Town"; render();
+  } catch (e) { problems.push(`aliens and droids visiting: ${e.message}`); }
   // First play: with no saved people the town is shut (you're kept in the People Shop, its Town button padlocked).
   try {
     const keepPeople = save.people; townLockOff = false; save.people = [];
