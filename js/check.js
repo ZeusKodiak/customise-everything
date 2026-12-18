@@ -588,6 +588,33 @@ if (location.search.includes("check")) (async () => {
     if (here().items.filter(it => it.alienid || it.droidid).length !== 2 || $("room").querySelectorAll(".it svg").length < 2) problems.push("aliens and droids can't come into the house");
     Object.assign(save, { aliens: keepA, droids: keepD, party: keepParty, home: keepHome }); area = "Town"; render();
   } catch (e) { problems.push(`aliens and droids visiting: ${e.message}`); }
+  // Aliens and droids in the Supermarket, the Chapel and the Cinema: offered only once saved, then fed, dressed, married
+  // and filmed. Every body and head can wear the veil and bow tie. The space trips' dice never picks them.
+  try {
+    const keep = JSON.parse(JSON.stringify({ aliens: save.aliens, droids: save.droids, feed: save.feed, wedding: save.wedding, cinema: save.cinema, moon: save.moon }));
+    const PLACES = [["Food", Object.keys(AREAS.Food.tabs).find(t => AREAS.Food.tabs[t] === "feed"), "eat"], ["Wedding", "Couple", "wed"], ["Cinema", "Stars", "star"]], keys = ["alienid:9951", "droidid:9952"];
+    save.aliens = []; save.droids = [];
+    for (const [a, t, d] of PLACES) { area = a; tab = t; render(); if ($("options").querySelector(`[data-${d}^="alienid"], [data-${d}^="droidid"]`)) problems.push(`${a} offers aliens or droids before any are made`); }
+    save.aliens = [{ name: "Zib", pick: lookOf(DEFAULT, ALIENSLOTS), id: 9951 }]; save.droids = [{ name: "Bolt", pick: lookOf(DEFAULT, DROIDSLOTS), id: 9952 }];
+    save.wedding = { pick: [], album: [], outfit: {} }; save.cinema.stars = [];
+    for (const [a, t, d] of PLACES) for (const k of keys) { area = a; tab = t; render();
+      const b = $("options").querySelector(`[data-${d}="${k}"]`); if (!b) { problems.push(`${a} doesn't offer ${k}`); continue; }
+      b.click();
+      if (a === "Food") { if (!$("market").querySelector(".eater svg")) problems.push(`${k} isn't drawn to be fed`);
+        const [x, y] = mouthOf(eaterOf()); if (!(y > 150 && y < 440)) problems.push(`${k}'s mouth is at ${x}, ${y}`);
+        feedNow(); if (!eating) problems.push(`${k} can't be fed`); stopEating(); } }
+    if (movieStars().length !== 2 || /undefined|NaN/.test(movieHTML())) problems.push("an alien and a droid can't star in a movie");
+    area = "Wedding"; tab = "Outfits"; render();
+    for (const k of keys) for (const f of ["head|veil", "body|bowtie"]) $("options").querySelector(`[data-fit="${k}|${f}"]`)?.click();
+    if (keys.some(k => fitOf(k).head !== "veil" || fitOf(k).body !== "bowtie") || $("chapel").querySelectorAll(".partner svg").length < 2) problems.push("an alien and a droid can't dress up for a wedding");
+    marry(); addToAlbum(couple()); tab = "Wedding album"; render();
+    if ($("options").querySelectorAll(".wpage svg").length < 2) problems.push("an alien and droid's wedding doesn't show in the album");
+    const both = { head: "veil", body: "bowtie" }, dress = (k, p) => { const h = folkPic(k, p), o = dressFolk(h, k, p, both); if (o.length < h.length + 800 || /undefined|NaN/.test(o)) problems.push(`${k} ${JSON.stringify(p)} can't wear a veil and bow tie`); };
+    for (const b in ALBODY) for (const l of ["stubby", "hover"]) dress("alienid", { ...save.aliens[0].pick, albody: b, allegs: l });
+    for (const b in DRBODY) for (const h in DRHEAD) dress("droidid", { ...save.droids[0].pick, drbody: b, drhead: h });
+    for (let i = 0; i < 12; i++) { tab = "Crew"; lunarSurprise(); if (save.moon.crew.some(k => /^(alien|droid)/.test(k))) { problems.push("the moon's dice picks an alien or droid, who have no spacesuit"); break; } }
+    Object.assign(save, keep); area = "Town"; render();
+  } catch (e) { problems.push(`aliens and droids in town: ${e.message}`); }
   // First play: with no saved people the town is shut (you're kept in the People Shop, its Town button padlocked).
   try {
     const keepPeople = save.people; townLockOff = false; save.people = [];

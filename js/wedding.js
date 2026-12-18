@@ -1,4 +1,4 @@
-// The Wedding Chapel, area "Wedding": pick two saved characters (people, pets or trolls) and marry them.
+// The Wedding Chapel, area "Wedding": pick two saved characters (people, pets, trolls, aliens or droids) and marry them.
 // save.wedding = { pick: ["pid:…", "petid:…"] (the two chosen, in order), album: [past weddings, newest first] }.
 // An album page keeps the couple's names and looks as they were, so it stays even if one is removed later.
 save.wedding = save.wedding || { pick: [], album: [] };
@@ -14,7 +14,10 @@ function tidyAlbum() {
 }
 tidyAlbum();
 
-const WED_KINDS = { pid: ["person", () => save.people], petid: ["pet", () => save.pets], monid: ["troll", () => save.monsters] };
+const WED_KINDS = { pid: ["person", () => save.people], petid: ["pet", () => save.pets], monid: ["troll", () => save.monsters],
+  alienid: ["alien", () => save.aliens || []], droidid: ["droid", () => save.droids || []] };
+const SUIT_KINDS = ["pid", "petid", "monid"];   // who the Rocket Ship, the moon and the Black Hole take (the dice there)
+const anyoneMade = () => Object.values(WED_KINDS).reduce((n, [, list]) => n + list().length, 0);   // how many characters are saved
 function partnerOf(key) {
   const [k, id] = (key || "").split(":"), one = WED_KINDS[k]?.[1]().find(s => s.id === +id);
   return one ? { k, one } : null;
@@ -116,7 +119,7 @@ function dressTroll(html, p, fit = {}) {
 }
 
 // A pet's or troll's picture (any html holding its <svg>) in its veil and bow tie.
-const dressed = (k, pick, fit, html) => k === "petid" ? dressPet(html, pick.pet, fit) : k === "monid" ? dressTroll(html, pick, fit) : html;
+const dressed = (k, pick, fit, html) => k === "petid" ? dressPet(html, pick.pet, fit) : k === "monid" ? dressTroll(html, pick, fit) : k === "pid" ? html : dressFolk(html, k, pick, fit);   // dressFolk: droid.js
 
 // A character standing on the chapel floor with their feet at (x, feet); pets on the right turn to face the middle.
 const WED_FEET = 452, WED_X = [178, 382];
@@ -124,7 +127,7 @@ function partnerHTML({ k, one }, side) {
   const x = WED_X[side];
   if (k === "pid") return `<div class="partner p${side}" style="left:${x - 150}px;top:${WED_FEET - 345}px;width:300px;height:360px">` +
     `<div class="pbody"><div style="width:600px;height:720px;transform:scale(.5);transform-origin:0 0">${wedArt(one.pick, fitOf(`pid:${one.id}`))}</div></div></div>`;
-  const z = .58, inner = dressed(k, one.pick, fitOf(`${k}:${one.id}`), k === "petid" ? petStage(one.pick) : monsterStage(one.pick)), flip = k === "petid" && side ? "transform:scaleX(-1);transform-origin:200px 0;" : "";
+  const z = .58, inner = dressed(k, one.pick, fitOf(`${k}:${one.id}`), stageOf(k, one.pick)), flip = k === "petid" && side ? "transform:scaleX(-1);transform-origin:200px 0;" : "";
   return `<div class="partner p${side}" style="left:${x - 200 * z}px;top:${WED_FEET - 690 * z}px;width:${400 * z}px;height:${720 * z}px">` +
     `<div class="pbody"><div style="position:absolute;width:400px;height:720px;transform:scale(${z});transform-origin:0 0"><div style="position:absolute;inset:0;${flip}">${inner}</div></div></div></div>`;
 }
@@ -206,11 +209,11 @@ function couplePanel() {
   const cards = (list, k, word) => list.map(s => { const key = `${k}:${s.id}`, n = chosen.indexOf(key);
     return `<button class="card${n >= 0 ? " on" : ""}" data-wed="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div>${n >= 0 ? `<span class="wnum">${n + 1}</span>` : ""}</button>`; }).join("");
   const part = (title, k) => { const [word, list] = WED_KINDS[k]; return list().length ? `<h3>${title}</h3><div class="gallery">${cards(list(), k, word)}</div>` : ""; };
-  const any = save.people.length + save.pets.length + save.monsters.length;
+  const any = anyoneMade();
   if (any < 2) return `<div class="empty">Save at least two people, pets or trolls first, then come back and marry them!</div>`;
   return `<div class="brow"><button class="big go${C.length < 2 ? " off" : ""}" data-marry>💒 ${C.length < 2 ? "Get married!" : `Marry ${esc(C[0].one.name)} and ${esc(C[1].one.name)}!`}</button></div>` +
     `<p class="ptip">Who's getting married? Tap two of them. Anyone can marry anyone, even a troll!</p>` +
-    part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid");
+    part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid") + part("Aliens", "alienid") + part("Droids", "droidid");
 }
 const albumPic = s => s.k === "pid" ? `<div class="pic" style="background:${BACKDROPS.People}"><div>${wedArt(s.pick, s.fit)}</div></div>` : dressed(s.k, s.pick, s.fit || {}, cardPic(WED_KINDS[s.k][0], s.pick));
 // The Outfits tab: for each of the couple, a row of buttons per part, each showing them in it.
@@ -221,7 +224,7 @@ function outfitPanel() {
   return `<p class="ptip">Dress them up for the big day!</p>` + couple().map(({ k, one }) => {
     const key = `${k}:${one.id}`, fit = fitOf(key);
     if (k !== "pid") return `<h3>${esc(one.name)}</h3>` + Object.keys(PET_FIT).map(part => `<div class="wfitrow"><span>${part === "head" ? "Veil" : "Bow tie"}</span><div class="wopts">` +
-      Object.entries(PET_FIT[part]).map(([v, name]) => `<button class="opt${fit[part] === v ? " on" : ""}" data-fit="${key}|${part}|${v}" title="${name}"><span class="pthumb wpet">${dressed(k, one.pick, { ...fit, [part]: v }, k === "petid" ? petMini(one.pick) : monsterMini(one.pick))}</span></button>`).join("") + `</div></div>`).join("");
+      Object.entries(PET_FIT[part]).map(([v, name]) => `<button class="opt${fit[part] === v ? " on" : ""}" data-fit="${key}|${part}|${v}" title="${name}"><span class="pthumb wpet">${dressed(k, one.pick, { ...fit, [part]: v }, k === "petid" ? petMini(one.pick) : k === "monid" ? monsterMini(one.pick) : folkMini(k, one.pick))}</span></button>`).join("") + `</div></div>`).join("");
     return `<h3>${esc(one.name)}</h3>` + Object.keys(WED_FIT).map(part => `<div class="wfitrow"><span>${WED_TAB[part]}</span><div class="wopts">` +
       Object.entries(WED_FIT[part]).map(([v, name]) => `<button class="opt${fit[part] === v ? " on" : ""}" data-fit="${key}|${part}|${v}" title="${name}"><span class="pthumb">${wedArt(one.pick, { ...fit, [part]: v }, FIT_VIEW[part]).replace('width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible"', 'width="100%" height="100%"')}</span></button>`).join("") + `</div></div>`).join("");
   }).join("");

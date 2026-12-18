@@ -170,3 +170,26 @@ const folkOf = it => it.alienid ? alienById(it.alienid) : it.droidid ? droidById
 const folkArt = it => it.alienid ? alienArt(folkOf(it).pick) : droidArt(folkOf(it).pick);
 // One drawn at scale z with its feet at (x, y), as a box of its own (class, data and style added by the caller).
 const folkInner = (it, z) => `<div style="position:absolute;left:0;top:0;width:400px;height:480px;transform:scale(${z});transform-origin:0 0">${folkArt(it)}</div>`;
+// On the 400 × 720 board pets and trolls use (feet at y 690), a bit bigger than drawn, for the Supermarket, the Wedding
+// Chapel and the Cinema. stageOf: any pet, troll, alien or droid on that board.
+const FOLK_K = 1.12;
+const folkPic = (k, p) => k === "alienid" ? alienArt(p) : droidArt(p);
+const folkStage = (k, p) => `<div style="position:absolute;left:${200 - 200 * FOLK_K}px;top:${690 - FOLK_FEET * FOLK_K}px;width:400px;height:480px;transform:scale(${FOLK_K});transform-origin:0 0">${folkPic(k, p)}</div>`;
+const folkMini = (k, p) => `<div style="position:absolute;inset:5%">${folkPic(k, p)}</div>`;
+const stageOf = (k, p) => k === "petid" ? petStage(p) : k === "monid" ? monsterStage(p) : folkStage(k, p);
+// Where things are on one: the top of the head, how wide a veil's band is there and how far it drops at the ends, the
+// mouth, where a bow tie goes, and how wide the body is (from the middle).
+function folkSpots(k, p) {
+  if (k === "alienid") { const B = ALBODY[p.albody] || ALBODY.blob, m = mouthY(B, p);
+    return { top: B.top, w: { bean: 42, brainy: 62 }[p.albody] || 52, drop: 22, mouth: m, tie: Math.min(m + 40, 360), side: B.arm[0] }; }
+  const B = DRBODY[p.drbody] || DRBODY.box, H = (DRHEAD[p.drhead] || DRHEAD.box)(B.top - 14), round = p.drhead === "dome";
+  return { top: H.top, w: Math.min(H.w - 6, 62), drop: round ? 26 : 8, mouth: H.my, tie: B.top - 6, side: B.arm[0] };
+}
+// In a wedding veil and bow tie, laid into its own drawing (inside the part that bobs, so they bob too).
+function dressFolk(html, k, p, fit = {}) {
+  if (fit.head !== "veil" && fit.body !== "bowtie") return html;
+  const F = folkSpots(k, p), veil = fit.head === "veil", a = [200 - F.w, F.top + F.drop], b = [200 + F.w, F.top + F.drop], c = [200, F.top - 8 - F.drop];
+  const back = veil ? `<path d="M${a} Q${200 - F.side - 70},${F.top + 110} ${200 - F.side - 56},420 L${200 + F.side + 56},420 Q${200 + F.side + 70},${F.top + 110} ${b} Q${c} ${a}Z" fill="#fff" opacity=".6" stroke="#dfe2f0" stroke-width="3"/>` : "";
+  const front = (veil ? pearls(`M${a} Q${c} ${b}`, quadPts(a, c, b, 7), 6) + flower(200, F.top - 8, 8, "#ffb3cd") : "") + (fit.body === "bowtie" ? bowTie(200, F.tie, 64) : "");
+  return html.replace(/<g class="(?:alhover|drhover|)">/, s => s + back).replace(/<\/g>\s*<\/svg>(?![\s\S]*<\/svg>)/, front + "</g></svg>");
+}

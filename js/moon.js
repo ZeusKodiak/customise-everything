@@ -321,7 +321,7 @@ function lunarClick(e) {
 function lunarSurprise() {
   if (tab === "Lander") { const any = o => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
     save.moon.lander = { name: LU_NAMES[Math.floor(Math.random() * LU_NAMES.length)], body: any(LU_FOIL), cabin: any(LU_CABIN), legs: any(LU_LEGS), extra: any(LU_EXTRA) }; store(); render(); return; }
-  const all = Object.keys(WED_KINDS).flatMap(k => WED_KINDS[k][1]().map(s => `${k}:${s.id}`)).sort(() => Math.random() - .5);
+  const all = SUIT_KINDS.flatMap(k => WED_KINDS[k][1]().map(s => `${k}:${s.id}`)).sort(() => Math.random() - .5);
   save.moon.crew = all.slice(0, 1 + Math.floor(Math.random() * LU_CREW_MAX)); store(); render();
 }
 // Controls: the stage's ◀ ▲ ▶ buttons are held; keys; Start on the card is a click (a controller's A works on it).

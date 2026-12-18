@@ -298,7 +298,7 @@ function rocketSurprise() {
   const any = o => { const v = Object.keys(o); return v[Math.floor(Math.random() * v.length)]; };
   for (const part in ROCKET) save.rocket.look[part] = any(ROCKET[part]);
   while (save.rocket.look.trim === save.rocket.look.body) save.rocket.look.trim = any(RCOL);
-  if (!crew().length) { const all = Object.keys(WED_KINDS).flatMap(k => WED_KINDS[k][1]().map(s => `${k}:${s.id}`)).sort(() => Math.random() - .5);
+  if (!crew().length) { const all = SUIT_KINDS.flatMap(k => WED_KINDS[k][1]().map(s => `${k}:${s.id}`)).sort(() => Math.random() - .5);
     save.rocket.crew = all.slice(0, CREW_MAX); }
   for (const key of save.rocket.crew) save.rocket.suit[key] = key.startsWith("pid:") ? { colour: any(SUIT.colour), helmet: any(SUIT.helmet), pack: any(SUIT.pack) } : { helmet: "bubble" };
   for (const key of save.rocket.crew) if (save.rocket.suit[key].colour === "none") save.rocket.suit[key].colour = "white";

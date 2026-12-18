@@ -4,7 +4,7 @@
 save.foods = save.foods || [];
 if (save.editingFood == null || !save.foods[save.editingFood]) save.editingFood = -1;
 for (const f of save.foods) for (const k of FOODSLOTS) if (!SLOTS[k][0].includes(f.pick[k])) f.pick[k] = DEFAULT[k];
-save.feed = save.feed || null;   // who is picked in the Feed tab: "pid:…", "petid:…" or "monid:…"
+save.feed = save.feed || null;   // who is picked in the Feed tab: "pid:…", "petid:…", "monid:…", "alienid:…" or "droidid:…"
 
 const FOOD_NAME = { cake: "Cake", cupcake: "Cupcake", icecream: "Ice cream", doughnut: "Doughnut", pizza: "Pizza", burger: "Burger",
   hotdog: "Hot dog", pancakes: "Pancakes", fruit: "Fruit bowl" };
@@ -115,7 +115,7 @@ const MARKET_ART = (() => {
 const MARKET_BG = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" width="560" height="480">${MARKET_ART}</svg>`)}') center / cover no-repeat`;
 
 // Who can be fed: saved people, pets and trolls (with nobody saved, the person being made in the shops).
-const EAT_KINDS = { pid: () => save.people, petid: () => save.pets, monid: () => save.monsters };
+const EAT_KINDS = { pid: () => save.people, petid: () => save.pets, monid: () => save.monsters, alienid: () => save.aliens || [], droidid: () => save.droids || [] };
 function eaterOf(key = save.feed) {
   const [k, id] = (key || "").split(":"), one = EAT_KINDS[k]?.().find(s => s.id === +id);
   if (one) return { k, one };
@@ -127,7 +127,7 @@ const EAT_X = 150, EAT_FEET = 462;
 function eaterHTML({ k, one }) {
   if (k === "pid") return `<div class="eater" style="left:${EAT_X - 300 * .5}px;top:${EAT_FEET - 690 * .5}px;width:300px;height:360px">` +
     `<div class="chewer"><div style="width:600px;height:720px;transform:scale(.5);transform-origin:0 0">${personArt(one.pick)}</div></div></div>`;
-  const z = .58, inner = k === "petid" ? petStage(one.pick) : monsterStage(one.pick);
+  const z = .58, inner = stageOf(k, one.pick);   // droid.js
   return `<div class="eater" style="left:${EAT_X - 200 * z}px;top:${EAT_FEET - 690 * z}px;width:${400 * z}px;height:${720 * z}px">` +
     `<div class="chewer"><div style="position:absolute;width:400px;height:720px;transform:scale(${z});transform-origin:0 0">${inner}</div></div></div>`;
 }
@@ -135,6 +135,7 @@ function mouthOf({ k, one }) {
   if (k === "pid") return [EAT_X, EAT_FEET - 395 * .5];
   const z = .58;
   if (k === "monid") { const s = PSIZES[one.pick.msize]; return [EAT_X, EAT_FEET - 190 * s * z]; }
+  if (k !== "petid") return [EAT_X, EAT_FEET - (FOLK_FEET - folkSpots(k, one.pick).mouth) * FOLK_K * z];
   const a = 1.5 * PSIZES[one.pick.psize];   // the animal's head is roughly at (150, 80) of its 200 x 200 box
   return [EAT_X + 50 * a * z, EAT_FEET - 110 * a * z];
 }
@@ -160,10 +161,11 @@ function feedPanel() {
   const E = eaterOf(), on = (k, id) => E.k === k && E.one.id === id ? " on" : "";
   const cards = (list, k, word) => list.map(s => `<button class="card${on(k, s.id)}" data-eat="${k}:${s.id}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div></button>`).join("");
   const part = (title, list, k, word) => list.length ? `<h3>${title}</h3><div class="gallery">${cards(list, k, word)}</div>` : "";
-  const any = save.people.length + save.pets.length + save.monsters.length;
+  const any = anyoneMade();
   return `<div class="brow"><button class="big go" data-feed>😋 Feed ${esc(E.one.name)}!</button></div>` +
     (any ? `<p class="ptip">Who's hungry? Tap someone, then feed them the ${esc(foodWord(save.pick))}.</p>` : `<div class="empty">Save some people, pets or trolls first, and you can feed them here. Until then you can feed the person you're making.</div>`) +
-    part("People", save.people, "pid", "person") + part("Pets", save.pets, "petid", "pet") + part("Trolls", save.monsters, "monid", "troll");
+    part("People", save.people, "pid", "person") + part("Pets", save.pets, "petid", "pet") + part("Trolls", save.monsters, "monid", "troll") +
+    part("Aliens", EAT_KINDS.alienid(), "alienid", "alien") + part("Droids", EAT_KINDS.droidid(), "droidid", "droid");
 }
 function foodClick(e) {
   const t = e.target.closest("[data-eat],[data-feed]"); if (!t) return false;
@@ -191,7 +193,7 @@ function feedNow() {
   });
   soon(700 + n * 480, () => {
     dish.style.transition = "none"; dish.style.opacity = "0";
-    const word = E.k === "monid" ? "BURP!" : E.k === "petid" ? "YUM YUM!" : "DELICIOUS!";
+    const word = E.k === "monid" ? "BURP!" : E.k === "petid" ? "YUM YUM!" : E.k === "alienid" ? "ZORPTASTIC!" : E.k === "droidid" ? "BEEP! TASTY!" : "DELICIOUS!";
     eatFx(`<b class="nom big" style="left:${mx - 20}px;top:${my - 190}px">${word}</b>` + bits(8, j => `<i class="heart" style="left:${mx + 40 + rnd(j + 3) * 90}px;top:${my - 30}px;animation-delay:${j * .1}s">💖</i>`), 1800);
     const happy = $("market").querySelector(".chewer"); if (happy) { happy.classList.remove("chew"); void happy.offsetWidth; happy.classList.add("happy"); }
     toast(`😋 ${E.one.name} ate the ${foodWord(save.pick)}!`, 2200);

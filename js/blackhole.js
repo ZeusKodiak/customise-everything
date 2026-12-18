@@ -179,6 +179,6 @@ function blackHoleClick(e) {
 function blackHoleSurprise() {
   const any = o => { const v = Object.keys(o); return v[Math.floor(Math.random() * v.length)]; };
   for (const part in BH_PARTS) save.blackhole[part] = any(BH[part]);
-  if (!bhWho()) { const all = Object.keys(WED_KINDS).flatMap(k => WED_KINDS[k][1]().map(s => `${k}:${s.id}`)); save.blackhole.who = all[Math.floor(Math.random() * all.length)] || null; }
+  if (!bhWho()) { const all = SUIT_KINDS.flatMap(k => WED_KINDS[k][1]().map(s => `${k}:${s.id}`)); save.blackhole.who = all[Math.floor(Math.random() * all.length)] || null; }
   store(); render();
 }
