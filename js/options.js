@@ -32,6 +32,7 @@ const SLOTS = {
   cshield: [["none", "heater", "round", "kite", "tower"], null],
   metalc:  [Object.keys(METAL), null],
   trimc:   [Object.keys(TRIM), null],
+  scalec:  [Object.keys(SCALES), null],
   scene:   [Object.keys(SCENES), null],
   // The monster, drawn in shapes by monster.js. It has its own area (Monsters), apart from the animal pets.
   mbody:   ["ABCDEF".split(""), null],
@@ -120,7 +121,7 @@ const AREAS = {
                Gear: { held: "In your hand", shoes: "Boots", shoesc: "Colour" }, Powers: "powers", Battle: "battle" } },
   // The Castle (castle.js): armour and weapons for the same person, and quests to go on.
   Castle: { tabs: { Armour: { helm: "Helmet", chest: "Body armour", greaves: "Leg armour" }, Weapons: { weapon: "Weapon", cshield: "Shield" },
-               Colours: { metalc: "Metal", trimc: "Plumes, cloth and shield" }, Quests: "quests" } },
+               Colours: { metalc: "Metal", trimc: "Plumes, cloth and shield", scalec: "Dragon scales" }, Quests: "quests" } },
   // Where quests lead (questgames.js): only on the map during their quest.
   Goblins: { tabs: { "Bandit Camp": "goblins" } },
   Lair: { tabs: { "Dragon's Lair": "lair" } },

@@ -22,7 +22,7 @@ function drawQuestGame() {
 }
 const qgCard = (title, line, go, more = "") => `<div class="sbcard"><b>${title}</b>${line ? `<span>${line}</span>` : ""}<div class="qgbtns"><button class="big go" data-qggo>${go}</button>${more}</div></div>`;
 function qgLayout(G, msg = "") {
-  $("questpad").innerHTML = `<div class="qgbg">${G.bg()}</div><div id="qgfloor"></div><div id="qgthings"><div id="qghero"><div class="qgshadow"></div><div class="qgp">${personArt(qgHero()).replace('width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible"', 'width="100%" height="100%" overflow="visible"')}</div></div></div>
+  $("questpad").innerHTML = `<div class="qgbg">${G.bg()}</div><div id="qgfloor"></div><div id="qgthings"><div id="qghero"><div class="qgshadow"></div><div class="qgstars"><i>⭐</i><i>💫</i><i>⭐</i></div><div class="qgp">${personArt(qgHero()).replace('width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible"', 'width="100%" height="100%" overflow="visible"')}</div></div></div>
     <div id="qgtop"></div><div id="qghud"></div><div id="qgmsg">${msg}</div>`;
 }
 function qgStart() {
@@ -59,7 +59,7 @@ function qgStep(dt) {
 function qgPlaceHero(h, t) {
   const el = $("qghero"); if (!el) return;
   el.style.transform = `translate(${h.x.toFixed(1)}px, ${h.y.toFixed(1)}px)`; el.style.zIndex = Math.round(h.y);
-  el.classList.toggle("walk", !!h.walk); el.classList.toggle("flip", h.face > 0); el.classList.toggle("safe", t - h.hit < 1.4 && h.hit >= 0);
+  el.classList.toggle("walk", !!h.walk); el.classList.toggle("flip", h.face > 0); el.classList.toggle("dizzy", t - h.hit < 1.4 && h.hit >= 0);
 }
 function qgDraw() {
   qgPlaceHero(qg.hero, qg.t);
@@ -85,7 +85,7 @@ function qgEnd(over, title, line, again) {
   const B = $("qgmsg").querySelectorAll("button"); B.forEach(b => b.disabled = true); setTimeout(() => B.forEach(b => b.disabled = false), QG_WAIT);
 }
 
-// --- Quest 1: the Bandit Camp ---------------------------------------------------------------------------------------
+// --- The Bandit Camp ---------------------------------------------------------------------------------------
 // Three waves of goblins run in from the trees and the tents. Nobody can lose: a bonk only slows the hero down.
 const GOB = { grunt: { hp: 1, speed: 62, size: 78 }, runner: { hp: 1, speed: 118, size: 66 }, brute: { hp: 2, speed: 46, size: 104 }, chief: { hp: 8, speed: 54, size: 150 } };
 const GOB_WAVES = [["grunt", 9, "runner", 1], ["grunt", 8, "runner", 4, "brute", 1], ["grunt", 8, "runner", 5, "brute", 3, "chief", 1]];
@@ -130,10 +130,50 @@ function gobSwing(p) {
   qgSweep();
 }
 
-// --- Quest 2: the Dragon's Lair -------------------------------------------------------------------------------------
+// --- The Dragon's Lair -------------------------------------------------------------------------------------
 // Treasure appears on the cave floor; the dragon aims (a red glow on the ground) and then breathes. Three hearts.
-const LOOT = [["coin", 10, .42], ["gem", 25, .26], ["cup", 40, .16], ["crown", 60, .1], ["chest", 100, .06]], LAIR_HEARTS = 3, LAIR_MOUTH = [430, 138];
-const LAIR_DRAGON = { body: "dragon", eyes: "two", mouth: "fangs", horns: "horns", wings: "bat", pattern: "stripes", skin: "red", second: "yellow", glow: "orange", attack: "fire" };
+const LOOT = [["coin", 10, .42], ["gem", 25, .26], ["cup", 40, .16], ["crown", 60, .1], ["chest", 100, .06]], LAIR_HEARTS = 3, LAIR_MOUTH = [430, 150];
+// The dragon: a long serpent coiled over its gold on the 860 x 480 stage, its head hanging from a high arch so that its
+// mouth is at LAIR_MOUTH. The body is drawn from the tail to the neck in short overlapping pieces, so it passes over itself.
+const DRAGON = { body: "#17856f", dark: "#07362f", light: "#2fb894", belly: "#f0c460", fin: "#e0552f" };
+const DRAGON_PATH = [[812, 168], [786, 112], [742, 112], [722, 158], [700, 204], [610, 226], [480, 226], [350, 224], [220, 226], [134, 196], [112, 134], [156, 84], [222, 88], [254, 136], [300, 190], [400, 204], [508, 196], [584, 160], [600, 104], [556, 56], [490, 34], [430, 44], [430, 78]];
+function dragonBody() {
+  const P = DRAGON_PATH, pts = [], N = 9;
+  for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < N; k++) {   // a smooth curve through the points
+    const [a, b, c, d] = [P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(P.length - 1, i + 2)]], t = k / N;
+    pts.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)));
+  }
+  const n = pts.length, wide = i => { const t = i / n; return t < .45 ? 7 + 45 * Math.sqrt(t / .45) : 52 - 16 * (t - .45) / .55; };
+  // Which way up it is: 1 is belly to its left as it goes along. It rolls over in the long bottom coil, so its back is always on top.
+  const roll = i => { const s = i / N, a = Math.max(0, Math.min(1, (s - 4) / 1.2)), b = Math.max(0, Math.min(1, (s - 7.6) / 1.4)); return 1 - 2 * a + 2 * b; };
+  const f = v => v.toFixed(1), piece = [];
+  for (let i = 1; i < n - 1; i++) {
+    const [x, y] = pts[i], [x0, y0] = pts[i - 1], [x1, y1] = pts[i + 1], L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = uy, ny = -ux, w = wide(i), q = roll(i);
+    const at = (s, o) => `${f(x + ux * s + nx * o * q)},${f(y + uy * s + ny * o * q)}`, r = L / 2 + 3;
+    const band = (o, c, ww) => `<path d="M${at(-r, o)} L${at(r, o)}" stroke="${c}" stroke-width="${f(ww)}"/>`;
+    // Spines stand along the back; the belly's paler plates are on the other side, with a line between each.
+    const spine = i % 5 === 2 && i > 8 && Math.abs(q) > .8 ? `<path d="M${at(-9, w / 2 - 3)} L${at(-9, w / 2 + 8 + w * .2)} L${at(9, w / 2 - 3)}Z" fill="${DRAGON.fin}" stroke="${DRAGON.dark}" stroke-width="3" stroke-linejoin="round"/>` : "";
+    piece.push(spine + band(0, DRAGON.dark, w + 9) + band(0, DRAGON.body, w) + band(w * .2, DRAGON.light, w * .16) + band(-w * .36, DRAGON.belly, w * .28) +
+      (i % 2 ? `<path d="M${at(0, -w / 2)} L${at(0, -w * .22)}" stroke="#b0802a" stroke-width="2.5"/>` : "") +
+      (i % 3 === 0 ? `<path d="M${at(5, w * .06)} Q${at(-6, w * .2)} ${at(5, w * .36)}" stroke="${DRAGON.dark}" stroke-width="2.5" opacity=".55"/>` : ""));
+  }
+  const tail = 4 * N, [tx, ty] = pts[0];
+  return `<g class="dtail"><path d="M${f(tx)},${f(ty - 10)} L${f(tx + 26)},${f(ty + 18)} L${f(tx + 4)},${f(ty + 48)} L${f(tx - 16)},${f(ty + 20)}Z" fill="${DRAGON.fin}" stroke="${DRAGON.dark}" stroke-width="4" stroke-linejoin="round"/>${piece.slice(0, tail).join("")}</g>${piece.slice(tail - 3).join("")}`;
+}
+const dragonHead = () => { const o = (w = 4) => `stroke="${DRAGON.dark}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`, half = `
+    <path d="M400,66 Q372,40 334,42 Q352,52 356,66 Q336,62 318,72 Q340,78 350,92 Q336,94 326,106 Q360,112 396,96Z" fill="${DRAGON.fin}" ${o()}/><path d="M396,74 L338,48 M394,84 L326,74 M394,92 L334,104" stroke="#8e2a14" stroke-width="3" fill="none"/>
+    <path d="M412,52 Q396,32 360,20 Q370,46 394,64Z" fill="#f4e6c0" ${o()}/><path d="M380,38 L388,29 M371,31 L377,24" stroke="#b39a62" stroke-width="3"/>
+    <path d="M410,134 Q380,130 366,150 Q356,166 340,160" stroke="${DRAGON.dark}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M410,134 Q380,130 366,150 Q356,166 340,160" stroke="${DRAGON.fin}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  return `<g class="dhead"><g class="dnod">${half}<g transform="translate(860 0) scale(-1 1)">${half}</g>
+    <path d="M404,138 Q430,176 456,138 L452,160 Q430,184 408,160Z" fill="${DRAGON.body}" ${o()}/><path d="M406,134 H454 Q450,164 430,168 Q410,164 406,134Z" fill="#4a0f18"/><path d="M422,164 Q430,146 438,164Z" fill="#e0606a"/>
+    <ellipse class="dthroat" cx="430" cy="150" rx="19" ry="13" fill="#ffb03c"/><ellipse class="dthroat" cx="430" cy="151" rx="10" ry="7" fill="#fff3b0"/>
+    <path d="M430,36 Q474,36 480,74 Q480,92 462,104 Q466,128 456,140 Q430,150 404,140 Q394,128 398,104 Q380,92 380,74 Q386,36 430,36Z" fill="${DRAGON.body}" ${o()}/>
+    <path d="M430,42 L440,60 L434,112 H426 L420,60Z" fill="${DRAGON.light}"/><path d="M404,122 Q430,132 456,122" stroke="${DRAGON.dark}" stroke-width="3" fill="none" opacity=".5"/>
+    <path d="M386,66 L420,82 Q416,96 402,94 Q388,88 386,66Z M474,66 L440,82 Q444,96 458,94 Q472,88 474,66Z" fill="#ffe34a" ${o(3)}/><path d="M405,76 V92 M455,76 V92" stroke="#1a0a04" stroke-width="5" stroke-linecap="round"/>
+    <path d="M380,60 L424,80 M480,60 L436,80" stroke="${DRAGON.dark}" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="417" cy="122" rx="6" ry="4" fill="${DRAGON.dark}"/><ellipse cx="443" cy="122" rx="6" ry="4" fill="${DRAGON.dark}"/>
+    <path d="M405,138 l5,15 l6,-12Z M455,138 l-5,15 l-6,-12Z M420,143 l4,9 l4,-8Z M440,143 l-4,9 l-4,-8Z" fill="#fff" stroke="${DRAGON.dark}" stroke-width="2" stroke-linejoin="round"/></g></g>`; };
+const lairDragon = () => `<svg viewBox="0 0 860 480" width="860" height="480"><g fill="none">${dragonBody()}</g>${dragonHead()}</svg>`;
 const lootArt = k => `<svg viewBox="-30 -50 60 54" width="100%" height="100%" overflow="visible"><g stroke="#8a5f0c" stroke-width="3" stroke-linejoin="round">${{
   coin: `<ellipse cx="-9" cy="-8" rx="17" ry="9" fill="#f2c230"/><ellipse cx="7" cy="-15" rx="17" ry="9" fill="#ffd95a"/><ellipse cx="-3" cy="-24" rx="17" ry="9" fill="#ffe89a"/>`,
   gem: `<path d="M-22,-30 L-11,-44 H11 L22,-30 L0,-2Z" fill="#3fd0ff" stroke="#145a7a"/><path d="M-22,-30 H22 M-11,-44 L-6,-30 L0,-2 L6,-30 L11,-44" fill="none" stroke="#145a7a"/><path d="M-14,-33 l5,-7 h6 l-3,7Z" fill="#fff" stroke="none"/>`,
@@ -197,11 +237,12 @@ const QGAMES = {
       }
     },
     hit: p => gobSwing(p), hud: S => `<span>👺 ${GOB_ALL - S.beaten} left</span><span>⏱️ ${Math.floor(S.t)}</span>` },
-  Lair: { title: "🐉 Dragon's Lair", quest: "lair", bg: () => lairBg() + `<div id="qgdragon">${beastArt(LAIR_DRAGON)}</div>`, y0: 420, top: 272, speed: 345,
+  Lair: { title: "🐉 Dragon's Lair", quest: "lair", bg: () => lairBg() + `<div id="qgdragon">${lairDragon()}</div>`, y0: 420, top: 272, speed: 345,
     ready: () => ["Steal the Dragon's Treasure!", `Grab treasure, and get off the red glow before the dragon breathes!${save.castle.lairBest ? `<br>🏆 High score: ${save.castle.lairBest}` : ""}`],
     start(S) { S.gold = 0; S.hearts = LAIR_HEARTS; S.breaths = []; S.next = 2.4; S.loot = 0; for (let i = 0; i < 3; i++) lairLoot(true); },
     step(S, dt) {
-      const h = S.hero, level = Math.min(1, S.t / 75);
+      const h = S.hero; $("qgdragon")?.style.setProperty("--look", ((430 - h.x) / 24).toFixed(1) + "deg");   // its head follows the hero
+      const level = Math.min(1, S.t / 75);
       S.loot -= dt; if (S.loot <= 0 && S.things.length < 5) { S.loot = .7; lairLoot(); }
       for (const o of S.things) {
         if (Math.hypot(o.x - h.x, (o.y - h.y) * 1.3) < 46) { o.gone = true; S.gold += o.worth; qgPop(o.x, o.y - 50, "+" + o.worth, "gold"); qgTune([[784 + o.worth * 3, .6], [1047 + o.worth * 3, 1]], .06, "triangle", .07); }

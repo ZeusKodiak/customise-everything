@@ -93,6 +93,7 @@ function suitArt(pick, fit = {}, viewBox) {
   const q = { ...pick }, on = fit.colour && fit.colour !== "none";
   if (fit.helmet && fit.helmet !== "none") q.hat = "none";
   if (fit.pack && fit.pack !== "none") q.back = "none";
+  if (fit.helmet === "visor") q.ears = false;   // a closed helmet covers them
   if (on) q.chest = q.greaves = q.weapon = q.cshield = "none";   // a spacesuit goes on instead of armour
   if (on || q.hat === "none" && fit.helmet && fit.helmet !== "none") q.helm = "none";
   let s = personArt(q, viewBox);
@@ -129,7 +130,7 @@ function suitArt(pick, fit = {}, viewBox) {
   put('<path d="M224,364 L198,492"', suit);
   put('<circle cx="197" cy="500" r="25"', sleeves);
   put('<rect x="280" y="296" width="40" height="56"', gloves);
-  put("</svg>", helmet);
+  put('<g class="pfront">', helmet);
   return s;
 }
 // A pet's or troll's picture (any html holding its one <svg>) inside a space bubble.

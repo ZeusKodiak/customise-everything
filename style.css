@@ -1410,13 +1410,19 @@ html.upright .qcard { flex-wrap: wrap; }
 .questmode #nametag { z-index: 3; pointer-events: none; }
 body.atquest #surprise { display: none; }
 #qgfloor, #qgthings, #qgtop { position: absolute; inset: 0; pointer-events: none; }
+#qgthings { isolation: isolate; }   /* they are stacked by how far down they are, among themselves only: never over the message */
 #qgthings > div { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .qgp { position: absolute; left: -52px; top: -120px; width: 104px; height: 125px; transform-origin: 50% 96%; }
 .qgshadow { position: absolute; left: -32px; top: -8px; width: 64px; height: 16px; border-radius: 50%; background: #0005; }
 #qghero.flip .qgp { scale: -1 1; }
 #qghero.walk .qgp { animation: qgwalk .26s ease-in-out infinite alternate; }
 @keyframes qgwalk { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-5px); } }
-#qghero.safe { opacity: .62; }
+/* Dizzy after a bonk or a burn: nothing can hurt the hero again until the stars stop. */
+.qgstars { display: none; position: absolute; left: -34px; top: -136px; width: 68px; height: 22px; z-index: 1; }
+#qghero.dizzy .qgstars { display: block; }
+.qgstars i { position: absolute; left: 24px; top: 0; font: normal 18px/1 sans-serif; animation: qgorbit .9s linear infinite; }
+.qgstars i:nth-child(2) { animation-delay: -.3s; } .qgstars i:nth-child(3) { animation-delay: -.6s; }
+@keyframes qgorbit { 0%, 100% { transform: translate(-28px, 0); } 25% { transform: translate(0, 8px) scale(1.15); } 50% { transform: translate(28px, 0); } 75% { transform: translate(0, -8px) scale(.8); } }
 #qghero.swing .qgp { animation: qgswing .2s ease-out; }
 @keyframes qgswing { 40% { transform: rotate(-30deg) translateX(-10px) scale(1.08); } }
 #qghero.swing::after { content: ""; position: absolute; left: -78px; top: -128px; width: 156px; height: 130px; border-radius: 50%; border: 9px solid transparent; border-left-color: #fff; border-top-color: #fffb; animation: qgslash .2s ease-out both; }
@@ -1430,11 +1436,19 @@ body.atquest #surprise { display: none; }
 .loot.rare > svg { width: 78px; height: 70px; left: -39px; top: -64px; filter: drop-shadow(0 0 10px #ffe34a); }
 .loot.going { animation: qgpulse .18s linear infinite alternate; }
 @keyframes qgloot { to { translate: 0 -6px; } }
-#qgdragon { position: absolute; left: 245px; top: -34px; width: 370px; height: 286px; transform-origin: 50% 90%; animation: qgbreathe 2.4s ease-in-out infinite alternate; }
-@keyframes qgbreathe { to { transform: scale(1.02, 1.035); } }
-#qgdragon.dragaim { animation: dragaim 1s ease-in-out; }
-@keyframes dragaim { 70% { transform: scale(1.05, 1.08) translateY(-8px); } }
-#qgdragon.dragfire { animation: sbshake .16s linear 4; }
+#qgdragon, #qgdragon svg { position: absolute; inset: 0; overflow: visible; }
+#qgdragon .dhead { transform: rotate(var(--look, 0deg)); transform-origin: 430px 62px; transition: transform .35s; }
+#qgdragon .dnod { animation: qgnod 2.4s ease-in-out infinite alternate; transform-origin: 430px 62px; }
+@keyframes qgnod { from { transform: translateY(-3px) rotate(-1.5deg); } to { transform: translateY(4px) rotate(1.5deg); } }
+#qgdragon .dtail { animation: qgtail 2s ease-in-out infinite alternate; transform-origin: 712px 190px; }
+@keyframes qgtail { from { transform: rotate(-4deg); } to { transform: rotate(6deg); } }
+#qgdragon .dthroat { opacity: 0; }
+#qgdragon.dragaim .dthroat { animation: dthroat 1s ease-in both; }
+#qgdragon.dragaim .dnod { animation: dragaim 1s ease-in-out; }
+@keyframes dthroat { to { opacity: 1; } }
+@keyframes dragaim { 70% { transform: translateY(-7px) scale(1.06); } }
+#qgdragon.dragfire .dthroat { opacity: 1; }
+#qgdragon.dragfire .dnod { animation: sbshake .16s linear 4; }
 .breath { position: absolute; width: 620px; height: 0; transform-origin: 0 0; }
 .breath svg { position: absolute; left: 0; top: -110px; }
 .breath .warn { fill: #ff2a1a; opacity: .34; animation: qgpulse .14s linear infinite alternate; }

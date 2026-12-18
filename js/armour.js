@@ -4,6 +4,8 @@
 // They belong to the Castle (castle.js), but a person keeps them everywhere, like their clothes.
 const METAL = { steel: "#b9c2ce", gold: "#e8b931", bronze: "#c27a3a", black: "#454859", blue: "#5b8fe0", red: "#cf4a4a", green: "#4da864", purple: "#8f62d0", white: "#eef1f6" };
 const TRIM = { red: "#d23b3b", blue: "#2f62cf", green: "#2f8f4c", yellow: "#f2c230", purple: "#7a3fc4", orange: "#ec7f2c", black: "#2c2b38", white: "#f4f2ea" };
+// The colours of Dragon Scale armour: [scales, belly].
+const SCALES = { red: ["#c63a2c", "#f0b64a"], orange: ["#e0742a", "#ffe0a0"], gold: ["#dba622", "#fff0c0"], green: ["#2f9a52", "#f0d060"], blue: ["#2f6fd0", "#bfe4ff"], purple: ["#7a42c0", "#f0b8ff"], black: ["#3a3a4a", "#d24a3a"], white: ["#dfe6f2", "#9ac8f0"] };
 // Which armour hides a piece of clothing. Choosing clothes in another building takes that armour off, so you can see
 // what you picked (game.js's pick and Surprise me!), and the option buttons leave it off too (personThumb).
 const ARMOUR_COVERS = { shirt: "chest", shirtc: "chest", sleeves: "chest", belt: "chest", legs: "greaves", pantsc: "greaves", shoes: "greaves", shoesc: "greaves",
@@ -11,14 +13,14 @@ const ARMOUR_COVERS = { shirt: "chest", shirtc: "chest", sleeves: "chest", belt:
 const armourOff = (p, k) => { if (ARMOUR_COVERS[k]) p[ARMOUR_COVERS[k]] = "none"; return p; };
 const wears = (p, k) => p[k] && p[k] !== "none";
 
-// What personArt puts on, and when: legs (over the shoes), body (over the shirt), arms, hands (over the hands),
-// weapon and shield (under the hands), head (over everything).
+// What personArt puts on, and when: legs (over the shoes), body (over the shirt), arms, hand (a glove, drawn for the
+// left of the picture), head (over the face and ears), then weapon and shield in front of everything.
 function armourArt(p, id) {
   const M = METAL[p.metalc] || METAL.steel, D = shade(M, .68), L = shade(M, 1.45), T = TRIM[p.trimc] || TRIM.red, TD = shade(T, .7);
   const o = (c = D, w = 4) => `stroke="${shade(c, .7)}" stroke-width="${w}" stroke-linejoin="round"`;
-  const LE = "#8a5a34", LED = "#5e3b20", SC = "#c63a2c", SCD = "#8a1f18";
+  const LE = "#8a5a34", LED = "#5e3b20", [SC, BELLY] = SCALES[p.scalec] || SCALES.red, SCD = shade(SC, .62);
   const rings = `<pattern id="${id}ml" width="16" height="14" patternUnits="userSpaceOnUse"><rect width="16" height="14" fill="${shade(M, .78)}"/><path d="M0,4 a8,8 0 0 0 16,0 M-8,11 a8,8 0 0 0 16,0 a8,8 0 0 0 16,0" fill="none" stroke="${L}" stroke-width="2.6"/></pattern>`;
-  const scales = `<pattern id="${id}sc" width="28" height="26" patternUnits="userSpaceOnUse"><rect width="28" height="26" fill="${SCD}"/><path d="M0,0 Q0,14 14,18 Q28,14 28,0Z M-14,13 Q-14,27 0,31 Q14,27 14,13Z M14,13 Q14,27 28,31 Q42,27 42,13Z" fill="${SC}" stroke="${SCD}" stroke-width="2.5"/><path d="M8,4 Q10,11 14,13 M22,17 Q24,24 28,26" stroke="#ff9a6a" stroke-width="2.5" fill="none"/></pattern>`;
+  const scales = `<pattern id="${id}sc" width="28" height="26" patternUnits="userSpaceOnUse"><rect width="28" height="26" fill="${SCD}"/><path d="M0,0 Q0,14 14,18 Q28,14 28,0Z M-14,13 Q-14,27 0,31 Q14,27 14,13Z M14,13 Q14,27 28,31 Q42,27 42,13Z" fill="${SC}" stroke="${SCD}" stroke-width="2.5"/><path d="M8,4 Q10,11 14,13 M22,17 Q24,24 28,26" stroke="${shade(SC, 1.5)}" stroke-width="2.5" fill="none"/></pattern>`;
   const mail = `url(#${id}ml)`, scale = `url(#${id}sc)`;
   const defs = p.chest === "mail" || p.greaves === "mail" || p.helm === "coif" || p.chest === "crusader" ? rings : "";
   const TORSO = "M202,374 Q202,342 236,338 L364,338 Q398,342 398,374 L392,512 L208,512Z";
@@ -42,19 +44,19 @@ function armourArt(p, id) {
       <path d="M288,376 H312 V408 H344 V432 H312 V474 H288 V432 H256 V408 H288Z" fill="${p.trimc === "white" ? "#d23b3b" : "#fff8e8"}"/><rect x="218" y="490" width="164" height="18" rx="5" fill="${LED}"/><rect x="286" y="486" width="28" height="26" rx="5" fill="none" stroke="#e8b931" stroke-width="5"/>`,
     royal: `<path d="M206,498 H394 L412,588 Q300,612 188,588Z" fill="${T}" ${o(T)}/><path d="M192,574 Q300,600 408,574 L412,590 Q300,614 188,590Z" fill="#f2c84b"/><path d="${TORSO}" fill="${M}" ${o()}/>
       <path d="M232,344 H368 L300,470Z" fill="${T}" ${o(T, 3)}/><path d="M236,342 L300,462 L364,342" stroke="#f2c84b" stroke-width="8" fill="none"/><path d="M270,372 L274,396 H326 L330,372 L314,384 L300,364 L286,384Z" fill="#f2c84b" stroke="#a87a12" stroke-width="3"/><rect x="206" y="488" width="188" height="20" rx="6" fill="#f2c84b" stroke="#a87a12" stroke-width="3"/><circle cx="300" cy="498" r="9" fill="${T}"/>`,
-    dragon: `<path d="M206,500 H394 L406,572 Q300,596 194,572Z" fill="${scale}" ${o(SC)}/><path d="${TORSO}" fill="${scale}" ${o(SC)}/><path d="M262,344 H338 L326,506 H274Z" fill="#f0b64a" stroke="#a8701c" stroke-width="3"/><path d="M266,378 H334 M269,410 H331 M271,442 H329 M273,474 H327" stroke="#c98a2a" stroke-width="4"/><path d="M204,494 H396" stroke="${SCD}" stroke-width="12"/><path d="M286,486 L300,520 L314,486Z" fill="#fff6dc" stroke="#a8701c" stroke-width="3"/>`,
+    dragon: `<path d="M206,500 H394 L406,572 Q300,596 194,572Z" fill="${scale}" ${o(SC)}/><path d="${TORSO}" fill="${scale}" ${o(SC)}/><path d="M262,344 H338 L326,506 H274Z" fill="${BELLY}" stroke="${shade(BELLY, .65)}" stroke-width="3"/><path d="M266,378 H334 M269,410 H331 M271,442 H329 M273,474 H327" stroke="${shade(BELLY, .78)}" stroke-width="4"/><path d="M204,494 H396" stroke="${SCD}" stroke-width="12"/><path d="M286,486 L300,520 L314,486Z" fill="#fff6dc" stroke="#a8701c" stroke-width="3"/>`,
   }[p.chest] || "";
 
-  const arm = (c, e = "198,480") => `<path d="M224,364 L${e}" stroke="${D}" stroke-width="60" stroke-linecap="round"/><path d="M224,364 L${e}" stroke="${c}" stroke-width="53" stroke-linecap="round"/>`;
+  const arm = (c, e = "198,480", line = D) => `<path d="M224,364 L${e}" stroke="${line}" stroke-width="60" stroke-linecap="round"/><path d="M224,364 L${e}" stroke="${c}" stroke-width="53" stroke-linecap="round"/>`;
   const pad = (c, edge) => `<path d="M178,384 Q170,330 222,326 Q262,326 262,362 Q232,400 178,384Z" fill="${c}" ${o(c)}/><path d="M180,376 Q226,388 258,356" stroke="${edge}" stroke-width="8" fill="none"/>`;
   const arms = !wears(p, "chest") ? "" : both({
     mail: arm(mail, "206,444"), crusader: arm(mail), leather: pad(LE, LED) + `<path d="M207,446 L199,484" stroke="${LE}" stroke-width="56"/>`,
     plate: arm(M) + `<ellipse cx="211" cy="424" rx="31" ry="18" fill="${L}" ${o()} transform="rotate(12 211 424)"/>` + pad(M, T),
     royal: arm(M) + `<ellipse cx="211" cy="424" rx="31" ry="18" fill="#f2c84b" ${o("#f2c84b")} transform="rotate(12 211 424)"/>` + pad(T, "#f2c84b"),
-    dragon: arm(scale) + pad(SC, "#f0b64a") + `<path d="M184,340 L164,298 L206,326Z M214,326 L216,282 L240,328Z" fill="#fff6dc" stroke="#a8701c" stroke-width="3" stroke-linejoin="round"/>`,
+    dragon: arm(scale, "198,480", SCD) + pad(SC, BELLY) + `<path d="M184,340 L164,298 L206,326Z M214,326 L216,282 L240,328Z" fill="#fff6dc" stroke="#a8701c" stroke-width="3" stroke-linejoin="round"/>`,
   }[p.chest] || "");
   const glove = { plate: M, royal: "#f2c84b", mail: LE, crusader: LE, leather: LE, dragon: SC }[p.chest];
-  const hands = glove ? both(`<circle cx="197" cy="500" r="27" fill="${glove}" ${o(glove)}/><path d="M176,486 Q197,474 219,488" stroke="${shade(glove, .65)}" stroke-width="5" fill="none"/>`) : "";
+  const hand = glove ? `<circle cx="197" cy="500" r="27" fill="${glove}" ${o(glove)}/><path d="M176,486 Q197,474 219,488" stroke="${shade(glove, .65)}" stroke-width="5" fill="none"/>` : "";
 
   // Weapons are drawn for the hand at 405, 500, then flipped to the other hand.
   const W = "#7a4d2a", grip = (y1, y2, w = 13) => `<path d="M405,${y1} V${y2}" stroke="#3f2614" stroke-width="${w + 5}" stroke-linecap="round"/><path d="M405,${y1} V${y2}" stroke="${W}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -95,5 +97,5 @@ function armourArt(p, id) {
     kinghelm: `<path d="${dome} L418,316 Q392,338 374,324 Q390,262 378,206 Q300,164 222,206 Q210,262 226,324 Q208,338 182,316Z" fill="${M}" ${o()}/><path d="M190,178 L180,92 L222,128 L250,66 L282,114 L300,48 L318,114 L350,66 L378,128 L420,92 L410,178 Q300,138 190,178Z" fill="#f2c84b" stroke="#a87a12" stroke-width="4" stroke-linejoin="round"/><circle cx="300" cy="132" r="12" fill="${T}" stroke="#a87a12" stroke-width="3"/><circle cx="240" cy="142" r="8" fill="#3f7be0"/><circle cx="360" cy="142" r="8" fill="#3f7be0"/>`,
     coif: `<path d="M182,236 C174,118 236,82 300,82 C364,82 426,118 418,236 L428,362 Q300,404 172,362 L182,236Z M300,142 C238,142 218,190 220,236 C222,292 252,324 300,324 C348,324 378,292 380,236 C382,190 362,142 300,142Z" fill="${mail}" fill-rule="evenodd" ${o()}/><path d="M188,178 Q300,122 412,178" stroke="${T}" stroke-width="12" fill="none"/>`,
   }[p.helm] || "";
-  return { defs: defs + (p.chest === "dragon" ? scales : ""), legs, body, arms, hands, weapon, shield, head };
+  return { defs: defs + (p.chest === "dragon" ? scales : ""), legs, body, arms, hand, weapon, shield, head };
 }

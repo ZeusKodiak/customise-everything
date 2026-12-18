@@ -138,23 +138,26 @@ function personArt(p, viewBox = "0 0 600 720") {
   const sleeveEnd = { long: [198, 478], short: [214, 418] }[p.sleeves];
   s += both(`<path d="M224,364 L198,492" stroke="${line}" stroke-width="50" stroke-linecap="round"/><path d="M224,364 L198,492" stroke="${skin}" stroke-width="44" stroke-linecap="round"/>` +
     (sleeveEnd ? `<path d="M224,364 L${sleeveEnd.join(",")}" stroke="${shade(shirt, .7)}" stroke-width="56" stroke-linecap="round"/><path d="M224,364 L${sleeveEnd.join(",")}" stroke="${p.shirt === "armour" ? "#aeb6c2" : shirt}" stroke-width="50" stroke-linecap="round"/>` : ""));
-  s += A.arms + A.weapon + A.shield;
-  if (!A.shield) s += {
+  s += A.arms;
+  if (!A.shield) s += {   // (Superhero HQ's shield is in `front`, below)
     balloon: `<path d="M402,500 Q440,420 452,306" stroke="#555" stroke-width="2.5" fill="none"/><ellipse cx="456" cy="256" rx="44" ry="52" fill="${magic}" ${out(magic)}/><path d="M450,306 L462,306 L456,296Z" fill="${magicD}"/><ellipse cx="440" cy="234" rx="10" ry="16" fill="#fff" opacity=".45"/>`,
     wand: `<path d="M394,520 L446,396" stroke="${magicD}" stroke-width="11" stroke-linecap="round"/><path d="M394,520 L446,396" stroke="${magic}" stroke-width="6" stroke-linecap="round"/><path d="M394,520 L404,496" stroke="#f4efe6" stroke-width="7" stroke-linecap="round"/>${star(450, 386, 26, "#f2c84b", 'stroke="#c99a1f" stroke-width="3"')}<circle cx="472" cy="364" r="4" fill="#fde28a"/><circle cx="428" cy="360" r="3" fill="#fde28a"/>`,
-    shield: `<path d="M372,410 Q430,394 488,410 L484,476 Q474,524 430,548 Q386,524 376,476Z" fill="${magic}" ${out(magic)}/>
-      <path d="M388,422 Q430,410 472,422 L469,474 Q461,512 430,532 Q399,512 391,474Z" fill="none" stroke="#f2c84b" stroke-width="5"/>
-      <path d="M440,430 L414,474 L432,474 L420,512 L452,462 L434,462Z" fill="#f2c84b" stroke="#b8891f" stroke-width="3" stroke-linejoin="round"/>`,
     icecream: `<path d="M384,492 L426,492 L405,566Z" fill="#e3b26e" stroke="#b9853f" stroke-width="3"/><circle cx="405" cy="476" r="24" fill="${magic}"/><circle cx="405" cy="446" r="19" fill="#fbf3e4"/><circle cx="405" cy="424" r="6" fill="#e04848"/>`,
   }[p.held] || "";
-  s += both(`<circle cx="197" cy="500" r="25" fill="${skin}" ${out(skin)}/>`) + A.hands;
+  const hand = `<circle cx="197" cy="500" r="25" fill="${skin}" ${out(skin)}/>`;
+  s += both(hand) + both(A.hand);
+  // In front of everything, helmets and hats included: a weapon with its hand round it, and a shield with its hand behind.
+  // Always there, so wedding.js and rocket.js can put things on just behind it.
+  const front = `<g class="pfront">${A.weapon ? A.weapon + hand + A.hand : ""}${A.shield || (p.held === "shield" ? `<g transform="translate(-14 16)"><path d="M372,410 Q430,394 488,410 L484,476 Q474,524 430,548 Q386,524 376,476Z" fill="${magic}" ${out(magic)}/>
+      <path d="M388,422 Q430,410 472,422 L469,474 Q461,512 430,532 Q399,512 391,474Z" fill="none" stroke="#f2c84b" stroke-width="5"/>
+      <path d="M440,430 L414,474 L432,474 L420,512 L452,462 L434,462Z" fill="#f2c84b" stroke="#b8891f" stroke-width="3" stroke-linejoin="round"/></g>` : "")}</g>`;
 
   // Head: hair behind it, neck, ears, face.
   const H = HAIR[p.hair] || {}, helm = A.head;   // a helmet covers the hat and the hair on top
   if (H.back) s += `<path d="${H.back}" fill="${hair}" ${out(PC.hair[p.hairc] || "#8a5cd6")}/>`;
   if (H.ties) s += `<circle cx="196" cy="214" r="10" fill="${magic}"/><circle cx="404" cy="214" r="10" fill="${magic}"/>`;
   s += `<rect x="280" y="296" width="40" height="56" rx="12" fill="${skinD}"/>`;
-  if (H.ears !== false) s += both(`<circle cx="194" cy="226" r="22" fill="${skin}" ${out(skin)}/><circle cx="196" cy="226" r="10" fill="${skinD}"/>`);
+  if (H.ears !== false && !helm && p.ears !== false) s += both(`<circle cx="194" cy="226" r="22" fill="${skin}" ${out(skin)}/><circle cx="196" cy="226" r="10" fill="${skinD}"/>`);
   s += `<ellipse cx="300" cy="215" rx="108" ry="112" fill="${skin}" ${out(skin)}/>`;
   if (p.skin === "gold") s += `<ellipse cx="262" cy="160" rx="34" ry="20" fill="#fff" opacity=".35"/>`;
 
@@ -204,7 +207,7 @@ function personArt(p, viewBox = "0 0 600 720") {
   }[p.extra] || "";
 
   // Hair over the head, then a hat.
-  if (helm) return `<svg viewBox="${viewBox}" width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible" xmlns="http://www.w3.org/2000/svg">${s}${helm}</svg>`;
+  if (helm) return `<svg viewBox="${viewBox}" width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible" xmlns="http://www.w3.org/2000/svg">${s}${helm}${front}</svg>`;
   if (H.shave) s += `<path d="${HAIR.buzz.front}" fill="${hair}" opacity=".3"/>`;
   if (H.front) s += `<path d="${H.front}" fill="${hair}" ${H.fade ? `opacity="${H.fade}"` : ""} ${out(PC.hair[p.hairc] || "#8a5cd6")}/>`;
   s += {
@@ -221,7 +224,7 @@ function personArt(p, viewBox = "0 0 600 720") {
     cat: both(`<path d="M204,150 L214,54 L272,108Z" fill="${hair}" ${out(PC.hair[p.hairc] || "#8a5cd6")}/><path d="M218,126 L222,82 L252,110Z" fill="${hairD}"/>`),
     flower: [[220, 140], [250, 116], [300, 106], [350, 116], [380, 140]].map(([x, y], i) => [0, 72, 144, 216, 288].map(a => `<circle cx="${(x + Math.cos(a * Math.PI / 180) * 11).toFixed(1)}" cy="${(y + Math.sin(a * Math.PI / 180) * 11).toFixed(1)}" r="9" fill="${[magic, "#fbfbf8", "#f2c84b"][i % 3]}"/>`).join("") + `<circle cx="${x}" cy="${y}" r="7" fill="#e08a2e"/>`).join(""),
   }[p.hat] || "";
-  return `<svg viewBox="${viewBox}" width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  return `<svg viewBox="${viewBox}" width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible" xmlns="http://www.w3.org/2000/svg">${s}${front}</svg>`;
 }
 
 // Which part of the person each option button shows.
@@ -230,11 +233,12 @@ const PART_VIEW = {
   hair: "130 20 340 340", hairc: "130 20 340 340", shirt: "170 320 260 210", shirtc: "170 320 260 210", sleeves: "150 320 300 220",
   legs: "180 470 240 230", pantsc: "180 470 240 230", belt: "200 460 200 80", shoes: "210 570 180 140", shoesc: "210 570 180 140",
   hat: "120 0 360 280", back: "30 220 540 460", tail: "260 360 320 300", held: "300 220 220 380", magicc: "120 0 360 280",
-  helm: "110 -30 380 400", chest: "150 310 300 300", greaves: "200 480 200 220", weapon: "30 150 250 440", cshield: "320 340 220 320", metalc: "110 -30 380 400", trimc: "110 -30 380 400",
+  helm: "110 -30 380 400", chest: "150 310 300 300", greaves: "200 480 200 220", weapon: "30 150 250 440", cshield: "320 340 220 320", metalc: "110 -30 380 400", trimc: "110 -30 380 400", scalec: "150 310 300 300",
 };
 // A small picture for an option button: the person with that choice, showing just the part it changes.
 function personThumb(k, v) {
   const p = armourOff({ ...save.pick }, k); p[k] = v;
+  if (k === "scalec") { p.chest = "dragon"; p.weapon = p.cshield = "none"; }
   if (k === "metalc" || k === "trimc") if (!wears(p, "helm")) p.helm = "knight";   // a colour of armour shows on a helmet
   // The colour buttons show the colour on something from the tab they are in: a backpack in the shop's Dress-up, a
   // cape at Superhero HQ, a wand in the tower's Wands tab, otherwise a hat this building offers (a cap in the People

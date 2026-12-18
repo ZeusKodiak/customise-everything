@@ -86,7 +86,7 @@ function wedArt(pick, fit = {}, viewBox) {
   if (fit.head === "veil") put("</defs>", `<path d="M204,150 Q176,400 136,640 Q300,668 464,640 Q424,400 396,150Z" fill="#fff" opacity=".6" stroke="#dfe2f0" stroke-width="3"/>`, false);
   put('<path d="M224,364 L198,492"', body);
   put('<circle cx="197" cy="500" r="25"', sleeves + held);
-  put("</svg>", head);
+  put('<g class="pfront">', head);
   return s;
 }
 

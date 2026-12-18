@@ -92,9 +92,9 @@ function questPanel() {
   const now = !Q ? `<p class="ptip">Put your hero in armour, then pick a quest. The person on the stage makes the vow. Tap someone in My people to send them instead.</p>`
     : `<div class="qnow${quest.explored ? " ready" : ""}"><b>${Q.icon} ${esc(quest.name)}'s quest: ${Q.name}</b>` + (quest.explored
       ? `<span>You've done it! Claim your reward.</span><button class="big go" data-qdone>🏆 Complete Quest!</button>`
-      : `<span>The ${Q.place} has appeared on the town map. Go and find it, then come back here.</span><button class="big go" data-qmap>🗺️ Show me on the map</button>`) + `</div>`;
-  return now + `<div class="quests">` + Object.entries(QUESTS).map(([id, q], i) => { const prize = QUEST_PRIZES[id], n = C.done[id] || 0, on = quest?.q === id;
-    return `<div class="qcard${on ? " on" : ""}"><div class="qicon">${q.icon}</div><div class="qtext"><h3>Quest ${i + 1}: ${q.name}</h3><p>${q.says}</p>
+      : `<span>The ${Q.place} has appeared somewhere in the town. Go and find it, then come back here.</span>`) + `</div>`;
+  return now + `<div class="quests">` + Object.entries(QUESTS).map(([id, q]) => { const prize = QUEST_PRIZES[id], n = C.done[id] || 0, on = quest?.q === id;
+    return `<div class="qcard${on ? " on" : ""}"><div class="qicon">${q.icon}</div><div class="qtext"><h3>${q.name}</h3><p>${q.says}</p>
       <p class="qprize">${n ? `✅ Completed ${n === 1 ? "once" : n === 2 ? "twice" : n + " times"}. Reward: ${QUEST_GOLD} gold` : `🎁 Reward: the ${prize[2]} and ${QUEST_GOLD} gold`}</p></div>
       <button class="big${on ? "" : " go"}" data-vow="${id}"${on ? " disabled" : ""}>${on ? "On this quest" : "⚔️ I vow to do it!"}</button></div>`; }).join("") +
     `</div><p class="ptip">💰 Castle treasury: <b>${C.gold} gold</b> · Quests completed: <b>${total}</b>${quest ? " · Choosing another quest swaps to it." : ""}</p>`;
@@ -104,7 +104,7 @@ function vowQuest(id) {
   render();
   castleSay(`I, ${quest.name}, vow to ${QUESTS[id].vow}!`);
   tune([[392, 1], [392, .5], [523, 1], [659, 1], [784, 2.5]], .16, "square", .05);
-  toast(`🗺️ The ${QUESTS[id].place} has appeared on the town map!`, 3000);
+  toast(`🗺️ The ${QUESTS[id].place} has appeared somewhere in the town!`, 3000);
 }
 // The quest's place has been explored (questgames.js, monsterworld.js).
 function questExplored(id) {
@@ -112,7 +112,6 @@ function questExplored(id) {
   quest.explored = true;
   toast("🏰 Go back to the Castle to complete your quest!", 3400);
 }
-function questToMap() { const b = questBuilding(); if (!b) return; world = "town"; lastBuilding = b.id; area = "Town"; tab = ""; render(); }
 // Back to the Castle's Quests tab, from a quest's own place.
 function toCastle() { world = "town"; lastBuilding = "castle"; area = "Castle"; tab = "Quests"; render(); scrollTo(0, 0); }
 function completeQuest() {
@@ -137,7 +136,6 @@ function completeQuest() {
 function castleClick(e) {
   const v = e.target.closest("[data-vow]");
   if (v) { if (quest?.q !== v.dataset.vow) vowQuest(v.dataset.vow); return true; }
-  if (e.target.closest("[data-qmap]")) { questToMap(); return true; }
   if (e.target.closest("[data-qdone]")) { completeQuest(); return true; }
   return false;
 }

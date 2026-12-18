@@ -702,7 +702,7 @@ if (location.search.includes("check")) (async () => {
     for (const [q, b] of QUEST_BUILDINGS.map(b => [b.quest, b])) {
       toCastle(); $("options").querySelector(`[data-vow="${q}"]`).click();
       if (questBuildings().length !== 1 || questBuilding().id !== b.id) problems.push(`vowing to ${QUESTS[q].vow} should put only the ${b.name} on the map`);
-      $("options").querySelector("[data-qmap]").click();
+      world = "town"; lastBuilding = "castle"; area = "Town"; tab = ""; render();
       const on = [...$("townmap").querySelectorAll(".qbld")].map(e => e.dataset.b).join();
       if (on !== b.id) problems.push(`the map should show just the ${b.name}, not "${on}"`);
     }
@@ -719,12 +719,12 @@ if (location.search.includes("check")) (async () => {
     if (quest || save.castle.gold !== QUEST_GOLD || !valuesIn("Castle", "weapon").includes("shadow")) problems.push("completing a quest doesn't give the reward and end it");
     lastBuilding = "portal"; area = "Town"; render(); if ($("townmap").querySelector(".qbld")) problems.push("a finished quest's building is still on the map");
     // The goblins: bashing every one wins. A controller moves the hero.
-    vowQuest("goblins"); questToMap(); enterBuilding("camp"); qgStart();
+    vowQuest("goblins"); enterBuilding("camp"); qgStart();
     const x0 = qg.hero.x; qgIn.pad = { vx: 1, vy: 0 }; for (let i = 0; i < 20; i++) qgStep(.03); qgIn.pad = null; if (!(qg.hero.x > x0 + 30)) problems.push("a controller doesn't move the hero");
     for (let i = 0; i < 9000 && !qg.over; i++) { qgStep(.03); const o = qg.things[0]; if (o && i % 8 === 0) qg.G.hit({ x: o.x, y: o.y - GOB[o.kind].size * .5 }); }
     if (qg.over !== "win" || qg.beaten !== GOB_ALL || !quest.explored) problems.push(`the goblins can't be beaten (${qg.beaten} of ${GOB_ALL})`);
     // The dragon: standing still loses all three hearts and, with no gold, doesn't count; stealing some does, and is the high score.
-    vowQuest("lair"); questToMap(); enterBuilding("lair"); qgStart(); qg.things.forEach(o => { o.x = 60; o.y = 290; });
+    vowQuest("lair"); enterBuilding("lair"); qgStart(); qg.things.forEach(o => { o.x = 60; o.y = 290; });
     for (let i = 0; i < 4000 && !qg.over; i++) { qg.things.forEach(o => { o.x = qg.hero.x > 430 ? 60 : 800; }); qgStep(.03); }
     if (!qg.over || qg.gold || quest.explored) problems.push("standing still in the Dragon's Lair should lose, with no gold");
     qgStart(); for (let i = 0; i < 4000 && !qg.over; i++) { const o = qg.things[0]; if (i < 200 && o) { qg.hero.x = o.x; qg.hero.y = o.y; } qgStep(.03); }
@@ -741,6 +741,11 @@ if (location.search.includes("check")) (async () => {
     $("bookbox").close(); reading = null;
     Object.assign(save.pick, was.pick); save.castle = was.castle; save.people = was.people; save.editing = was.editing; save.library = was.lib; world = "town"; area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`castle: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
+  // Armour: helmets cover the ears, weapons and shields are in front of everything, and dragon scales come in every colour.
+  { const ear = '<circle cx="194" cy="226" r="22"', all = { ...DEFAULT, helm: "knight", weapon: "hammer", cshield: "kite", chest: "plate" }, art = personArt(all), at = art.indexOf('class="pfront"');
+    if (!personArt(DEFAULT).includes(ear)) problems.push("the ears have gone"); for (const v of SLOTS.helm[0].slice(1)) if (personArt({ ...DEFAULT, helm: v }).includes(ear)) problems.push(`ears stick out of the ${v} helmet`);
+    if (at < art.lastIndexOf(armourArt(all, "x").head.slice(0, 60)) || at < 0) problems.push("weapons and shields aren't in front of the helmet");
+    if (new Set(SLOTS.scalec[0].map(v => personArt({ ...DEFAULT, chest: "dragon", scalec: v }).replace(/p\d+/g, ""))).size !== SLOTS.scalec[0].length) problems.push("the dragon scales' colours don't show"); }
   // The quests' clearings: clear of buildings, roads and hiding places.
   for (const b of QUEST_BUILDINGS) { const [w, h] = QUEST_SIZE[b.id];
     for (const [n, x, y, w2, h2] of [...BUILDINGS.map(b => [b.name, b.x, b.y, BSHAPE[b.id][0], -BSHAPE[b.id][3]]), ...DECOR.map(d => [d.id, d.x, d.y, ...DECOR_SIZE[d.kind]]), ...SPOTS.map(([x, y]) => [`the hiding place at ${x}, ${y}`, x, y, 40, 60])]) if (Math.abs(b.x - x) < w + w2 - 10 && b.y > y - h2 + 10 && y > b.y - h + 10) problems.push(`on the map, the ${b.name} and ${n} overlap`);
