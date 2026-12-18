@@ -43,7 +43,7 @@ const SPACE_SAYS = {
   zag: "🩷 Planet Zag spins round so fast it's dizzy.", tiny: "🔵 The tiniest planet in space. Only room for one!",
   wib: "🟠 Planet Wib has volcanoes that burp out bubbles.", glim: "🟣 Planet Glim glows in the dark.",
 };
-function spaceTap(id) { if (world === "monster") return monsterTap(id); toast(SPACE_SAYS[id] || SPACE_ZONES.find(z => "z-" + z.id === id)?.says || "✨ Space is big!", 2600); }
+function spaceTap(id) { if (world === "monster") return monsterTap(id); remark(SPACE_SAYS[id] || SPACE_ZONES.find(z => "z-" + z.id === id)?.says || "✨ Space is big!", 2600); }
 
 const OL = `stroke="#1b1640" stroke-width="5"`;
 // A round planet: its own colours, extra markings kept inside it, and shading on the dark side.

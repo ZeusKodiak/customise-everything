@@ -96,7 +96,7 @@ function drawMonsterWorld(keep) {
 }
 function monsterTap(id) {
   const z = MW_ZONES.find(z => z.id === id), el = $("townmap").querySelector(`[data-sp="${id}"]`);
-  toast(z ? z.says : MW_BEASTS[id].says, 2600);
+  remark(z ? z.says : MW_BEASTS[id].says, 2600);
   if (el && !z) { el.classList.remove("boing"); void el.getBBox(); el.classList.add("boing"); tune([[110, 1], [82, 1.6]], .16, "sawtooth", .05); }
 }
 // Through the portal, either way: everything swirls for a moment, then the other map opens.

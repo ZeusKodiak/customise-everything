@@ -21,6 +21,7 @@ const BUILDINGS = [
   { id: "hall", name: "Town Hall", icon: "🏛️", area: "Hall", x: 3000, y: 1950 },              // High Street, by the square: the town's flag (flag.js)
   { id: "castle", name: "Castle", icon: "🏰", area: "Castle", x: 880, y: 2600 },              // the meadow in the west, at the end of Castle Road (castle.js)
   { id: "library", name: "Library", icon: "📚", area: "Library", x: 3850, y: 2750 },         // Market Street (library.js)
+  { id: "bakery", name: "Bakery", icon: "🥐", area: "Bakery", x: 1950, y: 2050 },             // High Street (bakery.js)
   { id: "rocket", name: "Rocket Ship", icon: "🚀", area: "Rocket", x: 5870, y: 860 },         // up on the hills above Downtown, at the end of Launch Road
 ];
 const buildingOf = a => allBuildings().find(b => b.area === a);   // space.js has the space map's
@@ -269,7 +270,7 @@ function enterBuilding(id) {
   if (id === "portal" || id === "mportal") return throughPortal(id === "portal");   // to the Monster Dimension and back (monsterworld.js)
   // Your rocket, parked in space: asks first, so a stray tap doesn't fly you home.
   if (b.id === "ship") return ask("Fly home in your rocket?", "🚀 Fly home", "Stay in space").then(yes => yes && flyHome());
-  if (b.soon) return toast(`${b.icon} The ${b.name} is still being built. Coming soon!`, 2600);
+  if (b.soon) return remark(`${b.icon} The ${b.name} is still being built. Coming soon!`, 2600);
   if (SPACE_BUILDINGS.includes(b)) lastSpace = id; else lastBuilding = id;
   area = b.area; tab = "";
   render();

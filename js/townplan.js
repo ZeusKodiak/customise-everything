@@ -43,7 +43,6 @@ const HILLS = [[5100, 700, 520, 300], [5800, 560, 640, 360], [6250, 900, 380, 26
 // The buildings you can't go into. Each is drawn by DECOR_ART[kind] with its front door at (0, 0), like the others;
 // w is half its width and h its height (for keeping trees and lamps off it), and a tap on it says one of its lines.
 const DECOR = [
-  { id: "bakery", kind: "bakery", x: 1950, y: 2050 },
   { id: "cafe", kind: "cafe", x: 3980, y: 2050 },
   { id: "toys", kind: "toyshop", x: 2700, y: 2750 },
   { id: "h1", kind: "house", x: 800, y: 3350, seed: 1 }, { id: "h2", kind: "house", x: 1220, y: 3350, seed: 2 },
@@ -65,12 +64,11 @@ const DECOR = [
   { id: "s-beach", kind: "sign", x: 4240, y: 3010, text: "Beach", dir: -1 },
   { id: "s-maple", kind: "sign", x: 1600, y: 3040, text: "Maple Lane", dir: -1 },
 ];
-const DECOR_SIZE = { townhall: [190, 360], bakery: [125, 260], cafe: [125, 250], toyshop: [135, 270], house: [130, 300],
+const DECOR_SIZE = { townhall: [190, 360], cafe: [125, 250], toyshop: [135, 270], house: [130, 300],
   barn: [165, 280], windmill: [130, 400], office: [95, 560], cinema: [155, 290], icecream: [95, 230], lighthouse: [80, 460], hut: [120, 260],
   playground: [200, 220], stones: [180, 120], sign: [80, 150] };
 const DECOR_SAYS = {
   townhall: ["The mayor is out to lunch.", "The town clock says it's playtime."],
-  bakery: ["Mmm, fresh bread! 🥐", "Someone's buying a giant cake. 🎂"],
   cafe: ["Hot chocolate, anyone? ☕", "Two marshmallows, please!"],
   toyshop: ["So many toys! 🧸", "A wind-up robot just walked past the window. 🤖"],
   house: ["Nobody's home.", "Someone's baking cookies in there. 🍪", "A dog barks inside! 🐕", "Someone's practising the drums! 🥁"],
@@ -405,7 +403,7 @@ function secretArt(s) {
 }
 function findSecret(id) {
   const s = SECRETS.find(s => s.id === id), f = huntFound;
-  if (f.includes(id)) return toast(`🔍 You already found ${s.name}.`, 2000);
+  if (f.includes(id)) return remark(`🔍 You already found ${s.name}.`, 2000);
   f.push(id);
   if (f.length === SECRETS.length) { drawTown(true); return secretParty(); }
   toast(`🔍 Secret found: ${s.name}! (${f.length} of ${SECRETS.length})`, 3000);
@@ -448,11 +446,6 @@ const DECOR_ART = {
     ${signBoard(-224, 200, "TOWN HALL", "#3a3f8f", "#fff", 20)}
     <path d="M-60,0 v-110 a60,50 0 0,1 120,0 v110Z" fill="#8a5a36" ${ol()}/><path d="M0,-160 V0" stroke="#2a2550" stroke-width="3"/>
     <rect x="-180" y="-14" width="360" height="16" fill="#d9cdb2" ${ol(undefined, 3)}/>`,
-  bakery: () => `<rect x="-110" y="-200" width="220" height="200" fill="#fff4e0" ${ol()}/><path d="M-120,-200 h240 l-20,-46 h-200Z" fill="#c98a4a" ${ol()}/>
-    ${signBoard(-252, 170, "BAKERY", "#8a5a36", "#fff", 22)}
-    ${Array.from({ length: 6 }, (_, i) => `<path d="M${-110 + i * 37},-150 h37 v22 a18.5,14 0 0,1 -37,0Z" fill="${i % 2 ? "#fff" : "#e08a4a"}" ${ol(undefined, 2)}/>`).join("")}
-    <rect x="-96" y="-110" width="90" height="74" fill="#cfeefa" ${ol(undefined, 3)}/><ellipse cx="-66" cy="-54" rx="20" ry="10" fill="#d9a04a" stroke="#8a5a36" stroke-width="2"/><ellipse cx="-34" cy="-56" rx="16" ry="12" fill="#c98a4a" stroke="#8a5a36" stroke-width="2"/><text x="-74" y="-74" font-size="24">🥐</text>
-    ${doorArt(46, 96, "#c98a4a")}<rect x="40" y="-110" width="56" height="60" fill="#cfeefa" ${ol(undefined, 3)}/><text x="48" y="-66" font-size="34">🎂</text>`,
   cafe: () => `<rect x="-110" y="-190" width="220" height="190" fill="#2ec4b6" ${ol()}/><rect x="-120" y="-214" width="240" height="26" rx="5" fill="#1d8a80" ${ol()}/>
     ${signBoard(-250, 150, "CAFÉ", "#fff", "#1d8a80", 24)}
     ${win(-96, -150, 70, 70, "#cfeefa")}${win(26, -150, 70, 70, "#cfeefa")}${doorArt(44, 96, "#fff4e0")}
@@ -545,15 +538,15 @@ const DECOR_ART = {
     <text x="${d.dir * -2}" y="-100" text-anchor="middle" font-size="${d.text.length > 10 ? 15 : 17}" font-weight="900" fill="#3a2416">${d.text}</text>`,
 };
 // Where each everyday building's windows light up at night.
-const DECOR_LIGHT = { townhall: [[0, -120]], bakery: [[-50, -70]], cafe: [[0, -110]], toyshop: [[-50, -120]], house: [[0, -120]],
+const DECOR_LIGHT = { townhall: [[0, -120]], cafe: [[0, -110]], toyshop: [[-50, -120]], house: [[0, -120]],
   cinema: [[0, -230]], icecream: [[0, -70]], lighthouse: [[0, -347]], hut: [[-50, -90]], office: [[0, -240]], barn: [], windmill: [[0, -180]], playground: [], stones: [[0, -60]], sign: [] };
 function decorArt(d) {
   return `<g transform="translate(${d.x} ${d.y})"><g class="dec" data-d="${d.id}">${d.kind === "sign" || d.kind === "stones" || d.kind === "playground" ? "" : `<ellipse cx="0" cy="4" rx="${DECOR_SIZE[d.kind][0]}" ry="20" fill="#0002"/>`}${DECOR_ART[d.kind](d.seed, d)}</g></g>`;
 }
 function tapDecor(id) {
   const d = DECOR.find(d => d.id === id); if (!d) return;
-  const says = d.kind === "sign" ? [`This way to ${d.text}!`] : DECOR_SAYS[d.kind];
-  toast(says[Math.floor(Math.random() * says.length)], 2200);
+  const all = d.kind === "sign" ? [`This way to ${d.text}!`] : DECOR_SAYS[d.kind], fresh = all.filter(s => s !== lastRemark), says = fresh.length ? fresh : all;   // never the same words twice running
+  remark(says[Math.floor(Math.random() * says.length)], 2200);
   const el = $("townmap").querySelector(`[data-d="${id}"]`);
   if (el) { el.classList.remove("boing"); void el.getBBox(); el.classList.add("boing"); }
 }

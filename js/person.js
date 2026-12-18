@@ -59,7 +59,7 @@ const HAIR = {
 const under = (y, l = 196, r = 404) => `<path d="M${l},${y} H${r} Q${r + 56},${y} ${r + 60},${y + 80} V800 H${l - 60} V${y + 80} Q${l - 56},${y} ${l},${y}Z"/>`;
 const below = y => `<rect x="184" y="${y}" width="232" height="500"/>`;   // only long hair, hanging out of a deep helmet
 const DEEP = ["knight", "great", "barbute", "kinghelm", "coif"];
-const HAIR_ROOM = { cap: under(168), beanie: under(184, 190, 410), wizard: under(150), tophat: under(134), hypno: under(172, 176, 424), knight: below(312), great: below(318), barbute: below(312), kinghelm: below(310),
+const HAIR_ROOM = { cap: under(168), beanie: under(184, 190, 410), wizard: under(150), tophat: under(134), hypno: under(172, 176, 424), chef: under(140), knight: below(312), great: below(318), barbute: below(312), kinghelm: below(310),
   horned: under(214, 192, 408), coif: "<path/>", space: `<circle cx="300" cy="200" r="154"/>` };
 // The hair p shows: [its shapes, which HAIR_ROOM it is cut to].
 function hairOf(p, helm) {

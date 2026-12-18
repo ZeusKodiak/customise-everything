@@ -741,6 +741,29 @@ if (location.search.includes("check")) (async () => {
     $("bookbox").close(); reading = null;
     Object.assign(save.pick, was.pick); save.castle = was.castle; save.people = was.people; save.editing = was.editing; save.library = was.lib; world = "town"; area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`castle: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
+  // The Bakery: every recipe bakes from its own ingredients, epics wait for theirs, and the Spitooty from start to last bite.
+  try {
+    const was = save.bakery, lb = lastBuilding; save.bakery = { n: {}, r: -1 }; world = "town"; area = "Town"; tab = ""; render();
+    enterBuilding("bakery"); if (area !== "Bakery" || tab !== "The Spitooty") problems.push("the Bakery doesn't open on the Spitooty");
+    const all = BAKE_ZONES.flatMap(z => z[3]); for (const k of all) if (!ING_ART[k] && !ING_EMOJI[k]) problems.push(`no picture of ${k}`);
+    BAKES.forEach((b, i) => { if (b.need.some(k => !all.includes(k)) || b.first.some(f => bakeNo(f) < 0)) problems.push(`${b.name} needs something that isn't there`); if (BAKES.some((c, j) => j > i && sameMix(b.need, c.need))) problems.push(`${b.name} has the same ingredients as another recipe`); });
+    tab = "Bake"; render(); $("options").querySelector('[data-ing="milk"]').click(); $("options").querySelector('[data-ing="lemons"]').click(); if (bk.bowl.length !== 2) problems.push("ingredients don't go in the bowl");
+    bkBake(); bkFinish(bowlMakes()); if (bk.done !== "mush" || Object.keys(save.bakery.n).length) problems.push("milk and lemons should make mush");
+    bk.done = null; bk.bowl = [...BAKES[SPIT].need]; bkBake(); if (bk.busy || baked(SPIT) || !bk.say.includes("Waffles")) problems.push("the Spitooty can be baked without its Waffles");
+    const cake = BUILDING_ART.bakery();
+    BAKES.forEach((b, i) => { if (i === SPIT) return; save.bakery.r = i; bk.done = null; bk.bowl = []; render(); for (const k of b.need) $("options").querySelector(`[data-ing="${k}"]`).click(); bkBake(); if (bk.busy !== "mix") problems.push(`${b.name} won't bake`); bkFinish(bowlMakes()); if (bk.done !== i || baked(i) !== 1) problems.push(`${b.name} came out wrong`); });
+    save.bakery.r = SPIT; bk.done = null; bk.bowl = []; render(); for (const k of BAKES[SPIT].need) bkAdd(k); bkBake(); if (bk.busy !== "stir") problems.push("the Spitooty doesn't need stirring");
+    for (let i = 0; i < STIRS; i++) $("bakerypad").querySelector("[data-stir]").click(); if (bk.busy !== "oven") problems.push("stirring doesn't put the Spitooty in the oven");
+    bkFinish(SPIT); bkParty(); if (bk.done !== SPIT || bakeStars() !== BAKES.reduce((a, b) => a + BAKE_LEVELS[b.level][1], 0)) problems.push("the Spitooty isn't baked");
+    for (let i = 0; i < SPIT_BITES.length; i++) $("bakerypad").querySelector("[data-bite]").click(); if (!$("bakerypad").querySelector("[data-again]")) problems.push("the Spitooty can't be finished");
+    if (BUILDING_ART.bakery() === cake) problems.push("the Bakery's roof doesn't get its Spitooty");
+    for (const t of Object.keys(AREAS.Bakery.tabs)) { tab = t; render(); if (/undefined|NaN/.test($("options").innerHTML + $("bakerypad").innerHTML)) problems.push(`the Bakery's ${t} tab isn't drawn properly`); }
+    area = "Town"; tab = ""; render(); if (bk.bowl.length || bk.done !== null || bk.timers.length) problems.push("leaving the Bakery doesn't clear up"); save.bakery = was; lastBuilding = lb; render();
+    // Quick taps on the map: the newest words take over at once, and nothing old is left waiting.
+    queue.splice(0); clearTimeout(toastTimer); tapDecor("s-beach"); tapDecor("s-maple"); tapDecor("s-marsh"); if (queue.length !== 1 || !$("toast").textContent.includes("Boggy Marsh")) problems.push("quick taps on the map leave old messages waiting");
+    toast("Important!"); tapDecor("s-beach"); if (queue.length !== 2 || queue[1][0] !== "Important!") problems.push("a tap on the map loses another message");
+    queue.splice(0); clearTimeout(toastTimer);
+  } catch (e) { problems.push(`bakery: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // Armour: helmets cover the ears, weapons and shields are in front of everything, and dragon scales come in every colour.
   { const ear = '<circle cx="194" cy="226" r="22"', all = { ...DEFAULT, helm: "knight", weapon: "hammer", cshield: "kite", chest: "plate" }, art = personArt(all), at = art.indexOf('class="pfront"');
     if (!personArt(DEFAULT).includes(ear)) problems.push("the ears have gone"); for (const v of SLOTS.helm[0].slice(1)) if (personArt({ ...DEFAULT, helm: v }).includes(ear)) problems.push(`ears stick out of the ${v} helmet`);

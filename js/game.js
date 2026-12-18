@@ -14,6 +14,7 @@ function draw() {
   $("stage").classList.toggle("droidmode", area === "Droids");
   $("stage").classList.toggle("hallmode", area === "Hall");
   $("stage").classList.toggle("librarymode", area === "Library");
+  $("stage").classList.toggle("bakerymode", area === "Bakery");
   $("stage").classList.toggle("questmode", qgOn());
   $("stage").classList.toggle("cinemamode", area === "Cinema");
   $("stage").classList.toggle("bholemode", area === "BlackHole");
@@ -30,8 +31,9 @@ function draw() {
   stopFiring();    // and any shots still flying in the shipyard
   stopRoar();      // and the Space Beast's attacks
   sbStop();        // and any space battle
+  bkStop();        // and anything in the Bakery's oven
   qgStop();        // and any quest game
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library");
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery");
   document.body.classList.toggle("atquest", qgOn());
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
@@ -42,6 +44,7 @@ function draw() {
   if (!inBattle() && fight) stopBattle();   // leaving the arena ends the fight
   castleStage();   // the Castle's gold, and the quest's hero (castle.js)
   if (area === "Library") return drawLibrary();
+  if (area === "Bakery") return drawBakery();
   if (qgOn()) return drawQuestGame();
   if (area === "Party") return drawParty();
   if (inBattle()) return drawBattle();
@@ -71,15 +74,25 @@ function draw() {
 
 // Messages wait their turn, so two at once are both seen.
 const queue = [];
-function toast(msg, ms = 1800) {
-  queue.push([msg, ms]);
+let toastTimer = 0, lastRemark = "";
+function toast(msg, ms = 1800, small = false) {
+  queue.push([msg, ms, small]);
   if (queue.length === 1) showNext();
+}
+// What something on a map says when it's tapped: it takes over from the last one straight away, so quick taps never
+// leave old words queued up. Other messages still get their turn.
+function remark(msg, ms) {
+  lastRemark = msg;
+  const showing = queue[0]?.[2];
+  for (let i = queue.length - 1; i > 0; i--) if (queue[i][2]) queue.splice(i, 1);
+  if (!showing) return toast(msg, ms, true);
+  clearTimeout(toastTimer); queue[0] = [msg, ms, true]; showNext();
 }
 function showNext() {
   const [msg, ms] = queue[0], t = $("toast");
   t.textContent = msg;
   t.classList.add("show");
-  setTimeout(() => { t.classList.remove("show"); setTimeout(() => { queue.shift(); if (queue.length) showNext(); }, 300); }, ms);
+  toastTimer = setTimeout(() => { t.classList.remove("show"); toastTimer = setTimeout(() => { queue.shift(); if (queue.length) showNext(); }, 300); }, ms);
 }
 // Paint belongs to the room on the stage; every other choice is part of the look being made.
 const PAINT = ["wall", "floor"];
@@ -123,7 +136,7 @@ function render() {
   }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
-  if (area === "Town") { stopMovie(); bhStop(); beastAway(); luAway(); return drawTown(); }
+  if (area === "Town") { stopMovie(); bhStop(); beastAway(); luAway(); bkStop(); return drawTown(); }
   $("areas").innerHTML = townNav();
   const TABS = AREAS[area].tabs, K = kind();
   if (area === "Home" && !TABS[tab]) tab = ROOMS[save.homeRoom].name;   // back into the room you were last in
@@ -147,7 +160,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
   hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
-  quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), books: () => booksPanel(),
+  quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), books: () => booksPanel(), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(),
   lucrew: () => luCrewPanel(), luship: () => luShipPanel(), luland: () => luLandPanel(), luwalk: () => luWalkPanel(),
   bhwho: () => bhWhoPanel(), bhfall: bhPanel("fall"), bhinside: bhPanel("inside"), bhmeet: bhPanel("meet"), bhout: bhPanel("out"),
   sship: () => shipPanel(), shull: () => shipPaintPanel("hull"), strim: () => shipPaintPanel("trim"), sglow: () => shipPaintPanel("glow"), sdecal: () => shipPaintPanel("decal"), sweapon: () => shipWeaponPanel(),
@@ -239,6 +252,7 @@ $("options").onclick = e => {
   if (area === "Hypno" && hypnoClick(e)) return;
   if (area === "Castle" && castleClick(e)) return;
   if (area === "Library") return libraryClick(e);
+  if (area === "Bakery") return bakeryClick(e);
   if (qgOn()) return questGameClick(e);
   if (area === "Wedding") return chapelClick(e);
   if (area === "Rocket") return rocketClick(e);
@@ -278,6 +292,7 @@ $("surprise").onclick = () => {
   // A random look from what this building offers (the People Shop never picks magic, the tower only picks magic).
   const any = k => { if (area !== "Castle") armourOff(save.pick, k); const vs = valuesIn(area, k); save.pick[k] = vs[Math.floor(Math.random() * vs.length)]; };
   if (area === "Library") return librarySurprise();
+  if (area === "Bakery") return bakerySurprise();
   if (area === "Hypno") return hypnoSurprise();
   if (area === "Wedding") return weddingSurprise();
   if (area === "Rocket") return rocketSurprise();
