@@ -142,7 +142,6 @@ function personArt(p, viewBox = "0 0 600 720") {
   if (!A.shield) s += {
     balloon: `<path d="M402,500 Q440,420 452,306" stroke="#555" stroke-width="2.5" fill="none"/><ellipse cx="456" cy="256" rx="44" ry="52" fill="${magic}" ${out(magic)}/><path d="M450,306 L462,306 L456,296Z" fill="${magicD}"/><ellipse cx="440" cy="234" rx="10" ry="16" fill="#fff" opacity=".45"/>`,
     wand: `<path d="M394,520 L446,396" stroke="${magicD}" stroke-width="11" stroke-linecap="round"/><path d="M394,520 L446,396" stroke="${magic}" stroke-width="6" stroke-linecap="round"/><path d="M394,520 L404,496" stroke="#f4efe6" stroke-width="7" stroke-linecap="round"/>${star(450, 386, 26, "#f2c84b", 'stroke="#c99a1f" stroke-width="3"')}<circle cx="472" cy="364" r="4" fill="#fde28a"/><circle cx="428" cy="360" r="3" fill="#fde28a"/>`,
-    sword: `<g transform="rotate(28 405 500)"><path d="M398,486 L412,486 L412,318 L405,298 L398,318Z" fill="#dfe4ea" stroke="#8a94a2" stroke-width="3"/><rect x="378" y="484" width="54" height="12" rx="4" fill="#e8b931"/><rect x="399" y="496" width="12" height="30" rx="4" fill="#6b4426"/></g>`,
     shield: `<path d="M372,410 Q430,394 488,410 L484,476 Q474,524 430,548 Q386,524 376,476Z" fill="${magic}" ${out(magic)}/>
       <path d="M388,422 Q430,410 472,422 L469,474 Q461,512 430,532 Q399,512 391,474Z" fill="none" stroke="#f2c84b" stroke-width="5"/>
       <path d="M440,430 L414,474 L432,474 L420,512 L452,462 L434,462Z" fill="#f2c84b" stroke="#b8891f" stroke-width="3" stroke-linejoin="round"/>`,

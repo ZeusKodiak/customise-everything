@@ -43,6 +43,10 @@ const RENAMED = {
 };
 for (const p of [save.pick, ...save.people.map(pp => pp.pick)])
   for (const k in RENAMED) if (p && RENAMED[k][p[k]]) p[k] = RENAMED[k][p[k]];
+// The People Shop's sword is now the Castle's: anyone holding it keeps a sword, as their Castle weapon (unless they
+// already have one). The wedding album's pages are copies of people, so they are changed too.
+const swordToCastle = p => { if (p?.held === "sword") { p.held = "none"; if (!p.weapon || p.weapon === "none") p.weapon = "sword"; } return p; };
+[save.pick, ...save.people.map(pp => pp.pick), ...(save.wedding?.album || []).flatMap(w => [w.a?.pick, w.b?.pick])].forEach(swordToCastle);
 const DEFAULT =Object.fromEntries(Object.keys(SLOTS).map(k => [k, SLOTS[k][0][0]]));
 for (const k in SLOTS) if (!SLOTS[k][0].includes(save.pick[k])) save.pick[k] = DEFAULT[k];
 // Saved people, pets and monsters from older versions can lack a choice that exists now, or have one that no longer does.

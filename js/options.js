@@ -22,7 +22,7 @@ const SLOTS = {
   hat:     [["none", "cap", "beanie", "crown", "wizard", "party", "tophat", "horns", "halo", "antennae", "bunny", "cat", "viking", "flower"], null],
   back:    [["none", "backpack", "cape", "angel", "bat", "butterfly", "dragon", "jetpack"], null],
   tail:    [["none", "cat", "fox", "dragon", "devil", "lightning"], null],
-  held:    [["none", "balloon", "wand", "sword", "icecream", "shield"], null],
+  held:    [["none", "balloon", "wand", "icecream", "shield"], null],
   magicc:  [Object.keys(PC.magic), null],
   // Armour and medieval weapons, from the Castle (armour.js draws them).
   helm:    [["none", "knight", "great", "barbute", "horned", "kinghelm", "coif"], null],

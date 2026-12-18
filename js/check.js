@@ -682,6 +682,9 @@ if (location.search.includes("check")) (async () => {
     $("padBox").open && $("padBox").close();
     Object.assign(padSet, keep); padShow(null); world = "town"; area = "Town"; render();
   } catch (e) { problems.push(`controller: ${e.message}`); }
+  // Old saves with the People Shop's sword: it becomes the Castle's, and never replaces a Castle weapon.
+  { const a = swordToCastle({ held: "sword" }), b = swordToCastle({ held: "sword", weapon: "axe" }), c = swordToCastle({ held: "balloon", weapon: "none" });
+    if (a.held !== "none" || a.weapon !== "sword" || b.held !== "none" || b.weapon !== "axe" || c.held !== "balloon" || c.weapon !== "none") problems.push("an old sword doesn't become the Castle's sword"); }
   // The Castle: every piece of armour draws, new clothes come out from under it, and a whole quest, then both games.
   try {
     const was = { pick: { ...save.pick }, castle: save.castle, people: save.people, editing: save.editing, lib: save.library }, ids = ["helm", "chest", "greaves", "weapon", "cshield"];
