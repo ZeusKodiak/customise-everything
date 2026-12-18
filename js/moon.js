@@ -284,7 +284,7 @@ function luCrewPanel() {
 }
 function luShipPanel() {
   const L = save.moon.lander;
-  return `<div class="brow"><button class="big" data-luname>✏️ Name it: ${esc(luName())}</button></div>` + LU_LOOK_TABS.map(([k, title, set]) => `<h3>${title}</h3><div class="opts">` +
+  return `<div class="brow"><button class="big" data-luname>✏️ Name it: ${esc(luName())}</button><button class="big" data-luroll title="Make up a name">🎲 Random name</button></div>` + LU_LOOK_TABS.map(([k, title, set]) => `<h3>${title}</h3><div class="opts">` +
     Object.keys(set).map(v => `<button class="opt crit${L[k] === v ? " on" : ""}" data-lulook="${k}:${v}"><span class="athumb luthumb">${lmArt({ ...L, [k]: v })}</span><span class="scenename">${set[v][set[v].length - 1] && typeof set[v][set[v].length - 1] === "string" ? set[v][set[v].length - 1] : set[v][0]}</span></button>`).join("") + "</div>").join("");
 }
 const luLandPanel = () => `<div class="brow"><button class="big go" data-lugo>🚀 Start landing</button></div>
@@ -313,6 +313,7 @@ function lunarClick(e) {
   if (a) { luAct(a.dataset.luact); return true; }
   const look = e.target.closest("[data-lulook]");
   if (look) { const [k, v] = look.dataset.lulook.split(":"); save.moon.lander[k] = v; store(); render(); return true; }
+  if (e.target.closest("[data-luroll]")) { save.moon.lander.name = luRandomName(luName()); store(); render(); return true; }
   if (e.target.closest("[data-luname]")) { ask("What's your lander called?", "Save", "Cancel", luName(), 16, luRandomName).then(n => { n = (n || "").trim(); if (n) { save.moon.lander.name = n; store(); render(); } }); return true; }
   if (c) { const P = save.moon.crew, key = c.dataset.lucrew, i = P.indexOf(key);
     if (i >= 0) P.splice(i, 1); else { P.push(key); if (P.length > LU_CREW_MAX) P.shift(); }

@@ -539,6 +539,8 @@ if (location.search.includes("check")) (async () => {
     tab = "Lander"; render();
     $("options").querySelector('[data-lulook="legs:wheels"]')?.click();
     if (save.moon.lander.legs !== "wheels" || !$("moonpad").querySelector(".luwheel")) problems.push("picking the lander's legs doesn't change it");
+    { const was = luName(); $("options").querySelector("[data-luroll]").click();
+      if (luName() === was || !$("options").querySelector("[data-luname]").textContent.includes(luName())) problems.push("Random name doesn't rename the lander"); }
     $("options").querySelector("[data-luname]").click();
     { const was = $("askIn").value; $("askDice")?.click(); const now = $("askIn").value; if (now === was || !LU_NAMES.includes(now)) problems.push("the lander's name box has no working dice");
       $("askBox").close("ok"); await new Promise(r => setTimeout(r, 30)); if (save.moon.lander.name !== now) problems.push("the lander doesn't take the name the dice made"); }
