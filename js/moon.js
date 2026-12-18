@@ -89,7 +89,9 @@ const lmArt = (L = save.moon.lander) => { const [f, fl, fd] = LU_FOIL[L.body] ||
   <rect x="44" y="58" width="14" height="12" fill="#aab3c2" stroke="#1b1640" stroke-width="3"/><rect x="142" y="58" width="14" height="12" fill="#aab3c2" stroke="#1b1640" stroke-width="3"/>
   ${extra}</svg>`; };
 // Names for the dice: the real Apollo landers, and some made up.
-const LU_NAMES = ["Eagle", "Intrepid", "Aquarius", "Antares", "Falcon", "Orion", "Challenger", "Spider", "Snoopy", "Moonhopper", "Star Bug", "Dusty", "Crater Cat", "Lunar Lark", "Space Frog", "Silver Moth"];
+const LU_NAMES = ["Eagle", "Intrepid", "Aquarius", "Antares", "Falcon", "Orion", "Challenger", "Spider", "Snoopy", "Moonhopper", "Star Bug", "Dusty", "Crater Cat", "Lunar Lark", "Space Frog", "Silver Moth",
+  "Moon Muffin", "Comet Kid", "Big Bouncer", "Star Skipper", "Rocky", "Tin Turtle", "Night Owl", "Cheese Hunter"];
+const luRandomName = not => { const L = LU_NAMES.filter(n => n !== not); return L[Math.floor(Math.random() * L.length)]; };   // never the one it has
 // --- The moon's surface (the Moonwalk tab, the landing game): black sky, Earth half lit, grey ground with craters. ---
 const LU_GROUND = 430;   // where the lander's feet touch down
 function luEarth(x, y, r) {
@@ -311,7 +313,7 @@ function lunarClick(e) {
   if (a) { luAct(a.dataset.luact); return true; }
   const look = e.target.closest("[data-lulook]");
   if (look) { const [k, v] = look.dataset.lulook.split(":"); save.moon.lander[k] = v; store(); render(); return true; }
-  if (e.target.closest("[data-luname]")) { ask("What's your lander called?", "Save", "Cancel", luName(), 16).then(n => { n = (n || "").trim(); if (n) { save.moon.lander.name = n; store(); render(); } }); return true; }
+  if (e.target.closest("[data-luname]")) { ask("What's your lander called?", "Save", "Cancel", luName(), 16, luRandomName).then(n => { n = (n || "").trim(); if (n) { save.moon.lander.name = n; store(); render(); } }); return true; }
   if (c) { const P = save.moon.crew, key = c.dataset.lucrew, i = P.indexOf(key);
     if (i >= 0) P.splice(i, 1); else { P.push(key); if (P.length > LU_CREW_MAX) P.shift(); }
     store(); render(); }
@@ -320,7 +322,7 @@ function lunarClick(e) {
 // The dice: a random crew.
 function lunarSurprise() {
   if (tab === "Lander") { const any = o => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
-    save.moon.lander = { name: LU_NAMES[Math.floor(Math.random() * LU_NAMES.length)], body: any(LU_FOIL), cabin: any(LU_CABIN), legs: any(LU_LEGS), extra: any(LU_EXTRA) }; store(); render(); return; }
+    save.moon.lander = { name: luRandomName(luName()), body: any(LU_FOIL), cabin: any(LU_CABIN), legs: any(LU_LEGS), extra: any(LU_EXTRA) }; store(); render(); return; }
   const all = SUIT_KINDS.flatMap(k => WED_KINDS[k][1]().map(s => `${k}:${s.id}`)).sort(() => Math.random() - .5);
   save.moon.crew = all.slice(0, 1 + Math.floor(Math.random() * LU_CREW_MAX)); store(); render();
 }

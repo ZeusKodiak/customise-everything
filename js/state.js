@@ -56,17 +56,18 @@ const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Questions asked inside the page: the browser's own pop-ups take the game out of full screen.
 // ask(question, yes, no) gives a Promise of true or false; with a starting value it asks for a name and
-// gives the typed text, or null for Cancel.
+// gives the typed text, or null for Cancel. dice, a function that makes up a name from the one in the box, adds a 🎲.
 // The longest name anything can have (people, pets, ships… and players). server/worker.js keeps player names to the same.
 const NAME_MAX = 24;
-function ask(question, yes = "Yes", no = "Cancel", value, max = NAME_MAX) {
+function ask(question, yes = "Yes", no = "Cancel", value, max = NAME_MAX, dice) {
   let d = $("askBox");
   if (!d) { d = document.createElement("dialog"); d.id = "askBox"; document.body.append(d); }
-  d.innerHTML = `<form method="dialog"><h2></h2>${value === undefined ? "" : `<div class="row"><input id="askIn" maxlength="${max}" autocomplete="off"></div>`}
+  d.innerHTML = `<form method="dialog"><h2></h2>${value === undefined ? "" : `<div class="row"><input id="askIn" maxlength="${max}" autocomplete="off">${dice ? `<button type="button" class="big" id="askDice" title="Make up a name">🎲</button>` : ""}</div>`}
     <div class="row"><button class="big go" value="ok">${esc(yes)}</button><button class="big" value="no" formnovalidate>${esc(no)}</button></div></form>`;
   d.querySelector("h2").textContent = question;
   const input = d.querySelector("#askIn");
   if (input) input.value = value;
+  if (input && dice) d.querySelector("#askDice").onclick = () => { input.value = dice(input.value); input.focus(); };
   return new Promise(done => {
     d.onclose = () => { const ok = d.returnValue === "ok"; done(input ? (ok ? input.value : null) : ok); };
     d.returnValue = ""; d.showModal();

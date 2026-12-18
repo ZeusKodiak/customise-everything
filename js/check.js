@@ -539,6 +539,10 @@ if (location.search.includes("check")) (async () => {
     tab = "Lander"; render();
     $("options").querySelector('[data-lulook="legs:wheels"]')?.click();
     if (save.moon.lander.legs !== "wheels" || !$("moonpad").querySelector(".luwheel")) problems.push("picking the lander's legs doesn't change it");
+    $("options").querySelector("[data-luname]").click();
+    { const was = $("askIn").value; $("askDice")?.click(); const now = $("askIn").value; if (now === was || !LU_NAMES.includes(now)) problems.push("the lander's name box has no working dice");
+      $("askBox").close("ok"); await new Promise(r => setTimeout(r, 30)); if (save.moon.lander.name !== now) problems.push("the lander doesn't take the name the dice made"); }
+    if (LU_NAMES.some(n => n.length > 16)) problems.push("a lander name is too long for its box");
     lunarSurprise(); if (!LU_NAMES.includes(save.moon.lander.name)) problems.push("the dice doesn't make a lander");
     save.moon.lander.name = "Zoomer";
     tab = "Landing"; render();
