@@ -66,7 +66,7 @@ const SPACE_ART = {
     `<ellipse cx="2560" cy="2160" rx="70" ry="38" fill="#c2552e" ${OL}/>`),
   sun: () => `<defs><radialGradient id="sglow"><stop offset=".45" stop-color="#fff7c2"/><stop offset=".6" stop-color="#ffd23f" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>
     <circle cx="6300" cy="140" r="700" fill="url(#sglow)"/>`,
-  sat: () => `<g transform="translate(1600 1750) rotate(-20)"><rect x="-150" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/><rect x="50" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/>
+  sat: () => `<g transform="translate(1450 2330) rotate(-20)"><rect x="-150" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/><rect x="50" y="-30" width="100" height="60" fill="#3f7be0" ${OL}/>
     <path d="M-125,-30 v60 M-100,-30 v60 M-75,-30 v60 M75,-30 v60 M100,-30 v60 M125,-30 v60 M-150,0 h100 M50,0 h100" stroke="#9fd0ff" stroke-width="3"/>
     <path d="M-50,0 h100" stroke="#9aa4b4" stroke-width="8"/><rect x="-30" y="-40" width="60" height="80" rx="8" fill="#e4e9f1" ${OL}/>
     <path d="M-24,-40 Q0,-90 24,-40" fill="#c9d1dc" ${OL}/><circle cx="0" cy="-78" r="8" fill="#ff5c8a" class="rblink"/></g>`,
@@ -152,7 +152,8 @@ const ZONE_BITS = {
     Array.from({ length: 30 }, (_, i) => { const [x, y] = zoneSpot(z, i, 77); return `<path d="M${x.toFixed(0)},${(y - 14).toFixed(0)} l4,10 l10,4 l-10,4 l-4,10 l-4,-10 l-10,-4 l10,-4 Z" fill="#ffe0f4" class="tw" style="animation-delay:${(srnd(i) * 2).toFixed(2)}s"/>`; }).join(""),
   sun: z => Array.from({ length: 40 }, (_, i) => { const [x, y] = zoneSpot(z, i, 23), r = 4 + srnd(i + 90) * 9;
     return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r * 2.4).toFixed(0)}" fill="#ff9a3c" opacity=".18"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(0)}" fill="#ffcf5a"/>`; }).join(""),
-  alien: z => [[3900, 1700], [4800, 1750], [3800, 2450], [4900, 2500], [4550, 1500], [4050, 2700]].map(([x, y], i) => `<g transform="translate(${x} ${y})">
+  // The alien domes, in a ring round the saucer.
+  alien: z => [[3880, 2140], [4720, 2140], [3960, 2440], [4640, 2440], [4080, 1880], [4520, 1880]].map(([x, y], i) => `<g transform="translate(${x} ${y})">
     <path d="M-80,10 Q-60,70 0,74 Q60,70 80,10 Z" fill="#5a5478" ${OL}/><ellipse cx="0" cy="10" rx="80" ry="20" fill="#7d76a0" ${OL}/>
     <path d="M-50,8 A50,46 0 0 1 50,8 Z" fill="#9fffcf" opacity=".55" ${OL}/><rect x="-14" y="-18" width="28" height="26" rx="6" fill="#3fbf7f" ${OL.replace("5", "3")}/>
     <circle cx="0" cy="-48" r="7" fill="${["#5cff9a", "#ffd23f", "#ff5c8a"][i % 3]}" class="rblink" style="animation-delay:${i * .3}s"/></g>`).join(""),

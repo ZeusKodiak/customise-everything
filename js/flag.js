@@ -39,7 +39,7 @@ const FL_EMBLEM = {
   none: () => "",
   star: c => `<path d="${flStar(54)}" fill="${c}"/>`,
   stars: c => `<path d="${Array.from({ length: 10 }, (_, i) => flStar(12, Math.cos(i * Math.PI / 5) * 42, Math.sin(i * Math.PI / 5) * 42)).join(" ")}" fill="${c}"/>`,
-  moon: c => `<path d="M14,-48 A48,48 0 1 0 14,48 A38,38 0 1 1 14,-48 Z" fill="${c}"/>`,
+  moon: c => `<path d="M15.4,-45.5 A48,48 0 1 0 36.4,31.3 A40,40 0 1 1 15.4,-45.5 Z" fill="${c}"/>`,   // a crescent: the edge of one circle, then back round the inside of a smaller one
   sun: c => `<circle r="26" fill="${c}"/>` + Array.from({ length: 12 }, (_, i) => `<path d="M-6,-34 L0,-52 L6,-34 Z" fill="${c}" transform="rotate(${i * 30})"/>`).join(""),
   heart: c => `<path d="M0,46 C-62,6 -44,-46 0,-20 C44,-46 62,6 0,46 Z" fill="${c}"/>`,
   crown: c => `<path d="M-50,34 L-54,-30 L-26,0 L0,-44 L26,0 L54,-30 L50,34 Z" fill="${c}"/><rect x="-50" y="34" width="100" height="12" fill="${c}"/>`,
