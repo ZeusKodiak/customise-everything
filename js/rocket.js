@@ -93,6 +93,7 @@ function suitArt(pick, fit = {}, viewBox) {
   const q = { ...pick }, on = fit.colour && fit.colour !== "none";
   if (fit.helmet && fit.helmet !== "none") q.hat = "none";
   if (fit.pack && fit.pack !== "none") q.back = "none";
+  if (fit.helmet && fit.helmet !== "none") q.hairfit = "space";
   if (fit.helmet === "visor") q.ears = false;   // a closed helmet covers them
   if (on) q.chest = q.greaves = q.weapon = q.cshield = "none";   // a spacesuit goes on instead of armour
   if (on || q.hat === "none" && fit.helmet && fit.helmet !== "none") q.helm = "none";

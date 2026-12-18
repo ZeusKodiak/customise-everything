@@ -54,6 +54,21 @@ const HAIR = {
   swept: { front: "M190,240 C184,140 236,94 302,94 C368,94 416,140 410,232 C404,200 392,176 372,166 C342,160 300,192 240,216 C220,224 200,236 190,240Z" },
 };
 
+// Where hair can still show under each hat, helmet or space helmet (the rest is squashed inside it). under(y, l, r) is
+// everything below the rim, whose ends are l and r, with big hair bulging out again beneath it.
+const under = (y, l = 196, r = 404) => `<path d="M${l},${y} H${r} Q${r + 56},${y} ${r + 60},${y + 80} V800 H${l - 60} V${y + 80} Q${l - 56},${y} ${l},${y}Z"/>`;
+const below = y => `<rect x="184" y="${y}" width="232" height="500"/>`;   // only long hair, hanging out of a deep helmet
+const DEEP = ["knight", "great", "barbute", "kinghelm", "coif"];
+const HAIR_ROOM = { cap: under(168), beanie: under(184, 190, 410), wizard: under(150), tophat: under(134), hypno: under(172, 176, 424), knight: below(312), great: below(318), barbute: below(312), kinghelm: below(310),
+  horned: under(214, 192, 408), coif: "<path/>", space: `<circle cx="300" cy="200" r="154"/>` };
+// The hair p shows: [its shapes, which HAIR_ROOM it is cut to].
+function hairOf(p, helm) {
+  const hat = helm ? p.helm : p.hairfit || p.hat, H = HAIR[p.hair] || {};
+  if (DEEP.includes(hat) && p.hair !== "long") return [{ ears: H.ears }, ""];
+  if (hat === "party" && ["bun", "quiff", "mohawk"].includes(p.hair)) return [p.hair === "mohawk" ? { shave: true } : { front: CAP }, ""];   // it sits where they stand up
+  return [H, p.hair === "bunches" && hat !== "space" ? "" : HAIR_ROOM[hat] || ""];   // bunches hang beside a hat, clear of it
+}
+
 function personArt(p, viewBox = "0 0 600 720") {
   const id = "p" + (++personId);
   const skin = PC.skin[p.skin] || PC.skin[1], skinD = shade(skin, .82), line = shade(skin, .62);
@@ -153,9 +168,12 @@ function personArt(p, viewBox = "0 0 600 720") {
       <path d="M440,430 L414,474 L432,474 L420,512 L452,462 L434,462Z" fill="#f2c84b" stroke="#b8891f" stroke-width="3" stroke-linejoin="round"/></g>` : "")}</g>`;
 
   // Head: hair behind it, neck, ears, face.
-  const H = HAIR[p.hair] || {}, helm = A.head;   // a helmet covers the hat and the hair on top
-  if (H.back) s += `<path d="${H.back}" fill="${hair}" ${out(PC.hair[p.hairc] || "#8a5cd6")}/>`;
-  if (H.ties) s += `<circle cx="196" cy="214" r="10" fill="${magic}"/><circle cx="404" cy="214" r="10" fill="${magic}"/>`;
+  const helm = A.head, [H, room] = hairOf(p, helm);   // a helmet covers the hat and the hair on top
+  // Hair inside a hat is cut away.
+  const cut = h => h && `<g class="phair"${room ? ` clip-path="url(#${id}hr)"` : ""}>${h}</g>`;
+  if (room) s += `<clipPath id="${id}hr">${room}</clipPath>`;
+  if (H.back) s += cut(`<path d="${H.back}" fill="${hair}" ${out(PC.hair[p.hairc] || "#8a5cd6")}/>`);
+  if (H.ties) s += cut(`<circle cx="196" cy="214" r="10" fill="${magic}"/><circle cx="404" cy="214" r="10" fill="${magic}"/>`);
   s += `<rect x="280" y="296" width="40" height="56" rx="12" fill="${skinD}"/>`;
   if (H.ears !== false && !helm && p.ears !== false) s += both(`<circle cx="194" cy="226" r="22" fill="${skin}" ${out(skin)}/><circle cx="196" cy="226" r="10" fill="${skinD}"/>`);
   s += `<ellipse cx="300" cy="215" rx="108" ry="112" fill="${skin}" ${out(skin)}/>`;
@@ -209,7 +227,7 @@ function personArt(p, viewBox = "0 0 600 720") {
   // Hair over the head, then a hat.
   if (helm) return `<svg viewBox="${viewBox}" width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible" xmlns="http://www.w3.org/2000/svg">${s}${helm}${front}</svg>`;
   if (H.shave) s += `<path d="${HAIR.buzz.front}" fill="${hair}" opacity=".3"/>`;
-  if (H.front) s += `<path d="${H.front}" fill="${hair}" ${H.fade ? `opacity="${H.fade}"` : ""} ${out(PC.hair[p.hairc] || "#8a5cd6")}/>`;
+  if (H.front) s += cut(`<path d="${H.front}" fill="${hair}" ${H.fade ? `opacity="${H.fade}"` : ""} ${out(PC.hair[p.hairc] || "#8a5cd6")}/>`);
   s += {
     cap: `<path d="M196,176 C196,100 246,76 300,76 C354,76 404,100 404,176Z" fill="${magic}" ${out(magic)}/><path d="M300,166 L472,170 Q484,184 462,190 L300,186Z" fill="${magicD}"/><circle cx="300" cy="78" r="9" fill="${magicD}"/>`,
     beanie: `<path d="M192,190 C190,98 246,68 300,68 C354,68 410,98 408,190Z" fill="${magic}" ${out(magic)}/><rect x="186" y="166" width="228" height="38" rx="16" fill="${magicD}"/><circle cx="300" cy="64" r="24" fill="#f4f4f0" stroke="#c9ccd4" stroke-width="3"/>`,

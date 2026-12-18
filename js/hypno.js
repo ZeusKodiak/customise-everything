@@ -92,7 +92,7 @@ BACKDROPS.Hypno = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="htt
 let hypnoOn = null, hypnoTimers = [];
 const EYE_SPOTS = [[258, 222], [342, 222]];
 function hypnoPerson() {
-  const art = personArt(save.pick);
+  const art = personArt(hypnoOn === "helmet" ? { ...save.pick, hairfit: "hypno" } : save.pick);
   return hypnoOn ? art.replace(/<\/svg>\s*$/, EYE_SPOTS.map(([x, y]) => swirlEye(x, y, 27)).join("") + (hypnoOn === "helmet" ? helmetArt() : "") + "</svg>") : art;
 }
 function drawHypno() {

@@ -746,6 +746,8 @@ if (location.search.includes("check")) (async () => {
     if (!personArt(DEFAULT).includes(ear)) problems.push("the ears have gone"); for (const v of SLOTS.helm[0].slice(1)) if (personArt({ ...DEFAULT, helm: v }).includes(ear)) problems.push(`ears stick out of the ${v} helmet`);
     if (at < art.lastIndexOf(armourArt(all, "x").head.slice(0, 60)) || at < 0) problems.push("weapons and shields aren't in front of the helmet");
     if (new Set(SLOTS.scalec[0].map(v => personArt({ ...DEFAULT, chest: "dragon", scalec: v }).replace(/p\d+/g, ""))).size !== SLOTS.scalec[0].length) problems.push("the dragon scales' colours don't show"); }
+  // Hats, helmets and space helmets cut away the hair they cover; crowns and ears don't.
+  for (const [k, v, want] of [["hat", "cap", 1], ["hat", "tophat", 1], ["hat", "crown", 0], ["hat", "none", 0], ...SLOTS.helm[0].slice(1).map(v => ["helm", v, 1])]) if (personArt({ ...DEFAULT, hair: "long", [k]: v }).includes('class="phair" clip-path') !== !!want) problems.push(`hair and the ${v}: wrong`);
   // The quests' clearings: clear of buildings, roads and hiding places.
   for (const b of QUEST_BUILDINGS) { const [w, h] = QUEST_SIZE[b.id];
     for (const [n, x, y, w2, h2] of [...BUILDINGS.map(b => [b.name, b.x, b.y, BSHAPE[b.id][0], -BSHAPE[b.id][3]]), ...DECOR.map(d => [d.id, d.x, d.y, ...DECOR_SIZE[d.kind]]), ...SPOTS.map(([x, y]) => [`the hiding place at ${x}, ${y}`, x, y, 40, 60])]) if (Math.abs(b.x - x) < w + w2 - 10 && b.y > y - h2 + 10 && y > b.y - h + 10) problems.push(`on the map, the ${b.name} and ${n} overlap`);

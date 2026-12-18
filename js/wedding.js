@@ -38,6 +38,7 @@ const flower = (x, y, r, c) => [0, 72, 144, 216, 288].map(a => `<circle cx="${(x
 function wedArt(pick, fit = {}, viewBox) {
   const q = { ...pick };
   if (fit.head && fit.head !== "none") q.hat = "none";
+  if (fit.head === "tophat") q.hairfit = "tophat";
   if (fit.held && fit.held !== "none") q.held = "none";
   if (fit.body === "dress") q.sleeves = "none";
   if (fit.head && fit.head !== "none") q.helm = "none";   // wedding clothes go on instead of armour
