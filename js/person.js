@@ -219,8 +219,6 @@ function personArt(p, viewBox = "0 0 600 720") {
     antennae: both(`<path d="M262,112 L228,38" stroke="#555" stroke-width="6" stroke-linecap="round"/><circle cx="226" cy="34" r="15" fill="${magic}" ${out(magic)}/>`),
     bunny: both(`<ellipse cx="252" cy="40" rx="28" ry="74" transform="rotate(-12 252 40)" fill="#f6f6f2" stroke="#c9ccd4" stroke-width="3"/><ellipse cx="252" cy="44" rx="13" ry="52" transform="rotate(-12 252 44)" fill="#f0b4c0"/>`),
     cat: both(`<path d="M204,150 L214,54 L272,108Z" fill="${hair}" ${out(PC.hair[p.hairc] || "#8a5cd6")}/><path d="M218,126 L222,82 L252,110Z" fill="${hairD}"/>`),
-    viking: both(`<path d="M196,150 C150,140 128,100 138,58 C160,94 180,110 206,114Z" fill="#efe6cf" stroke="#b9ad8c" stroke-width="3"/>`) +
-      `<path d="M190,190 C188,94 246,70 300,70 C354,70 412,94 410,190Z" fill="#a3acb7" stroke="#6f7884" stroke-width="3"/><rect x="186" y="166" width="228" height="30" rx="10" fill="#8a6a3a"/><rect x="290" y="72" width="20" height="96" fill="#8a94a2"/>`,
     flower: [[220, 140], [250, 116], [300, 106], [350, 116], [380, 140]].map(([x, y], i) => [0, 72, 144, 216, 288].map(a => `<circle cx="${(x + Math.cos(a * Math.PI / 180) * 11).toFixed(1)}" cy="${(y + Math.sin(a * Math.PI / 180) * 11).toFixed(1)}" r="9" fill="${[magic, "#fbfbf8", "#f2c84b"][i % 3]}"/>`).join("") + `<circle cx="${x}" cy="${y}" r="7" fill="#e08a2e"/>`).join(""),
   }[p.hat] || "";
   return `<svg viewBox="${viewBox}" width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
@@ -243,6 +241,7 @@ function personThumb(k, v) {
   // Shop, a wizard hat in the tower).
   const where = typeof tab !== "undefined" ? tab : "", wand = k === "magicc" && where === "Wands";
   const capes = k === "magicc" && (where === "Dress-up" || where === "Mask & cape");
+  if (k === "magicc") p.helm = p.cshield = "none";   // they would hide the hat, balloon or wand showing the colour
   if (capes && where === "Dress-up") p.held = "balloon";   // the backpack hardly shows from the front
   else if (capes) p.back = "cape";
   else if (wand) p.held = "wand";

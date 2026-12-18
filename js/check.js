@@ -682,9 +682,10 @@ if (location.search.includes("check")) (async () => {
     $("padBox").open && $("padBox").close();
     Object.assign(padSet, keep); padShow(null); world = "town"; area = "Town"; render();
   } catch (e) { problems.push(`controller: ${e.message}`); }
-  // Old saves with the People Shop's sword: it becomes the Castle's, and never replaces a Castle weapon.
-  { const a = swordToCastle({ held: "sword" }), b = swordToCastle({ held: "sword", weapon: "axe" }), c = swordToCastle({ held: "balloon", weapon: "none" });
-    if (a.held !== "none" || a.weapon !== "sword" || b.held !== "none" || b.weapon !== "axe" || c.held !== "balloon" || c.weapon !== "none") problems.push("an old sword doesn't become the Castle's sword"); }
+  // Old saves with the People Shop's sword or viking helmet: they become the Castle's, and never replace what's already there.
+  for (const [k, v, slot, val] of MOVED_TO_CASTLE) { const a = movedToCastle({ [k]: v }), b = movedToCastle({ [k]: v, [slot]: SLOTS[slot][0][3] }), c = movedToCastle({ [k]: SLOTS[k][0][1], [slot]: "none" });
+    if (SLOTS[k][0].includes(v) || a[k] !== "none" || a[slot] !== val || b[k] !== "none" || b[slot] !== SLOTS[slot][0][3] || c[k] !== SLOTS[k][0][1] || c[slot] !== "none") problems.push(`an old ${v} doesn't become the Castle's ${val}`); }
+  { const was = { ...save.pick }, tabWas = tab, areaWas = area; area = "People"; tab = "Hats"; save.pick.helm = "horned"; const [r, b] = [personThumb("magicc", "red"), personThumb("magicc", "blue")].map(h => h.replace(/p\d+\w*/g, "")); if (r === b || r.includes("#fff6dc")) problems.push("a helmet hides the hat colours' buttons"); save.pick = was; tab = tabWas; area = areaWas; }
   // The Castle: every piece of armour draws, new clothes come out from under it, and a whole quest, then both games.
   try {
     const was = { pick: { ...save.pick }, castle: save.castle, people: save.people, editing: save.editing, lib: save.library }, ids = ["helm", "chest", "greaves", "weapon", "cshield"];

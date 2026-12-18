@@ -19,7 +19,7 @@ const SLOTS = {
   belt:    [["none", "brown", "black", "gold", "utility"], null],
   shoes:   [["trainers", "boots", "smart", "wellies", "rocket"], null],
   shoesc:  [Object.keys(PC.shoe), null],
-  hat:     [["none", "cap", "beanie", "crown", "wizard", "party", "tophat", "horns", "halo", "antennae", "bunny", "cat", "viking", "flower"], null],
+  hat:     [["none", "cap", "beanie", "crown", "wizard", "party", "tophat", "horns", "halo", "antennae", "bunny", "cat", "flower"], null],
   back:    [["none", "backpack", "cape", "angel", "bat", "butterfly", "dragon", "jetpack"], null],
   tail:    [["none", "cat", "fox", "dragon", "devil", "lightning"], null],
   held:    [["none", "balloon", "wand", "icecream", "shield"], null],
