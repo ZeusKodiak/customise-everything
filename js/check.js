@@ -709,7 +709,7 @@ if (location.search.includes("check")) (async () => {
     // The portal, there and back, then claiming the reward.
     enterBuilding("portal");
     if (world !== "monster" || !$("townmap").querySelector('[data-b="mportal"]')) problems.push("the Dark Portal doesn't lead to the Monster Dimension");
-    if ($("townmap").querySelectorAll("[data-b]").length !== MONSTER_BUILDINGS.length) problems.push("the Monster Dimension should show the Dark Portal and the Monster Pit");
+    if ($("townmap").querySelectorAll("[data-b]").length !== MONSTER_BUILDINGS.length) problems.push("the Monster Dimension should show the Dark Portal, the Monster Pit and the Shadow Labyrinth");
     if (/undefined|NaN/.test($("townmap").innerHTML)) problems.push("the Monster Dimension isn't drawn properly");
     for (const el of $("townmap").querySelectorAll("[data-sp]")) spaceTap(el.dataset.sp);
     enterBuilding("mportal"); if (world !== "town" || $("town").classList.contains("inmonster")) problems.push("the Dark Portal doesn't lead back to the town");
@@ -756,6 +756,26 @@ if (location.search.includes("check")) (async () => {
     const map = $("town").textContent; if (!map.includes("Test <b>Land") || map.includes("Monster Dimension") || !$("townEditBtn").textContent.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't used on its map"); enterBuilding("pit"); if (!$("areas").textContent.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't on the button back to it"); if (!QUESTS.portal.says.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't in its quest");
     Object.assign(save.gribbly, was.gribbly); Object.assign(save, { gribblies: was.gribblies, editingGribbly: was.editingGribbly, monsterWorld: was.monsterWorld }); queue.splice(0); clearTimeout(toastTimer); world = "monster"; area = "Town"; render(); enterBuilding("mportal"); if ($("townEditBtn").textContent !== "🎨 Customise town") problems.push("the town's customise button has the wrong name"); area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`pit: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
+  // The Shadow Labyrinth: every choice is drawn, the moving walls never shut a square off, and it can be won.
+  try {
+    const was = { maze: save.maze, people: save.people, pets: save.pets, monsters: save.monsters, aliens: save.aliens, droids: save.droids }; save.maze = { ...LB_START, best: {}, found: [] };
+    save.people = [{ name: "Maze Person", id: 1, pick: lookOf(DEFAULT, PERSON) }]; save.pets = [{ name: "Maze Pet", id: 2, pick: lookOf(DEFAULT, PETSLOTS) }]; save.monsters = [{ name: "Maze Troll", id: 3, pick: lookOf(DEFAULT, MONSTER) }];
+    world = "monster"; lastMonster = "mportal"; area = "Town"; tab = ""; render(); enterBuilding("maze"); if (area !== "Maze" || !document.querySelector("#lbmsg [data-lbgo]")) problems.push("the Shadow Labyrinth doesn't open");
+    for (const t of Object.keys(AREAS.Maze.tabs)) { tab = t; render(); if (!$("options").querySelector("[data-lbgo]") || /undefined|NaN/.test($("options").innerHTML)) problems.push(`the Labyrinth's ${t} tab isn't drawn properly`); buttons += $("options").querySelectorAll("[data-lb]").length; }
+    save.aliens = [{ name: "Maze Alien", id: 4, pick: lookOf(DEFAULT, ALIENSLOTS) }]; save.droids = [{ name: "Maze Droid", id: 5, pick: lookOf(DEFAULT, DROIDSLOTS) }];
+    for (const who of ["pid:1", "petid:2", "monid:3", "alienid:4", "droidid:5"]) { save.maze.who = who; for (const k in LB_ROWS) for (const v in LB_ROWS[k][1]) { save.maze[k] = v; render(); if (/undefined|NaN/.test($("mazepad").innerHTML)) problems.push(`the Labyrinth's ${k} ${v} isn't drawn properly for ${who}`); } }
+    Object.assign(save.maze, LB_START, { who: "pid:1" });
+    for (const size in LB_SIZES) for (let n = 0; n < 6; n++) { const M = lbMake(size), all = M.cols * M.rows; for (let i = 0; i < 12; i++) { if (lbSteps(M, 0, 0).size !== all) { problems.push(`part of a ${size} maze can't be reached`); break; } lbShift(M, [[0, 0]]); } }
+    // Walks to the next thing to find, then the middle. With the copycats kept at home it wins; then one tags, and runs from the light.
+    const steer = () => { const M = lb.M, o = lb.finds.find(q => !q.got), [a, b] = o ? [o.c, o.r] : M.mid, D = lbSteps(M, a, b), h = lb.hero, [c, r] = lbCells(h).at(-1); lbIn.keys = h.d && c === a && r === b ? [h.d] : lbWays(M, c, r).sort((x, y) => lbStepsAt(D, c, r, x) - lbStepsAt(D, c, r, y)).slice(0, 1); };
+    for (const size in LB_SIZES) { save.maze.size = size; lbStart(); lb.copies.forEach(o => o.wait = 1e9); for (let i = 0; i < 6000 && lb && !lb.over; i++) { steer(); lbStep(.03); } if (lb?.over !== "win" || !save.maze.best[size]) problems.push(`a ${size} maze can't be won`); }
+    if (!save.maze.found.includes("soul") || !$("lbmsg").querySelector("[data-lbback]")) problems.push("winning the Labyrinth doesn't show the treasure");
+    save.maze.size = "small"; lbStart(); lb.copies[0].wait = 0; lb.nextCrystal = 1e9; lbIn.keys = []; for (let i = 0; i < 4000 && !lb.tags; i++) lbStep(.03); if (!lb.tags || lb.hero.c !== 0 || lb.over) problems.push("a copycat's tag should send the hero back to the start, and no more");
+    lb.lit = lb.t + 99; lb.copies[0].wait = 0; Object.assign(lb.copies[0], { c: 0, r: lb.M.rows - 1 }); lbStep(.03); if (lb.tags !== 1 || lb.copies[0].wait < lb.t + 3) problems.push("the Crystal of Light doesn't send a copycat home");
+    const x0 = lb.hero; lbIn.pad = { vx: 1, vy: -1 }; for (let i = 0; i < 20; i++) lbStep(.03); lbIn.pad = null; if (!x0.d && x0.c === 0 && x0.r === lb.M.rows - 1) problems.push("a controller doesn't walk in the Labyrinth");
+    labyrinthSurprise(); if (lb) problems.push("a redraw doesn't stop the Labyrinth"); lbStart(); $("areas").querySelector("[data-town]").click(); if (lb || world !== "monster") problems.push("leaving the Labyrinth doesn't stop it and go back to the Monster Dimension");
+    Object.assign(save, was); queue.splice(0); clearTimeout(toastTimer); enterBuilding("mportal"); area = "Town"; tab = ""; render();
+  } catch (e) { problems.push(`labyrinth: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Bakery: every recipe bakes from its own ingredients, epics wait for theirs, and the Spitooty from start to last bite.
   try {
     const was = save.bakery, lb = lastBuilding; save.bakery = { n: {}, r: -1, own: [] }; world = "town"; area = "Town"; tab = ""; render();

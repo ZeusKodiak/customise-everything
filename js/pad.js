@@ -214,6 +214,18 @@ function padTick(gp) {
     if (!busy && now - qg.overAt > QG_WAIT) { qg.padLock = false; const go = $("qgmsg")?.querySelector("[data-qggo]"); if (go) padShow(go); }
     padWas = held; return;
   }
+  // The Shadow Labyrinth (labyrinth.js): the stick or D-pad walks. Afterwards it waits, like a battle.
+  if (padSet.on && lbOn() && lbLive()) {
+    lbIn.pad = { vx: Math.abs(lx) > .3 ? lx : held.left ? -1 : held.right ? 1 : 0, vy: Math.abs(ly) > .3 ? ly : held.up ? -1 : held.down ? 1 : 0 };
+    if (lbIn.pad.vx || lbIn.pad.vy) lbIn.ptr = null;
+    padWas = held; return;
+  }
+  lbIn.pad = null;
+  if (padSet.on && lbOn() && lb?.padLock) {
+    const busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
+    if (!busy && now - lb.overAt > QG_WAIT) { lb.padLock = false; const go = $("lbmsg")?.querySelector("[data-lbgo]"); if (go) padShow(go); }
+    padWas = held; return;
+  }
   // The same while landing on the moon (moon.js): the stick or D-pad steers, up or A fires the engine.
   if (padSet.on && luOn() && luLive()) { luIn.pad = { x: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, up: held.up || held.a || ly < -.4 }; padWas = held; return; }
   luIn.pad = null;

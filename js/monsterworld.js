@@ -1,12 +1,14 @@
 // The Monster Dimension: a third map (world = "monster"), reached through the Dark Portal (quest 3, castle.js) and
 // drawn on the same map screen as the town and space. A dark land where monsters dwell: the Forest of Screaming Trees,
 // the Desert of Bones, the Lake of Fire and the Poison Marsh. The Dark Portal in the middle leads home.
-// The other building is the Monster Pit (gribbly.js), whose saved monsters also roam the land (MW_ROAM).
+// The other buildings are the Monster Pit (gribbly.js), whose saved monsters also roam the land (MW_ROAM), and the
+// Shadow Labyrinth (labyrinth.js).
 // To add a building: a line in MONSTER_BUILDINGS with its art in MONSTER_BUILDING_ART. Monsters are MW_BEASTS.
 // What the place is called and looks like is the player's choice: monstercustom.js (mwName, mwLook).
 const MW_W = 5000, MW_H = 3400;
 const MONSTER_BUILDINGS = [{ id: "mportal", name: "Dark Portal", icon: "🌀", area: null, x: 2500, y: 1880, ly: 56 },
-  { id: "pit", name: "Monster Pit", icon: "👾", area: "Pit", x: 2500, y: 2480, ly: 96 }];
+  { id: "pit", name: "Monster Pit", icon: "👾", area: "Pit", x: 2500, y: 2480, ly: 96 },
+  { id: "maze", name: "Shadow Labyrinth", icon: "🌀", area: "Maze", x: 1640, y: 900, ly: 92 }];   // labyrinth.js, in the forest
 let lastMonster = "mportal";   // the building you last left, for where the map opens
 const MONSTER_BUILDING_ART = { mportal: () => portalArt(...mwLook("portal").c) };
 const MW_ROAM = [[1420, 1950], [3640, 1950], [2460, 3270], [4590, 1800]];   // where your newest monsters from the Pit stand
@@ -34,7 +36,7 @@ const MW_BEASTS = {
   gator: { x: 4370, y: 1130, move: "mwsway", says: "🐊 Snap! Missed. Come a bit closer?", art: () => `<path d="M-230,0 Q-300,-30 -330,-70 Q-250,-76 -190,-84 Q-60,-130 60,-100 L230,-76 Q264,-60 240,-40 L90,-30 L230,-14 Q250,0 210,8 L-200,10Z" fill="#3f7a4a" ${mwo()}/><path d="M-180,-86 l18,-34 l20,24 l20,-38 l22,28 l20,-38 l22,30 l20,-34 l18,36" fill="#2c5a36" ${mwo(4)}/><circle cx="56" cy="-112" r="25" fill="#ffe34a" ${mwo(4)}/><path d="M56,-130 v36" stroke="#0c0814" stroke-width="7"/><path d="M104,-38 l10,16 l12,-18 l12,17 l13,-20 l12,17 l13,-20 l12,16 l12,-19" fill="#fff" ${mwo(3)}/>` },
 };
 const MW_LAVA = [4140, 2760, 640, 330], MW_RIVER = [[2960, 3480], [3100, 3180], [3320, 2980], [3520, 2840]];
-const MW_PATHS = [[[2500, 1940], [2100, 1700], [1660, 1440], [1180, 1250], [760, 1420]], [[2500, 1940], [2160, 2260], [1760, 2420], [1250, 2600], [860, 2900]], [[2500, 1940], [2900, 2240], [3240, 2440], [3420, 2560]], [[2500, 1940], [2950, 1660], [3360, 1420], [3760, 1260]], [[2500, 1940], [2480, 2160], [2500, 2380]]];
+const MW_PATHS = [[[2500, 1940], [2100, 1700], [1660, 1440], [1180, 1250], [760, 1420]], [[2500, 1940], [2160, 2260], [1760, 2420], [1250, 2600], [860, 2900]], [[2500, 1940], [2900, 2240], [3240, 2440], [3420, 2560]], [[2500, 1940], [2950, 1660], [3360, 1420], [3760, 1260]], [[2500, 1940], [2480, 2160], [2500, 2380]], [[2100, 1700], [1900, 1440], [1830, 1200], [1660, 1020]]];
 // The parts of the land, named after what's growing and what's in the lake.
 const mwZones = () => MW_ZONES.map(z => z.id === "forest" ? { ...z, name: "Forest of " + mwLook("trees").name, says: mwLook("trees").says } : z.id === "fire" ? { ...z, name: "Lake of " + mwLook("lake").name, says: mwLook("lake").says, c: mwLook("lake").c[3] } : z);
 let MW_STILL = null;   // the land, drawn once for each look
@@ -42,7 +44,7 @@ function mwLand() {
   const key = ["land", "trees", "lake"].map(k => save.monsterWorld[k]).join(), G = mwLook("land"), T = mwLook("trees"), K = mwLook("lake").c;
   if (MW_STILL?.key === key) return MW_STILL;
   const r = (i, n) => srnd(i * 3.7 + n * 41 + 5000), near = (x, y, pts, m) => pts.some((p, i) => i && segDist(x, y, pts[i - 1], p) < m);
-  const clear = (x, y) => !MW_PATHS.some(P => near(x, y, P, 95)) && Math.hypot((x - 2500) / 1.3, y - 1800) > 300 && !(Math.abs(x - 2500) < 380 && y > 2060 && y < 2900) && !MW_ROAM.some(([a, b]) => Math.abs(a - x) < 330 && y > b - 60 && y < b + 330) && !Object.values(MW_BEASTS).some(b => Math.abs(b.x - x) < 300 && y > b.y - 60 && y < b.y + 330) && !MW_ZONES.some(z => Math.abs(z.sign[0] - x) < 320 && y > z.sign[1] - 150 && y < z.sign[1] + 400);
+  const clear = (x, y) => !MW_PATHS.some(P => near(x, y, P, 95)) && Math.hypot((x - 2500) / 1.3, y - 1800) > 300 && !(Math.abs(x - 2500) < 380 && y > 2060 && y < 2900) && !MONSTER_BUILDINGS.some(b => b.id === "maze" && Math.abs(b.x - x) < 390 && y > b.y - 130 && y < b.y + 380) && !MW_ROAM.some(([a, b]) => Math.abs(a - x) < 330 && y > b - 60 && y < b + 330) && !Object.values(MW_BEASTS).some(b => Math.abs(b.x - x) < 300 && y > b.y - 60 && y < b.y + 330) && !MW_ZONES.some(z => Math.abs(z.sign[0] - x) < 320 && y > z.sign[1] - 150 && y < z.sign[1] + 400);
   const zone = (x, y) => x < 1950 && y < 1640 ? "forest" : x < 1950 && y > 1860 ? "bones" : x > 2960 && y > 1800 ? "fire" : x > 2960 && y < 1640 ? "marsh" : "plain";
   // What grows in the forest (MW_TREES); bones; a crystal; a burnt rock.
   const tree = (x, y, s, i) => `<g transform="translate(${x} ${y}) scale(${i % 2 ? -s : s} ${s})">${T.art(i)}</g>`;
@@ -105,7 +107,7 @@ function drawMonsterWorld(keep) {
   $("mwweather").className = "mww-" + save.monsterWorld.weather;
   $("townEditBtn").textContent = "🎨 Customise " + mwName(true);
   $("townpanel").innerHTML = townEdit ? monsterWorldPanel() : "";   // monstercustom.js
-  document.querySelector(".townhint").textContent = mwName() + "! Visit the Monster Pit, or tap the Dark Portal to go home.";
+  document.querySelector(".townhint").textContent = mwName() + "! Visit the Monster Pit or the Shadow Labyrinth, or tap the Dark Portal to go home.";
   if (keep) { el.scrollLeft = sl; el.scrollTop = st; return; }
   const b = MONSTER_BUILDINGS.find(b => b.id === lastMonster);
   el.scrollLeft = b.x - el.clientWidth / 2; el.scrollTop = b.y - (b.area ? 150 : 50) - el.clientHeight / 2;

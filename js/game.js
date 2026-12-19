@@ -22,6 +22,7 @@ function draw() {
   $("stage").classList.toggle("shipmode", area === "Shipyard");
   $("stage").classList.toggle("beastmode", area === "Beast");
   $("stage").classList.toggle("pitmode", area === "Pit");
+  $("stage").classList.toggle("mazemode", lbOn());
   $("stage").classList.toggle("sbmode", area === "Beast" && tab === "Space Battle");
   if (!feeding() && eating) stopEating();
   stopWedding();   // and any wedding still going
@@ -35,12 +36,13 @@ function draw() {
   sbStop();        // and any space battle
   bkStop();        // and anything in the Bakery's oven
   qgStop();        // and any quest game
+  lbStop();        // and any run through the Shadow Labyrinth
   document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery");
   document.body.classList.toggle("atquest", qgOn());
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
-  document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn());
+  document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn() || lbOn());
   fit();   // the wide stage needs a different zoom on a small screen (index.html)
   if (area !== "Party") partyMusic(false);
   if (!inBattle() && fight) stopBattle();   // leaving the arena ends the fight
@@ -48,6 +50,7 @@ function draw() {
   if (area === "Library") return drawLibrary();
   if (area === "Bakery") return drawBakery();
   if (qgOn()) return drawQuestGame();
+  if (lbOn()) return drawLabyrinth();
   if (area === "Party") return drawParty();
   if (inBattle()) return drawBattle();
   if (area === "Food") return drawFood();
@@ -139,7 +142,7 @@ function render() {
   }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
-  if (area === "Town") { stopMovie(); bhStop(); beastAway(); luAway(); bkStop(); return drawTown(); }
+  if (area === "Town") { stopMovie(); bhStop(); beastAway(); luAway(); bkStop(); lbStop(); return drawTown(); }
   $("areas").innerHTML = townNav();
   const TABS = AREAS[area].tabs, K = kind();
   if (area === "Home" && !TABS[tab]) tab = ROOMS[save.homeRoom].name;   // back into the room you were last in
@@ -165,6 +168,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
   quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), books: () => booksPanel(), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(), bkown: () => ownPanel(),
   gbody: () => gribPanel(["body", "skin", "belly"]), gheads: () => gribPanel(["heads", "head", "eyes", "horns"]), glegs: () => gribPanel(["legn", "legs"]), gback: () => gribPanel(["back", "tail"]), gcolour: () => gribPanel(["col", "col2", "glow"]), gbreath: () => gribPanel(["breath"]),
+  lbwho: () => lbWhoPanel(), lbmaze: () => lbPanel(["size", "walls", "faces"]), lbcopy: () => lbPanel(["trick", "tint", "copies"], "Morvex can turn into anybody. He never gets it quite right."), lbtreasure: () => lbPanel(["prize", "find"], `Treasures found: ${save.maze.found.length} of ${Object.keys(LB_PRIZES).length}.`), lbmood: () => lbPanel(["lamp", "air"]),
   lucrew: () => luCrewPanel(), luship: () => luShipPanel(), luland: () => luLandPanel(), luwalk: () => luWalkPanel(),
   bhwho: () => bhWhoPanel(), bhfall: bhPanel("fall"), bhinside: bhPanel("inside"), bhmeet: bhPanel("meet"), bhout: bhPanel("out"),
   sship: () => shipPanel(), shull: () => shipPaintPanel("hull"), strim: () => shipPaintPanel("trim"), sglow: () => shipPaintPanel("glow"), sdecal: () => shipPaintPanel("decal"), sweapon: () => shipWeaponPanel(),
@@ -268,6 +272,7 @@ $("options").onclick = e => {
   if (area === "Shipyard") return shipClick(e);
   if (area === "Beast") return beastClick(e);
   if (area === "Pit") return gribClick(e);
+  if (lbOn()) return labyrinthClick(e);
   if (b) pick(b.dataset.k, b.dataset.v);
   else if (spell) castSpell(spell.dataset.spell);
   else if (guest) addPerson(+guest.dataset.pid);
@@ -309,6 +314,7 @@ $("surprise").onclick = () => {
   if (area === "Shipyard") return shipSurprise();
   if (area === "Beast") return beastSurprise();
   if (area === "Pit") return gribSurprise();
+  if (lbOn()) return labyrinthSurprise();
   if (area === "Party") partySurprise();
   else if (inBattle()) battleSurprise();
   else if (area === "Home") PAINT.forEach(k => { any(k); here()[k] = save.pick[k]; });
