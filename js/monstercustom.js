@@ -6,7 +6,7 @@ const MW_NAME_MAX = 30;
 const mwName = mid => (mid ? save.monsterWorld.name.replace(/^The /, "the ") : save.monsterWorld.name) || (mid ? "the Monster Dimension" : "The Monster Dimension");
 const MW_NAME_A = ["The Realm of", "The Land of", "The Pits of", "The Kingdom of", "The Caves of", "The World of", "The Swamps of"];
 const MW_NAME_B = ["Doom", "Gnashing Teeth", "Shadows", "Endless Slime", "Bad Breath", "Bones", "Eternal Night", "Smelly Socks", "Screams", "Black Mist", "Nightmares", "Burps", "Many Heads", "No Bedtime"];
-const MW_NAME_C = ["Gribblemoor", "Dreadfang Deep", "Skullgrim", "Shadowgloop", "Grimhollow", "Vorgoth", "Doomsnot", "Nethergnash", "Blackmaw", "Skarnvale", "Goregulch", "Zargania"];
+const MW_NAME_C = ["Grumblemoor", "Dreadfang Deep", "Skullgrim", "Shadowgloop", "Grimhollow", "Vorgoth", "Doomsnot", "Nethergnash", "Blackmaw", "Skarnvale", "Goregulch", "Zargania"];
 const mwRandomName = was => { for (;;) { const any = L => L[Math.random() * L.length | 0], n = Math.random() < .4 ? any(MW_NAME_C) : any(MW_NAME_A) + " " + any(MW_NAME_B); if (n !== was && n.length <= MW_NAME_MAX) return n; } };
 
 // ground; path: edge, middle, stones; far and near mountains; sky, top and bottom; and the tint of each part: forest, bones, marsh.

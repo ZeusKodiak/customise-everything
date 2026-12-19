@@ -1,4 +1,5 @@
-// The Monster Pit, a building in the Monster Dimension (monsterworld.js): make a gribbly. Gribblies are the huge monsters of
+// The Monster Pit, a building in the Monster Dimension (monsterworld.js): make a huge monster, called a gribbly
+// in the code (the game says monster). They are the huge monsters of
 // the King of the Mythical Creature Kingdom books (books.js): far too many heads, legs and eyes, blank glowing eyes, and a
 // breath of poisonous mist. They are kept unlike trolls (one lumpy body on two legs), aliens (small and cheerful) and the
 // Space Beast (a two-legged giant): a gribbly is a great bulk on 4 to 100 legs with heads on necks, drawn vast, with tiny
@@ -146,7 +147,7 @@ const gbKnight = (x, i) => `<g transform="translate(${x} 0)"><g class="gbtiny" s
 const PIT_AT = [32, 4, .886];   // where the gribbly's board goes on the stage (x, y, scale); its feet at y = 456
 function drawPit() {
   $("stage").style.background = "#1a1328";
-  $("nametag").textContent = save.editingGribbly >= 0 ? save.gribblies[save.editingGribbly].name : "New gribbly";
+  $("nametag").textContent = save.editingGribbly >= 0 ? save.gribblies[save.editingGribbly].name : "New monster";
   $("pitpad").innerHTML = `${PIT_ART}<div id="gbody">${gribArt()}</div><svg class="gbknights" viewBox="0 0 560 60" width="560" height="60">${[58, 96, 462, 500].map(gbKnight).join("")}</svg><div id="gbfx"></div>`;
 }
 let gbTimers = [];
@@ -220,7 +221,7 @@ function gribSurprise() {
 for (const part in GBROWS) if (!GBROWS[part][1][save.gribbly[part]]) save.gribbly[part] = GRIB_START[part];
 
 // --- On the map -----------------------------------------------------------------------------------------------------
-// A hole in the ground ringed with bones, and your newest gribbly looming out of it.
+// A hole in the ground ringed with bones, and your newest monster looming out of it.
 // (With overflow, so that antlers and tentacles aren't cut off at the edge of the board.)
 const gribNest = (L, ...box) => nest(gribArt(L), ...box).replace("<svg ", '<svg overflow="visible" ');
 MONSTER_BUILDING_ART.pit = () => {

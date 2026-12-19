@@ -2,8 +2,9 @@
 // Spitooty are from the Bakery Takery board game (projects/bakery-takery, version 1.1). The Spitooty is the main event:
 // it needs Waffles and a Strawberry Milkshake baked first, then six more ingredients, a lot of stirring and a big reveal.
 // save.bakery: n {a recipe's number in BAKES: how many times it's been baked}, r (the recipe chosen, or -1 to mix anything),
-// own (the player's own recipes: their ids are used in n and r like a number in BAKES).
-save.bakery = { n: {}, r: -1, own: [], ...save.bakery };
+// own (the player's own recipes: their ids are used in n and r like a number in BAKES), wall and roof (what's in the frame and
+// on top of the building: a recipe, "" for the usual, or "cupcake").
+save.bakery = { n: {}, r: -1, own: [], wall: "", roof: "", ...save.bakery };
 const BAKE_ZONES = [["#4f9fe8", ["milk", "butter", "strawberries", "cream"]], ["#e02f4c", ["eggs", "apples", "lemons", "blueberries"]],
   ["#f0c81e", ["flour", "oats", "carrots", "honey"]], ["#9b74ec", ["chocolate", "sprinkles", "icing", "gummies"]],
   ["#ff8f1f", ["sugar", "cinnamon", "vanilla", "ginger"]]];
@@ -39,7 +40,7 @@ const bakeStars = () => BAKES.reduce((a, b, i) => a + (baked(i) ? BAKE_LEVELS[b.
 const sameMix = (a, b) => a.length === b.length && a.every(k => b.includes(k));
 const BOWL_MOST = 8, STIRS = 16;
 // What's going on: bowl (the ingredients in it), busy (what's happening: mix, oven, stir, boom), done (the recipe just baked,
-// or "mush"), first (it's the first time), bites (taken out of the Spitooty), say (the baker's speech bubble).
+// or "mush"), first (it's the first time), bites (taken out of it), say (the baker's speech bubble).
 let bk = { bowl: [], busy: "", done: null, first: false, bites: 0, say: "", timers: [], own: null, mush: [] };
 
 // --- Pictures -------------------------------------------------------------------------------------------------------
@@ -85,6 +86,14 @@ function dishArt(i) {
   if (b.level === "spit") return `<span class="dishpic spit">${spitootyArt()}</span>`;
   const tops = b.level === "epic" ? b.first.map(f => `<i>${BAKES[bakeNo(f)].icon}</i>`) : b.need.filter(k => !PLAIN_ING.includes(k)).slice(0, 2).map(k => `<i>${ingArt(k)}</i>`);
   return `<span class="dishpic"><b>${b.icon}</b><span class="tops">${tops.join("")}</span></span>`;
+}
+
+// The same as one drawing, for the frame on the wall and the Bakery's roof.
+const ingSvg = (k, x, y, s) => ING_ART[k] ? `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100" overflow="visible">${ING_ART[k]()}</svg>` : `<text x="${x + s / 2}" y="${y + s * .86}" font-size="${s * .9}" text-anchor="middle">${ING_EMOJI[k]}</text>`;
+function dishSvg(i) {
+  const b = bakeOf(i); if (b.level === "spit") return spitootyArt(); if (b.level === "own") return ownArt(b);
+  const tops = b.level === "epic" ? b.first.map((f, n) => `<text x="${128 + n * 46}" y="126" font-size="48" text-anchor="middle">${BAKES[bakeNo(f)].icon}</text>`) : b.need.filter(k => !PLAIN_ING.includes(k)).slice(0, 2).map((k, n) => ingSvg(k, 104 + n * 44, 78, 54));
+  return `<svg viewBox="0 -50 200 190" style="overflow:visible"><text x="96" y="104" font-size="140" text-anchor="middle">${b.icon}</text>${tops.join("")}</svg>`;
 }
 
 // --- Your own recipes -----------------------------------------------------------------------------------------------
@@ -191,15 +200,25 @@ const bakeryFront = () => `<svg viewBox="0 0 560 480" width="560" height="480"><
 const BAKE_BOWL = `<svg viewBox="0 0 220 130" width="220" height="130" overflow="visible"><path d="M10,26 Q18,118 78,122 H142 Q202,118 210,26Z" fill="#4fb8e8" stroke="#1f5f86" stroke-width="5" stroke-linejoin="round"/><path d="M16,52 Q110,74 204,52" stroke="#fff" stroke-width="10" fill="none"/><path d="M34,74 Q42,104 70,110" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".6"/><rect x="2" y="14" width="216" height="18" rx="9" fill="#8ad6f6" stroke="#1f5f86" stroke-width="5"/></svg>`;
 const BOWL_PILE = [[0, 0], [-46, 4], [46, 4], [-24, -30], [24, -30], [-72, -14], [72, -14], [0, -54]];   // where things poke out of the bowl
 const BK_PLATE = `<svg viewBox="0 0 200 150" width="200" height="150" style="position:absolute;left:0;top:0"><ellipse cx="100" cy="132" rx="96" ry="16" fill="#fff" stroke="#8a8fa8" stroke-width="4"/><ellipse cx="100" cy="128" rx="66" ry="8" fill="#e8ecf4"/></svg>`;
+// Bites out of anything but the Spitooty: [x, y, size] on the 260 x 220 box round the dish (.bkeat), cut away with a mask. One
+// more after these and only crumbs are left.
+const DISH_BITES = [[188, 92, 40], [76, 100, 40], [134, 118, 44]];
+const bkBitesIn = i => i === SPIT ? SPIT_BITES.length : DISH_BITES.length + 1;
+const isDrink = i => { const b = bakeOf(i); return b.shape === "shake" || b.name === "Strawberry Milkshake"; };
+const bkMask = n => { const g = DISH_BITES.slice(0, n).flatMap(([x, y, r]) => [[0, 0, r], [-r * .7, r * .5, r * .62], [r * .7, r * .5, r * .62]].map(([a, b, q]) => `radial-gradient(circle ${q.toFixed(0)}px at ${(x + a).toFixed(0)}px ${(y + b).toFixed(0)}px, #0000 96%, #000)`)).join(", "); return `-webkit-mask:${g};-webkit-mask-composite:source-in;mask:${g};mask-composite:intersect`; };
+const BK_CRUMBS = `<svg viewBox="0 0 200 150" width="200" height="150" style="position:absolute;left:0;top:0">${[[70, 126, 5], [88, 131, 3.5], [104, 124, 4], [124, 130, 5.5], [140, 125, 3], [96, 118, 2.5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c98a4a" stroke="#7a4520" stroke-width="2"/>`).join("")}</svg>`;
 function drawBakery() {
   const S = save.bakery, making = tab === "Create a recipe", R = bakeOf(S.r), D = making ? null : bk.done, spit = D === SPIT, seen = baked(SPIT);
   $("stage").style.background = "#ffe9cf";
   $("nametag").textContent = making ? "📝 " + (ownNow().name || "My new recipe") : spit ? "✨ The Spitooty!" : R ? `${R.icon} ${R.name}` : "🥣 Mix anything";
-  const shelf = `<button class="bkframe${seen ? " won" : ""}" data-bktab="The Spitooty" title="The Spitooty">${spitootyArt(0, !seen)}<em>${seen ? "THE SPITOOTY" : "???"}</em></button>`;
+  const W = bkShown("wall"), wname = W === null ? "" : bakeOf(W).name;
+  const shelf = W === null ? `<button class="bkframe${seen ? " won" : ""}" data-bktab="The Spitooty" title="The Spitooty">${spitootyArt(0, !seen)}<em>${seen ? "THE SPITOOTY" : "???"}</em></button>`
+    : `<button class="bkframe won mine" data-bktab="My Bakery" title="Change the picture">${dishSvg(W)}<em${wname.length > 13 ? ` class="long"` : ""}>${esc(wname)}</em></button>`;
   const bowl = D === null && !making ? `<div id="bkbowl"><div class="bkpile">${bk.bowl.map((k, i) => `<button data-out="${k}" title="Take out the ${ingName(k).toLowerCase()}" style="left:${84 + BOWL_PILE[i][0]}px;top:${48 + BOWL_PILE[i][1]}px;z-index:${9 - i}">${ingArt(k)}</button>`).join("")}</div><div class="bkspoon">🥄</div><button class="bkbowlart" data-stir title="The mixing bowl">${BAKE_BOWL}</button></div>` : "";
   const dish = making ? `<div class="bkdish">${BK_PLATE}<span class="dishpic own">${ownArt(ownNow())}</span></div>` : D === null ? "" : D === "mush" ? `<div class="bkdish mush"><svg viewBox="0 0 200 150" width="200" height="150"><ellipse cx="100" cy="136" rx="92" ry="13" fill="#f4f4f8" stroke="#8a8fa8" stroke-width="4"/><path d="M28,132 Q20,96 54,92 Q58,54 96,62 Q130,40 142,82 Q182,88 174,132Z" fill="#8fae5a" stroke="#4a5f28" stroke-width="5"/><circle cx="82" cy="94" r="11" fill="#fff"/><circle cx="122" cy="94" r="11" fill="#fff"/><circle cx="84" cy="97" r="5"/><circle cx="120" cy="97" r="5"/><path d="M84,118 q18,-12 36,0" stroke="#33421a" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>`
-    : spit ? `<div class="bkrays"></div><div class="bkhero">${spitootyArt(bk.bites)}</div>` : `<div class="bkdish">${BK_PLATE}${dishArt(D)}</div>`;
+    : spit ? `<div class="bkrays"></div><div class="bkhero">${spitootyArt(bk.bites)}</div>` : `<div class="bkdish"${bk.bites ? ` style="animation:none"` : ""}>${BK_PLATE}${bk.bites < DISH_BITES.length + 1 ? `<div class="bkeat"${bk.bites ? ` style="${bkMask(bk.bites)}"` : ""}><div>${dishArt(D)}</div></div>` : BK_CRUMBS}</div>`;
   const full = bk.bowl.length >= 2, btns = making ? `<button class="big go" data-ownsave>💾 Save recipe</button>` : spit ? (bk.bites < SPIT_BITES.length ? `<button class="big go" data-bite>😋 Take a bite!</button>` : `<button class="big go" data-again>🥣 Bake something else</button>`)
+    : D !== null && D !== "mush" && bk.bites < bkBitesIn(D) ? `<button class="big go" data-bite>${isDrink(D) ? "🥤 Take a slurp!" : "😋 Take a bite!"}</button><button class="big" data-again>🥣 Bake something else</button>`
     : D !== null ? `<button class="big go" data-again>🥣 ${D === "mush" ? "Try again" : "Bake something else"}</button>${D === "mush" && bk.mush.length >= 2 ? `<button class="big" data-ownmush>📝 Make it my recipe</button>` : ""}` : bk.bowl.length ? `<button class="big go" data-bake${full ? "" : " disabled"}>🔥 Bake it!</button><button class="big" data-empty>↺ Empty</button>` : "";
   $("bakerypad").className = (bk.busy ? "bk-" + bk.busy : "") + (spit ? " bk-spit" + (bk.bites ? " bk-bitten" : "") : "");
   $("bakerypad").innerHTML = `${bakeryBg()}${shelf}<div class="bkbaker">${bakerArt(save.pick)}</div>${bakeryFront()}<div class="bkdark"></div>${bowl}${dish}${bk.say ? `<div id="bksay">${esc(bk.say)}</div>` : ""}<div class="bkbtns">${btns}</div><div id="bkfx"></div>`;
@@ -226,6 +245,16 @@ function spitootyPanel() {
   const ready = bakeReady(SPIT), n = baked(SPIT);
   return `<div class="bkposter${n ? " won" : ""}"><div class="bkposterpic">${spitootyArt(0, !n)}</div><div><h2>The Spitooty</h2><p>${n ? `You did it! You've baked the Spitooty ${n === 1 ? "once" : n === 2 ? "twice" : n + " times"}.` : "The greatest pudding ever invented. Very few bakers have ever made one. Can you?"}</p></div></div>
     <div class="bksteps">${step(bakeNo("Waffles"), 1)}${step(bakeNo("Strawberry Milkshake"), 2)}<div class="bkstep${ready ? "" : " off"}"><i>3</i><span class="dishpic spit">${spitootyArt(0, !n)}</span><b>The Spitooty</b><button class="big go" data-recipe="${SPIT}"${ready ? "" : " disabled"}>${ready ? (n ? "Bake another!" : "Bake it!") : "🔒 Not yet"}</button></div></div>`;
+}
+
+// What's in the frame on the wall and on the roof: anything you've baked. null is the usual (the Spitooty, or what's there before it).
+const bkShown = k => { const i = save.bakery[k]; return i !== "" && i !== "cupcake" && bakeOf(i) && baked(i) ? i : null; };
+function bkShowPanel() {
+  const seen = baked(SPIT), L = [...BAKES.map((_, i) => i).filter(i => i !== SPIT && baked(i)), ...save.bakery.own.filter(o => baked(o.id)).map(o => o.id)];
+  const card = (k, v, pic, name) => `<button class="bkrec${(bkShown(k) ?? (k === "roof" && save.bakery.roof === "cupcake" ? "cupcake" : "")) === v ? " on" : ""}" data-bkshow="${k}:${v}" style="--h:#ffc93a">${pic}<b>${esc(name)}</b></button>`;
+  const rows = k => L.map(i => card(k, i, dishArt(i), bakeOf(i).name)).join(""), spit = `<span class="dishpic spit">${spitootyArt(0, !seen)}</span>`, cup = `<span class="dishpic"><b>🧁</b></span>`;
+  return `<p class="ptip">Show off your baking! ${L.length ? "Everything you've baked is here." : "Bake a recipe and you can put it up here."}</p><h3>The picture on the wall</h3><div class="bkrecipes">${card("wall", "", spit, seen ? "The Spitooty" : "???")}${rows("wall")}</div>
+    <h3>On the roof</h3><div class="bkrecipes">${seen ? card("roof", "", spit, "The Spitooty") + card("roof", "cupcake", cup, "The old cupcake") : card("roof", "", cup, "The cupcake")}${rows("roof")}</div>`;
 }
 
 // --- Baking ---------------------------------------------------------------------------------------------------------
@@ -298,10 +327,18 @@ function bkParty() {
   const big = document.createElement("div"); big.className = "bktitle"; big.textContent = "THE SPITOOTY!"; $("bkfx").append(big);
   tune([[523, 1], [659, 1], [784, 1], [1047, 2], [784, 1], [1047, 2], [1319, 4]], .14, "square", .05);
   for (let i = 0; i < 7; i++) bkLater(i * 380, () => bkBurst(90 + Math.random() * 380, 70 + Math.random() * 170, 22, 170));
-  if (bk.first) toast("🍨 Look outside: there's a giant Spitooty on the Bakery's roof!", 4200);
+  if (bk.first && bkShown("roof") === null && save.bakery.roof !== "cupcake") toast("🍨 Look outside: there's a giant Spitooty on the Bakery's roof!", 4200);
+}
+const BK_YUM = { chocolate: "Chocolatey!", lemons: "Zingy!", honey: "Sticky!", ginger: "Ooh, spicy!", cinnamon: "Cinnamony!", strawberries: "Strawberry-ish!", blueberries: "Blue! I can taste blue!", gummies: "Chewy!", sprinkles: "Sprinkly!", carrots: "Crunchy!", apples: "Appley!", cream: "Creamy!", oats: "Oaty!", icing: "So sweet!", vanilla: "Vanilla-y!" };
+// A bite of anything else: it's gone in four.
+function dishBite(i) {
+  const b = bakeOf(i), n = bk.bites++, last = bk.bites >= bkBitesIn(i), yum = b.need.map(k => BK_YUM[k]).filter(Boolean);
+  bk.say = isDrink(i) ? ["Sluuurp!", "Slurp slurp!", "Is this bit the glass?", "Oops. I ate the glass."][n] : last ? lbAny(["All gone!", "BURP! Pardon me.", "Only crumbs left!", "Can I lick the plate?"]) : yum[n] || ["Mmmmm!", "Yum yum!", "One more…"][n];
+  render(); tune(isDrink(i) ? [[520, 1], [380, 1], [560, 1]] : [[300, 1], [180, 1]], .06, "square", .05); const [x, y] = DISH_BITES[n] || [130, 130]; bkBurst(150 + x, 144 + y, last ? 26 : 10, last ? 170 : 90);
 }
 function bkBite() {
-  if (bk.done !== SPIT || bk.bites >= SPIT_BITES.length) return;
+  if (bk.done === null || bk.done === "mush" || bk.bites >= bkBitesIn(bk.done)) return;
+  if (bk.done !== SPIT) return dishBite(bk.done);
   const [x, y] = SPIT_BITES[bk.bites]; bk.bites++;
   bk.say = ["Mmmmmm!", "Waffly!", "So many sprinkles!", "Creamy!", "One more…", "All gone! Best pudding EVER!"][bk.bites - 1];
   render(); tune([[300, 1], [180, 1]], .06, "square", .06); bkBurst(170 + x * .74, 46 + y * .74, bk.bites === SPIT_BITES.length ? 40 : 12, bk.bites === SPIT_BITES.length ? 240 : 110);
@@ -323,6 +360,7 @@ function bakeryClick(e) {
   if (at("empty")) { bk.bowl = []; bk.say = ""; return render(); }
   if (at("bake")) return bkBake();
   if (at("bite")) return bkBite();
+  if (at("bkshow")) { const [k, v] = d("bkshow").split(":"); save.bakery[k] = /^\d+$/.test(v) ? +v : v; store(); if (k === "roof") toast("🏠 Look outside: it's on the Bakery's roof!", 2200); return render(); }
   if (at("again")) { Object.assign(bk, { done: null, bites: 0, say: "" }); return bkGo("Recipes"); }
 }
 $("bakerypad").addEventListener("click", bakeryClick);
@@ -336,12 +374,13 @@ function bakerySurprise() {
 
 // --- The outside ----------------------------------------------------------------------------------------------------
 // A door in the middle, a window of bread on one side and cakes on the other. The cupcake on the roof turns into a
-// Spitooty once you've baked one.
+// Spitooty once you've baked one, or anything you've baked can go up there (My Bakery).
 BUILDING_ART.bakery = () => {
   const wall = bc("bakery", "wall", "#fff0d9"), roof = bc("bakery", "roof", "#c9743c"), O = ol(undefined, 3);
   const win = (x, goods) => `<rect x="${x - 42}" y="-112" width="84" height="78" fill="#cfeefa" ${O}/><path d="M${x - 34},-82 l22,-22 M${x - 34},-66 l38,-38" stroke="#fff" stroke-width="4" opacity=".7"/><rect x="${x - 42}" y="-44" width="84" height="10" fill="#a0682f"/>${goods.map((g, i) => `<text x="${x - 19 + i * 38}" y="-47" font-size="32" text-anchor="middle">${g}</text>`).join("")}<rect x="${x - 50}" y="-36" width="100" height="11" rx="3" fill="#8a5a36" ${O}/>
     ${Array.from({ length: 5 }, (_, i) => `<path d="M${x - 52 + i * 20.8},-140 h20.8 v24 a10.4,10 0 0 1 -20.8,0Z" fill="${i % 2 ? "#fff" : "#e2574c"}" ${ol(undefined, 2)}/>`).join("")}`;
-  const top = baked(SPIT) ? `<svg x="-62" y="-378" width="124" height="157" viewBox="0 0 300 380" overflow="visible">${spitootyArt().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`
+  const R = bkShown("roof"), top = R !== null ? `<ellipse cx="0" cy="-234" rx="72" ry="12" fill="#fff" ${O}/>${dishSvg(R).replace(/^<svg[^>]*>/, `<svg x="-74" y="-373" width="148" height="140" viewBox="0 -50 200 190" overflow="visible">`)}`
+    : baked(SPIT) && save.bakery.roof !== "cupcake" ? `<svg x="-62" y="-378" width="124" height="157" viewBox="0 0 300 380" overflow="visible">${spitootyArt().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`
     : `<path d="M-30,-262 h60 l-9,36 h-42Z" fill="#e2574c" ${O}/><path d="M-14,-262 l4,36 M0,-262 v36 M14,-262 l-4,36" stroke="#fff" stroke-width="3"/><path d="M-38,-262 q-8,-24 14,-26 q0,-24 24,-24 q24,0 24,24 q22,2 14,26Z" fill="#ffd0e2" ${O}/><circle cx="0" cy="-318" r="10" fill="#e04848" ${O}/>`;
   return `<rect x="84" y="-262" width="24" height="50" fill="#a0522d" ${ol()}/><rect x="79" y="-268" width="34" height="10" fill="#7a3f22" ${O}/>
     <rect x="-136" y="-190" width="272" height="190" fill="${wall}" ${ol()}/><path d="M-152,-188 L-122,-228 H122 L152,-188Z" fill="${roof}" ${ol()}/>${top}
