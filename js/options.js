@@ -153,8 +153,8 @@ const AREAS = {
   Beast: { tabs: { Body: "bbody", Face: "bface", "Horns & wings": "bhorns", Pattern: "bpattern", Colours: "bcolour", Attack: "battack", "Space Battle": "sbattle" } },
   // The Monster Pit (gribbly.js), in the Monster Dimension: make a gribbly, a huge monster with far too many heads.
   Pit: { tabs: { Body: "gbody", Heads: "gheads", Legs: "glegs", "Back & tail": "gback", Colours: "gcolour", Breath: "gbreath" } },
-  // The Shadow Labyrinth (labyrinth.js), in the Monster Dimension: a maze whose walls move, and a copycat to run from.
-  Maze: { tabs: { Explorer: "lbwho", Maze: "lbmaze", Copycat: "lbcopy", Treasure: "lbtreasure", Atmosphere: "lbmood" } },
+  // The Shadow Labyrinth (labyrinth.js), in the Monster Dimension: a maze whose walls move, and doppelgangers to run from.
+  Maze: { tabs: { Explorer: "lbwho", Maze: "lbmaze", Doppelgangers: "lbcopy", Treasure: "lbtreasure", Mood: "lbmood" } },
   // The Cinema (cinema.js): pick a genre and a beginning, middle and end, then watch the movie.
   Cinema: { tabs: { Genre: "mgenre", Beginning: "mstart", Middle: "mmiddle", End: "mend", Stars: "mstars" } },
   // The Black Hole (blackhole.js), in space: pick a volunteer and four weird choices, then Cross the Event Horizon.

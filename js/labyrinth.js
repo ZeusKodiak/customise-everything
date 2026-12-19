@@ -1,7 +1,7 @@
 // The Shadow Labyrinth, in the Monster Dimension: area "Maze" (from Book 6 of the King of the Mythical Creature Kingdom).
 // A maze on the wide stage (860 × 480) whose walls move every so often. Your character collects the things hidden in it,
-// which unlocks the treasure in the middle, while Morvex the copycat, drawn as a wrong version of that same
-// character, tries to tag them. Dark but never nasty: a tag only sends you back to the way in, so nobody can lose.
+// which unlocks the treasure in the middle, while doppelgangers, drawn as wrong versions of that same
+// character, try to tag them. Dark but never nasty: a tag only sends you back to the way in, so nobody can lose.
 // Everybody moves from square to square (a square is a "cell", c across and r down), so no one gets stuck on a corner.
 // Its own names start with lb/LB. The controller is in pad.js.
 const LB_START = { who: null, size: "small", walls: "stone", faces: "chatty", copies: "1", trick: "tash", tint: "shadow", prize: "soul", find: "keys", air: "fireflies", lamp: "gold" };
@@ -16,17 +16,19 @@ const lbAny = a => a[Math.random() * a.length | 0];
 
 // --- The choices --------------------------------------------------------------------------------------------
 const LB_SIZES = { small: { name: "Small", cols: 7, rows: 4, n: 3 }, big: { name: "Big", cols: 10, rows: 5, n: 4 }, huge: { name: "Enormous", cols: 14, rows: 7, n: 6 } };
-// Walls: the top, the side you see, its lines, the floor's two colours, and what's drawn on a side w wide and h high.
+// Walls: the top, the side you see, its lines, the floor's two colours, and what's drawn on a side w wide and h high
+// (its last t at each end is shared with the walls it joins). lbTiles repeats something so it fills the side exactly.
 const lbRow = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const lbTiles = (w, step, f) => { const n = Math.max(1, Math.round(w / step)); return `<g transform="scale(${(w / n / step).toFixed(4)} 1)">${lbRow(n, f)}</g>`; };
 const LB_WALLS = {
-  stone: { name: "Old stone", top: "#8d88ad", side: "#5f5a80", line: "#2a2542", floor: ["#37324f", "#3f3a59"], on: (w, h) => `<path d="M0,${h / 2} H${w} ${lbRow(Math.round(w / 24), i => `M${i * 24 + 12},0 V${h / 2} M${i * 24 + 22},${h / 2} V${h}`)}" stroke="#2a2542" stroke-width="2" opacity=".6"/>` },
-  hedge: { name: "Midnight hedge", top: "#3f8a5c", side: "#24593f", line: "#0d2a1e", floor: ["#2c3040", "#333849"], on: (w, h) => lbRow(Math.round(w / 11), i => `<path d="M${i * 11 + 3},${h * (.3 + (i * 7 % 4) * .15)} q4,-8 8,0 q-4,5 -8,0Z" fill="${i % 3 ? "#37784f" : "#57a673"}"/>`) },
-  ice: { name: "Frozen", top: "#d8f4ff", side: "#7fbfe0", line: "#2b5f86", floor: ["#2b4866", "#325272"], on: (w, h) => lbRow(Math.round(w / 26), i => `<path d="M${i * 26 + 6},${h - 2} L${i * 26 + 18},3 M${i * 26 + 13},${h - 3} L${i * 26 + 21},${h * .4}" stroke="#e9fbff" stroke-width="2.5" opacity=".75"/>`) },
-  bone: { name: "Bones", top: "#f3ead0", side: "#c3b48c", line: "#54452c", floor: ["#3d3038", "#463842"], on: (w, h) => lbRow(Math.round(w / 15), i => `<path d="M${i * 15 + 7},5 V${h - 5}" stroke="#f3ead0" stroke-width="5" stroke-linecap="round"/><circle cx="${i * 15 + 5}" cy="4" r="3" fill="#f3ead0"/><circle cx="${i * 15 + 10}" cy="4" r="3" fill="#f3ead0"/>`) },
+  stone: { name: "Old stone", top: "#8d88ad", side: "#5f5a80", line: "#2a2542", floor: ["#37324f", "#3f3a59"], on: (w, h) => `<g stroke="#2a2542" stroke-width="2" opacity=".6"><path d="M0,${h / 2} H${w}"/>${lbTiles(w, 24, i => `<path d="M${i * 24 + 12},0 V${h / 2} M${i * 24 + 22},${h / 2} V${h}"/>`)}</g>` },
+  hedge: { name: "Midnight hedge", top: "#3f8a5c", side: "#24593f", line: "#0d2a1e", floor: ["#2c3040", "#333849"], on: (w, h) => lbTiles(w, 11, i => `<path d="M${i * 11 + 3},${h * (.3 + (i * 7 % 4) * .15)} q4,-8 8,0 q-4,5 -8,0Z" fill="${i % 3 ? "#37784f" : "#57a673"}"/>`) },
+  ice: { name: "Frozen", top: "#d8f4ff", side: "#7fbfe0", line: "#2b5f86", floor: ["#2b4866", "#325272"], on: (w, h) => lbTiles(w, 26, i => `<path d="M${i * 26 + 6},${h - 2} L${i * 26 + 18},3 M${i * 26 + 13},${h - 3} L${i * 26 + 21},${h * .4}" stroke="#e9fbff" stroke-width="2.5" opacity=".75"/>`) },
+  bone: { name: "Bones", top: "#f3ead0", side: "#c3b48c", line: "#54452c", floor: ["#3d3038", "#463842"], on: (w, h) => lbTiles(w, 15, i => `<path d="M${i * 15 + 7},5 V${h - 5}" stroke="#f3ead0" stroke-width="5" stroke-linecap="round"/><circle cx="${i * 15 + 5}" cy="4" r="3" fill="#f3ead0"/><circle cx="${i * 15 + 10}" cy="4" r="3" fill="#f3ead0"/>`) },
   books: { name: "Whispering books", top: "#8a5a34", side: "#3f2616", line: "#20120a", floor: ["#33283c", "#3b2f45"], on: (w, h) => lbRow(Math.floor((w - 4) / 8), i => `<rect x="${i * 8 + 3}" y="${3 + i * 5 % 4}" width="6.5" height="${h - 4 - i * 5 % 4}" fill="${["#b8433f", "#3f7bb0", "#d0a03a", "#4a9a62", "#8a5ac0"][i * 3 % 5]}"/>`) },
-  crystal: { name: "Crystal", top: "#c79bff", side: "#7a48c8", line: "#2c1260", floor: ["#2a2150", "#31285c"], on: (w, h) => lbRow(Math.round(w / 22), i => `<path d="M${i * 22},${h} L${i * 22 + 8},2 L${i * 22 + 20},${h}Z" fill="${i % 2 ? "#a06cf0" : "#8f5ae0"}"/><path d="M${i * 22 + 8},3 L${i * 22 + 10},${h}" stroke="#e8d4ff" stroke-width="2"/>`) },
-  gold: { name: "Cursed gold", top: "#ffd95a", side: "#b8831c", line: "#553708", floor: ["#3c2c3a", "#463444"], on: (w, h) => lbRow(Math.round(w / 20), i => `<rect x="${i * 20 + 3}" y="4" width="15" height="${h - 8}" fill="#d9a22c" stroke="#7a520f" stroke-width="1.5"/><path d="M${i * 20 + 6},${h - 7} L${i * 20 + 14},6" stroke="#ffeeb0" stroke-width="2"/>`) },
-  jelly: { name: "Wobbly jelly", top: "#8cf07a", side: "#3fae52", line: "#0f4a2a", floor: ["#31304e", "#393858"], on: (w, h) => lbRow(Math.round(w / 18), i => `<circle cx="${i * 18 + 9}" cy="${h * (.3 + (i * 5 % 4) * .15)}" r="${2.5 + i % 3}" fill="#c8ffb8" opacity=".8"/>`) },
+  crystal: { name: "Crystal", top: "#c79bff", side: "#7a48c8", line: "#2c1260", floor: ["#2a2150", "#31285c"], on: (w, h) => lbTiles(w, 22, i => `<path d="M${i * 22},${h} L${i * 22 + 8},2 L${i * 22 + 20},${h}Z" fill="${i % 2 ? "#a06cf0" : "#8f5ae0"}"/><path d="M${i * 22 + 8},3 L${i * 22 + 10},${h}" stroke="#e8d4ff" stroke-width="2"/>`) },
+  gold: { name: "Cursed gold", top: "#ffd95a", side: "#b8831c", line: "#553708", floor: ["#3c2c3a", "#463444"], on: (w, h, t = 6) => { const n = Math.max(1, Math.round((w - 2 * t) / 20)), p = (w - 2 * t) / n, m = Math.max(1, Math.round(h / 26)), q = h / m; return `<path d="M${t},0 V${h} M${w - t},0 V${h}" stroke="#553708" stroke-width="2"/>` + lbRow(n * m, i => { const x = t + i % n * p + 3, y = (i / n | 0) * q + 3.5, b = p - 6, d = q - 7; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${b.toFixed(1)}" height="${d.toFixed(1)}" rx="1.5" fill="#e0ab35" stroke="#7a520f" stroke-width="1.5"/><path d="M${(x + b * .3).toFixed(1)},${(y + d * .75).toFixed(1)} L${(x + b * .7).toFixed(1)},${(y + d * .25).toFixed(1)}" stroke="#ffeeb0" stroke-width="2" stroke-linecap="round"/>`; }); } },
+  jelly: { name: "Wobbly jelly", top: "#8cf07a", side: "#3fae52", line: "#0f4a2a", floor: ["#31304e", "#393858"], on: (w, h) => lbTiles(w, 18, i => `<circle cx="${i * 18 + 9}" cy="${h * (.3 + (i * 5 % 4) * .15)}" r="${2.5 + i % 3}" fill="#c8ffb8" opacity=".8"/>`) },
 };
 // Faces in the walls: eyes and a mouth (drawn round 0, 0, about 44 wide) and what they say as you go past.
 const lbEyes = (f, c = "#ffe98a") => `<g class="lbblink">${f(-11)}${f(11)}</g>`;
@@ -38,10 +40,9 @@ const LB_FACES = {
   eyes: { name: "Just eyes", art: i => `<g class="lbblink" style="animation-delay:${i * .7 % 4}s"><ellipse cx="-9" cy="0" rx="6" ry="5" fill="#ffe34a"/><ellipse cx="9" cy="0" rx="6" ry="5" fill="#ffe34a"/><circle cx="-8" cy="0" r="2.2" fill="#1a1230"/><circle cx="10" cy="0" r="2.2" fill="#1a1230"/></g>`, says: ["*blink*", "*blink blink*", "*looks the other way*", "*winks*"] },
   none: { name: "No faces", art: () => "", says: [] },
 };
-// What the copycat gets wrong. `over` is drawn on top, at the mouth (m) or the top of the head (t).
+// What a doppelganger gets wrong. `over` is drawn on top, at the mouth (m) or the top of the head (t).
 const LB_TRICKS = {
   tash: { name: "Huge moustache", icon: "🥸", over: "m", art: `<path d="M0,-22 Q-40,-62 -86,-28 Q-112,-8 -130,-34 Q-128,30 -70,24 Q-26,20 0,-6 Q26,20 70,24 Q128,30 130,-34 Q112,-8 86,-28 Q40,-62 0,-22Z" fill="#2a1a14" stroke="#f0d8b0" stroke-width="6"/>` },
-  sign: { name: "A giveaway sign", icon: "🪧", over: "m", art: `<path d="M-70,74 L-16,16 M70,74 L16,16" stroke="#2a1a14" stroke-width="7"/><rect x="-118" y="70" width="236" height="104" rx="8" fill="#f4e6c0" stroke="#2a1a14" stroke-width="7"/><g class="lbtext"><text y="116" text-anchor="middle" font-size="36" font-weight="900" fill="#2a1a14">DEFINITELY</text><text y="158" text-anchor="middle" font-size="33" font-weight="900" fill="#2a1a14">THE REAL ONE</text></g>` },
   cone: { name: "Traffic cone hat", icon: "🚧", over: "t", art: `<path d="M-100,24 H100 L92,0 H-92Z M-66,0 L-18,-168 H18 L66,0Z" fill="#ff7a1a" stroke="#3a1a08" stroke-width="8" stroke-linejoin="round"/><path d="M-50,-52 H50 L36,-100 H-36Z" fill="#fff"/>` },
   tiny: { name: "Much too small", icon: "🐜" },
   wide: { name: "Much too wide", icon: "↔️" },
@@ -55,28 +56,28 @@ const LB_COPY_SAYS = ["I'm the real one!", "No, YOU'RE the copy!", "Hello, me!",
 // Treasures and the things to find, drawn in a 60 × 60 box standing on (0, 0), like questgames.js's loot.
 const lbThing = s => `<svg viewBox="-32 -58 64 62" width="100%" height="100%" overflow="visible"><g stroke="#1a1230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${s}</g></svg>`;
 const LB_PRIZES = {
-  soul: { name: "The Soul of Shadows", art: () => lbThing(`<path d="M0,-2 Q-26,-6 -22,-28 Q-18,-44 -4,-56 Q-4,-44 6,-40 Q10,-46 8,-52 Q26,-38 22,-22 Q18,-4 0,-2Z" fill="#8a3ff0"/><path d="M0,-6 Q-13,-10 -10,-24 Q-6,-34 2,-38 Q14,-26 11,-16 Q8,-7 0,-6Z" fill="#d6b0ff" stroke="none"/><circle cx="0" cy="-16" r="5" fill="#fff" stroke="none"/>`) },
+  soul: { name: "The Shadow Flame", art: () => lbThing(`<path d="M0,-2 Q-26,-6 -22,-28 Q-18,-44 -4,-56 Q-4,-44 6,-40 Q10,-46 8,-52 Q26,-38 22,-22 Q18,-4 0,-2Z" fill="#8a3ff0"/><path d="M0,-6 Q-13,-10 -10,-24 Q-6,-34 2,-38 Q14,-26 11,-16 Q8,-7 0,-6Z" fill="#d6b0ff" stroke="none"/><circle cx="0" cy="-16" r="5" fill="#fff" stroke="none"/>`) },
   crown: { name: "The Lost Crown", art: () => lootArt("crown") },
   egg: { name: "A dragon's egg", art: () => lbThing(`<path d="M-26,-2 Q-32,-14 -20,-14 L20,-14 Q32,-14 26,-2Z" fill="#8a5a34"/><path d="M0,-56 Q20,-40 18,-22 Q15,-6 0,-6 Q-15,-6 -18,-22 Q-20,-40 0,-56Z" fill="#3fb88a"/><path d="M-10,-34 q4,6 8,0 M4,-24 q4,6 8,0 M-12,-18 q4,6 8,0 M0,-44 q4,5 7,0" fill="none" stroke="#14604a"/>`) },
   doughnut: { name: "A giant doughnut", art: () => lbThing(`<ellipse cx="0" cy="-26" rx="29" ry="25" fill="#d89a52"/><path d="M-26,-30 Q-24,-50 0,-50 Q24,-50 26,-30 Q22,-20 14,-24 Q8,-14 0,-21 Q-8,-14 -14,-23 Q-22,-18 -26,-30Z" fill="#6a3a22"/><ellipse cx="0" cy="-29" rx="8" ry="6" fill="#221a3a"/><path d="M-16,-38 l4,-4 M-4,-43 l5,2 M12,-40 l4,4 M-18,-28 l5,1 M15,-30 l4,-3" stroke="#ffd23f" stroke-width="4"/><path d="M4,-38 l5,-1 M-10,-34 l3,4" stroke="#4ad0ff" stroke-width="4"/>`) },
   sock: { name: "The Golden Sock", art: () => lbThing(`<path d="M-12,-54 H12 L11,-24 L24,-14 Q28,-2 12,-2 H4 Q-8,-4 -13,-18Z" fill="#ffd23f"/><path d="M-13,-54 H13 V-43 H-13Z" fill="#fff3c0"/><path d="M-11,-34 H11 M4,-4 Q4,-12 16,-18" stroke="#b07a10" fill="none"/>`) },
   teddy: { name: "Somebody's teddy", art: () => lbThing(`<circle cx="-13" cy="-50" r="7" fill="#a8713f"/><circle cx="13" cy="-50" r="7" fill="#a8713f"/><ellipse cx="0" cy="-14" rx="18" ry="14" fill="#a8713f"/><ellipse cx="0" cy="-13" rx="10" ry="8" fill="#d8ab78" stroke="none"/><circle cx="0" cy="-39" r="17" fill="#a8713f"/><ellipse cx="0" cy="-33" rx="8" ry="6" fill="#d8ab78" stroke="none"/><circle cx="-7" cy="-42" r="1.6"/><circle cx="7" cy="-42" r="1.6"/><path d="M-3,-36 h6 l-3,3Z" fill="#1a1230"/><path d="M-21,-20 l-7,8 M21,-20 l7,8" stroke-width="9"/><path d="M-21,-20 l-7,8 M21,-20 l7,8" stroke="#a8713f" stroke-width="5"/>`) },
   chest: { name: "A treasure chest", art: () => lootArt("chest") },
-  homework: { name: "Morvex's homework", art: () => lbThing(`<path d="M-20,-54 L22,-50 L18,-2 L-24,-6Z" fill="#fdf8e6"/><path d="M-14,-44 l26,2 M-15,-36 l20,2 M-16,-28 l26,2" stroke="#5a7ac8"/><path d="M-12,-14 l6,6 l14,-12" stroke="#e04848" fill="none" stroke-width="4"/><path d="M10,-12 q6,-6 10,0" stroke="#8a5a34" fill="none"/>`) },
+  homework: { name: "A doppelganger's homework", art: () => lbThing(`<path d="M-20,-54 L22,-50 L18,-2 L-24,-6Z" fill="#fdf8e6"/><path d="M-14,-44 l26,2 M-15,-36 l20,2 M-16,-28 l26,2" stroke="#5a7ac8"/><path d="M-12,-14 l6,6 l14,-12" stroke="#e04848" fill="none" stroke-width="4"/><path d="M10,-12 q6,-6 10,0" stroke="#8a5a34" fill="none"/>`) },
 };
 const LB_FINDS = {
   keys: { name: "Keys", one: "key", art: () => lbThing(`<circle cx="0" cy="-42" r="13" fill="#ffd23f"/><circle cx="0" cy="-42" r="5" fill="#221a3a"/><path d="M-4,-30 H4 V-3 H-4Z M4,-18 H13 V-12 H4Z M4,-8 H11 V-3 H4Z" fill="#ffd23f"/>`) },
   stars: { name: "Fallen stars", one: "star", art: () => lbThing(`<path d="M0,-56 L8,-37 L28,-35 L13,-22 L17,-2 L0,-13 L-17,-2 L-13,-22 L-28,-35 L-8,-37Z" fill="#8fe3ff"/>`) },
   potions: { name: "Potions", one: "potion", art: () => lbThing(`<path d="M-7,-52 H7 V-38 Q22,-30 20,-14 Q18,-2 0,-2 Q-18,-2 -20,-14 Q-22,-30 -7,-38Z" fill="#dff0ff"/><path d="M-18,-22 H18 Q21,-4 0,-4 Q-21,-4 -18,-22Z" fill="#7dff5c" stroke="none"/><rect x="-9" y="-58" width="18" height="8" fill="#8a5a34"/>`) },
   gems: { name: "Gems", one: "gem", art: () => lootArt("gem") },
-  cheese: { name: "Smelly cheese", one: "cheese", art: () => lbThing(`<path d="M-28,-22 L20,-46 Q30,-38 28,-24 V-4 H-28Z" fill="#ffd95a"/><path d="M-28,-22 H28" /><circle cx="-12" cy="-12" r="4" fill="#d09a20"/><circle cx="8" cy="-10" r="5" fill="#d09a20"/><circle cx="14" cy="-32" r="4" fill="#d09a20"/>`) },
+  cheese: { name: "Smelly cheeses", one: "cheese", art: () => lbThing(`<path d="M-28,-22 L20,-46 Q30,-38 28,-24 V-4 H-28Z" fill="#ffd95a"/><path d="M-28,-22 H28" /><circle cx="-12" cy="-12" r="4" fill="#d09a20"/><circle cx="8" cy="-10" r="5" fill="#d09a20"/><circle cx="14" cy="-32" r="4" fill="#d09a20"/>`) },
   socks: { name: "Odd socks", one: "sock", art: () => lbThing(`<path d="M-12,-54 H12 L11,-24 L24,-14 Q28,-2 12,-2 H4 Q-8,-4 -13,-18Z" fill="#4ad0ff"/><path d="M-13,-46 H13 M-12,-34 H11 M-13,-22 L6,-24" stroke="#fff" stroke-width="5"/>`) },
 };
 const lbCrystal = () => lbThing(`<path d="M0,-57 L18,-38 L13,-8 L0,-1 L-13,-8 L-18,-38Z" fill="#fff6b0"/><path d="M0,-57 L-5,-36 L0,-1 L6,-36Z M-18,-38 L-5,-36 L6,-36 L18,-38" fill="none" stroke="#d8a820" stroke-width="2"/>`);
 const LB_AIRS = { fireflies: { name: "Fireflies", icon: "✨" }, mist: { name: "Creeping mist", icon: "🌫️" }, candles: { name: "Floating candles", icon: "🕯️" }, bats: { name: "Sleepy bats", icon: "🦇" }, dust: { name: "Star dust", icon: "🌟" }, none: { name: "Nothing", icon: "" } };
 const LB_LAMPS = { gold: { name: "Gold", c: "#ffce6a" }, blue: { name: "Blue", c: "#6ac8ff" }, green: { name: "Green", c: "#7dff9a" }, purple: { name: "Purple", c: "#c08aff" }, red: { name: "Red", c: "#ff8a6a" } };
 // Every row of buttons: title and list. A choice that isn't in its list (an old save) goes back to the first look.
-const LB_ROWS = { size: ["How big", LB_SIZES], walls: ["Walls", LB_WALLS], faces: ["Faces in the walls", LB_FACES], trick: ["What the copycat gets wrong", LB_TRICKS], tint: ["The copycat's colour", LB_TINTS], copies: ["How many copycats", LB_COPIES], prize: ["The treasure in the middle", LB_PRIZES], find: ["Things to find first", LB_FINDS], air: ["In the air", LB_AIRS], lamp: ["Your lantern", LB_LAMPS] };
+const LB_ROWS = { size: ["How big", LB_SIZES], walls: ["Walls", LB_WALLS], faces: ["Faces in the walls", LB_FACES], trick: ["What a doppelganger gets wrong", LB_TRICKS], tint: ["Their colour", LB_TINTS], copies: ["How many doppelgangers", LB_COPIES], prize: ["The treasure in the middle", LB_PRIZES], find: ["Things to find first", LB_FINDS], air: ["In the air", LB_AIRS], lamp: ["Your lantern", LB_LAMPS] };
 for (const k in LB_ROWS) if (!LB_ROWS[k][1][save.maze[k]]) save.maze[k] = LB_START[k];
 const lbLook = k => LB_ROWS[k][1][save.maze[k]];
 
@@ -131,7 +132,7 @@ function lbMazeArt(M, news = { fresh: [], gone: [] }) {
   const at = list.map(([id, cls]) => { const [k, r, c] = id.split(","); return { id, cls, k, r: +r, c: +c }; }).sort((a, b) => a.r - b.r || (a.k === b.k ? a.c - b.c : a.k === "h" ? -1 : 1));
   const ln = `stroke="${W.line}" stroke-width="2"`;
   const draw = w => { const x = f(ox + w.c * C - t / 2), y = oy + w.r * C;
-    return w.k === "h" ? `<g class="${w.cls}"><rect x="${x}" y="${f(y - h + t / 2)}" width="${f(C + t)}" height="${f(h)}" fill="${W.side}" ${ln}/><g transform="translate(${x} ${f(y - h + t / 2)})">${W.on(C + t, h)}</g><rect x="${x}" y="${f(y - h - t / 2)}" width="${f(C + t)}" height="${f(t)}" fill="${W.top}" ${ln}/></g>`
+    return w.k === "h" ? `<g class="${w.cls}"><rect x="${x}" y="${f(y - h + t / 2)}" width="${f(C + t)}" height="${f(h)}" fill="${W.side}" ${ln}/><g transform="translate(${x} ${f(y - h + t / 2)})">${W.on(C + t, h, t)}</g><rect x="${x}" y="${f(y - h - t / 2)}" width="${f(C + t)}" height="${f(t)}" fill="${W.top}" ${ln}/></g>`
       : `<g class="${w.cls}"><rect x="${x}" y="${f(y + C - h + t / 2)}" width="${f(t)}" height="${f(h)}" fill="${W.side}" ${ln}/><rect x="${x}" y="${f(y - h - t / 2)}" width="${f(t)}" height="${f(C + t)}" fill="${W.top}" ${ln}/></g>`; };
   // About one wall in three has a face: the same ones each time, as long as they stand still.
   M.faces = at.filter(w => w.k === "h" && w.cls !== "lbsink" && srnd(w.r * 31 + w.c * 7 + 3) < .36).map(w => ({ r: w.r, c: w.c, x: ox + (w.c + .5) * C, y: oy + w.r * C - h / 2 + t / 2 }));
@@ -171,8 +172,10 @@ function drawLabyrinth() {
   lbPlace(lbPart.hero, M, 0, M.rows - 1);
   lbHomes(M).forEach(([c, r]) => lbPlace(lbAddCopy(M), M, c, r, 1));
   lbLight(M, 0, M.rows - 1);
-  $("lbmsg").innerHTML = `<button class="big go" data-lbgo>🕯️ Into the maze!</button>`;
+  $("lbmsg").innerHTML = tab === "Explorer" ? lbIntro() : `<button class="big go" data-lbgo>🕯️ Into the maze!</button>`;
 }
+// What it's all about, on the stage as you come in (the Explorer tab).
+const lbIntro = () => { const n = lbLook("prize").name, f = lbLook("find").name.toLowerCase(); return `<div class="sbcard lbcard lbintro"><b>Can you grab ${esc(n[0].toLowerCase() + n.slice(1))} from the mysterious maze?</b><span>Find the ${LB_SIZES[save.maze.size].n} ${f} to unlock it. Hurry, the walls keep moving!</span><span>Watch out for doppelgangers! They look just like you… nearly. If one tags you, it's back to the start.</span><button class="big go" data-lbgo>🕯️ Into the maze!</button></div>`; };
 const lbHomes = M => [[M.cols - 1, 0], [M.cols - 1, M.rows - 1], [0, 0]].slice(0, +save.maze.copies);
 function lbLayout(M) {
   const A = lbMazeArt(M), pad = $("mazepad");
@@ -242,14 +245,14 @@ function lbStep(dt) {
   if (h.d) { const back = LB_BACK[h.d], a = h.c + LB_DIR[h.d][0], b = h.r + LB_DIR[h.d][1], P = lbIn.pad; if (lbIn.keys.at(-1) === back || !lbIn.keys.length && P && (P.vx || P.vy) && (Math.abs(P.vx) > Math.abs(P.vy) ? (P.vx > 0 ? "R" : "L") : (P.vy > 0 ? "D" : "U")) === back) { h.c = a; h.r = b; h.d = back; h.p = 1 - h.p; } }
   lbWalk(h, S.speed * dt, () => lbWant(h.c, h.r));
   const [hx, hy] = lbAt(h), near = (c, r, k = .5) => Math.hypot(c - hx, r - hy) < k, [px, py] = lbSpot(M, hx, hy), lit = S.t < S.lit;
-  // Things to find, and the Crystal of Light, which frightens the copycats for a while.
+  // Things to find, and the Crystal of Light, which frightens the doppelgangers for a while.
   for (const o of S.finds) if (!o.got && near(o.c, o.r)) {
     o.got = true; S.got++; o.el.remove(); tune([[660 + S.got * 70, .6], [880 + S.got * 70, 1]], .08, "triangle", .07);
     if (S.got === S.need) { S.prize.classList.remove("locked"); lbSay(430, 200, "Unlocked! Run to the middle!", "big"); tune([[523, 1], [659, 1], [784, 2]], .1, "triangle", .08); } else lbSay(px, py - M.C, `${S.need - S.got} to go!`);
   }
   if (!S.crystal && S.t > S.nextCrystal) { const free = []; for (let r = 0; r < M.rows; r++) for (let c = 0; c < M.cols; c++) if (Math.abs(c - hx) + Math.abs(r - hy) > 2.5 && lbKey(c, r) !== lbKey(...M.mid) && !S.finds.some(o => !o.got && o.c === c && o.r === r)) free.push([c, r]); const [c, r] = lbAny(free); S.crystal = { c, r, el: lbAddThing("lbcrystal", lbCrystal(), c, r, M) }; }
   if (S.crystal && near(S.crystal.c, S.crystal.r)) { S.crystal.el.remove(); S.crystal = null; S.lit = S.t + 7; S.nextCrystal = S.t + 18; lbSay(430, 200, "Light! Now you chase them!", "big"); tune([[784, 1], [988, 1], [1175, 1], [1568, 2]], .07, "triangle", .07); }
-  // The copycats: mostly after the hero, sometimes just wandering. In the light they run away.
+  // The doppelgangers: mostly after the hero, sometimes just wandering. In the light they run away.
   const D = lbSteps(M, h.d && h.p > .5 ? h.c + LB_DIR[h.d][0] : h.c, h.d && h.p > .5 ? h.r + LB_DIR[h.d][1] : h.r);
   for (const o of S.copies) {
     if (S.t < o.wait) continue;
@@ -268,7 +271,7 @@ function lbStep(dt) {
     const news = lbShift(M, [h, ...S.copies].flatMap(lbCells)), A = lbMazeArt(M, news); $("lbwalls").innerHTML = A.walls; $("lbfaces").innerHTML = A.faces;
     $("lbmaze").classList.remove("rumble"); S.rumbled = false; S.nextShift = S.t + 12;
   }
-  // A face in the wall near the hero says something; otherwise a copycat does.
+  // A face in the wall near the hero says something; otherwise a doppelganger does.
   if (S.t > S.nextSay) {
     S.nextSay = S.t + 4.5; const F = LB_FACES[save.maze.faces], by = M.faces.filter(p => Math.hypot(p.x - px, p.y - py) < M.C * 1.9), o = lbAny(S.copies);
     if (by.length && F.says.length && Math.random() < .7) { const p = lbAny(by); lbSay(p.x, p.y - M.C * .35, lbAny(F.says), "say"); } else if (S.t > o.wait && !lit) { const [x, y] = lbSpot(M, ...lbAt(o)); lbSay(x, y - M.C, lbAny(LB_COPY_SAYS), "say copy"); }
@@ -295,8 +298,10 @@ function lbWin() {
 
 // --- The panel -----------------------------------------------------------------------------------------------
 const lbGo = () => `<div class="brow"><button class="big go" data-lbgo>🕯️ Into the maze!</button></div>`;
+// A little round maze with n rings, for the sizes.
+const lbRings = n => `<svg viewBox="-27 -27 54 54" width="50" height="50" fill="none" stroke="#b9a8ff" stroke-width="${n > 2 ? 3 : 4}" stroke-linecap="round">${lbRow(n, i => { const r = 8 + (i + 1) * (n > 2 ? 4.3 : 6); return `<circle r="${r}" pathLength="100" stroke-dasharray="84 16" transform="rotate(${i * 140 + 110})"/>`; })}<circle r="4" fill="#ffd23f" stroke="none"/></svg>`;
 const LB_PIC = {
-  size: v => `<b class="lbsize">${LB_SIZES[v].cols} × ${LB_SIZES[v].rows}</b>`, copies: v => `<b class="lbsize">${v}</b>`,
+  size: v => lbRings({ small: 1, big: 2, huge: 4 }[v]), copies: v => `<b class="lbsize">${v}</b>`,
   walls: v => { const W = LB_WALLS[v]; return `<svg viewBox="0 0 70 50" width="70" height="50"><rect width="70" height="50" fill="${W.floor[0]}"/><rect x="4" y="18" width="62" height="24" fill="${W.side}" stroke="${W.line}" stroke-width="2"/><g transform="translate(4 18)">${W.on(62, 24)}</g><rect x="4" y="8" width="62" height="11" fill="${W.top}" stroke="${W.line}" stroke-width="2"/></svg>`; },
   faces: v => `<svg viewBox="-26 -20 52 40" width="70" height="50"><rect x="-26" y="-20" width="52" height="40" rx="5" fill="#5f5a80"/>${LB_FACES[v].art(0)}</svg>`,
   tint: v => `<i class="lbdot" style="background:${LB_TINTS[v].c}"></i>`, lamp: v => `<i class="lbdot glow" style="background:${LB_LAMPS[v].c};color:${LB_LAMPS[v].c}"></i>`,
@@ -307,7 +312,7 @@ const lbPanel = (rows, tip = "") => lbGo() + (tip ? `<p class="ptip">${tip}</p>`
 function lbWhoPanel() {
   const part = (title, k) => { const [word, list] = WED_KINDS[k]; return list().length ? `<h3>${title}</h3><div class="gallery">${list().map(s => { const key = `${k}:${s.id}`; return `<button class="card${save.maze.who === key ? " on" : ""}" data-lbwho="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div></button>`; }).join("")}</div>` : ""; };
   const B = save.maze.best, times = Object.keys(LB_SIZES).filter(k => B[k]).map(k => `${LB_SIZES[k].name}: <b>${B[k]} seconds</b>`);
-  return lbGo() + `<p class="ptip">Find everything, then grab the treasure in the middle. Morvex the copycat will turn into you and try to tag you. Pick up the ✨ Crystal of Light to chase him instead!</p>` +
+  return lbGo() + `<p class="ptip">Find everything, then grab the treasure in the middle. Doppelgangers will turn into you and try to tag you. Pick up the ✨ Crystal of Light to chase them instead!</p>` +
     (anyoneMade() ? `<h3>Who's going in?</h3>` + part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid") + part("Aliens", "alienid") + part("Droids", "droidid") : `<div class="empty">Save somebody first and they can go in!</div>`) +
     `<h3>How to play</h3><ul class="sbhow"><li>🖱️ Point the mouse where you want to go.</li><li>👆 On a tablet, hold your finger where you want to go.</li><li>⌨️ Arrow keys, or 🎮 the stick.</li></ul>` + (times.length ? `<p class="ptip">⏱️ Fastest. ${times.join(", ")}.</p>` : "");
 }

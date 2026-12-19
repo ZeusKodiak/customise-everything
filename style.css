@@ -1682,7 +1682,7 @@ html.upright .bkposterpic { width: 110px; height: 140px; } html.upright .bkhead 
 .lbshade { position: absolute; left: calc(var(--c) * -.24); top: calc(var(--c) * -.08); width: calc(var(--c) * .48); height: calc(var(--c) * .15); border-radius: 50%; background: #0007; }
 .lbcopy .lbshade { background: var(--copy); opacity: .45; filter: blur(3px); }
 .lbbody { position: absolute; } .lbart { position: absolute; left: 0; top: 0; transform-origin: 0 0; } .lbover { position: absolute; left: 0; top: 0; }
-.lbactor.flip .lbbody { scale: -1 1; transform-origin: 50% 96%; } .lbactor.flip .lbtext { scale: -1 1; } .lbtext { transform-box: fill-box; transform-origin: 50% 50%; }
+.lbactor.flip .lbbody { scale: -1 1; transform-origin: 50% 96%; }
 .lbtrick, .lbtint { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .lbactor.walk .lbbody { animation: lbwalk .24s ease-in-out infinite alternate; transform-origin: 50% 96%; }
 @keyframes lbwalk { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-3px); } }
@@ -1717,6 +1717,7 @@ html.upright .bkposterpic { width: 110px; height: 140px; } html.upright .bkhead 
 #lbmsg { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 10px; z-index: 4; pointer-events: none; }
 #lbmsg button { pointer-events: auto; } #lbmsg:has(.lbcard) { place-items: center; } #lbmsg:empty { display: none; }
 .lbwon { width: 96px; height: 92px; filter: drop-shadow(0 0 12px #ffe08a); animation: lbbob .7s ease-in-out infinite alternate; }
+.lbintro { width: 470px; box-sizing: border-box; gap: 10px; background: #1b1848e0; } .lbintro span { font-size: 18px; line-height: 1.35; opacity: .95; }
 .lbthumb { display: grid; place-items: center; } .lbmini { display: block; width: 52px; height: 50px; } .lbicon { font-size: 34px; } .lbsize { font-size: 19px; }
 .lbdot { display: block; width: 38px; height: 38px; border-radius: 50%; border: 2px solid #0005; } .lbdot.glow { box-shadow: 0 0 14px 3px currentColor; }
 #townmap .mwdoze { animation: lbdoze 3s ease-in-out infinite alternate; } @keyframes lbdoze { to { translate: 0 4px; } }
