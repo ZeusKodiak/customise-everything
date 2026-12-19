@@ -128,7 +128,7 @@ const AREAS = {
   // The Library (library.js): books to read.
   Library: { tabs: { Books: "books" } },
   // The Bakery (bakery.js): recipes from the Bakery Takery board game.
-  Bakery: { tabs: { "The Spitooty": "bkspit", Bake: "bkbake", Recipes: "bkrecipes" } },
+  Bakery: { tabs: { Recipes: "bkrecipes", Bake: "bkbake", "The Spitooty": "bkspit" } },
   // The Party Zone (party.js): every tab is a panel of its own.
   Party: { tabs: { Scene: "pscene", Guests: "guests", "Party effects": "pfx" } },
   // The home: one tab per room (furniture.js ROOMS), each with its own furniture and paint, then the visitors.

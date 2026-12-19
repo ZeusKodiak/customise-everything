@@ -744,8 +744,8 @@ if (location.search.includes("check")) (async () => {
   // The Bakery: every recipe bakes from its own ingredients, epics wait for theirs, and the Spitooty from start to last bite.
   try {
     const was = save.bakery, lb = lastBuilding; save.bakery = { n: {}, r: -1 }; world = "town"; area = "Town"; tab = ""; render();
-    enterBuilding("bakery"); if (area !== "Bakery" || tab !== "The Spitooty") problems.push("the Bakery doesn't open on the Spitooty");
-    const all = BAKE_ZONES.flatMap(z => z[3]); for (const k of all) if (!ING_ART[k] && !ING_EMOJI[k]) problems.push(`no picture of ${k}`);
+    enterBuilding("bakery"); if (area !== "Bakery" || tab !== "Recipes") problems.push("the Bakery doesn't open on its recipes");
+    const all = BAKE_ZONES.flatMap(z => z[1]); for (const k of all) if (!ING_ART[k] && !ING_EMOJI[k]) problems.push(`no picture of ${k}`);
     BAKES.forEach((b, i) => { if (b.need.some(k => !all.includes(k)) || b.first.some(f => bakeNo(f) < 0)) problems.push(`${b.name} needs something that isn't there`); if (BAKES.some((c, j) => j > i && sameMix(b.need, c.need))) problems.push(`${b.name} has the same ingredients as another recipe`); });
     tab = "Bake"; render(); $("options").querySelector('[data-ing="milk"]').click(); $("options").querySelector('[data-ing="lemons"]').click(); if (bk.bowl.length !== 2) problems.push("ingredients don't go in the bowl");
     bkBake(); bkFinish(bowlMakes()); if (bk.done !== "mush" || Object.keys(save.bakery.n).length) problems.push("milk and lemons should make mush");

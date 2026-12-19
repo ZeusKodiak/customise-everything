@@ -3,9 +3,10 @@
 // it needs Waffles and a Strawberry Milkshake baked first, then six more ingredients, a lot of stirring and a big reveal.
 // save.bakery: n {a recipe's number in BAKES: how many times it's been baked}, r (the recipe chosen, or -1 to mix anything).
 save.bakery = { n: {}, r: -1, ...save.bakery };
-const BAKE_ZONES = [["🐄", "Meadow Farm", "#4f9fe8", ["milk", "butter", "strawberries", "cream"]], ["🐔", "Henhouse Orchard", "#ee6262", ["eggs", "apples", "lemons", "blueberries"]],
-  ["🌬️", "Windmill Hill", "#e2aa1c", ["flour", "oats", "carrots", "honey"]], ["🍭", "Sweetie Caves", "#9b74ec", ["chocolate", "sprinkles", "icing", "gummies"]],
-  ["🧺", "Spice Market", "#ef8526", ["sugar", "cinnamon", "vanilla", "ginger"]]];
+const BAKE_ZONES = [["#4f9fe8", ["milk", "butter", "strawberries", "cream"]], ["#e02f4c", ["eggs", "apples", "lemons", "blueberries"]],
+  ["#f0c81e", ["flour", "oats", "carrots", "honey"]], ["#9b74ec", ["chocolate", "sprinkles", "icing", "gummies"]],
+  ["#ff8f1f", ["sugar", "cinnamon", "vanilla", "ginger"]]];
+const ingColour = k => BAKE_ZONES.find(z => z[1].includes(k))[0];   // an ingredient's group, the same on a recipe as in the pantry
 const ING_NAME = { gummies: "Gummy bears" }, ingName = k => ING_NAME[k] || k[0].toUpperCase() + k.slice(1);
 const BAKE_LEVELS = { easy: ["Easy", 2, "#3fa34d"], medium: ["Medium", 3, "#ef8a17"], hard: ["Hard", 5, "#e0443a"], epic: ["Epic", 8, "#a35ce0"], spit: ["The ultimate Epic", 20, "#ff5d9e"] };
 // [level, name, picture, ingredients, recipes that must be baked first]. Saves hold a recipe's place in this list, so only ever add to the end.
@@ -91,7 +92,7 @@ function bakerArt(pick) {
 }
 
 // --- The stage ------------------------------------------------------------------------------------------------------
-const BAKE_OVEN = `<g class="bkoven"><rect x="408" y="196" width="146" height="250" rx="12" fill="#4a5470" stroke="#1d2233" stroke-width="5"/><rect x="408" y="196" width="146" height="44" rx="12" fill="#5d6988" stroke="#1d2233" stroke-width="5"/>${[432, 462, 492, 522].map(x => `<circle cx="${x}" cy="218" r="8" fill="#ffd54a" stroke="#1d2233" stroke-width="3"/>`).join("")}<path d="M422,262 H540" stroke="#cfd6e6" stroke-width="9" stroke-linecap="round"/><rect x="424" y="278" width="114" height="96" rx="10" fill="#14121c" stroke="#1d2233" stroke-width="5"/><g class="bkfire"><rect x="427" y="281" width="108" height="90" rx="8" fill="#ff8a2a"/><ellipse cx="481" cy="352" rx="50" ry="24" fill="#ffe08a"/></g><path d="M436,290 L460,290 L438,322Z" fill="#fff" opacity=".2"/><rect x="424" y="388" width="114" height="44" rx="8" fill="#3c4560" stroke="#1d2233" stroke-width="4"/></g>`;
+const BAKE_OVEN = `<g class="bkoven"><rect x="408" y="196" width="146" height="250" rx="12" fill="#4a5470" stroke="#1d2233" stroke-width="5"/><rect x="408" y="196" width="146" height="44" rx="12" fill="#5d6988" stroke="#1d2233" stroke-width="5"/>${[432, 462, 492, 522].map(x => `<circle cx="${x}" cy="218" r="8" fill="#ffd54a" stroke="#1d2233" stroke-width="3"/>`).join("")}<path d="M422,262 H540" stroke="#cfd6e6" stroke-width="9" stroke-linecap="round"/><rect x="424" y="278" width="114" height="96" rx="10" fill="#14121c" stroke="#1d2233" stroke-width="5"/><g class="bkfire"><rect x="427" y="281" width="108" height="90" rx="8" fill="#b8431a"/><ellipse class="bkheat" cx="481" cy="334" rx="46" ry="34" fill="#ff9a3a"/><path d="M448,346 h66 l-7,-26 h-52Z" fill="#3a2230"/><path d="M452,322 q2,-20 29,-20 q27,0 29,20Z" fill="#f0b565" stroke="#3a2230" stroke-width="3"/>${[0, 1, 2, 3, 4, 5].map(i => `<path class="bkflame" style="animation-delay:-${(i * .37 % 1).toFixed(2)}s" d="M${430 + i * 17},371 q-1,-11 8,-20 q10,9 9,20Z" fill="${i % 2 ? "#ffd54a" : "#ffb02e"}"/>`).join("")}</g><path d="M436,290 L460,290 L438,322Z" fill="#fff" opacity=".2"/><rect x="424" y="388" width="114" height="44" rx="8" fill="#3c4560" stroke="#1d2233" stroke-width="4"/></g>`;
 const bakeryBg = () => `<svg viewBox="0 0 560 480" width="560" height="480"><rect width="560" height="480" fill="#ffe9cf"/>${Array.from({ length: 48 }, (_, i) => `<rect x="${(i % 8) * 70}" y="${Math.floor(i / 8) * 56}" width="68" height="54" rx="5" fill="${(i + Math.floor(i / 8)) % 2 ? "#ffd9b0" : "#ffe3c4"}"/>`).join("")}
   <path d="M0,0 H560 V26 ${Array.from({ length: 8 }, (_, i) => `a35,20 0 0 1 -70,0`).join(" ")}Z" fill="#e2574c"/>${[0, 2, 4, 6].map(i => `<path d="M${i * 70},0 h70 v26 a35,20 0 0 1 -70,0Z" fill="#fff4e6"/>`).join("")}
   <rect x="412" y="112" width="138" height="10" rx="3" fill="#a0682f"/>${["🍞", "🥖", "🥐"].map((e, i) => `<text x="${418 + i * 44}" y="108" font-size="36">${e}</text>`).join("")}<path d="M481,196 V132 H505 V196" fill="#5d6988" stroke="#1d2233" stroke-width="4"/>
@@ -116,12 +117,12 @@ function drawBakery() {
 // --- The panel ------------------------------------------------------------------------------------------------------
 const bkStar = n => "⭐".repeat(Math.min(n, 5));
 const bkNeed = R => R.first.map(f => { const i = bakeNo(f), ok = baked(i); return `<button class="bkin dish${ok ? " got" : ""}" data-recipe="${i}" title="${f}"><b>${BAKES[i].icon}</b><em>${f}</em>${ok ? "<u>✔</u>" : ""}</button>`; }).join("") +
-  R.need.map(k => `<span class="bkin${bk.bowl.includes(k) ? " got" : ""}">${ingArt(k)}<em>${ingName(k)}</em>${bk.bowl.includes(k) ? "<u>✔</u>" : ""}</span>`).join("");
+  R.need.map(k => `<span class="bkin${bk.bowl.includes(k) ? " got" : ""}" style="--h:${ingColour(k)}">${ingArt(k)}<em>${ingName(k)}</em>${bk.bowl.includes(k) ? "<u>✔</u>" : ""}</span>`).join("");
 function bakePanel() {
   const R = BAKES[save.bakery.r], L = R && BAKE_LEVELS[R.level], locked = R && !bakeReady(save.bakery.r);
   return (R ? `<div class="bkcard" style="--h:${L[2]}"><div class="bkhead"><h3>${R.icon} ${R.name}</h3><span>${L[0]} · ${L[1]} ⭐</span><button class="big" data-free>🧪 Mix anything</button></div><div class="bkneeds">${bkNeed(R)}</div>${locked ? `<p>Bake ${R.first.filter(f => !baked(bakeNo(f))).join(" and ")} first. Tap the picture to start.</p>` : ""}</div>`
     : `<div class="bkcard"><div class="bkhead"><h3>🧪 Mix anything!</h3><button class="big go" data-bktab="Recipes">📖 Pick a recipe</button></div><p>Put 4, 5 or 6 things in the bowl and see if you can discover a recipe.</p></div>`) +
-    `<div class="bkzones">${BAKE_ZONES.map(([icon, name, c, L]) => `<div class="bkzone" style="--h:${c}"><h4>${icon} ${name}</h4><div>${L.map(k => `<button class="bking${bk.bowl.includes(k) ? " on" : ""}" data-ing="${k}" title="${ingName(k)}">${ingArt(k)}<em>${ingName(k)}</em></button>`).join("")}</div></div>`).join("")}</div>`;
+    `<div class="bkzones">${BAKE_ZONES.map(([c, L]) => `<div class="bkzone" style="--h:${c}"><div>${L.map(k => `<button class="bking${bk.bowl.includes(k) ? " on" : ""}" data-ing="${k}" title="${ingName(k)}">${ingArt(k)}<em>${ingName(k)}</em></button>`).join("")}</div></div>`).join("")}</div>`;
 }
 function recipesPanel() {
   const n = BAKES.filter((_, i) => baked(i)).length;
