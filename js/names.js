@@ -73,12 +73,16 @@ const NAME_SHIP_A = ["Star", "Comet", "Nova", "Thunder", "Shadow", "Galaxy", "Me
 const NAME_SHIP_B = ["Hawk", "Runner", "Blade", "Falcon", "Dart", "Storm", "Rider", "Arrow", "Wing", "Bolt", "Viper", "Ranger"];
 const NAME_BEAST_A = ["Grom", "Zar", "Krak", "Moon", "Skor", "Vor", "Blar", "Thun", "Gor", "Rax", "Mog", "Drak"];
 const NAME_BEAST_B = ["zilla", "gor", "thrax", "mungus", "nok", "fang", "doom", "rok", "jaw", "maw", "tor", "grim"];
+// Gribblies: "Gnashgor the Dreadful".
+const NAME_GRIB_A = ["Gnashgor", "Zargoth", "Morbulon", "Skullgrim", "Vorgrath", "Dreadmaw", "Grolmax", "Slobberfang", "Krag", "Ulgoth", "Nox", "Grizzlegut", "Throg", "Malgrax", "Boggoth", "Scab"];
+const NAME_GRIB_B = ["Devourer", "Dreadful", "Many", "Hungry", "Infinite", "Smelly", "Terrible", "Endless", "Unspeakable", "Drooling", "Very Cross", "Undefeated", "Horrid", "World Eater"];
 function randomName(word = "person") {
-  const taken = new Set([...save.people, ...save.pets, ...save.monsters, ...(save.foods || []), ...(save.critters || []), ...(save.aliens || []), ...(save.droids || []), ...(save.flags || []), ...(save.ships || []), ...(save.beasts || [])].map(pp => pp.name.toLowerCase()));
+  const taken = new Set([...save.people, ...save.pets, ...save.monsters, ...(save.foods || []), ...(save.critters || []), ...(save.aliens || []), ...(save.droids || []), ...(save.flags || []), ...(save.ships || []), ...(save.beasts || []), ...(save.gribblies || [])].map(pp => pp.name.toLowerCase()));
   for (let tries = 0; tries < 50; tries++) {
     const r = Math.random();
     const name = word === "ship" ? fromBag("ship", () => NAME_SHIP_A.flatMap(a => NAME_SHIP_B.map(b => a + " " + b)))
       : word === "beast" ? fromBag("beast", () => NAME_BEAST_A.flatMap(a => NAME_BEAST_B.map(b => a + b)))
+      : word === "gribbly" ? fromBag("gribbly", () => NAME_GRIB_A.flatMap(a => NAME_GRIB_B.map(b => a + " the " + b)))
       : word === "flag" ? fromBag("flag", () => NAME_FLAG_A.flatMap(a => NAME_FLAG_B.map(b => a + " " + b)))
       : word === "droid" ? fromBag("droid", () => NAME_DROID_A.flatMap(a => NAME_DROID_B.map(b => a + b)))
       : word === "alien" ? fromBag("alien", () => NAME_ALIEN_A.flatMap(a => NAME_ALIEN_B.map(b => a + b)))
@@ -86,7 +90,7 @@ function randomName(word = "person") {
       : word === "food" ? fromBag("food", () => NAME_YUM.flatMap(a => NAME_MUNCH.map(b => a + " " + b)))
       : word === "pet" && r < .5 ? fromBag("pet", () => [...NAME_PET])
       : r < (word === "pet" ? .75 : word === "troll" ? .3 : .6) ? fromBag("first", () => [...NAME_FIRST]) : fromBag("titled", titled);
-    if (name.length <= 14 && !taken.has(name.toLowerCase())) return name;   // made-up names stay short, though a typed one can be longer
+    if (name.length <= (word === "gribbly" ? NAME_MAX : 14) && !taken.has(name.toLowerCase())) return name;   // made-up names stay short, though a typed one can be longer
   }
   return fromBag("first", () => [...NAME_FIRST]);
 }

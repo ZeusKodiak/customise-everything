@@ -244,7 +244,7 @@ function townArt() {
 function drawTown(keep) {
   if (world === "space") return drawSpace(keep);
   if (world === "monster") return drawMonsterWorld(keep);
-  $("town").classList.remove("inspace", "inmonster");
+  $("town").classList.remove("inspace", "inmonster"); $("townEditBtn").textContent = "🎨 Customise town";
   $("townmap").style.setProperty("--ground", (SEASONS[save.town.season] || SEASONS.summer).ground);
   document.querySelector(".townhint").textContent = "Tap a building to go in. Drag to look around the town.";
   const el = $("townmap"), z = +document.documentElement.style.zoom || 1, sl = el.scrollLeft, st = el.scrollTop;
@@ -264,14 +264,14 @@ function drawTown(keep) {
 addEventListener("resize", () => { if (area === "Town") drawTown(); });
 // Inside a building: the way back to town, and where you are.
 const townNav = () => { const b = buildingOf(area);
-  return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + b.name : area}</span>`; };
+  return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : MONSTER_BUILDINGS.includes(b) ? "👹 " + esc(mwName()) : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + b.name : area}</span>`; };
 function enterBuilding(id) {
   const b = allBuildings().find(b => b.id === id);
   if (id === "portal" || id === "mportal") return throughPortal(id === "portal");   // to the Monster Dimension and back (monsterworld.js)
   // Your rocket, parked in space: asks first, so a stray tap doesn't fly you home.
   if (b.id === "ship") return ask("Fly home in your rocket?", "🚀 Fly home", "Stay in space").then(yes => yes && flyHome());
   if (b.soon) return remark(`${b.icon} The ${b.name} is still being built. Coming soon!`, 2600);
-  if (SPACE_BUILDINGS.includes(b)) lastSpace = id; else lastBuilding = id;
+  if (SPACE_BUILDINGS.includes(b)) lastSpace = id; else if (MONSTER_BUILDINGS.includes(b)) lastMonster = id; else lastBuilding = id;
   area = b.area; tab = "";
   render();
   scrollTo(0, 0);

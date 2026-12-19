@@ -128,7 +128,7 @@ const AREAS = {
   // The Library (library.js): books to read.
   Library: { tabs: { Books: "books" } },
   // The Bakery (bakery.js): recipes from the Bakery Takery board game.
-  Bakery: { tabs: { Recipes: "bkrecipes", Bake: "bkbake", "The Spitooty": "bkspit" } },
+  Bakery: { tabs: { Recipes: "bkrecipes", Bake: "bkbake", "Create a recipe": "bkown", "The Spitooty": "bkspit" } },
   // The Party Zone (party.js): every tab is a panel of its own.
   Party: { tabs: { Scene: "pscene", Guests: "guests", "Party effects": "pfx" } },
   // The home: one tab per room (furniture.js ROOMS), each with its own furniture and paint, then the visitors.
@@ -151,6 +151,8 @@ const AREAS = {
   Shipyard: { tabs: { Ships: "sship", Hull: "shull", Trim: "strim", Engines: "sglow", Decals: "sdecal", Weapons: "sweapon" } },
   // The Space Beast (beast.js), on the space map: a giant beast hatched from a moon.
   Beast: { tabs: { Body: "bbody", Face: "bface", "Horns & wings": "bhorns", Pattern: "bpattern", Colours: "bcolour", Attack: "battack", "Space Battle": "sbattle" } },
+  // The Monster Pit (gribbly.js), in the Monster Dimension: make a gribbly, a huge monster with far too many heads.
+  Pit: { tabs: { Body: "gbody", Heads: "gheads", Legs: "glegs", "Back & tail": "gback", Colours: "gcolour", Breath: "gbreath" } },
   // The Cinema (cinema.js): pick a genre and a beginning, middle and end, then watch the movie.
   Cinema: { tabs: { Genre: "mgenre", Beginning: "mstart", Middle: "mmiddle", End: "mend", Stars: "mstars" } },
   // The Black Hole (blackhole.js), in space: pick a volunteer and four weird choices, then Cross the Event Horizon.

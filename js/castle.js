@@ -9,7 +9,7 @@ save.castle = { done: {}, gold: 0, lairBest: 0, goblinBest: 0, ...save.castle };
 const QUESTS = {
   goblins: { name: "Stop the Goblin Bandits", icon: "👺", vow: "stop the Goblin Bandits", place: "Bandit Camp", says: "Goblins are robbing travellers in Misty Woods! Find their camp and beat every last one." },
   lair: { name: "Steal the Dragon's Treasure", icon: "🐉", vow: "steal the Dragon's treasure", place: "Dragon's Lair", says: "A dragon sleeps on a mountain of gold in the hills. Pinch what you can, and dodge the flames!" },
-  portal: { name: "Explore the Dark Portal", icon: "🌀", vow: "explore the Dark Portal", place: "Dark Portal", says: "A strange gate has opened in Boggy Marsh. Step through, and see what lies on the other side…" },
+  portal: { name: "Explore the Dark Portal", icon: "🌀", vow: "explore the Dark Portal", place: "Dark Portal", get says() { return "A strange gate has opened in Boggy Marsh. Step through, and see " + (save.monsterWorld.name ? `${mwName(true)} on the other side…` : "what lies on the other side…"); } },
 };
 const QUEST_GOLD = 100;
 let quest = null;   // {q: which quest, name and pick: who vowed it, id: their saved id, explored}

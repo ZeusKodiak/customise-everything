@@ -1,14 +1,15 @@
 // The Bakery: put ingredients in the bowl and bake them. The recipes, the five places the ingredients come from and the
 // Spitooty are from the Bakery Takery board game (projects/bakery-takery, version 1.1). The Spitooty is the main event:
 // it needs Waffles and a Strawberry Milkshake baked first, then six more ingredients, a lot of stirring and a big reveal.
-// save.bakery: n {a recipe's number in BAKES: how many times it's been baked}, r (the recipe chosen, or -1 to mix anything).
-save.bakery = { n: {}, r: -1, ...save.bakery };
+// save.bakery: n {a recipe's number in BAKES: how many times it's been baked}, r (the recipe chosen, or -1 to mix anything),
+// own (the player's own recipes: their ids are used in n and r like a number in BAKES).
+save.bakery = { n: {}, r: -1, own: [], ...save.bakery };
 const BAKE_ZONES = [["#4f9fe8", ["milk", "butter", "strawberries", "cream"]], ["#e02f4c", ["eggs", "apples", "lemons", "blueberries"]],
   ["#f0c81e", ["flour", "oats", "carrots", "honey"]], ["#9b74ec", ["chocolate", "sprinkles", "icing", "gummies"]],
   ["#ff8f1f", ["sugar", "cinnamon", "vanilla", "ginger"]]];
 const ingColour = k => BAKE_ZONES.find(z => z[1].includes(k))[0];   // an ingredient's group, the same on a recipe as in the pantry
 const ING_NAME = { gummies: "Gummy bears" }, ingName = k => ING_NAME[k] || k[0].toUpperCase() + k.slice(1);
-const BAKE_LEVELS = { easy: ["Easy", 2, "#3fa34d"], medium: ["Medium", 3, "#ef8a17"], hard: ["Hard", 5, "#e0443a"], epic: ["Epic", 8, "#a35ce0"], spit: ["The ultimate Epic", 20, "#ff5d9e"] };
+const BAKE_LEVELS = { easy: ["Easy", 2, "#3fa34d"], medium: ["Medium", 3, "#ef8a17"], hard: ["Hard", 5, "#e0443a"], epic: ["Epic", 8, "#a35ce0"], spit: ["The ultimate Epic", 20, "#ff5d9e"], own: ["My recipe", 0, "#2ee6c5"] };
 // [level, name, picture, ingredients, recipes that must be baked first]. Saves hold a recipe's place in this list, so only ever add to the end.
 const BAKES = [
   ["easy", "Blueberry Pancakes", "🥞", "flour milk eggs blueberries"], ["easy", "Strawberry Milkshake", "🥤", "milk strawberries cream vanilla"],
@@ -31,13 +32,15 @@ const BAKES = [
   ["spit", "Spitooty", "🍨", "sugar flour strawberries sprinkles icing gummies", ["Waffles", "Strawberry Milkshake"]],
 ].map(([level, name, icon, need, first = []]) => ({ level, name, icon, need: need.split(" "), first }));
 const bakeNo = name => BAKES.findIndex(b => b.name === name), SPIT = bakeNo("Spitooty");
-const baked = i => save.bakery.n[i] || 0, bakeReady = i => BAKES[i].first.every(f => baked(bakeNo(f)));
+// Any recipe, by its number in BAKES or its id in save.bakery.own.
+const bakeOf = i => typeof i === "string" ? save.bakery.own.filter(o => o.id === i).map(o => ({ ...o, level: "own", icon: "📝", first: [] }))[0] : BAKES[i];
+const baked = i => save.bakery.n[i] || 0, bakeReady = i => bakeOf(i).first.every(f => baked(bakeNo(f)));
 const bakeStars = () => BAKES.reduce((a, b, i) => a + (baked(i) ? BAKE_LEVELS[b.level][1] : 0), 0);
 const sameMix = (a, b) => a.length === b.length && a.every(k => b.includes(k));
 const BOWL_MOST = 8, STIRS = 16;
 // What's going on: bowl (the ingredients in it), busy (what's happening: mix, oven, stir, boom), done (the recipe just baked,
 // or "mush"), first (it's the first time), bites (taken out of the Spitooty), say (the baker's speech bubble).
-let bk = { bowl: [], busy: "", done: null, first: false, bites: 0, say: "", timers: [] };
+let bk = { bowl: [], busy: "", done: null, first: false, bites: 0, say: "", timers: [], own: null, mush: [] };
 
 // --- Pictures -------------------------------------------------------------------------------------------------------
 const gummyArt = (x, y, c, k = 1) => { const e = shade(c, .6); return `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}" stroke="${e}" stroke-width="3"><circle cx="-9" cy="-27" r="6"/><circle cx="9" cy="-27" r="6"/><ellipse cx="-15" cy="2" rx="6" ry="9"/><ellipse cx="15" cy="2" rx="6" ry="9"/><ellipse cx="-10" cy="22" rx="8" ry="7"/><ellipse cx="10" cy="22" rx="8" ry="7"/><ellipse cx="0" cy="8" rx="15" ry="17"/><circle cx="0" cy="-17" r="12"/><circle cx="-4" cy="-19" r="2" fill="${e}" stroke="none"/><circle cx="4" cy="-19" r="2" fill="${e}" stroke="none"/><ellipse cx="-5" cy="2" rx="4" ry="7" fill="#fff" opacity=".4" stroke="none"/></g>`; };
@@ -78,10 +81,97 @@ function spitootyArt(bites = 0, dark = false) {
 // What tells two bakes with the same picture apart: the ingredients worth showing off.
 const PLAIN_ING = ["flour", "eggs", "sugar", "butter", "milk"];
 function dishArt(i) {
-  const b = BAKES[i]; if (b.level === "spit") return `<span class="dishpic spit">${spitootyArt()}</span>`;
+  const b = bakeOf(i); if (b.level === "own") return `<span class="dishpic own">${ownArt(b)}</span>`;
+  if (b.level === "spit") return `<span class="dishpic spit">${spitootyArt()}</span>`;
   const tops = b.level === "epic" ? b.first.map(f => `<i>${BAKES[bakeNo(f)].icon}</i>`) : b.need.filter(k => !PLAIN_ING.includes(k)).slice(0, 2).map(k => `<i>${ingArt(k)}</i>`);
   return `<span class="dishpic"><b>${b.icon}</b><span class="tops">${tops.join("")}</span></span>`;
 }
+
+// --- Your own recipes -----------------------------------------------------------------------------------------------
+// save.bakery.own: {id: "o…", name, need: [ingredients], shape, col, ice, top}. They bake like any other, but earn no stars
+// and don't count towards the recipes to find. bk.own is the one being made on the Create a recipe tab. They're drawn on a
+// 200 x 150 board, standing on y = 132.
+const OWN_START = { name: "", need: [], shape: "cake", col: "sponge", ice: "berry", top: "cherry" }, OWN_MOST = 30;
+const OWN_COL = { sponge: ["#f0c070", "Golden"], choc: ["#7a4526", "Chocolate"], berry: ["#e2405c", "Strawberry"], orange: ["#ff9230", "Orange"], lemon: ["#ffe04a", "Lemon"], green: ["#6fb83a", "Slimy green"], mint: ["#8ee0c0", "Mint"], blue: ["#4f8fe0", "Blueberry"], purple: ["#9b5ce0", "Purple"], white: ["#fff8ee", "Vanilla"], black: ["#3a3346", "Midnight"] };
+const oo = (c, w = 4) => `stroke="${shade(c, .5)}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const ownDrip = (x1, x2, y, c, n = 5) => { const w = (x2 - x1) / n, r = (w / 2).toFixed(1); return `<path d="M${x1},${y} H${x2} V${y + 10} ${Array.from({ length: n }, (_, i) => { const x = x2 - i * w, d = y + 10 + [10, 20, 12, 22, 14][i % 5]; return `V${d} A${r},${r} 0 0 1 ${(x - w).toFixed(1)},${d} V${y + 12}`; }).join(" ")}Z" fill="${c}" ${oo(c)}/>`; };
+// Each kind of bake: its name, the word the dice uses, where the topping stands, and its drawing from the bake's colour and its icing's.
+const OWN_SHAPE = {
+  cake: { name: "Cake", top: [100, 44], art: (c, k) => `<rect x="46" y="48" width="108" height="84" rx="10" fill="${c}" ${oo(c)}/><path d="M47,96 H153" stroke="${k}" stroke-width="10"/>${ownDrip(42, 158, 44, k)}` },
+  tower: { name: "Tower cake", word: "Tower", top: [100, 8], art: (c, k) => `<rect x="30" y="92" width="140" height="40" rx="8" fill="${c}" ${oo(c)}/>${ownDrip(27, 173, 90, k, 7)}<rect x="52" y="50" width="96" height="38" rx="8" fill="${c}" ${oo(c)}/>${ownDrip(49, 151, 48, k)}<rect x="72" y="12" width="56" height="34" rx="8" fill="${c}" ${oo(c)}/>${ownDrip(69, 131, 8, k, 3)}` },
+  cupcake: { name: "Cupcake", top: [100, 24], art: (c, k) => `<path d="M54,82 H146 L134,132 H66Z" fill="${c}" ${oo(c)}/><path d="M72,86 l6,42 M90,86 l3,42 M110,86 l-3,42 M128,86 l-6,42" stroke="${shade(c, .7)}" stroke-width="5"/><path d="M48,84 Q36,62 62,56 Q60,34 84,36 Q88,18 100,18 Q112,18 116,36 Q140,34 138,56 Q164,62 152,84Z" fill="${k}" ${oo(k)}/><path d="M62,58 Q100,76 138,58 M82,38 Q100,50 118,38" stroke="${shade(k, .78)}" stroke-width="4" fill="none"/>` },
+  pie: { name: "Pie", top: [100, 62], art: (c, k) => `<path d="M26,92 Q100,24 174,92Z" fill="${k}" ${oo(k)}/><path d="M50,88 L84,58 M82,90 L122,58 M118,90 L148,70 M58,74 L88,92 M86,60 L128,92 M118,58 L158,88" stroke="${shade(c, 1.08)}" stroke-width="9" stroke-linecap="round"/><path d="M18,90 H182 L162,132 H38Z" fill="${c}" ${oo(c)}/><path d="M16,92 ${Array.from({ length: 8 }, () => "q10.5,14 21,0").join(" ")}" stroke="${shade(c, .5)}" stroke-width="12" fill="none"/><path d="M16,92 ${Array.from({ length: 8 }, () => "q10.5,14 21,0").join(" ")}" stroke="${shade(c, 1.12)}" stroke-width="6" fill="none"/>` },
+  cookie: { name: "Cookie", top: [100, 52], art: (c, k) => `<ellipse cx="100" cy="118" rx="72" ry="16" fill="${shade(c, .8)}" ${oo(c)}/><circle cx="100" cy="76" r="56" fill="${c}" ${oo(c)}/><path d="M58,72 Q56,40 82,42 Q100,28 118,42 Q146,42 142,72 Q146,100 120,106 Q100,120 82,106 Q54,102 58,72Z" fill="${k}" ${oo(k)}/>${[[76, 64], [122, 60], [112, 92], [84, 94]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${shade(c, .55)}"/>`).join("")}` },
+  donut: { name: "Doughnut", top: [100, 36], art: (c, k) => `<ellipse cx="100" cy="88" rx="78" ry="46" fill="${c}" ${oo(c)}/><path d="M26,80 Q30,38 100,38 Q170,38 174,80 Q168,98 154,88 Q142,104 126,94 Q110,110 94,96 Q78,108 64,92 Q48,102 40,88 Q28,94 26,80Z" fill="${k}" ${oo(k)}/><ellipse cx="100" cy="70" rx="23" ry="10" fill="#ffe9cf" ${oo(c)}/>` },
+  pancakes: { name: "Pancakes", top: [100, 52], art: (c, k) => `${[118, 100, 82, 64].map((y, i) => `<ellipse cx="${100 + (i % 2 ? 4 : -4)}" cy="${y}" rx="68" ry="15" fill="${i % 2 ? shade(c, .92) : c}" ${oo(c)}/>`).join("")}<path d="M56,60 Q100,42 144,60 Q150,76 140,78 Q134,104 126,82 Q110,72 102,84 Q94,112 86,82 Q66,74 62,90 Q52,94 56,60Z" fill="${k}" ${oo(k)}/>` },
+  sundae: { name: "Ice cream", word: "Sundae", top: [100, 12], art: (c, k) => `<circle cx="70" cy="62" r="29" fill="${c}" ${oo(c)}/><circle cx="130" cy="62" r="29" fill="${k}" ${oo(k)}/><circle cx="100" cy="38" r="29" fill="${shade(c, 1.15)}" ${oo(c)}/><path d="M36,72 H164 L118,114 V124 H138 V132 H62 V124 H82 V114Z" fill="#dff0fb" fill-opacity=".9" stroke="#7f9ab2" stroke-width="4" stroke-linejoin="round"/><path d="M54,80 L90,110" stroke="#fff" stroke-width="7" stroke-linecap="round"/>` },
+  shake: { name: "Milkshake", top: [92, 24], art: (c, k) => `<path d="M128,2 L110,60" stroke="${shade(c, .6)}" stroke-width="10" stroke-linecap="round"/><path d="M56,46 H144 L130,132 H70Z" fill="${c}" ${oo(c)}/><path d="M66,62 L76,122" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/><path d="M48,50 Q44,32 66,32 Q72,14 94,20 Q116,12 122,32 Q156,30 152,50 Q100,64 48,50Z" fill="${k}" ${oo(k)}/>` },
+  jelly: { name: "Jelly", top: [100, 34], art: (c, k) => `<path d="M34,132 Q40,108 48,96 Q46,78 60,70 Q60,40 78,36 Q100,24 122,36 Q140,40 140,70 Q154,78 152,96 Q160,108 166,132Z" fill="${c}" fill-opacity=".88" ${oo(c)}/><path d="M60,70 Q100,86 140,70 M48,96 Q100,116 152,96" stroke="${k}" stroke-width="7" fill="none"/><path d="M72,48 Q68,58 70,66" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/>` },
+  volcano: { name: "Volcano", top: [100, 40], art: (c, k) => `<path d="M20,132 L72,46 H128 L180,132Z" fill="${c}" ${oo(c)}/><path d="M70,46 Q100,62 130,46 L146,74 Q148,96 138,94 Q130,92 130,76 Q122,72 120,86 Q120,122 108,118 Q98,114 100,86 Q92,74 86,84 Q80,104 70,100 Q58,92 62,62Z" fill="${k}" ${oo(k)}/><path d="M46,112 l10,-8 M150,118 l-10,-8" stroke="${shade(c, .6)}" stroke-width="5" stroke-linecap="round"/>` },
+  pizza: { name: "Pizza", top: [100, 60], art: (c, k) => `<ellipse cx="100" cy="98" rx="90" ry="36" fill="${shade(c, .75)}" ${oo(c)}/><ellipse cx="100" cy="90" rx="90" ry="36" fill="${c}" ${oo(c)}/><ellipse cx="100" cy="88" rx="74" ry="27" fill="${k}" ${oo(k, 3)}/>${[[62, 84], [96, 74], [134, 82], [84, 102], [122, 104]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="12" ry="7" fill="${shade(c, 1.15)}" ${oo(c, 2.5)}/>`).join("")}` },
+};
+// What stands on top, with its foot at (0, 0).
+const OWN_TOP = {
+  none: ["Nothing", () => ""],
+  cherry: ["Cherry", () => `<path d="M0,-22 Q4,-42 20,-46" stroke="#4a7a2a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cy="-13" r="14" fill="#e0243c" ${oo("#e0243c")}/><circle cx="-5" cy="-18" r="4" fill="#fff" opacity=".8"/>`],
+  candles: ["Candles", () => [-30, 0, 30].map((x, i) => `<rect x="${x - 4}" y="-28" width="8" height="30" rx="2" fill="${["#4fb8e8", "#ffd54a", "#5cc96b"][i]}" ${oo("#4a4a6a", 2.5)}/><path d="M${x},-48 q9,12 0,18 q-9,-6 0,-18Z" fill="#ffb02e" ${oo("#e0641a", 2)}/>`).join("")],
+  sprinkles: ["Sprinkles", () => [[-34, 4, 30], [-22, -6, 80], [-10, 3, 10], [2, -6, 120], [14, 4, 50], [26, -5, 160], [36, 5, 90], [-4, 14, 70], [20, 15, 20], [-24, 15, 140]].map(([x, y, a], i) => `<path d="M-6,0 H6" transform="translate(${x} ${y}) rotate(${a})" stroke="${["#ff5d8f", "#33b5e5", "#ffc400", "#5cc96b", "#a678ff", "#fff"][i % 6]}" stroke-width="5.5" stroke-linecap="round"/>`).join("")],
+  berries: ["Berries", () => [[-24, -8, "#e0243c"], [24, -8, "#e0243c"], [0, -12, "#4a5fd0"], [-12, 4, "#4a5fd0"], [13, 4, "#e0243c"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="11" fill="${c}" ${oo(c, 3)}/><circle cx="${x - 3}" cy="${y - 4}" r="3" fill="#fff" opacity=".7"/>`).join("")],
+  gummies: ["Gummy bears", () => gummyArt(-24, -14, "#ff5d6c", .7) + gummyArt(24, -14, "#5cc96b", .7) + gummyArt(0, -20, "#ffc400", .85)],
+  eyes: ["Eyeballs", () => [[-22, -12, 15], [20, -10, 13], [0, -24, 17]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${oo("#8a8fa8", 3)}/><circle cx="${x + 2}" cy="${y + 1}" r="${r * .52}" fill="${["#5cc96b", "#4fb8e8", "#ff8a1a"][i]}"/><circle cx="${x + 2}" cy="${y + 1}" r="${r * .25}" fill="#14121c"/>`).join("")],
+  horn: ["Unicorn horn", () => `<path d="M-15,4 L0,-62 L15,4Z" fill="#ffe9a8" ${oo("#e8b931")}/><path d="M-11,-10 L11,-18 M-8,-26 L7,-34 M-5,-42 L4,-48" stroke="#e8b931" stroke-width="4" stroke-linecap="round"/>`],
+  fire: ["Flames", () => `<path d="M-32,4 Q-44,-24 -24,-40 Q-22,-24 -12,-24 Q-18,-52 4,-70 Q2,-46 16,-36 Q20,-48 28,-50 Q44,-22 30,4Z" fill="#ff7a1a" ${oo("#e0431a")}/><path d="M-16,4 Q-22,-14 -6,-28 Q0,-44 6,-28 Q22,-14 14,4Z" fill="#ffd54a"/>`],
+  flag: ["Pirate flag", () => `<path d="M-14,4 V-60" stroke="#5a3a20" stroke-width="6" stroke-linecap="round"/><path d="M-12,-60 q24,-8 48,2 l-6,16 l6,16 q-24,-10 -48,-2Z" fill="#2a2436" ${oo("#2a2436", 3)}/><circle cx="10" cy="-46" r="8" fill="#fff"/><circle cx="7" cy="-47" r="2.2"/><circle cx="13" cy="-47" r="2.2"/><path d="M3,-35 L18,-41 M3,-41 L18,-35" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`],
+  crown: ["Crown", () => `<path d="M-28,4 L-34,-36 L-15,-18 L0,-44 L15,-18 L34,-36 L28,4Z" fill="#ffd54a" ${oo("#e8b931")}/>${[[-34, "#ff5d6c"], [0, "#4fb8e8"], [34, "#5cc96b"]].map(([x, c], i) => `<circle cx="${x}" cy="${i === 1 ? -46 : -38}" r="6" fill="${c}" ${oo(c, 2.5)}/>`).join("")}`],
+  sock: ["Smelly sock", () => `<path d="M-12,-50 H14 V-18 Q36,-14 36,-2 Q34,8 18,8 H-8 Q-20,4 -14,-16Z" fill="#f4f2ea" ${oo("#8a8fa8")}/><path d="M-12,-42 H14 M-12,-33 H14" stroke="#e04848" stroke-width="5"/><path d="M-32,-30 q-8,-10 0,-18 q8,-8 0,-18 M34,-34 q8,-10 0,-18" stroke="#8fae3a" stroke-width="4" fill="none" stroke-linecap="round"/>`],
+};
+const ownArt = o => { const S = OWN_SHAPE[o.shape] || OWN_SHAPE.cake, [x, y] = S.top; return `<svg viewBox="0 -50 200 190" style="overflow:visible">${S.art((OWN_COL[o.col] || OWN_COL.sponge)[0], (OWN_COL[o.ice] || OWN_COL.berry)[0])}<g transform="translate(${x} ${y})">${(OWN_TOP[o.top] || OWN_TOP.none)[1]()}</g></svg>`; };
+const OWN_WORDS = ["Mega", "Wobbly", "Super Splendid", "Monster", "Dragon", "Moon", "Sparkly", "Pirate", "Ginormous", "Triple", "Fizzing", "Exploding", "Wizard's", "Secret", "Stinky", "Galactic", "Crunchy", "Midnight", "Rumbling", "Giggling"];
+const ownRandomName = was => { for (;;) { const S = OWN_SHAPE[ownNow().shape], n = `${OWN_WORDS[Math.random() * OWN_WORDS.length | 0]} ${S.word || S.name}`; if (n !== was) return n; } };
+const ownNow = () => bk.own = bk.own || { ...OWN_START, need: [] };
+// The player's own recipes, at the top of the Recipes tab.
+const ownCards = () => `<h3>My recipes</h3><div class="bkrecipes">${save.bakery.own.map(o => `<div class="bkmine"><button class="bkrec${o.id === save.bakery.r ? " on" : ""}${baked(o.id) ? " done" : ""}" data-recipe="${o.id}" style="--h:${BAKE_LEVELS.own[2]}">${dishArt(o.id)}<b>${esc(o.name)}</b><span>${baked(o.id) ? `✅ Baked${baked(o.id) > 1 ? ` ${baked(o.id)} times` : ""}` : `${o.need.length} ingredients`}</span></button><button class="ownedit" data-owne="${o.id}" title="Change ${esc(o.name)}">✏️</button><button class="ownedit" data-ownx="${o.id}" title="Remove ${esc(o.name)}">✕</button></div>`).join("")}
+  <button class="bkrec" data-ownnew style="--h:${BAKE_LEVELS.own[2]}"><span class="dishpic"><b>📝</b></span><b>Create a recipe</b><span>Invent your own!</span></button></div>`;
+function ownPanel() {
+  const o = ownNow(), cols = k => Object.entries(OWN_COL).map(([v, [c, name]]) => tbtn(`data-ownset="${k}:${v}" title="${name}"`, o[k] === v, "", "tsw", "background:" + c)).join("");
+  const pics = (k, list, look) => `<div class="opts ownpick">${Object.entries(list).map(([v, x]) => `<button class="opt${o[k] === v ? " on" : ""}" data-ownset="${k}:${v}"><span class="dishpic own">${ownArt({ ...o, ...look, [k]: v })}</span><em>${x.name || x[0]}</em></button>`).join("")}</div>`;
+  return `<div class="bkownhead"><button class="ownname" data-ownname>✏️ ${o.name ? esc(o.name) : "What is it called?"}</button><button class="big" data-ownroll title="Make up a name">🎲</button><button class="big go" data-ownsave>💾 Save recipe</button></div>
+    <h3>What's in it? (${o.need.length} of ${BOWL_MOST})</h3>${pantry(o.need, "owning")}
+    <h3>What does it look like?</h3>${pics("shape", OWN_SHAPE, { top: "none" })}<h3>Colour</h3><div class="ownrow">${cols("col")}</div><h3>Icing, filling or sauce</h3><div class="ownrow">${cols("ice")}</div><h3>On top</h3>${pics("top", OWN_TOP, {})}`;
+}
+async function ownSave() {
+  const o = ownNow(), say = t => { bk.say = t; render(); }, same = bakeWith(o.need);
+  if (o.need.length < 2) return say("Pick at least 2 ingredients!");
+  if (same !== -1 && same !== o.id) return say(`That makes ${bakeOf(same).level === "spit" ? "something very secret" : bakeOf(same).name}! Change one ingredient.`);
+  if (!o.id && save.bakery.own.length >= OWN_MOST) return say("My recipe book is full! Remove one first.");
+  if (!o.name) { const n = await ask("What is your recipe called?", "💾 Save", "Cancel", "", NAME_MAX, ownRandomName); if (n === null) return; o.name = n.trim() || ownRandomName(); }
+  const L = save.bakery.own, one = { ...o, id: o.id || "o" + Date.now() }, at = L.findIndex(x => x.id === one.id);
+  if (at >= 0) L[at] = one; else L.push(one);
+  save.bakery.r = one.id; store(); Object.assign(bk, { own: null, bowl: [], done: null, bites: 0, say: `${one.name}! Let's bake it!` });
+  bkGo("Bake"); bkBurst(280, 250);
+}
+// Surprise me! on the Create a recipe tab.
+function ownRandom() {
+  const any = L => L[Math.random() * L.length | 0], all = BAKE_ZONES.flatMap(z => z[1]), o = ownNow();
+  do { o.need = shuffle([...all]).slice(0, 3 + Math.random() * 4 | 0); } while (bakeWith(o.need) !== -1);
+  Object.assign(o, { shape: any(Object.keys(OWN_SHAPE)), col: any(Object.keys(OWN_COL)), top: any(Object.keys(OWN_TOP).slice(1)) });
+  do { o.ice = any(Object.keys(OWN_COL)); } while (o.ice === o.col);
+  o.name = ownRandomName(); bk.say = ""; render();
+}
+// Taps to do with your own recipes; true if it was one.
+function ownClick(at, d) {
+  const go = () => { bk.say = ""; render(); return true; };
+  if (at("ownsave")) { ownSave(); return true; }
+  if (at("ownroll")) { ownNow().name = ownRandomName(ownNow().name); return go(); }
+  if (at("ownname")) { ask("What is your recipe called?", "OK", "Cancel", ownNow().name, NAME_MAX, ownRandomName).then(n => { if (n !== null) { ownNow().name = n.trim(); go(); } }); return true; }
+  if (at("ownset")) { const [k, v] = d("ownset").split(":"); ownNow()[k] = v; return go(); }
+  if (at("owning")) { const o = ownNow(), k = d("owning"); if (o.need.includes(k)) o.need = o.need.filter(x => x !== k); else if (o.need.length >= BOWL_MOST) { toast(`🥣 ${BOWL_MOST} ingredients is the most that fits in the bowl.`, 2200); return true; } else o.need.push(k); return go(); }
+  if (at("ownnew") || at("ownmush")) { bk.own = { ...OWN_START, need: at("ownmush") ? [...bk.mush] : [] }; if (at("ownmush")) Object.assign(bk.own, { shape: "jelly", col: "green", ice: "lemon", top: "eyes" }); Object.assign(bk, { done: null, say: "" }); bkGo("Create a recipe"); return true; }
+  if (at("owne")) { const o = bakeOf(d("owne")); bk.own = { ...OWN_START, ...save.bakery.own.find(x => x.id === o.id), need: [...o.need] }; bk.say = ""; bkGo("Create a recipe"); return true; }
+  if (at("ownx")) { const id = d("ownx"); ask(`Remove ${bakeOf(id).name}?`, "Remove").then(yes => { if (!yes) return; save.bakery.own = save.bakery.own.filter(o => o.id !== id); delete save.bakery.n[id]; if (save.bakery.r === id) save.bakery.r = -1; if (bk.done === id) bk.done = null; if (bk.own?.id === id) bk.own = null; store(); render(); }); return true; }
+  return false;
+}
+
 // The person on the stage as a baker: a tall white hat and an apron, and no armour.
 function bakerArt(pick) {
   let s = personArt({ ...pick, hat: "none", helm: "none", held: "none", weapon: "none", cshield: "none", chest: "none", hairfit: "chef" });
@@ -100,18 +190,19 @@ const bakeryBg = () => `<svg viewBox="0 0 560 480" width="560" height="480"><rec
 const bakeryFront = () => `<svg viewBox="0 0 560 480" width="560" height="480"><rect x="0" y="366" width="560" height="114" fill="#b9733a"/>${Array.from({ length: 7 }, (_, i) => `<rect x="${10 + i * 80}" y="388" width="66" height="104" rx="6" fill="#a0602c" stroke="#7a4520" stroke-width="3"/>`).join("")}<rect x="-6" y="346" width="572" height="26" rx="6" fill="#f2e4d0" stroke="#7a4520" stroke-width="4"/>${BAKE_OVEN}</svg>`;
 const BAKE_BOWL = `<svg viewBox="0 0 220 130" width="220" height="130" overflow="visible"><path d="M10,26 Q18,118 78,122 H142 Q202,118 210,26Z" fill="#4fb8e8" stroke="#1f5f86" stroke-width="5" stroke-linejoin="round"/><path d="M16,52 Q110,74 204,52" stroke="#fff" stroke-width="10" fill="none"/><path d="M34,74 Q42,104 70,110" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".6"/><rect x="2" y="14" width="216" height="18" rx="9" fill="#8ad6f6" stroke="#1f5f86" stroke-width="5"/></svg>`;
 const BOWL_PILE = [[0, 0], [-46, 4], [46, 4], [-24, -30], [24, -30], [-72, -14], [72, -14], [0, -54]];   // where things poke out of the bowl
+const BK_PLATE = `<svg viewBox="0 0 200 150" width="200" height="150" style="position:absolute;left:0;top:0"><ellipse cx="100" cy="132" rx="96" ry="16" fill="#fff" stroke="#8a8fa8" stroke-width="4"/><ellipse cx="100" cy="128" rx="66" ry="8" fill="#e8ecf4"/></svg>`;
 function drawBakery() {
-  const S = save.bakery, R = BAKES[S.r], D = bk.done, spit = D === SPIT, seen = baked(SPIT);
+  const S = save.bakery, making = tab === "Create a recipe", R = bakeOf(S.r), D = making ? null : bk.done, spit = D === SPIT, seen = baked(SPIT);
   $("stage").style.background = "#ffe9cf";
-  $("nametag").textContent = spit ? "✨ The Spitooty!" : R ? `${R.icon} ${R.name}` : "🥣 Mix anything";
+  $("nametag").textContent = making ? "📝 " + (ownNow().name || "My new recipe") : spit ? "✨ The Spitooty!" : R ? `${R.icon} ${R.name}` : "🥣 Mix anything";
   const shelf = `<button class="bkframe${seen ? " won" : ""}" data-bktab="The Spitooty" title="The Spitooty">${spitootyArt(0, !seen)}<em>${seen ? "THE SPITOOTY" : "???"}</em></button>`;
-  const bowl = D === null ? `<div id="bkbowl"><div class="bkpile">${bk.bowl.map((k, i) => `<button data-out="${k}" title="Take out the ${ingName(k).toLowerCase()}" style="left:${84 + BOWL_PILE[i][0]}px;top:${48 + BOWL_PILE[i][1]}px;z-index:${9 - i}">${ingArt(k)}</button>`).join("")}</div><div class="bkspoon">🥄</div><button class="bkbowlart" data-stir title="The mixing bowl">${BAKE_BOWL}</button></div>` : "";
-  const dish = D === null ? "" : D === "mush" ? `<div class="bkdish mush"><svg viewBox="0 0 200 150" width="200" height="150"><ellipse cx="100" cy="136" rx="92" ry="13" fill="#f4f4f8" stroke="#8a8fa8" stroke-width="4"/><path d="M28,132 Q20,96 54,92 Q58,54 96,62 Q130,40 142,82 Q182,88 174,132Z" fill="#8fae5a" stroke="#4a5f28" stroke-width="5"/><circle cx="82" cy="94" r="11" fill="#fff"/><circle cx="122" cy="94" r="11" fill="#fff"/><circle cx="84" cy="97" r="5"/><circle cx="120" cy="97" r="5"/><path d="M84,118 q18,-12 36,0" stroke="#33421a" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>`
-    : spit ? `<div class="bkrays"></div><div class="bkhero">${spitootyArt(bk.bites)}</div>` : `<div class="bkdish"><svg viewBox="0 0 200 150" width="200" height="150" style="position:absolute;left:0;top:0"><ellipse cx="100" cy="132" rx="96" ry="16" fill="#fff" stroke="#8a8fa8" stroke-width="4"/><ellipse cx="100" cy="128" rx="66" ry="8" fill="#e8ecf4"/></svg>${dishArt(D)}</div>`;
-  const full = bk.bowl.length >= 2, btns = spit ? (bk.bites < SPIT_BITES.length ? `<button class="big go" data-bite>😋 Take a bite!</button>` : `<button class="big go" data-again>🥣 Bake something else</button>`)
-    : D !== null ? `<button class="big go" data-again>🥣 ${D === "mush" ? "Try again" : "Bake something else"}</button>` : bk.bowl.length ? `<button class="big go" data-bake${full ? "" : " disabled"}>🔥 Bake it!</button><button class="big" data-empty>↺ Empty</button>` : "";
+  const bowl = D === null && !making ? `<div id="bkbowl"><div class="bkpile">${bk.bowl.map((k, i) => `<button data-out="${k}" title="Take out the ${ingName(k).toLowerCase()}" style="left:${84 + BOWL_PILE[i][0]}px;top:${48 + BOWL_PILE[i][1]}px;z-index:${9 - i}">${ingArt(k)}</button>`).join("")}</div><div class="bkspoon">🥄</div><button class="bkbowlart" data-stir title="The mixing bowl">${BAKE_BOWL}</button></div>` : "";
+  const dish = making ? `<div class="bkdish">${BK_PLATE}<span class="dishpic own">${ownArt(ownNow())}</span></div>` : D === null ? "" : D === "mush" ? `<div class="bkdish mush"><svg viewBox="0 0 200 150" width="200" height="150"><ellipse cx="100" cy="136" rx="92" ry="13" fill="#f4f4f8" stroke="#8a8fa8" stroke-width="4"/><path d="M28,132 Q20,96 54,92 Q58,54 96,62 Q130,40 142,82 Q182,88 174,132Z" fill="#8fae5a" stroke="#4a5f28" stroke-width="5"/><circle cx="82" cy="94" r="11" fill="#fff"/><circle cx="122" cy="94" r="11" fill="#fff"/><circle cx="84" cy="97" r="5"/><circle cx="120" cy="97" r="5"/><path d="M84,118 q18,-12 36,0" stroke="#33421a" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>`
+    : spit ? `<div class="bkrays"></div><div class="bkhero">${spitootyArt(bk.bites)}</div>` : `<div class="bkdish">${BK_PLATE}${dishArt(D)}</div>`;
+  const full = bk.bowl.length >= 2, btns = making ? `<button class="big go" data-ownsave>💾 Save recipe</button>` : spit ? (bk.bites < SPIT_BITES.length ? `<button class="big go" data-bite>😋 Take a bite!</button>` : `<button class="big go" data-again>🥣 Bake something else</button>`)
+    : D !== null ? `<button class="big go" data-again>🥣 ${D === "mush" ? "Try again" : "Bake something else"}</button>${D === "mush" && bk.mush.length >= 2 ? `<button class="big" data-ownmush>📝 Make it my recipe</button>` : ""}` : bk.bowl.length ? `<button class="big go" data-bake${full ? "" : " disabled"}>🔥 Bake it!</button><button class="big" data-empty>↺ Empty</button>` : "";
   $("bakerypad").className = (bk.busy ? "bk-" + bk.busy : "") + (spit ? " bk-spit" + (bk.bites ? " bk-bitten" : "") : "");
-  $("bakerypad").innerHTML = `${bakeryBg()}${shelf}<div class="bkbaker">${bakerArt(save.pick)}</div>${bakeryFront()}<div class="bkdark"></div>${bowl}${dish}${bk.say ? `<div id="bksay">${bk.say}</div>` : ""}<div class="bkbtns">${btns}</div><div id="bkfx"></div>`;
+  $("bakerypad").innerHTML = `${bakeryBg()}${shelf}<div class="bkbaker">${bakerArt(save.pick)}</div>${bakeryFront()}<div class="bkdark"></div>${bowl}${dish}${bk.say ? `<div id="bksay">${esc(bk.say)}</div>` : ""}<div class="bkbtns">${btns}</div><div id="bkfx"></div>`;
 }
 
 // --- The panel ------------------------------------------------------------------------------------------------------
@@ -119,14 +210,15 @@ const bkStar = n => "⭐".repeat(Math.min(n, 5));
 const bkNeed = R => R.first.map(f => { const i = bakeNo(f), ok = baked(i); return `<button class="bkin dish${ok ? " got" : ""}" data-recipe="${i}" title="${f}"><b>${BAKES[i].icon}</b><em>${f}</em>${ok ? "<u>✔</u>" : ""}</button>`; }).join("") +
   R.need.map(k => `<span class="bkin${bk.bowl.includes(k) ? " got" : ""}" style="--h:${ingColour(k)}">${ingArt(k)}<em>${ingName(k)}</em>${bk.bowl.includes(k) ? "<u>✔</u>" : ""}</span>`).join("");
 function bakePanel() {
-  const R = BAKES[save.bakery.r], L = R && BAKE_LEVELS[R.level], locked = R && !bakeReady(save.bakery.r);
-  return (R ? `<div class="bkcard" style="--h:${L[2]}"><div class="bkhead"><h3>${R.icon} ${R.name}</h3><span>${L[0]} · ${L[1]} ⭐</span><button class="big" data-free>🧪 Mix anything</button></div><div class="bkneeds">${bkNeed(R)}</div>${locked ? `<p>Bake ${R.first.filter(f => !baked(bakeNo(f))).join(" and ")} first. Tap the picture to start.</p>` : ""}</div>`
-    : `<div class="bkcard"><div class="bkhead"><h3>🧪 Mix anything!</h3><button class="big go" data-bktab="Recipes">📖 Pick a recipe</button></div><p>Put 4, 5 or 6 things in the bowl and see if you can discover a recipe.</p></div>`) +
-    `<div class="bkzones">${BAKE_ZONES.map(([c, L]) => `<div class="bkzone" style="--h:${c}"><div>${L.map(k => `<button class="bking${bk.bowl.includes(k) ? " on" : ""}" data-ing="${k}" title="${ingName(k)}">${ingArt(k)}<em>${ingName(k)}</em></button>`).join("")}</div></div>`).join("")}</div>`;
+  const R = bakeOf(save.bakery.r), L = R && BAKE_LEVELS[R.level], locked = R && !bakeReady(save.bakery.r);
+  return (R ? `<div class="bkcard" style="--h:${L[2]}"><div class="bkhead"><h3>${R.icon} ${esc(R.name)}</h3><span>${L[0]}${L[1] ? ` · ${L[1]} ⭐` : ""}</span><button class="big" data-free>🧪 Mix anything</button></div><div class="bkneeds">${bkNeed(R)}</div>${locked ? `<p>Bake ${R.first.filter(f => !baked(bakeNo(f))).join(" and ")} first. Tap the picture to start.</p>` : ""}</div>`
+    : `<div class="bkcard"><div class="bkhead"><h3>🧪 Mix anything!</h3><button class="big go" data-bktab="Recipes">📖 Pick a recipe</button></div><p>Put 4, 5 or 6 things in the bowl and see if you can discover a recipe.</p></div>`) + pantry(bk.bowl, "ing");
 }
+// Every ingredient, in its groups; the ones in the list `on` are lit. Each button is data-<attr>.
+const pantry = (on, attr) => `<div class="bkzones">${BAKE_ZONES.map(([c, L]) => `<div class="bkzone" style="--h:${c}"><div>${L.map(k => `<button class="bking${on.includes(k) ? " on" : ""}" data-${attr}="${k}" title="${ingName(k)}">${ingArt(k)}<em>${ingName(k)}</em></button>`).join("")}</div></div>`).join("")}</div>`;
 function recipesPanel() {
   const n = BAKES.filter((_, i) => baked(i)).length;
-  return `<p class="ptip">⭐ <b>${bakeStars()}</b> stars · <b>${n}</b> of ${BAKES.length} recipes baked. Each new recipe earns its stars once.</p>` + Object.entries(BAKE_LEVELS).filter(([l]) => l !== "spit").map(([l, [name, stars, c]]) => `<h3>${name} · ${stars} ⭐</h3><div class="bkrecipes">` + BAKES.map((b, i) => b.level !== l ? "" :
+  return `<p class="ptip">⭐ <b>${bakeStars()}</b> stars · <b>${n}</b> of ${BAKES.length} recipes baked. Each new recipe earns its stars once.</p>` + ownCards() + Object.entries(BAKE_LEVELS).filter(([l]) => l !== "spit" && l !== "own").map(([l, [name, stars, c]]) => `<h3>${name} · ${stars} ⭐</h3><div class="bkrecipes">` + BAKES.map((b, i) => b.level !== l ? "" :
     `<button class="bkrec${i === save.bakery.r ? " on" : ""}${baked(i) ? " done" : ""}" data-recipe="${i}" style="--h:${c}">${dishArt(i)}<b>${b.name}</b><span>${baked(i) ? "✅ Baked" + (baked(i) > 1 ? ` ${baked(i)} times` : "") : bakeReady(i) ? `${b.need.length} ingredients` : `🔒 Needs ${b.first.filter(f => !baked(bakeNo(f))).join(" and ")}`}</span></button>`).join("") + `</div>`).join("");
 }
 function spitootyPanel() {
@@ -138,7 +230,7 @@ function spitootyPanel() {
 
 // --- Baking ---------------------------------------------------------------------------------------------------------
 const bkLater = (ms, f) => bk.timers.push(setTimeout(f, ms));
-function bkStop() { bk.timers.forEach(clearTimeout); bk.timers = []; bk.busy = ""; if (area !== "Bakery") Object.assign(bk, { bowl: [], done: null, say: "", bites: 0 }); }
+function bkStop() { bk.timers.forEach(clearTimeout); bk.timers = []; bk.busy = ""; if (area !== "Bakery") Object.assign(bk, { bowl: [], done: null, say: "", bites: 0, own: null }); }
 function bkGo(t) { tab = t; render(); }
 function bkPhase(name) { bk.busy = name; $("bakerypad").className = "bk-" + name; }
 function bkSay(text) { bk.say = text; let el = $("bksay"); if (!el) { el = document.createElement("div"); el.id = "bksay"; $("bakerypad").append(el); } el.textContent = text; }
@@ -153,18 +245,19 @@ function bkAdd(k) {
   bk.say = "";
   if (bk.bowl.includes(k)) bk.bowl = bk.bowl.filter(x => x !== k);
   else if (bk.bowl.length >= BOWL_MOST) return toast("🥣 The bowl is full! Tap something in it to take it out.", 2200);
-  else { bk.bowl.push(k); const R = BAKES[save.bakery.r];
+  else { bk.bowl.push(k); const R = bakeOf(save.bakery.r);
     if (R && !R.need.includes(k)) bk.say = `There's no ${ingName(k).toLowerCase()} in ${R.level === "spit" ? "the Spitooty" : R.name}!`;
     else if (R && sameMix(bk.bowl, R.need)) bk.say = "That's everything. Bake it!";
     tune([[392 + bk.bowl.length * 60, 1], [523 + bk.bowl.length * 60, 1]], .07, "triangle", .07); }
   render();
 }
 // Which recipe the bowl makes: the chosen one first, then any other.
-const bowlMakes = () => { const r = save.bakery.r; return BAKES[r] && sameMix(bk.bowl, BAKES[r].need) ? r : BAKES.findIndex(b => sameMix(bk.bowl, b.need)); };
+const bakeWith = mix => { const i = BAKES.findIndex(b => sameMix(mix, b.need)); return i >= 0 ? i : save.bakery.own.find(o => sameMix(mix, o.need))?.id ?? -1; };
+const bowlMakes = () => { const r = save.bakery.r, R = bakeOf(r); return R && sameMix(bk.bowl, R.need) ? r : bakeWith(bk.bowl); };
 function bkBake() {
   if (bk.busy || bk.bowl.length < 2) return;
   const i = bowlMakes();
-  if (i >= 0 && !bakeReady(i)) { bk.say = `${BAKES[i].level === "spit" ? "The Spitooty" : BAKES[i].name} needs ${BAKES[i].first.filter(f => !baked(bakeNo(f))).join(" and ")} first!`; save.bakery.r = i; store(); return render(); }
+  if (i !== -1 && !bakeReady(i)) { bk.say = `${BAKES[i].level === "spit" ? "The Spitooty" : BAKES[i].name} needs ${BAKES[i].first.filter(f => !baked(bakeNo(f))).join(" and ")} first!`; save.bakery.r = i; store(); return render(); }
   bk.say = ""; render();
   if (i === SPIT) return bkStir();
   bkPhase("mix"); tune([[220, 1], [262, 1], [220, 1], [262, 1], [220, 1]], .16, "triangle", .05);
@@ -172,12 +265,12 @@ function bkBake() {
   bkLater(2700, () => bkFinish(i));
 }
 function bkFinish(i) {
-  const ok = i >= 0;
+  const ok = i !== -1;
   bk.timers.forEach(clearTimeout); bk.timers = []; bk.busy = "";
-  bk.done = ok ? i : "mush"; bk.bites = 0; bk.bowl = []; bk.first = ok && !baked(i);
+  bk.done = ok ? i : "mush"; bk.bites = 0; bk.mush = ok ? [] : bk.bowl; bk.bowl = []; bk.first = ok && !baked(i);
   if (ok) { save.bakery.n[i] = baked(i) + 1; store(); }
-  const b = BAKES[i], epics = ok ? BAKES.filter((e, j) => bk.first && e.first.includes(b.name) && bakeReady(j) && !baked(j)) : [];
-  bk.say = !ok ? ["Yuck! Mystery mush!", "It's looking at me…", "That's not in any recipe book!"][Math.random() * 3 | 0] : i === SPIT ? "I baked the SPITOOTY!" : epics.length ? `Now we can bake the ${epics[0].name}!` : bk.first ? `New recipe! ${BAKE_LEVELS[b.level][1]} stars!` : "Delicious!";
+  const b = ok && bakeOf(i), mine = ok && b.level === "own", epics = ok && !mine ? BAKES.filter((e, j) => bk.first && e.first.includes(b.name) && bakeReady(j) && !baked(j)) : [];
+  bk.say = !ok ? ["Yuck! Mystery mush!", "It's looking at me…", "That's not in any recipe book!"][Math.random() * 3 | 0] : i === SPIT ? "I baked the SPITOOTY!" : mine ? (bk.first ? `The first ${b.name} EVER!` : "Delicious! You invented it!") : epics.length ? `Now we can bake the ${epics[0].name}!` : bk.first ? `New recipe! ${BAKE_LEVELS[b.level][1]} stars!` : "Delicious!";
   render();
   if (!ok) return tune([[196, 1], [165, 1], [131, 2]], .16, "sawtooth", .05);
   tune([[784, 1], [1047, 2]], .1, "square", .05); bkBurst(280, 250);
@@ -219,9 +312,10 @@ function bakeryClick(e) {
   if (at("stir")) return bkStirred();
   if (bk.busy) return;
   if (at("bktab")) return bkGo(d("bktab"));
+  if (ownClick(at, d)) return;
   if (at("recipe")) {
     if (at("recipe").disabled) return;
-    save.bakery.r = +d("recipe"); store(); Object.assign(bk, { bowl: [], done: null, bites: 0, say: "" }); return bkGo("Bake");
+    save.bakery.r = d("recipe")[0] === "o" ? d("recipe") : +d("recipe"); store(); Object.assign(bk, { bowl: [], done: null, bites: 0, say: "" }); return bkGo("Bake");
   }
   if (at("free")) { save.bakery.r = -1; store(); return render(); }
   if (at("ing")) return bkAdd(d("ing"));
@@ -235,6 +329,7 @@ $("bakerypad").addEventListener("click", bakeryClick);
 // Surprise me!: a recipe you can bake now, one you haven't tried if there is one.
 function bakerySurprise() {
   if (bk.busy) return;
+  if (tab === "Create a recipe") return ownRandom();
   const can = BAKES.map((_, i) => i).filter(i => bakeReady(i) && i !== save.bakery.r), fresh = can.filter(i => !baked(i)), L = fresh.length ? fresh : can;
   save.bakery.r = L[Math.random() * L.length | 0]; store(); Object.assign(bk, { bowl: [], done: null, bites: 0, say: "" }); bkGo("Bake");
 }

@@ -709,7 +709,7 @@ if (location.search.includes("check")) (async () => {
     // The portal, there and back, then claiming the reward.
     enterBuilding("portal");
     if (world !== "monster" || !$("townmap").querySelector('[data-b="mportal"]')) problems.push("the Dark Portal doesn't lead to the Monster Dimension");
-    if ($("townmap").querySelectorAll("[data-b]").length !== 1) problems.push("only the Dark Portal should be in the Monster Dimension");
+    if ($("townmap").querySelectorAll("[data-b]").length !== MONSTER_BUILDINGS.length) problems.push("the Monster Dimension should show the Dark Portal and the Monster Pit");
     if (/undefined|NaN/.test($("townmap").innerHTML)) problems.push("the Monster Dimension isn't drawn properly");
     for (const el of $("townmap").querySelectorAll("[data-sp]")) spaceTap(el.dataset.sp);
     enterBuilding("mportal"); if (world !== "town" || $("town").classList.contains("inmonster")) problems.push("the Dark Portal doesn't lead back to the town");
@@ -741,9 +741,24 @@ if (location.search.includes("check")) (async () => {
     $("bookbox").close(); reading = null;
     Object.assign(save.pick, was.pick); save.castle = was.castle; save.people = was.people; save.editing = was.editing; save.library = was.lib; world = "town"; area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`castle: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
+  // The Monster Pit and customising the Monster Dimension.
+  try {
+    const was = { gribblies: save.gribblies, gribbly: { ...save.gribbly }, editingGribbly: save.editingGribbly, monsterWorld: save.monsterWorld }, M = save.monsterWorld = { name: "", land: "night", trees: "scream", lake: "fire", sky: "broken", weather: "clear", portal: "green", loose: "out" };
+    save.gribblies = []; save.editingGribbly = -1; world = "monster"; lastMonster = "mportal"; area = "Town"; tab = ""; render();
+    enterBuilding("pit"); if (area !== "Pit" || !$("gbody")?.querySelector("svg")) problems.push("the Monster Pit doesn't open");
+    for (const b in GBBODY) for (const part in GBROWS) for (const v in GBROWS[part][1]) if (/undefined|NaN/.test(gribArt({ ...GRIB_START, body: b, [part]: v }))) problems.push(`gribbly ${part} ${v} on a ${b} isn't drawn properly`);
+    for (const t of Object.keys(AREAS.Pit.tabs)) { tab = t; render(); if (!$("options").querySelector("[data-gbroar]") || /undefined|NaN/.test($("options").innerHTML)) problems.push(`the Pit's ${t} tab isn't drawn properly`); for (const b of $("options").querySelectorAll("[data-gb]")) buttons++; }
+    for (const v in GBBREATH) { save.gribbly.breath = v; gbRoar(); if (!$("gbfx").querySelector(".gbp-" + GBBREATH[v][3])) problems.push(`the ${v} breath doesn't show`); } gbFeed(); if (!$("gbfx").querySelector(".gbsnack")) problems.push("a gribbly can't be fed"); render(); if (gbTimers.length) problems.push("a redraw doesn't stop the roaring");
+    gribSurprise(); const look = JSON.stringify(lookNow(kind())); $("nameIn").value = "Test the Many"; $("nameBox").returnValue = "ok"; $("nameBox").onclose(); if (save.gribblies.length !== 1 || JSON.stringify(save.gribblies[0].pick) !== look || !$("gallery").querySelector(".gribpic svg")) problems.push("a gribbly isn't saved"); if (!randomName("gribbly").includes(" the ")) problems.push("gribblies aren't given their names");
+    $("areas").querySelector("[data-town]").click(); if (world !== "monster" || area !== "Town") problems.push("leaving the Pit doesn't go back to the Monster Dimension"); if (!$("townmap").querySelector('[data-sp="roam0"]')) problems.push("a saved gribbly isn't out on the map"); else { spaceTap("roam0"); if (!queue.some(q => q[0].includes("Test the Many"))) problems.push("a gribbly on the map doesn't say who it is"); }
+    $("townEditBtn").click(); for (const k in MW_LOOKS) for (const v in MW_LOOKS[k][1]) { $("townpanel").querySelector(`[data-mwl="${k}:${v}"]`).click(); if (M[k] !== v || /undefined|NaN/.test($("townmap").innerHTML)) problems.push(`the Monster Dimension's ${k} ${v} isn't drawn properly`); } if ($("townmap").querySelector('[data-sp="roam0"]')) problems.push("gribblies kept in are still out");
+    $("townpanel").querySelector("[data-mwroll]").click(); if (!M.name || M.name.length > MW_NAME_MAX) problems.push("the dice doesn't name the Monster Dimension"); M.name = "Test <b>Land"; $("townpanel").querySelector("[data-tdone]").click(); if (townEdit) problems.push("Done doesn't close the Monster Dimension's panel");
+    const map = $("town").textContent; if (!map.includes("Test <b>Land") || map.includes("Monster Dimension") || !$("townEditBtn").textContent.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't used on its map"); enterBuilding("pit"); if (!$("areas").textContent.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't on the button back to it"); if (!QUESTS.portal.says.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't in its quest");
+    Object.assign(save.gribbly, was.gribbly); Object.assign(save, { gribblies: was.gribblies, editingGribbly: was.editingGribbly, monsterWorld: was.monsterWorld }); queue.splice(0); clearTimeout(toastTimer); world = "monster"; area = "Town"; render(); enterBuilding("mportal"); if ($("townEditBtn").textContent !== "🎨 Customise town") problems.push("the town's customise button has the wrong name"); area = "Town"; tab = ""; render();
+  } catch (e) { problems.push(`pit: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Bakery: every recipe bakes from its own ingredients, epics wait for theirs, and the Spitooty from start to last bite.
   try {
-    const was = save.bakery, lb = lastBuilding; save.bakery = { n: {}, r: -1 }; world = "town"; area = "Town"; tab = ""; render();
+    const was = save.bakery, lb = lastBuilding; save.bakery = { n: {}, r: -1, own: [] }; world = "town"; area = "Town"; tab = ""; render();
     enterBuilding("bakery"); if (area !== "Bakery" || tab !== "Recipes") problems.push("the Bakery doesn't open on its recipes");
     const all = BAKE_ZONES.flatMap(z => z[1]); for (const k of all) if (!ING_ART[k] && !ING_EMOJI[k]) problems.push(`no picture of ${k}`);
     BAKES.forEach((b, i) => { if (b.need.some(k => !all.includes(k)) || b.first.some(f => bakeNo(f) < 0)) problems.push(`${b.name} needs something that isn't there`); if (BAKES.some((c, j) => j > i && sameMix(b.need, c.need))) problems.push(`${b.name} has the same ingredients as another recipe`); });
@@ -758,6 +773,15 @@ if (location.search.includes("check")) (async () => {
     for (let i = 0; i < SPIT_BITES.length; i++) $("bakerypad").querySelector("[data-bite]").click(); if (!$("bakerypad").querySelector("[data-again]")) problems.push("the Spitooty can't be finished");
     if (BUILDING_ART.bakery() === cake) problems.push("the Bakery's roof doesn't get its Spitooty");
     for (const t of Object.keys(AREAS.Bakery.tabs)) { tab = t; render(); if (/undefined|NaN/.test($("options").innerHTML + $("bakerypad").innerHTML)) problems.push(`the Bakery's ${t} tab isn't drawn properly`); }
+    // Your own recipes: make one, be told when it's another recipe, bake it, and turn mush into one.
+    for (const [k, L] of [["shape", OWN_SHAPE], ["col", OWN_COL], ["ice", OWN_COL], ["top", OWN_TOP]]) for (const v in L) if (/undefined|NaN/.test(ownArt({ ...OWN_START, [k]: v }))) problems.push(`own bake ${k} ${v} isn't drawn properly`);
+    const stars = bakeStars(), tap = q => $("options").querySelector(q).click(); bk.done = null; bk.bites = 0; bkGo("Recipes"); tap("[data-ownnew]"); if (tab !== "Create a recipe") problems.push("there's no way to create a recipe");
+    for (const k of BAKES[0].need) tap(`[data-owning="${k}"]`); bk.own.name = "<Test> Cake"; tap("[data-ownsave]"); if (save.bakery.own.length || !bk.say.includes(BAKES[0].name)) problems.push("a recipe that's already in the book can be saved as your own");
+    tap('[data-owning="gummies"]'); tap('[data-ownset="shape:volcano"]'); tap('[data-ownset="top:fire"]'); tap("[data-ownsave]");
+    const mine = save.bakery.own[0]; if (!mine || mine.shape !== "volcano" || mine.need.length !== 5 || tab !== "Bake" || save.bakery.r !== mine.id) problems.push("your own recipe isn't saved");
+    else { for (const k of mine.need) tap(`[data-ing="${k}"]`); bkBake(); bkFinish(bowlMakes()); if (bk.done !== mine.id || baked(mine.id) !== 1 || bakeStars() !== stars) problems.push("your own recipe doesn't bake");
+      if (!$("bakerypad").querySelector(".bkdish .own") || $("bakerypad").querySelector("test")) problems.push("your own bake isn't drawn properly"); bkGo("Recipes"); if ($("options").querySelectorAll("[data-ownx]").length !== 1) problems.push("your own recipe isn't in the book"); tap("[data-owne]"); if (bk.own.id !== mine.id) problems.push("your own recipe can't be changed"); tap("[data-ownsave]"); if (save.bakery.own.length !== 1) problems.push("changing your own recipe makes another"); }
+    save.bakery.r = -1; bk.done = null; bk.bowl = ["milk", "lemons"]; bkBake(); bkFinish(bowlMakes()); $("bakerypad").querySelector("[data-ownmush]").click(); if (tab !== "Create a recipe" || bk.own.need.length !== 2) problems.push("mush can't be made into a recipe"); ownRandom(); if (bk.own.need.length < 3 || !bk.own.name) problems.push("the dice doesn't make up a recipe");
     area = "Town"; tab = ""; render(); if (bk.bowl.length || bk.done !== null || bk.timers.length) problems.push("leaving the Bakery doesn't clear up"); save.bakery = was; lastBuilding = lb; render();
     // Quick taps on the map: the newest words take over at once, and nothing old is left waiting.
     queue.splice(0); clearTimeout(toastTimer); tapDecor("s-beach"); tapDecor("s-maple"); tapDecor("s-marsh"); if (queue.length !== 1 || !$("toast").textContent.includes("Boggy Marsh")) problems.push("quick taps on the map leave old messages waiting");

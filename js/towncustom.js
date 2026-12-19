@@ -98,6 +98,7 @@ $("townpanel").addEventListener("pointerdown", e => e.stopPropagation());
 $("townpanel").onclick = e => {
   const t = e.target.closest("button"); if (!t) return;
   if ("tdone" in t.dataset) { townEdit = false; townSel = null; }
+  else if (world === "monster") return monsterWorldClick(t);   // monstercustom.js
   else if (t.dataset.ts) { const [k, v] = t.dataset.ts.split(":"); save.town[k] = v; store(); }
   else if (t.dataset.tf) { const [k, v] = t.dataset.tf.split(":"); save.town.f[k] = v; store(); }
   drawTown(true);

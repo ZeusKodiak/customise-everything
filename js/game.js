@@ -21,6 +21,7 @@ function draw() {
   $("stage").classList.toggle("moonmode", area === "Moon");
   $("stage").classList.toggle("shipmode", area === "Shipyard");
   $("stage").classList.toggle("beastmode", area === "Beast");
+  $("stage").classList.toggle("pitmode", area === "Pit");
   $("stage").classList.toggle("sbmode", area === "Beast" && tab === "Space Battle");
   if (!feeding() && eating) stopEating();
   stopWedding();   // and any wedding still going
@@ -30,6 +31,7 @@ function draw() {
   luStop(); luActStop();   // and any moon landing or moonwalk
   stopFiring();    // and any shots still flying in the shipyard
   stopRoar();      // and the Space Beast's attacks
+  pitStop();       // and any roaring in the Monster Pit
   sbStop();        // and any space battle
   bkStop();        // and anything in the Bakery's oven
   qgStop();        // and any quest game
@@ -61,6 +63,7 @@ function draw() {
   if (area === "Moon") return drawMoon();
   if (area === "Shipyard") return drawShipyard();
   if (area === "Beast") return drawBeast();
+  if (area === "Pit") return drawPit();
   if (inRoom) { $("stage").style.background = ""; $("nametag").textContent = ROOMS[save.homeRoom].icon + " " + ROOMS[save.homeRoom].name; drawRoom(); return; }
   // Each building has its own background: a plain shop, the tower room; the others still show the person's scene.
   $("stage").style.background = BACKDROPS[area] || SCENES[p.scene];
@@ -160,7 +163,8 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
   hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
-  quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), books: () => booksPanel(), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(),
+  quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), books: () => booksPanel(), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(), bkown: () => ownPanel(),
+  gbody: () => gribPanel(["body", "skin", "belly"]), gheads: () => gribPanel(["heads", "head", "eyes", "horns"]), glegs: () => gribPanel(["legn", "legs"]), gback: () => gribPanel(["back", "tail"]), gcolour: () => gribPanel(["col", "col2", "glow"]), gbreath: () => gribPanel(["breath"]),
   lucrew: () => luCrewPanel(), luship: () => luShipPanel(), luland: () => luLandPanel(), luwalk: () => luWalkPanel(),
   bhwho: () => bhWhoPanel(), bhfall: bhPanel("fall"), bhinside: bhPanel("inside"), bhmeet: bhPanel("meet"), bhout: bhPanel("out"),
   sship: () => shipPanel(), shull: () => shipPaintPanel("hull"), strim: () => shipPaintPanel("trim"), sglow: () => shipPaintPanel("glow"), sdecal: () => shipPaintPanel("decal"), sweapon: () => shipWeaponPanel(),
@@ -171,6 +175,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
 const cardPic = (word, p) => word === "flag" ? `<div class="pic petpic flagpic">${flagArt(p)}</div>` : word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
   : word === "troll" ? `<div class="pic petpic">${monsterMini(p)}</div>`
   : word === "ship" ? `<div class="pic petpic shippic">${shipArt({ ...SHIP_START, ...p }, "0 0 440 240", false)}</div>`
+  : word === "gribbly" ? `<div class="pic petpic gribpic">${gribArt({ ...GRIB_START, ...p })}</div>`
   : word === "beast" ? `<div class="pic petpic beastpic">${beastArt({ ...BEAST_START, ...p })}</div>`
   : `<div class="pic" style="background:${BACKDROPS.People}"><div>${personArt(p)}</div></div>`;
 
@@ -185,6 +190,7 @@ const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots:
   // Ships and beasts keep their look in save.shipyard and save.beast instead of save.pick (`own`, with `start` the new look).
   : area === "Shipyard" ? { list: save.ships, ed: "editingShip", own: save.shipyard, start: SHIP_START, word: "ship", many: "ships", key: "shipid" }
   : area === "Beast" ? { list: save.beasts, ed: "editingBeast", own: save.beast, start: BEAST_START, word: "beast", many: "beasts", key: "beastid" }
+  : area === "Pit" ? { list: save.gribblies, ed: "editingGribbly", own: save.gribbly, start: GRIB_START, word: "gribbly", many: "gribblies", key: "gribid" }
   : { list: save.people, ed: "editing", slots: PERSON, word: "person", many: "people", key: "pid" };
 const lookOf = (p, slots) => Object.fromEntries(slots.map(k => [k, p[k]]));
 const isDefault = K => K.own ? Object.keys(K.start).every(k => K.own[k] === K.start[k]) : K.slots.every(k => save.pick[k] === DEFAULT[k]);
@@ -241,7 +247,7 @@ $("gallery").onclick = async e => {
 };
 
 // Back out to the map the building stands on: the town, or space (space.js).
-$("areas").onclick = e => { if (e.target.closest("[data-town]")) { world = SPACE_BUILDINGS.includes(buildingOf(area)) ? "space" : "town"; area = "Town"; render(); } };
+$("areas").onclick = e => { if (e.target.closest("[data-town]")) { const b = buildingOf(area); world = SPACE_BUILDINGS.includes(b) ? "space" : MONSTER_BUILDINGS.includes(b) ? "monster" : "town"; area = "Town"; render(); } };
 $("tabs").onclick = e => { const t = e.target.closest(".tab"); if (t) { tab = t.dataset.tab; render(); } };
 $("options").onclick = e => {
   const b = e.target.closest(".opt"), guest = e.target.closest("[data-pid]"), pet = e.target.closest("[data-petid]"), mon = e.target.closest("[data-monid]");
@@ -261,6 +267,7 @@ $("options").onclick = e => {
   if (area === "Moon") return lunarClick(e);
   if (area === "Shipyard") return shipClick(e);
   if (area === "Beast") return beastClick(e);
+  if (area === "Pit") return gribClick(e);
   if (b) pick(b.dataset.k, b.dataset.v);
   else if (spell) castSpell(spell.dataset.spell);
   else if (guest) addPerson(+guest.dataset.pid);
@@ -301,6 +308,7 @@ $("surprise").onclick = () => {
   if (area === "Moon") return lunarSurprise();
   if (area === "Shipyard") return shipSurprise();
   if (area === "Beast") return beastSurprise();
+  if (area === "Pit") return gribSurprise();
   if (area === "Party") partySurprise();
   else if (inBattle()) battleSurprise();
   else if (area === "Home") PAINT.forEach(k => { any(k); here()[k] = save.pick[k]; });

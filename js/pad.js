@@ -163,7 +163,7 @@ function padBack() {
   const d = [...document.querySelectorAll("dialog[open]")].pop();
   if (d) { const no = d.querySelector('button[value="no"], button[value="cancel"], [data-padclose]'); return no ? no.click() : d.close(); }
   if (document.documentElement.classList.contains("intro")) return;
-  if (townEdit) return $("townEditBtn").click();
+  if (townEdit) return $("townpanel").querySelector("[data-tdone]")?.click();
   const home = document.querySelector("[data-town]"); if (home && !document.body.classList.contains("intown")) { home.click(); padShow(null); }
 }
 function padTab(step) {
@@ -176,7 +176,7 @@ const padVisible = id => { const el = $(id); return el && el.offsetParent !== nu
 const PAD_DO = {
   a: () => padPress(), b: () => padBack(), lb: () => padTab(-1), rb: () => padTab(1),
   x: () => padVisible("saveBtn")?.click(), y: () => padVisible("surprise")?.click(), start: () => $("fullBtn")?.click(),
-  back: () => { if (document.body.classList.contains("intown") && !$("town").classList.contains("inspace")) $("townEditBtn").click(); },
+  back: () => { if (document.body.classList.contains("intown") && world !== "space") $("townEditBtn").click(); },
   up: () => padMove(0, -1), down: () => padMove(0, 1), left: () => padMove(-1, 0), right: () => padMove(1, 0),
 };
 // One look at the controller: buttons pressed since last time (directions repeat while held), right stick scrolls.
