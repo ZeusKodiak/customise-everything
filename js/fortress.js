@@ -241,9 +241,9 @@ const foPanel = parts => foGo() + parts.map(foRow).join("");
 // Taps on the stage and in the panel.
 function fortClick(e) {
   const at = k => e.target.closest(`[data-${k}]`), d = k => at(k).dataset[k];
-  if (at("fogo")) return foLive() ? (foStop(), render()) : foStart();
+  if (at("fogo")) return foLive() ? (foStop(), render()) : foAsk();
+  if (at("foat")) return foStart(+d("foat"));
   if (at("fodoom")) return foDoom();
-  if (at("foreset")) { save.fortress.beaten[save.fortress.tough] = 0; store(); return render(); }
   if (at("fofrom")) save.fortress.from = d("fofrom");
   else if (at("fotough")) save.fortress.tough = d("fotough");
   else if (at("fo")) { const [k, v] = d("fo").split(":"); save.fort[k] = v; }

@@ -22,7 +22,7 @@
                  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke-width='3' stroke-linejoin='round'%3E%3Ccircle cx='40' cy='44' r='18' stroke='%232ee6c5'/%3E%3Cpath d='M150 30 l22 38 h-44z' stroke='%23ff9a3c'/%3E%3Crect x='200' y='120' width='34' height='34' rx='6' transform='rotate(18 217 137)' stroke='%23a78bfa'/%3E%3Cpath d='M70 170 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z' stroke='%23ffc83d'/%3E%3Cpath d='M140 200 v24 M128 212 h24' stroke='%232ee6c5' stroke-linecap='round'/%3E%3Ccircle cx='230' cy='40' r='6' stroke='%23a78bfa'/%3E%3C/svg%3E"); animation: drift 90s linear infinite; }
   @keyframes drift { to { transform: translate(260px, 260px); } }
   header { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; border-bottom: 1px solid var(--line);
-           background: #120f36aa; backdrop-filter: blur(10px); }
+           background: #120f36ee; backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 15; }   /* stays put while the page scrolls; --hh is its height (index.html's fit) */
   h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 12px; }
   h1 img { width: 46px; height: 46px; filter: drop-shadow(0 4px 10px #0008); }
   h1 span { background: linear-gradient(90deg, var(--accent), #7dd3fc 45%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -1790,7 +1790,6 @@ html.upright .bkposterpic { width: 110px; height: 140px; } html.upright .bkhead 
 #fohud { position: absolute; right: 12px; top: 10px; display: flex; gap: 8px; pointer-events: none; } #fohud span { background: #14081cd0; padding: 5px 12px; border-radius: 12px; font-weight: 800; font-size: 18px; }
 .focard { position: absolute; left: 50%; top: 46%; translate: -50% -50%; width: 420px; padding: 18px 22px; border-radius: 18px; background: #1b1848f2; border: 2px solid #ffd54a; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; } .focard b { font-size: 26px; } .focard span { font-size: 16px; } .focard .big { font-size: 19px; padding: 12px 24px; }
 .big.go.fofire { background: linear-gradient(135deg, #ff5a2a, #ffb02a); color: #2a0a00; }
-.foreset { font: inherit; font-size: 12px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; cursor: pointer; margin-left: 6px; }
 .fowho { position: relative; width: 0; height: 0; top: 36px; } .gbthumb .fowho svg { width: auto; height: auto; } .gbthumb .fowho .foart > svg { width: 100%; height: 100%; }
 /* The attack (fortsiege.js): sights, bars, doom power, shots */
 .fobash .fowalk { animation: fobash .34s ease-in infinite alternate; } @keyframes fobash { to { transform: translateX(9px) rotate(9deg); } }
@@ -1805,7 +1804,6 @@ html.upright .bkposterpic { width: 110px; height: 140px; } html.upright .bkhead 
 #fodoom { position: absolute; left: 14px; top: 54px; z-index: 5; cursor: pointer; font: 800 16px "Segoe UI", sans-serif; color: #fff; padding: 9px 16px; border-radius: 12px; border: 2px solid #14081c; background: linear-gradient(90deg, #a03ad0 var(--p, 0%), #14081cd0 var(--p, 0%)); opacity: .85; }
 #fodoom.on { opacity: 1; background: linear-gradient(135deg, #ff3a5a, #ffb02a); color: #2a0510; font-size: 20px; animation: fodoom .5s ease-in-out infinite alternate; } @keyframes fodoom { to { transform: scale(1.07); } }
 #fohud em { display: inline-block; width: 110px; height: 13px; margin-left: 8px; background: #3a2a4a; border-radius: 7px; overflow: hidden; } #fohud em b { display: block; height: 100%; background: #6fe04a; } #fohud em.low b { background: #ff4a3a; }
-.foammo i { display: inline-block; width: 13px; height: 13px; margin: 0 2px; border-radius: 50%; background: #4a3a5a; } .foammo i.on { background: #ffd54a; } #fohud .foammo.foempty { animation: foshakeit .25s; background: #a0203a; }
 .foboom { position: absolute; translate: -50% -50%; border-radius: 50%; background: radial-gradient(#fff, var(--c) 45%, transparent 72%); animation: foboom .42s ease-out both; } @keyframes foboom { from { transform: scale(.3); } 40% { opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
 .foflame { position: absolute; top: 366px; width: 0; } .foflame svg { position: absolute; transform-origin: 50% 100%; animation: foflick .2s ease-in-out infinite alternate; }
 .foline { animation: fogone .45s ease-in both; } .foline svg { display: block; }
@@ -1817,11 +1815,12 @@ html.upright .bkposterpic { width: 110px; height: 140px; } html.upright .bkhead 
 .t-glove.fosnap .fofist { animation: fofist .6s ease-out; } .t-glove.fosnap .fospring { animation: fospring .6s ease-out; transform-origin: -8px 0; } @keyframes fofist { 18%, 40% { transform: translateX(44px) scale(1.15); } } @keyframes fospring { 18%, 40% { transform: scaleX(3.6); } }
 .fonetover { position: absolute; inset: 0; pointer-events: none; } .fonetover .t-net > *:not(.fonet), #fotrap.t-net.fosnap .fonet { visibility: hidden; }
 /* ---- The stage stays in view while a long list of choices scrolls (index.html's fit() sets --vh and .stacked) ---- */
-html:not(.stacked) #left { position: sticky; top: 12px; max-height: calc(var(--vh, 820px) - 24px); display: flex; flex-direction: column; }
+html:not(.stacked) #left { position: sticky; top: calc(var(--hh, 71px) + 12px); max-height: calc(var(--vh, 820px) - var(--hh, 71px) - 24px); display: flex; flex-direction: column; }
 html:not(.stacked) #buttons { flex: none; } html:not(.stacked) #people { flex: 0 1 auto; min-height: 150px; display: flex; flex-direction: column; } html:not(.stacked) #people h4 { flex: none; }
 html:not(.stacked) #gallery { min-height: 0; overflow-y: auto; align-content: flex-start; padding: 2px; scrollbar-width: thin; scrollbar-color: #5a54b0 transparent; }
-html.stacked #left { display: contents; } html.stacked #stage { position: sticky; top: 4px; z-index: 6; } html.stacked #buttons, html.stacked #people { width: 100%; margin-top: -10px; }
-html.stacked { scroll-padding-top: 500px; }
+html.stacked #left { display: contents; } html.stacked #stage { position: sticky; top: calc(var(--hh, 71px) + 4px); z-index: 6; } html.stacked #buttons, html.stacked #people { width: 100%; margin-top: -10px; }
+html { scroll-padding-top: calc(var(--hh, 71px) + 12px); } html.stacked { scroll-padding-top: calc(var(--hh, 71px) + 500px); }
+html.small:not(.upright) header { padding: 3px 24px; } html.small:not(.upright) h1 { font-size: 23px; } html.small:not(.upright) h1 img { width: 32px; height: 32px; }   /* a phone on its side has no height to spare */
 #fodoom kbd { font: 900 13px "Segoe UI", sans-serif; margin-left: 8px; padding: 2px 8px; border-radius: 50%; background: #fff; color: #2a0510; }
 
 /* ---- The Wall of Horror (horrorwall.js, wallsmash.js) ---- */
@@ -1845,3 +1844,5 @@ html.stacked { scroll-padding-top: 500px; }
 .whgrow { position: absolute; width: 46px; height: 42px; margin: -21px -23px; border-radius: 8px; background: var(--c); animation: whgrow .7s ease-out both; } @keyframes whgrow { from { transform: scale(1.5); opacity: .9; } to { transform: scale(.8); opacity: 0; } }
 .whrun { position: absolute; top: 440px; width: 0; height: 0; animation: whrun 1.9s ease-in both; } @keyframes whrun { from { transform: translateY(120px); } 20% { transform: translateY(0) scale(1); } 35% { transform: translate(calc(var(--x) * .2), -24px) scale(.9); } 50% { transform: translate(calc(var(--x) * .45), -10px) scale(.78); } 65% { transform: translate(calc(var(--x) * .6), -44px) scale(.66); } 85% { opacity: 1; } to { transform: translate(var(--x), -70px) scale(.36); opacity: 0; } }
 .whlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; } .whlist li { display: grid; grid-template-columns: 44px 1fr; column-gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 7px 10px; font-size: 14px; } .whlist span { grid-row: span 2; font-size: 30px; text-align: center; } .whlist svg { width: 42px; height: 42px; display: block; overflow: hidden !important; } .whlist b { font-size: 15px; align-self: end; }
+.foask { display: flex; flex-direction: column; gap: 9px; align-items: center; } .foask .big:not(.go) { font-size: 16px; padding: 9px 18px; }
+.focard button:disabled { opacity: .4; pointer-events: none; }

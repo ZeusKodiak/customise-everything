@@ -228,7 +228,7 @@ function padTick(gp) {
   }
   whIn.pad = null;
   if (padSet.on && area === "Horror" && wh?.padLock) {
-    const go = $("whcard")?.querySelector("[data-whgo]"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
+    const go = $("whcard")?.querySelector("[data-whgo]"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2; if (busy) wh.padAt = now;
     if (!busy && go && !go.disabled) { wh.padLock = false; padShow(go); }
     padWas = held; return;
   }
@@ -242,7 +242,7 @@ function padTick(gp) {
   }
   foIn.pad = null;
   if (padSet.on && area === "Fortress" && foGame?.padLock) {
-    const go = $("focard")?.querySelector("[data-fogo]"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
+    const go = $("focard")?.querySelector("[data-foat]"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2; if (busy) foGame.padAt = now;
     if (!busy && go && !go.disabled) { foGame.padLock = false; padShow(go); }
     padWas = held; return;
   }

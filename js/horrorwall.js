@@ -91,13 +91,13 @@ const WH_CRAWL = {
   slugs: ["Giant slugs", () => `<path d="M-26,0 Q-18,-14 2,-12 Q10,-12 14,-22 Q26,-24 26,-8 Q26,0 18,0Z" fill="#b0c040" ${foo(3.5)}/><path d="M16,-22 L12,-34 M22,-22 L26,-34" ${foo(3)}/><circle cx="12" cy="-35" r="3.5" fill="#fff" ${foo(2)}/><circle cx="26" cy="-35" r="3.5" fill="#fff" ${foo(2)}/>`],
 };
 const WH_CRAWL_AT = [[200, 170, 74], [600, 108, -60], [420, 246, 90], [250, 300, -50], [660, 286, -70], [500, 396, 66]];
-// What it shouts: as you aim, when it's hit, and when it wins.
+// What it shouts: as you aim, and when it's hit.
 const WH_VOICE = {
-  spooky: ["Spooky", ["You shall not pass!", "Turn back, little one!", "Mwah ha ha haaa!", "I am the Wall. I am eternal."], ["Ouch! Very eternal!", "My beautiful bricks!", "You'll pay for that!"], "Nobody passes the Wall of Horror!"],
-  grumpy: ["Grumpy", ["I was asleep!", "Get off my canyon!", "Not today, thank you.", "I've only just been painted!"], ["Oi!", "That's coming out of your pocket money!", "Right, I'm telling your mum!"], "Good. Now, peace and quiet."],
-  jokes: ["Terrible jokes", ["Knock knock. No, don't!", "What's brown and sticky? A stick!", "I'm feeling a bit cracked today.", "Why did the wall cross the road? It didn't!"], ["You crack me up!", "That's a smash hit!", "I'm falling to pieces!"], "Looks like you've hit a wall!"],
-  posh: ["Very posh", ["One does not simply walk past me.", "Do you have an appointment?", "Kindly wipe your feet.", "How frightfully rude."], ["I say!", "My good sir, my plaster!", "Most uncivilised!"], "Splendid. Off you pop."],
-  baby: ["Like a baby", ["Waaaah!", "Want my blankie!", "Goo goo. GRRR!", "Mine! My canyon!"], ["Owie!", "Waaah! Mummy!", "Kiss it better!"], "Nap time! Bye bye!"],
+  spooky: ["Spooky", ["You shall not pass!", "Turn back, little one!", "Mwah ha ha haaa!", "I am the Wall. I am eternal."], ["Ouch! Very eternal!", "My beautiful bricks!", "You'll pay for that!"]],
+  grumpy: ["Grumpy", ["I was asleep!", "Get off my canyon!", "Not today, thank you.", "I've only just been painted!"], ["Oi!", "That's coming out of your pocket money!", "Right, I'm telling your mum!"]],
+  jokes: ["Terrible jokes", ["Knock knock. No, don't!", "What's brown and sticky? A stick!", "I'm feeling a bit cracked today.", "Why did the wall cross the road? It didn't!"], ["You crack me up!", "That's a smash hit!", "I'm falling to pieces!"]],
+  posh: ["Very posh", ["One does not simply walk past me.", "Do you have an appointment?", "Kindly wipe your feet.", "How frightfully rude."], ["I say!", "My good sir, my plaster!", "Most uncivilised!"]],
+  baby: ["Like a baby", ["Waaaah!", "Want my blankie!", "Goo goo. GRRR!", "Mine! My canyon!"], ["Owie!", "Waaah! Mummy!", "Kiss it better!"]],
 };
 // What's on the other side, filling 120–740 across and 0–420 down.
 const whHills = (c, d) => `<path d="M100,420 V300 Q220,230 340,300 T600,290 T760,300 V420Z" fill="${c}"/><path d="M100,420 V350 Q260,300 420,352 T760,340 V420Z" fill="${d}"/>`;

@@ -3,12 +3,12 @@
 // (WH_AMMO): each breaks it in its own way and takes a while to be ready again. Blocks with nothing holding them up fall, so it
 // pays to knock out the bottom. The wall fights back: its hands catch light things, its open mouth eats them (but a bomb down
 // there goes off), and it grows back. Its eyes are its weak spots. Knock enough down and the rest goes too, and everybody runs
-// through to what's on the other side. Run out of throws first and the wall wins. Nobody gets hurt: they bounce.
+// through to what's on the other side. There's no limit on throws and no losing: the record is the fewest throws. Nobody gets hurt: they bounce.
 // save.smash = { tough, best: { [tough]: fewest throws } }.
 save.smash = { tough: "solid", ...save.smash }; save.smash.best = { ...save.smash.best };
-// How tough: name, hits a block takes, throws you get, seconds between blocks growing back (0: never), how many hands, and how
+// How tough: name, hits a block takes, throws for three stars and for two, seconds between blocks growing back (0: never), how many hands, and how
 // fast they follow your sights.
-const WH_TOUGH = { crumbly: ["Crumbly", 2, 30, 0, 1, 34, "🧱"], solid: ["Solid", 3, 30, 3, 2, 60, "😈"], cursed: ["Cursed", 4, 35, 1.8, 2, 95, "💀"] };
+const WH_TOUGH = { crumbly: ["Crumbly", 2, [12, 20], 0, 1, 34, "🧱"], solid: ["Solid", 3, [20, 32], 3, 2, 60, "😈"], cursed: ["Cursed", 4, [28, 45], 1.8, 2, 95, "💀"] };
 if (!WH_TOUGH[save.smash.tough]) save.smash.tough = "solid";
 // What there is to throw: name, picture on the tray, how wide it hits, how hard, seconds to be ready again, seconds in the air,
 // heavy (knocks hands away instead of being caught), and what's special.
@@ -36,9 +36,9 @@ const whRest = () => { if (!whLive() || area !== "Horror" || wh.key !== whKey())
 const whButtons = () => document.querySelectorAll("#options [data-whgo]").forEach(b => { b.textContent = whGoText(); b.classList.toggle("fofire", whLive()); });
 
 function whStart() {
-  whStop(); drawHorror();
+  whStop(); drawHorror(); document.activeElement?.blur?.();
   const T = WH_TOUGH[save.smash.tough], L = save.wall;
-  wh = { key: whKey(), T, t: 0, B: WH_ALL().map(() => T[1]), left: T[2], thrown: 0, kind: "person", load: {}, turn: {}, shots: [], later: [], over: null, last: 0, raf: 0, hud: "",
+  wh = { key: whKey(), T, t: 0, B: WH_ALL().map(() => T[1]), thrown: 0, kind: "person", load: {}, turn: {}, shots: [], later: [], over: null, last: 0, raf: 0, hud: "",
     eyes: whEyes(L).map(([x, y, r]) => ({ x, y, r, shut: false })), mouth: L.mouth === "none" ? null : { open: false, next: 2.5, gone: false }, grow: 8, say: 5,
     arms: L.arms === "none" ? [] : WH_ARM_AT.slice(0, T[4]).map(([bx, by, x, y]) => ({ bx, by, x, y, home: [x, y], off: -1 })) };
   $("wallpad").classList.add("whlive"); $("whbugs").remove(); whButtons();
@@ -104,9 +104,9 @@ function whFlyArt(k) {
   return `<div class="whthing big">${gribArt({ ...GRIB_START, ...(turn(save.gribblies) || save.gribbly) })}</div>`;
 }
 function whThrow() {
-  const G = wh, k = G?.kind; if (!whLive() || G.left <= 0) return false;
+  const G = wh, k = G?.kind; if (!whLive()) return false;
   if (!whReady(k)) { foAgain($("whtray").querySelector(".on"), "foempty"); return false; }
-  const A = WH_AMMO[k]; G.load[k] = G.t + A[4]; G.left--; G.thrown++;
+  const A = WH_AMMO[k]; G.load[k] = G.t + A[4]; G.thrown++; if (G.thrown % 15 === 0) whPop(430, 130, whTip(), "tip");
   const el = document.createElement("div"); el.className = "whshot"; el.innerHTML = whFlyArt(k); $("whfx").append(el);
   const ty = k === "ram" ? WH_G - 26 : whIn.y, from = k === "ball" ? [whIn.x < 430 ? -80 : 940, 60] : [430 + (whIn.x - 430) * .3, 520];
   G.shots.push({ el, k, A, t: G.t, x: from[0], y: from[1], tx: whIn.x, ty, up: k === "ram" || k === "ball" ? 0 : k === "cannon" ? 20 : 110, spin: k === "ram" || k === "ball" || k === "monster" ? 0 : k === "hammer" ? 720 : 360 });
@@ -160,35 +160,34 @@ function whStep(dt) {
   }
   if (G.t > G.say) { G.say = G.t + 8; if (!G.shots.length) whPop(430, 90, lbAny(WH_VOICE[save.wall.voice][1]), "tip"); }
   whDraw();
-  if (whStands() <= WH_C * WH_R * WH_DONE) return whEnd("won"); if (G.left <= 0 && !G.shots.length && !G.later.length) whEnd("lost");
+  if (whStands() <= WH_C * WH_R * WH_DONE) whEnd();
 }
 function whDraw() {
   const G = wh, M = $("whwall").querySelector(".whmouth"); if (M) M.classList.toggle("shut", !G.mouth.open && !G.mouth.gone);
   $("wharms").innerHTML = G.arms.map(a => a.off > G.t && Math.hypot(a.x - a.bx, a.y - a.by) < 20 ? "" : whArm(save.wall.arms, a.x, a.y, a.bx, a.by)).join("");
   for (const b of $("whtray").children) { const k = b.dataset.wham, p = Math.max(0, Math.min(1, ((G.load[k] || 0) - G.t) / WH_AMMO[k][4])); b.firstChild.style.transform = `scaleY(${p.toFixed(2)})`; b.classList.toggle("wait", p > 0); }
-  const all = WH_C * WH_R, up = Math.max(0, Math.ceil((whStands() - all * WH_DONE) / (all * (1 - WH_DONE)) * 100)), hud = `<span>🧱<em class="${up < 35 ? "low" : ""}"><b style="width:${up}%"></b></em></span><span>${G.left} ${G.left === 1 ? "throw" : "throws"} left</span>`; if (hud !== G.hud) $("whhud").innerHTML = G.hud = hud;
+  const all = WH_C * WH_R, up = Math.max(0, Math.ceil((whStands() - all * WH_DONE) / (all * (1 - WH_DONE)) * 100)), hud = `<span>🧱<em class="${up < 35 ? "low" : ""}"><b style="width:${up}%"></b></em></span><span>${G.thrown} ${G.thrown === 1 ? "throw" : "throws"}</span>${save.smash.best[save.smash.tough] ? `<span>🏆 ${save.smash.best[save.smash.tough]}</span>` : ""}`; if (hud !== G.hud) $("whhud").innerHTML = G.hud = hud;
 }
 
 // --- How it ends ----------------------------------------------------------------------------------------------------
-function whEnd(how) {
-  const G = wh, won = how === "won"; G.over = how; G.padLock = true; whIn.keys = {}; const pad = $("wallpad"); pad.classList.remove("whlive"); whButtons();
-  if (won) {
-    const S = save.smash, best = S.best[S.tough]; G.record = !best || G.thrown < best; if (G.record) S.best[S.tough] = G.thrown; store();
-    whBreak(G.B.map((h, i) => h > 0 ? i : -1).filter(i => i >= 0)); $("wharms").innerHTML = ""; foAgain(pad, "foshake"); pad.classList.add("whwon"); $("whfx").querySelectorAll(".fopop").forEach(p => p.remove()); whPop(430, 170, "SMAAAASH!", "big");
-    // Everybody you threw runs through to the other side.
-    const run = ["person", "pet", "troll", "person", "monster", "pet", "person"].map((k, i) => `<div class="whrun" style="left:${150 + i * 92}px;animation-delay:${(.5 + i * .16).toFixed(2)}s;--x:${(430 - 150 - i * 92) * .55}px">${whFlyArt(k)}</div>`).join(""); $("whfx").insertAdjacentHTML("beforeend", run);
-    tune([[392, 1], [523, 1], [659, 1], [784, 3]], .14, "square", .06);
-  } else { whShake(); whPop(430, 170, "HA HA HAAA!", "big"); tune([[330, 1], [294, 1], [262, 1], [196, 3]], .14, "triangle", .06); }
-  if (location.search.includes("check")) whCard(); else setTimeout(() => { if (wh === G) whCard(); }, won ? 3300 : 1300);
+function whEnd() {
+  const G = wh, S = save.smash, best = S.best[S.tough], pad = $("wallpad"); G.over = "won"; G.padLock = true; whIn.keys = {}; pad.classList.remove("whlive"); whButtons();
+  G.was = best; G.record = !best || G.thrown < best; if (G.record) S.best[S.tough] = G.thrown; store();
+  whBreak(G.B.map((h, i) => h > 0 ? i : -1).filter(i => i >= 0)); $("wharms").innerHTML = ""; foAgain(pad, "foshake"); pad.classList.add("whwon"); $("whfx").querySelectorAll(".fopop").forEach(p => p.remove()); whPop(430, 170, "SMAAAASH!", "big");
+  // Everybody you threw runs through to the other side.
+  const run = ["person", "pet", "troll", "person", "monster", "pet", "person"].map((k, i) => `<div class="whrun" style="left:${150 + i * 92}px;animation-delay:${(.5 + i * .16).toFixed(2)}s;--x:${(430 - 150 - i * 92) * .55}px">${whFlyArt(k)}</div>`).join(""); $("whfx").insertAdjacentHTML("beforeend", run);
+  tune([[392, 1], [523, 1], [659, 1], [784, 3]], .14, "square", .06);
+  if (location.search.includes("check")) whCard(); else setTimeout(() => { if (wh === G) whCard(); }, 3300);
 }
+// Now and then while it's still standing.
 function whTip() {
-  const none = !wh.eyes.length;
-  return lbAny(["Knock out the bottom, and everything above it falls down.", "Hands can't stop heavy things like trolls and hammers.", none ? "Try using everything on the tray." : "Aim for the eyes. They're its weak spots.", wh.mouth ? "Wait until its mouth is open, then throw in a bomb." : "Throw the big things as soon as they're ready."]);
+  const G = wh, L = ["Knock out the bottom, and the top falls down!", "Hands can't stop trolls and hammers!", "Throw the big things when they're ready!"];
+  if (G.eyes.some(e => !e.shut)) L.push("Aim for the eyes!"); if (G.mouth && !G.mouth.gone) L.push("Throw a bomb in its mouth when it's open!"); return lbAny(L);
 }
 function whCard() {
-  const G = wh, won = G.over === "won", all = G.T[2], stars = G.left >= all * .4 ? 3 : G.left >= all * .18 ? 2 : 1, left = Math.round((1 - (WH_C * WH_R - whStands()) / (WH_C * WH_R * (1 - WH_DONE))) * 100);
-  $("whcard").innerHTML = `<div class="focard"><b>${won ? "💥 You're through!" : "😈 The wall wins!"}</b>${won ? `<strong>${"⭐".repeat(stars)}<s>${"⭐".repeat(3 - stars)}</s></strong>` : ""}<span>${won ? `On the other side is ${WH_BEYOND[save.wall.beyond][1]}! It took ${G.thrown} throws.${G.record ? " That's your best yet!" : ` Your best is ${save.smash.best[save.smash.tough]}.`}` : `“${WH_VOICE[save.wall.voice][3]}” You had ${Math.max(1, left)}% left to knock down. ${whTip()}`}</span><button class="big go" data-whgo disabled>💥 ${won ? "Smash it again" : "Try again"}</button></div>`;
-  const b = $("whcard").querySelector("button"); setTimeout(() => b.removeAttribute("disabled"), 900);
+  const G = wh, [three, two] = G.T[2], stars = G.thrown <= three ? 3 : G.thrown <= two ? 2 : 1;
+  $("whcard").innerHTML = `<div class="focard"><b>💥 You're through!</b><strong>${"⭐".repeat(stars)}<s>${"⭐".repeat(3 - stars)}</s></strong><span>On the other side is ${WH_BEYOND[save.wall.beyond][1]}! It took ${G.thrown} ${G.thrown === 1 ? "throw" : "throws"}.${G.record ? G.was ? ` 🏆 A new record! It was ${G.was}.` : " 🏆 That's the record to beat!" : ` 🏆 Your record is ${G.was}.`}</span><button class="big go" data-whgo>💥 Smash it again</button></div>`;
+  whenQuiet($("whcard"), G, 700);
 }
 
 // --- Mouse, finger and keys (a controller is in pad.js) ---------------------------------------------------------------
@@ -203,7 +202,7 @@ addEventListener("keyup", e => { delete whIn.keys[e.key.length === 1 ? e.key.toL
 // --- The Smash! tab -------------------------------------------------------------------------------------------------
 function whSmashPanel() {
   const S = save.smash;
-  return whGo() + `<p class="ptip">The only way past is straight through! Choose what to throw from the tray, then tap where to throw it.</p><h3>How tough?</h3><div class="opts sopts">` + Object.entries(WH_TOUGH).map(([v, T]) => `<button class="opt sopt${S.tough === v ? " on" : ""}" data-whtough="${v}"><span class="pthumb sthumb gbthumb"><span class="fotough">${T[6]}</span></span><span class="scenename">${T[0]}${S.best[v] ? ` 🏆${S.best[v]}` : ""}</span></button>`).join("") +
+  return whGo() + `<p class="ptip">The only way past is straight through! Choose what to throw from the tray, then tap where to throw it.</p><h3>How tough?</h3><div class="opts sopts">` + Object.entries(WH_TOUGH).map(([v, T]) => `<button class="opt sopt${S.tough === v ? " on" : ""}" data-whtough="${v}"><span class="pthumb sthumb gbthumb"><span class="fotough">${T[6]}</span></span><span class="scenename">${T[0]}${S.best[v] ? ` 🏆 ${S.best[v]} throws` : ""}</span></button>`).join("") +
     `</div><h3>What you can throw</h3><ul class="whlist">${Object.entries(WH_AMMO).map(([k, A]) => `<li><span>${WH_ART[k] ? WH_ART[k]() : A[1]}</span><b>${A[0]}</b>${A[7]}</li>`).join("")}</ul>
-    <h3>How to play</h3><ul class="sbhow"><li>🖱️ Click, or 👆 tap, to choose and throw. ⌨️ Number keys choose, arrows and space throw. 🎮 LB and RB choose, the stick and A throw.</li><li>Blocks with nothing holding them up fall down.</li><li>Hands catch light things, and an open mouth eats them. The eyes are weak spots.</li><li>You only get so many throws, and the wall grows back.</li></ul>`;
+    <h3>How to play</h3><ul class="sbhow"><li>🖱️ Click, or 👆 tap, to choose and throw. ⌨️ Number keys choose, arrows and space throw. 🎮 LB and RB choose, the stick and A throw.</li><li>Blocks with nothing holding them up fall down.</li><li>Hands catch light things, and an open mouth eats them. The eyes are weak spots.</li><li>Throw as much as you like. The record is the fewest throws, and the wall grows back, so be quick!</li></ul>`;
 }
