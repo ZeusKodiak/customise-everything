@@ -11,11 +11,11 @@ const FO_TOUGH = { raid: ["Little raid", .6, 1.35, .85, "🙂"], siege: ["Proper
 // Everybody who comes: hits they take, speed, size, what they do to the gate each second (a balloon: once), the attack they
 // first come in, and how often.
 const FO_FOES = {
-  walk: { hp: 1, v: 60, size: 1, bash: 3, n: 1, often: 5 }, run: { hp: 1, v: 120, size: .85, bash: 2.5, n: 1, often: 2, tip: "🏃 Runners jump over traps." },
-  fly: { hp: 1, v: 66, size: .9, bash: 14, n: 2, often: 2, tip: "🎈 Balloons float over everything. Only your towers can stop them!" },
-  shield: { hp: 3, v: 46, size: 1.05, bash: 5, n: 3, often: 2.4, tip: "🛡️ Shields take three hits." },
-  ram: { hp: 7, v: 36, size: 1, bash: 16, n: 4, often: .8, tip: "🪵 A battering ram! Stop it before it reaches the gate." },
-  boss: { hp: 16, v: 27, size: 1.9, bash: 18, n: 5, often: 0, tip: "👑 Here comes the boss!" } };
+  walk: { hp: 1, v: 60, size: 1, bash: 4, n: 1, often: 5 }, run: { hp: 1, v: 120, size: .85, bash: 3.5, n: 1, often: 2, tip: "🏃 Runners jump over traps." },
+  fly: { hp: 1, v: 66, size: .9, bash: 17, n: 2, often: 2, tip: "🎈 Balloons float over everything. Only your towers can stop them!" },
+  shield: { hp: 3, v: 46, size: 1.05, bash: 6.5, n: 3, often: 2.4, tip: "🛡️ Shields take three hits." },
+  ram: { hp: 7, v: 36, size: 1, bash: 20, n: 4, often: .8, tip: "🪵 A battering ram! Stop it before it reaches the gate." },
+  boss: { hp: 16, v: 27, size: 1.9, bash: 22, n: 5, often: 0, tip: "👑 Here comes the boss!" } };
 // The weapons: seconds to load, how wide it lands, hits it does, how long it flies, and what's special about it.
 const FO_GUN = {
   cannon: { load: 2.7, r: 30, hit: 2, fly: 1, c: "#ff9a3c", says: "A big bang. Hits everybody close together, twice as hard." },
@@ -37,7 +37,7 @@ const foLive = () => !!foGame && !foGame.over;
 const foBeaten = () => save.fortress.beaten[save.fortress.tough];
 // Attack number n: [kind, seconds to wait before they come], always the same for the same n.
 function foWave(n) {
-  const all = Math.min(90, 9 + n * 4), g = Math.min(5, 2 + Math.floor(n / 3)), wait = Math.max(1.1, 2.9 - n * .13), L = Object.entries(FO_FOES).filter(([, f]) => f.n <= n && f.often), sum = L.reduce((a, [, f]) => a + f.often, 0);
+  const all = Math.min(110, 15 + n * 5), g = Math.min(5, 2 + Math.floor(n / 3)), wait = Math.max(.95, 2.15 - n * .09), L = Object.entries(FO_FOES).filter(([, f]) => f.n <= n && f.often), sum = L.reduce((a, [, f]) => a + f.often, 0);
   const out = Array.from({ length: all }, (_, i) => { let r = srnd(i * 7.3 + n * 31) * sum, k = "walk"; for (const [id, f] of L) if ((r -= f.often) <= 0) { k = id; break; } return [k, i % g ? .6 : i ? wait : .6]; });
   const fresh = L.find(([, f]) => f.n === n && n > 1); if (fresh) out[g] = [fresh[0], wait];   // somebody new is never left to luck
   if (n % 5 === 0) out.push(["boss", 1.5]);
@@ -81,7 +81,7 @@ function foAdd(kind, i) {
   const G = foGame, F = FO_FOES[kind], el = document.createElement("div"); el.className = "foman";
   el.innerHTML = `<div class="foin"><div class="fowalk ${kind === "fly" ? "fofloat" : ""}" style="scale:${F.size};animation-delay:-${(i * .13 % .4).toFixed(2)}s">${foManArt(kind, i + G.n * 3)}</div></div>${F.hp > 1 ? `<u style="top:${kind === "boss" ? -172 : -100}px"><b></b></u>` : ""}`;
   $("fothings").append(el);
-  const m = { el, kind, F, i, hp: F.hp, x: -50 * F.size, y: kind === "fly" ? -(95 + srnd(i + G.n) * 70) : 0, v: F.v * G.T[3] * (1 + Math.min(.6, G.n * .02)) * (.92 + srnd(i + G.n * 9) * .16), stand: FO_AT.gate - 18 - srnd(i * 3 + 7) * 44 - (kind === "ram" ? 34 : kind === "boss" ? 20 : 0), past: {}, hop: null, stun: -1 }; m.up = m.y;
+  const m = { el, kind, F, i, hp: F.hp, x: -50 * F.size, y: kind === "fly" ? -(95 + srnd(i + G.n) * 70) : 0, v: F.v * G.T[3] * (1.14 + Math.min(.6, G.n * .025)) * (.92 + srnd(i + G.n * 9) * .16), stand: FO_AT.gate - 18 - srnd(i * 3 + 7) * 44 - (kind === "ram" ? 34 : kind === "boss" ? 20 : 0), past: {}, hop: null, stun: -1 }; m.up = m.y;
   G.men.push(m); if (kind === "boss" || F.tip && !G.seen[kind] && F.n === G.n) foPop(430, 190, F.tip, "tip"); G.seen[kind] = true; return m;
 }
 const foMidY = m => FO_Y - 36 * m.F.size + m.y, foHere = G => G.men.filter(m => m.out === undefined), foIsReady = k => (foGame.ready[k] || 0) <= foGame.t;
@@ -114,7 +114,7 @@ function foStep(dt) {
     s.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(k * s.spin).toFixed(0)}deg)`;
     if (k >= 1) { s.gone = true; s.el.remove(); foSplat(s); }
   }
-  for (const f of G.flames) { if (G.t - f.t > 2.6) { f.gone = true; f.el.remove(); } else for (const m of foHere(G)) if (m.kind !== "fly" && !f.burnt.has(m) && Math.abs(m.x - f.x) < f.r) { f.burnt.add(m); foHurt(m, 1, "foboing", ["Hot hot HOT!", "My bum's on fire!"], .025); } }
+  for (const f of G.flames) { if (G.t - f.t > 2.6) { f.gone = true; f.el.remove(); } else for (const m of foHere(G)) if (m.kind !== "fly" && !f.burnt.has(m) && Math.abs(m.x - f.x) < f.r) { f.burnt.add(m); foHurt(m, 1, "foboing", ["Hot hot HOT!", "My bum's on fire!"], 1); } }
   G.men = G.men.filter(m => !m.gone); G.shots = G.shots.filter(s => !s.gone); G.flames = G.flames.filter(f => !f.gone);
   foDraw();
   if (!G.wave.length && !G.men.length) foEnd("won");
@@ -134,12 +134,14 @@ function foGateHit(n) {
   $("focrack").innerHTML = `<path d="M-26,-70 L-12,-52 L-20,-38 L-4,-22 L-10,0 M-12,-52 L4,-58" ${foo(5)} fill="none"/>${c > 1 ? `<path d="M28,-74 L14,-50 L24,-34 L8,-18 L16,0 M14,-50 L0,-40 M24,-34 L34,-28" ${foo(6)} fill="none"/>` : ""}`;
   foPop(430, 130, c > 1 ? "The gate's nearly gone!" : "The gate's cracking!", "tip"); tune([[110, 1], [80, 2]], .08, "sawtooth", .06);
 }
-// Hits for one of them. At none left they're off home; otherwise they flash and keep coming. `doom`: how much it fills the power.
+// How many have to be stopped with shots to fill the doom power: few at first, so it's ready two or three times in any attack.
+const foDoomNeeds = n => 5 + n * .7;
+// Hits for one of them. At none left they're off home; otherwise they flash and keep coming. `doom`: how much of one it counts for towards the doom power.
 function foHurt(m, n, cls, says, doom = 0) {
   const G = foGame; if (m.out !== undefined) return; m.hp -= n;
   if (m.hp > 0) { foAgain(m.el, "fohurt"); const b = m.el.querySelector("u b"); if (b) b.style.width = m.hp / m.F.hp * 100 + "%"; return; }
-  m.out = G.t; G.stopped++; G.doom = Math.min(1, G.doom + (m.kind === "boss" && doom ? .4 : doom)); m.el.classList.remove("fobash"); m.el.classList.add(cls);
-  if (m.kind === "boss" || G.stopped % 2) foPop(m.x, FO_Y - 104 + m.y - G.stopped % 3 * 24, says[(G.stopped + G.n) % says.length]); tune([[520, 1], [300, 1]], .07, "square", .025);
+  m.out = G.t; G.stopped++; G.doom = Math.min(1, G.doom + (m.kind === "boss" ? 3 : 1) * doom / foDoomNeeds(G.n)); m.el.classList.remove("fobash"); m.el.classList.add(cls);
+  if (m.kind === "boss" || G.stopped % 2) foPop(m.x, FO_Y - 104 + m.y - G.stopped % 3 * 24, says[(G.stopped + G.n) % says.length]); tune([[520, 1], [300, 1]], .07, "square", .04);
 }
 function foCatch(m, k, choice) {
   const G = foGame, L = save.fort, cls = choice.at(-2), says = choice.at(-1); G.ready[k] = G.t + FO_READY[k];
@@ -147,9 +149,9 @@ function foCatch(m, k, choice) {
     if (L.trap === "net") { const n = document.createElement("div"); n.className = "fonetover"; n.innerHTML = foSvg($("fotrap").parentNode.outerHTML.replace(' id="fotrap"', "")); $("fofx").append(n); setTimeout(() => n.remove(), 1250); } }   // the net again, in front of them
   if (k === "guard") foAgain($("foguard"), L.guard === "hammer" ? "foswing" : "folunge");
   if (k === "drop") { const d = document.createElement("div"); d.className = "fodrop"; d.style.left = m.x + "px"; d.innerHTML = `<svg viewBox="-30 -30 60 60" width="60" height="60">${FO_DROP[L.drop][1]}</svg>`; $("fofx").append(d); setTimeout(() => d.remove(), 900);
-    for (const o of foHere(G)) if (o !== m && o.kind !== "fly" && Math.abs(o.x - m.x) < 34) foHurt(o, 2, cls, says, .025); }
+    for (const o of foHere(G)) if (o !== m && o.kind !== "fly" && Math.abs(o.x - m.x) < 34) foHurt(o, 2, cls, says, .6); }
   if (m.hp <= 2 && (k === "pit" || k === "moat")) m.x = foMidOf(k);
-  foHurt(m, 2, cls, says, .025);
+  foHurt(m, 2, cls, says, .6);
 }
 // --- Firing ---------------------------------------------------------------------------------------------------------
 const foPoint = e => { const r = $("fortpad").getBoundingClientRect(); foIn.x = (e.clientX - r.left) / r.width * 860; foIn.y = (e.clientY - r.top) / r.height * 480; foAimShow(); };
@@ -171,20 +173,20 @@ function foFire() {
   G.load[i] = G.t + W.load * slow;
   foShot(40 * wide, { x, y, tx: foIn.x, ty, ground, W, fly: W.fly * (.34 + far / 1100), up: W.fly > .6 ? 60 : 8, r: W.r * wide, left: L.weapon === "cabbage" ? 2 : 0, spin: ["cannon", "cabbage", "teddy"].includes(L.weapon) ? -420 : 0 });
   if (L.weapon === "bolt") foLine("bolt", [x, y], [foIn.x, ty]);
-  foAgain($("foaim"), "fokick"); tune([[200, 1], [120, 1]], .05, "sawtooth", .025); return true;
+  foAgain($("foaim"), "fokick"); tune([[200, 1], [120, 1]], .05, "sawtooth", .04); return true;
 }
 function foSplat(s) {
   const G = foGame, kind = save.fort.weapon, el = document.createElement("div"); el.className = "foboom"; el.style.cssText = `left:${s.tx}px;top:${s.ty}px;width:${s.r * 2}px;height:${s.r * 2}px;--c:${s.W.c}`; $("fofx").append(el); setTimeout(() => el.remove(), 450);
   let hits = 0;
   for (const m of foHere(G)) {
     const d = Math.hypot(m.x - s.tx, (foMidY(m) - s.ty) * .8), b = 12 * m.F.size + (m.kind === "ram" ? 26 : 0);
-    if (d < s.r + b) { hits++; foHurt(m, s.W.hit, "fofling", FO_HITS[kind], .025); }
+    if (d < s.r + b) { hits++; foHurt(m, s.W.hit, "fofling", FO_HITS[kind], 1); }
     if (kind === "teddy" && m.out === undefined && m.kind !== "boss" && d < s.r * 2 + b) { m.stun = G.t + 2.4; foAgain(m.el, "focuddle"); }
   }
   if (hits > 2) foPop(s.tx, s.ty - 90, `${hits} at once!`);
   if (kind === "fire" && s.ground) { const f = document.createElement("div"); f.className = "foflame"; f.style.left = s.tx + "px"; f.innerHTML = [-22, 0, 22].map((x, i) => `<svg viewBox="-14 -34 28 36" width="28" height="36" style="left:${x - 14}px;animation-delay:-${i * .13}s"><path d="M0,0 Q-14,-4 -10,-16 Q-6,-14 -6,-20 Q-4,-30 4,-34 Q2,-24 8,-18 Q14,-6 0,0Z" fill="#ff6a1a" ${foo(3)}/><path d="M0,-2 Q-6,-6 -2,-14 Q4,-10 4,-6Z" fill="#ffe34a"/></svg>`).join(""); $("fothings").append(f); G.flames.push({ el: f, x: s.tx, r: 28, t: G.t, burnt: new Set() }); }
   if (s.left && s.ground) foShot(34, { ...s, x: s.tx, y: s.ty, tx: s.tx - 72, fly: .34, up: 46, left: s.left - 1 });
-  tune([[140, 1], [90, 1]], .06, "square", .025);
+  tune([[140, 1], [90, 1]], .06, "square", .04);
 }
 // A crooked bolt or a straight beam between two points.
 function foLine(kind, [x0, y0], [x1, y1]) {
