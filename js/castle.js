@@ -11,6 +11,7 @@ const QUESTS = {
   lair: { name: "Steal the Dragon's Treasure", icon: "🐉", vow: "steal the Dragon's treasure", place: "Dragon's Lair", says: "A dragon sleeps on a mountain of gold in the hills. Pinch what you can, and dodge the flames!" },
   portal: { name: "Explore the Dark Portal", icon: "🌀", vow: "explore the Dark Portal", place: "Dark Portal", get says() { return "A strange gate has opened in Boggy Marsh. Step through, and see " + (save.monsterWorld.name ? `${mwName(true)} on the other side…` : "what lies on the other side…"); } },
 };
+QUESTS.jolly = { name: "Rumours of a Jolly Man", icon: "🎅", vow: "find the Jolly Man", place: "Toy Shop", hint: "Something strange is going on at the Toy Shop. Go and look!", says: "Sleigh bells at midnight. Sooty footprints. Toys in the Toy Shop that nobody made… Find out who's behind it!" };   // no building: the Toy Shop gets a tab (northpole.js)
 const QUEST_GOLD = 100;
 let quest = null;   // {q: which quest, name and pick: who vowed it, id: their saved id, explored}
 
@@ -92,7 +93,7 @@ function questPanel() {
   const now = !Q ? `<p class="ptip">Put your hero in armour, then pick a quest. The person on the stage makes the vow. Tap someone in My people to send them instead.</p>`
     : `<div class="qnow${quest.explored ? " ready" : ""}"><b>${Q.icon} ${esc(quest.name)}'s quest: ${Q.name}</b>` + (quest.explored
       ? `<span>You've done it! Claim your reward.</span><button class="big go" data-qdone>🏆 Complete Quest!</button>`
-      : `<span>The ${Q.place} has appeared somewhere in the town. Go and find it, then come back here.</span>`) + `</div>`;
+      : `<span>${Q.hint ? Q.hint.replace("!", ",") + " then come back here." : `The ${Q.place} has appeared somewhere in the town. Go and find it, then come back here.`}</span>`) + `</div>`;
   return now + `<div class="quests">` + Object.entries(QUESTS).map(([id, q]) => { const prize = QUEST_PRIZES[id], n = C.done[id] || 0, on = quest?.q === id;
     return `<div class="qcard${on ? " on" : ""}"><div class="qicon">${q.icon}</div><div class="qtext"><h3>${q.name}</h3><p>${q.says}</p>
       <p class="qprize">${n ? `✅ Completed ${n === 1 ? "once" : n === 2 ? "twice" : n + " times"}. Reward: ${QUEST_GOLD} gold` : `🎁 Reward: the ${prize[2]} and ${QUEST_GOLD} gold`}</p></div>
@@ -104,7 +105,7 @@ function vowQuest(id) {
   render();
   castleSay(`I, ${quest.name}, vow to ${QUESTS[id].vow}!`);
   tune([[392, 1], [392, .5], [523, 1], [659, 1], [784, 2.5]], .16, "square", .05);
-  toast(`🗺️ The ${QUESTS[id].place} has appeared somewhere in the town!`, 3000);
+  toast(QUESTS[id].hint ? "🔔 " + QUESTS[id].hint : `🗺️ The ${QUESTS[id].place} has appeared somewhere in the town!`, 3000);
 }
 // The quest's place has been explored (questgames.js, monsterworld.js).
 function questExplored(id) {

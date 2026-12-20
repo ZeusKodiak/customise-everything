@@ -28,7 +28,7 @@ const SLOTS = {
   helm:    [["none", "knight", "great", "barbute", "horned", "kinghelm", "coif"], null],
   chest:   [["none", "plate", "mail", "crusader", "leather", "royal", "dragon"], null],
   greaves: [["none", "plate", "mail", "leather"], null],
-  weapon:  [["none", "sword", "greatsword", "axe", "mace", "hammer", "spear", "flail", "bow", "smasher", "shadow"], null],
+  weapon:  [["none", "sword", "greatsword", "axe", "mace", "hammer", "spear", "flail", "bow", "smasher", "shadow", "candy"], null],
   cshield: [["none", "heater", "round", "kite", "tower"], null],
   metalc:  [Object.keys(METAL), null],
   trimc:   [Object.keys(TRIM), null],
@@ -126,8 +126,14 @@ const AREAS = {
   Goblins: { tabs: { "Bandit Camp": "goblins" } },
   Lair: { tabs: { "Dragon's Lair": "lair" } },
   // The Library (library.js): books to read.
-  Library: { tabs: { Books: "books" } },
+  Library: { tabs: { Bookshelf: "books", "Write a story": "lbstory", Decorate: "lbdeco" } },
   // The Bakery (bakery.js): recipes from the Bakery Takery board game.
+  // The Toy Shop (toyshop.js). While the Jolly Man quest is on it has one more tab (northpole.js's poleTabs).
+  Toys: { get tabs() { return { "Make a toy": "toymake", Colours: "toycol", Face: "toyface", Extras: "toyext", "What it does": "toydoes", "My toys": "toyshelf", ...(poleOn() ? { "Travel to the North Pole": "pole" } : {}) }; } },
+  // The North Pole (northpole.js): Santa's Grotto (grotto.js), the Elves' Workshop (elfwork.js), the Reindeer Barn (reindeer.js).
+  Grotto: { tabs: { "The Palace": "grpalace", Regalia: "grregal", Courtiers: "grcourt" } },
+  Workshop: { tabs: { "Wrap presents": "ewplay", Workshop: "ewset" } },
+  Barn: { tabs: { Reindeer: "rdpick", Looks: "rdlook", Powers: "rdpow" } },
   Bakery: { tabs: { Recipes: "bkrecipes", "Create a recipe": "bkown", Bake: "bkbake", "The Spitooty": "bkspit", "My Bakery": "bkshow" } },
   // The Party Zone (party.js): every tab is a panel of its own.
   Party: { tabs: { Scene: "pscene", Guests: "guests", "Party effects": "pfx" } },
@@ -201,7 +207,7 @@ const HERO = { shirt: ["armour", "superhero"], belt: ["utility"], extra: ["mask"
 const KNIGHT = Object.fromEntries(slotsOf("Castle").map(k => [k, SLOTS[k][0].slice(1)]));
 const SPECIAL = { Wizard: MAGIC, Hero: HERO, Castle: KNIGHT };
 // What the first time through each quest wins: a slot and its value, shown in the Castle only once it's won.
-const QUEST_PRIZES = { goblins: ["weapon", "smasher", "Goblin Smasher"], lair: ["chest", "dragon", "Dragon Scale armour"], portal: ["weapon", "shadow", "Shadow Sword"] };
+const QUEST_PRIZES = { goblins: ["weapon", "smasher", "Goblin Smasher"], lair: ["chest", "dragon", "Dragon Scale armour"], portal: ["weapon", "shadow", "Shadow Sword"], jolly: ["weapon", "candy", "Candy Cane Sword"] };
 const notWon = (k, v) => Object.entries(QUEST_PRIZES).some(([q, [slot, val]]) => slot === k && val === v && !save.castle?.done?.[q]);
 // The choices of slot k shown in area a.
 const valuesIn = (a, k) => SPECIAL[a] && SPECIAL[a][k] ? SLOTS[k][0].filter((v, i) => (SPECIAL[a][k].includes(v) || i === 0) && !(a === "Castle" && notWon(k, v)))

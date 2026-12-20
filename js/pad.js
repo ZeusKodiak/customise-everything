@@ -176,7 +176,7 @@ function padTab(step) {
 }
 const padVisible = id => { const el = $(id); return el && el.offsetParent !== null && !el.closest("dialog:not([open])") ? el : null; };
 // 🎨 Customise, on the town's map and the Monster Dimension's (space has none): the highlight goes to its panel.
-function padCustom() { if (!document.body.classList.contains("intown") || world === "space" || townEdit) return; $("townEditBtn").click(); padAimOff(); padShow(padStart(padItems())); }
+function padCustom() { if (!document.body.classList.contains("intown") || world === "space" || world === "pole" || townEdit) return; $("townEditBtn").click(); padAimOff(); padShow(padStart(padItems())); }
 const PAD_DO = {
   a: () => padPress(), b: () => padBack(), lb: () => padTab(-1), rb: () => padTab(1),
   x: () => padVisible("saveBtn")?.click(), y: () => document.body.classList.contains("intown") ? padCustom() : padVisible("surprise")?.click(), start: () => $("fullBtn")?.click(),
@@ -216,6 +216,13 @@ function padTick(gp) {
   if (padSet.on && qgOn() && qg?.padLock) {
     const busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
     if (!busy && now - qg.overAt > QG_WAIT) { qg.padLock = false; const go = $("qgmsg")?.querySelector("[data-qggo]"); if (go) padShow(go); }
+    padWas = held; return;
+  }
+  // Wrapping presents in the Elves' Workshop (elfwork.js): A, B, X and Y are the four papers. Its card waits like the others.
+  if (padSet.on && ewOn() && ewLive()) { EW_PAPER.forEach((p, i) => { if (held[p.pad] && !padWas[p.pad]) ewWrap(i); }); ew.padAt = now; padWas = held; return; }
+  if (padSet.on && ewOn() && ew?.padLock) {
+    const go = $("ewmsg")?.querySelector("[data-ewgo]"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2; if (busy) ew.padAt = now;
+    if (!busy && go && !go.disabled) { ew.padLock = false; padShow(go); }
     padWas = held; return;
   }
   // Smashing the Wall of Horror (wallsmash.js): the stick or D-pad aims, A throws, LB and RB (or the triggers) choose what. Its

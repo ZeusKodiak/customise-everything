@@ -1,6 +1,6 @@
 // Customising the Monster Dimension (monsterworld.js): its name and how it looks. save.monsterWorld holds the name ("" for
 // the ordinary one) and one choice from each list in MW_LOOKS. mwName() is the name, used everywhere the place is mentioned.
-save.monsterWorld = { name: "", land: "night", trees: "scream", lake: "fire", sky: "broken", weather: "clear", portal: "green", loose: "out", ...save.monsterWorld };
+save.monsterWorld = { name: "", land: "night", trees: "scream", lake: "fire", sky: "broken", weather: "clear", portal: "green", trip: "swirl", tripsound: "spooky", tripspeed: "normal", loose: "out", ...save.monsterWorld };
 const MW_NAME_MAX = 30;
 // The name as a title, or (with `mid`) in the middle of a sentence.
 const mwName = mid => (mid ? save.monsterWorld.name.replace(/^The /, "the ") : save.monsterWorld.name) || (mid ? "the Monster Dimension" : "The Monster Dimension");
@@ -50,9 +50,33 @@ const MW_SKIES = {
 // The weather is drawn over the whole map by style.css (#mwweather).
 const MW_WEATHER = { clear: { name: "Clear", icon: "🌙" }, mist: { name: "Poisonous mist", icon: "🌫️" }, rain: { name: "Red rain", icon: "🩸" }, ash: { name: "Falling ash", icon: "🌋" }, storm: { name: "Lightning", icon: "⚡" }, snow: { name: "Black snow", icon: "🖤" } };
 const MW_PORTALS = { green: { name: "Green", c: ["#5cff9a", "#2ee6c5"] }, purple: { name: "Purple", c: ["#b06aff", "#6a5aff"] }, red: { name: "Red", c: ["#ff5a3c", "#ffb03a"] }, blue: { name: "Blue", c: ["#5cd0ff", "#3a6aff"] }, gold: { name: "Gold", c: ["#ffd54a", "#ff8a1a"] } };
+// Going through the Dark Portal (monsterworld.js's portalTrip): what you see, drawn into #portaltrip and moved by style.css's
+// .pt-<id> rules, in the portal's colours (--pa, --pb); what you hear; and how long it takes.
+const ptMany = (n, f) => Array.from({ length: n }, (_, i) => f(i, ((i * 7919) % 97) / 97, ((i * 104729) % 89) / 89)).join("");
+const PT_BAT = `<svg viewBox="-20 -10 40 20"><path d="M0,-3 C-4,-8 -10,-8 -18,-4 C-14,-2 -13,1 -14,4 C-10,1 -7,2 -5,5 C-3,2 -1,2 0,3 C1,2 3,2 5,5 C7,2 10,1 14,4 C13,1 14,-2 18,-4 C10,-8 4,-8 0,-3Z" fill="#0c0814" stroke="var(--pa)" stroke-width="1"/><circle cx="-1.5" cy="-2" r=".8" fill="var(--pb)"/><circle cx="1.5" cy="-2" r=".8" fill="var(--pb)"/></svg>`;
+const ptJaw = () => `<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M0,0 H100 V48 ${ptMany(10, i => `L${95 - i * 10},60 L${90 - i * 10},48`)} V0Z" fill="#fff6e0"/><path d="M0,0 H100 V50 H0Z" fill="#5a1030"/><path d="M0,50 H100" stroke="#2a0614" stroke-width="2"/></svg>`;
+const MW_TRIPS = {
+  swirl: { name: "Swirl", icon: "🌀", art: () => "<i></i><i></i><i></i>" },
+  tunnel: { name: "Tunnel", icon: "🕳️", art: () => ptMany(8, i => `<i style="animation-delay:calc(var(--pt) * ${i / 16} - var(--pt))"></i>`) },
+  fall: { name: "Falling", icon: "⬇️", art: () => ptMany(46, (i, a, b) => `<b style="left:${(a * 100).toFixed(1)}%;animation-delay:calc(var(--pt) * ${(b * .3).toFixed(2)} - var(--pt) * .3);height:${8 + b * 22 | 0}vh"></b>`) + "<u>Aaaaaa…</u>" },
+  mouth: { name: "Swallowed", icon: "👄", art: () => `<i>${ptJaw(0)}</i><i>${ptJaw(1)}</i><u>GULP!</u>` },
+  slime: { name: "Slime", icon: "🟢", art: () => `<i><svg viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M0,0 H100 V100 ${ptMany(10, (i, a) => `Q${97 - i * 10},${104 + a * 22} ${95 - i * 10},${100 + a * 24} Q${92 - i * 10},${100 + a * 10} ${90 - i * 10},100`)} Z" fill="var(--pa)"/><path d="M0,0 H100 V90 Q50,98 0,90Z" fill="var(--pb)" opacity=".45"/>${ptMany(9, (i, a) => `<circle cx="${8 + i * 11}" cy="${20 + a * 60}" r="${2 + a * 3}" fill="#fff" opacity=".35"/>`)}</svg></i><u>SPLOSH!</u>` },
+  crack: { name: "Crack open", icon: "⚡", art: () => `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50,50 L38,30 L42,18 L30,0 M50,50 L66,38 L74,40 L100,22 M50,50 L58,68 L52,82 L60,100 M50,50 L30,58 L20,54 L0,70 M38,30 L20,26 M66,38 L70,14 M58,68 L80,76" pathLength="1"/></svg><i></i>` },
+  eye: { name: "The Eye", icon: "👁️", art: () => `<svg viewBox="-60 -40 120 80"><path d="M-56,0 Q0,-44 56,0 Q0,44 -56,0Z" fill="#f4ecec" stroke="#0c0814" stroke-width="3"/><circle r="22" fill="var(--pa)"/><circle r="22" fill="none" stroke="var(--pb)" stroke-width="5"/><ellipse class="ptpupil" rx="6" ry="17" fill="#0c0814"/><circle cx="-8" cy="-9" r="4" fill="#fff" opacity=".8"/></svg>` },
+  bats: { name: "Bats", icon: "🦇", art: () => ptMany(34, (i, a, b) => `<b style="top:${(a * 92).toFixed(1)}%;animation-delay:calc(var(--pt) * ${(b * .45).toFixed(2)});width:${9 + b * 12 | 0}vmax">${PT_BAT}</b>`) },
+};
+const MW_TRIP_SOUNDS = {
+  spooky: { name: "Spooky notes", icon: "🎵", play: s => tune([[110, 1], [147, 1], [196, 1], [262, 1], [349, 2]], .18 * s, "sawtooth", .04) },
+  whistle: { name: "Falling whistle", icon: "📉", play: s => tune(Array.from({ length: 16 }, (_, i) => [1500 - i * 85, 1]), .06 * s, "sine", .06) },
+  burp: { name: "Huge burp", icon: "🤢", play: s => tune([[82, 1], [73, 1], [65, 1.5], [55, 2]], .16 * s, "sawtooth", .09) },
+  laugh: { name: "Evil laugh", icon: "😈", play: s => tune([[392, .6], [0, .25], [370, .6], [0, .25], [349, .6], [0, .25], [311, 1.6]], .15 * s, "square", .035) },
+  organ: { name: "Creepy organ", icon: "🎹", play: s => tune([[147, 1.5], [175, 1.5], [220, 1.5], [208, 3]], .2 * s, "triangle", .08) },
+  quiet: { name: "Silence", icon: "🤫", play: () => {} },
+};
+const MW_TRIP_SPEED = { quick: { name: "Quick", icon: "⚡", s: .6 }, normal: { name: "Normal", icon: "🚶", s: 1 }, slow: { name: "Slow and dramatic", icon: "🐌", s: 1.9 } };
 const MW_LOOSE = { out: { name: "Let them out!", icon: "😈" }, in: { name: "Keep them in", icon: "⛓️" } };
 // The panel's rows: title and list.
-const MW_LOOKS = { land: ["The land", MW_LANDS], trees: ["The forest is full of…", MW_TREES], lake: ["A lake of…", MW_LAKES], sky: ["In the sky", MW_SKIES], weather: ["Weather", MW_WEATHER], portal: ["The Dark Portal", MW_PORTALS], loose: ["The monsters you save in the Pit", MW_LOOSE] };
+const MW_LOOKS = { land: ["The land", MW_LANDS], trees: ["The forest is full of…", MW_TREES], lake: ["A lake of…", MW_LAKES], sky: ["In the sky", MW_SKIES], weather: ["Weather", MW_WEATHER], portal: ["The Dark Portal", MW_PORTALS], trip: ["Going through the portal looks like…", MW_TRIPS], tripsound: ["…sounds like…", MW_TRIP_SOUNDS], tripspeed: ["…and takes", MW_TRIP_SPEED], loose: ["The monsters you save in the Pit", MW_LOOSE] };
 for (const k in MW_LOOKS) if (!MW_LOOKS[k][1][save.monsterWorld[k]]) save.monsterWorld[k] = Object.keys(MW_LOOKS[k][1])[0];
 const mwLook = k => MW_LOOKS[k][1][save.monsterWorld[k]];
 function monsterWorldPanel() {
@@ -60,7 +84,7 @@ function monsterWorldPanel() {
   return `<div class="tp-head"><b>🎨 Customise this place</b><button class="big go" data-tdone>Done</button></div><div class="tp-body">
     <h3>Its name</h3><div class="mwname"><b>${esc(mwName())}</b><div class="tp-row"><button class="big go" data-mwname>✏️ New name</button><button class="big" data-mwroll title="Make up a name">🎲</button>${M.name ? `<button class="big" data-mwnoname title="Back to The Monster Dimension">↺</button>` : ""}</div></div>` +
     Object.entries(MW_LOOKS).map(([k, [title, list]]) => `<h3>${title}</h3><div class="tp-row">` + Object.entries(list).map(([v, o]) =>
-      tbtn(`data-mwl="${k}:${v}"`, M[k] === v, `<span class="tpic"${bg[k] ? ` style="background:${bg[k](o)}"` : ""}>${o.icon || ""}</span>${o.name}`, "tbig")).join("") + `</div>`).join("") +
+      tbtn(`data-mwl="${k}:${v}"`, M[k] === v, `<span class="tpic"${bg[k] ? ` style="background:${bg[k](o)}"` : ""}>${o.icon || ""}</span>${o.name}`, "tbig")).join("") + `</div>` + (k === "tripspeed" ? `<button class="big go" data-mwtry>▶ Try it</button>` : "")).join("") +
     `<h3>Surprise</h3><button class="big" data-mwdice>🎲 Change how it looks</button></div>`;
 }
 // A tap on one of the panel's buttons (towncustom.js).
@@ -70,6 +94,7 @@ async function monsterWorldClick(t) {
   else if ("mwroll" in d) M.name = mwRandomName(M.name);
   else if ("mwnoname" in d) M.name = "";
   else if (d.mwl) { const [k, v] = d.mwl.split(":"); M[k] = v; }
+  else if ("mwtry" in d) return portalTrip();
   else if ("mwdice" in d) for (const k in MW_LOOKS) if (k !== "loose") M[k] = Object.keys(MW_LOOKS[k][1])[Math.random() * Object.keys(MW_LOOKS[k][1]).length | 0];
   store(); const top = $("townpanel").scrollTop; drawTown(true); $("townpanel").scrollTop = top;
 }

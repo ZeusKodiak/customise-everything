@@ -1480,10 +1480,55 @@ body.atquest #surprise { display: none; }
 @keyframes mwbub { from { transform: scale(.2); opacity: 0; } 60% { opacity: 1; } 90% { transform: scale(1); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
 #townmap .mweyes path { animation: mwblink 5s linear infinite; animation-delay: inherit; }
 @keyframes mwblink { 0%, 90%, 100% { opacity: 1; } 93%, 97% { opacity: 0; } }
-#portaltrip { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; overflow: hidden; background: #1b0d33; animation: portaltrip 1.7s ease-in-out both; pointer-events: none; }
-#portaltrip i { grid-area: 1 / 1; width: 150vmax; height: 150vmax; border-radius: 50%; background: conic-gradient(#b06aff, #1b0d33, #ff4fd8, #1b0d33, #2ee6c5, #1b0d33, #b06aff); animation: sspin 1.1s linear infinite; }
-#portaltrip i:nth-child(2) { width: 85vmax; height: 85vmax; animation-duration: .7s; animation-direction: reverse; } #portaltrip i:nth-child(3) { width: 34vmax; height: 34vmax; animation-duration: .4s; }
+#portaltrip { --pa: #b06aff; --pb: #2ee6c5; --pt: 1.7s; position: fixed; inset: 0; z-index: 40; display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; background: #1b0d33; animation: portaltrip var(--pt) ease-in-out both; pointer-events: none; }
+#portaltrip > * { grid-area: 1 / 1; }
+#portaltrip u { text-decoration: none; font: 900 clamp(40px, 12vmin, 140px) system-ui, sans-serif; color: #fff; text-shadow: 0 0 .3em var(--pa), 0 6px 0 #0c0814; z-index: 2; animation: ptword var(--pt) ease-out both; }
+@keyframes ptword { 0%, 30% { transform: scale(0); opacity: 0; } 42% { transform: scale(1.15); opacity: 1; } 50%, 62% { transform: scale(1); opacity: 1; } 75%, 100% { transform: scale(1.4); opacity: 0; } }
 @keyframes portaltrip { from { opacity: 0; } 35%, 62% { opacity: 1; } to { opacity: 0; } }
+/* Swirl */
+.pt-swirl i { width: 150vmax; height: 150vmax; border-radius: 50%; background: conic-gradient(var(--pa), #1b0d33, #ff4fd8, #1b0d33, var(--pb), #1b0d33, var(--pa)); animation: sspin calc(var(--pt) * .65) linear infinite; }
+.pt-swirl i:nth-child(2) { width: 85vmax; height: 85vmax; animation-duration: calc(var(--pt) * .41); animation-direction: reverse; } .pt-swirl i:nth-child(3) { width: 34vmax; height: 34vmax; animation-duration: calc(var(--pt) * .24); }
+/* Tunnel: rings rushing past */
+.pt-tunnel { background: radial-gradient(#000 10%, #1b0d33 60%); }
+.pt-tunnel i { width: 30vmax; height: 30vmax; border-radius: 50%; border: 2.4vmax solid var(--pa); box-shadow: 0 0 3vmax var(--pb), inset 0 0 3vmax var(--pb); animation: pttunnel calc(var(--pt) / 2) ease-in infinite; }
+.pt-tunnel i:nth-child(2n) { border-color: var(--pb); box-shadow: 0 0 3vmax var(--pa), inset 0 0 3vmax var(--pa); }
+@keyframes pttunnel { from { transform: scale(0); opacity: 0; } 20% { opacity: 1; } to { transform: scale(6); opacity: 1; } }
+/* Falling past streaks of light */
+.pt-fall { background: linear-gradient(#0c0814, #1b0d33 60%, color-mix(in srgb, var(--pa) 40%, #1b0d33)); place-items: stretch; }
+.pt-fall b { position: absolute; top: 0; width: 4px; border-radius: 4px; background: linear-gradient(transparent, var(--pa), #fff); animation: ptfall calc(var(--pt) * .3) linear infinite; }
+.pt-fall b:nth-child(3n) { background: linear-gradient(transparent, var(--pb), #fff); width: 7px; }
+.pt-fall u { place-self: center; }
+@keyframes ptfall { from { transform: translateY(110vh); } to { transform: translateY(-40vh); } }
+/* Swallowed by a huge mouth */
+#portaltrip.pt-mouth, #portaltrip.pt-slime { background: none; animation: none; }
+.pt-mouth i { place-self: start stretch; height: 60vh; animation: ptjaw var(--pt) ease-in-out both; }
+.pt-mouth i:nth-child(2) { place-self: end stretch; --up: -1; }
+.pt-mouth i svg { width: 100%; height: 100%; display: block; }
+.pt-mouth i:nth-child(2) svg { transform: scaleY(-1); }
+@keyframes ptjaw { 0% { transform: translateY(calc(-100% * var(--up, 1))); } 35%, 62% { transform: translateY(0); } 100% { transform: translateY(calc(-100% * var(--up, 1))); } }
+/* Covered in slime that drips away */
+.pt-slime i { place-self: start stretch; height: 130vh; animation: ptslime var(--pt) ease-in-out both; }
+.pt-slime i svg { width: 100%; height: 100%; display: block; }
+@keyframes ptslime { 0% { transform: translateY(-100%); } 38%, 60% { transform: translateY(0); } 100% { transform: translateY(100%); } }
+/* The screen cracks, then breaks into light */
+#portaltrip.pt-crack { background: none; }
+.pt-crack svg { width: 100%; height: 100%; place-self: stretch; }
+.pt-crack path { fill: none; stroke: var(--pa); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-width: 8; filter: drop-shadow(0 0 8px var(--pb)); stroke-dasharray: 1; stroke-dashoffset: 1; animation: ptcrack var(--pt) ease-out both; }
+.pt-crack i { place-self: stretch; background: radial-gradient(#fff, var(--pb) 30%, var(--pa) 55%, #1b0d33 80%); animation: ptflash var(--pt) ease-in both; }
+@keyframes ptcrack { 0% { stroke-dashoffset: 1; } 30%, 100% { stroke-dashoffset: 0; } }
+@keyframes ptflash { 0%, 28% { opacity: 0; transform: scale(.2); } 45%, 62% { opacity: 1; transform: scale(1.6); } 100% { opacity: 0; transform: scale(2); } }
+/* A giant eye opens, looks at you, and blinks */
+.pt-eye { background: radial-gradient(#2a1240, #0c0814 70%); }
+.pt-eye svg { width: 90vmin; overflow: visible; animation: pteye var(--pt) ease-in-out both; }
+.pt-eye .ptpupil { animation: ptpupil var(--pt) ease-in-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes pteye { 0%, 10% { transform: scaleY(0); } 30%, 70% { transform: scaleY(1) scale(1); } 85% { transform: scaleY(1) scale(3); } 100% { transform: scaleY(0) scale(3); } }
+@keyframes ptpupil { 0%, 35% { transform: scaleX(1); } 45%, 100% { transform: scaleX(.35) scaleY(1.2); } }
+/* A swarm of bats */
+.pt-bats { background: linear-gradient(#0c0814, color-mix(in srgb, var(--pa) 35%, #1b0d33)); place-items: start; }
+.pt-bats b { position: absolute; left: 0; animation: ptbat calc(var(--pt) * .55) linear both; }
+.pt-bats b svg { width: 100%; display: block; animation: ptflap .18s ease-in-out infinite alternate; }
+@keyframes ptbat { from { transform: translateX(-20vmax) translateY(6vh); } 50% { transform: translateX(50vw) translateY(-4vh); } to { transform: translateX(110vw) translateY(4vh); } }
+@keyframes ptflap { to { transform: scaleY(.35); } }
 
 /* ---- The Library (library.js) ---- */
 #librarypad { display: none; position: absolute; inset: 0; z-index: 1; }
@@ -1491,9 +1536,9 @@ body.atquest #surprise { display: none; }
 .librarymode #rig, .librarymode #mrig, .librarymode #shadow, .librarymode #mshadow { display: none !important; }
 .librarymode #nametag { z-index: 3; pointer-events: none; }
 #librarypad button { font: inherit; cursor: pointer; }
-#librarypad .shelf { position: absolute; left: 60px; right: 60px; top: 172px; height: 96px; display: flex; gap: 8px; justify-content: center; align-items: flex-end; }
-#librarypad .spine { width: 50px; height: 88px; padding: 6px 0; border: 2px solid #1c1220; border-radius: 4px 4px 1px 1px; color: #fff; background: linear-gradient(90deg, #0006, transparent 25%, #fff2 45%, transparent 70%), color-mix(in srgb, var(--h) 62%, #000); display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform .15s; }
-#librarypad .spine b { font: 800 24px Georgia, serif; } #librarypad .spine:hover { transform: translateY(-5px); } #librarypad .spine.on { transform: translateY(-9px); box-shadow: 0 0 14px var(--h); }
+#librarypad .shelf { position: absolute; top: 172px; height: 96px; display: flex; gap: 4px; justify-content: center; align-items: flex-end; } #librarypad .shelf.kotm { left: 14px; width: 252px; } #librarypad .shelf.mine { left: 296px; width: 252px; }
+#librarypad .spine { width: 32px; height: 74px; padding: 6px 0; border: 2px solid #1c1220; border-radius: 4px 4px 1px 1px; color: #fff; background: linear-gradient(90deg, #0006, transparent 25%, #fff2 45%, transparent 70%), color-mix(in srgb, var(--h) 62%, #000); display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform .15s; }
+#librarypad .spine b { font: 800 17px Georgia, serif; } #librarypad .spine span { font-size: 13px; } #librarypad .spine:hover { transform: translateY(-5px); } #librarypad .spine.on { transform: translateY(-9px); box-shadow: 0 0 14px var(--h); }
 #librarypad .onstand { position: absolute; left: 227px; top: 288px; width: 106px; height: 148px; padding: 0; border: 0; background: none; filter: drop-shadow(0 6px 8px #0009); transition: transform .15s; }
 #librarypad .onstand:hover { transform: scale(1.05); }
 .books { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
@@ -1846,3 +1891,173 @@ html.small:not(.upright) header { padding: 3px 24px; } html.small:not(.upright) 
 .whlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; } .whlist li { display: grid; grid-template-columns: 44px 1fr; column-gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 7px 10px; font-size: 14px; } .whlist span { grid-row: span 2; font-size: 30px; text-align: center; } .whlist svg { width: 42px; height: 42px; display: block; overflow: hidden !important; } .whlist b { font-size: 15px; align-self: end; }
 .foask { display: flex; flex-direction: column; gap: 9px; align-items: center; } .foask .big:not(.go) { font-size: 16px; padding: 9px 18px; }
 .focard button:disabled { opacity: .4; pointer-events: none; }
+
+/* ---- Christmas in town (towncustom.js) ---- */
+#town.xmas:not(.inspace) #mwweather { display: block; }
+#mwweather.mww-xsnow::before { content: ""; position: absolute; inset: -240px 0 0 -120px; will-change: transform; background: radial-gradient(circle 5px at 40px 50px, #fff, #fff 60%, transparent), radial-gradient(circle 3px at 150px 130px, #fff, transparent), radial-gradient(circle 4px at 90px 200px, #fff, #fff 60%, transparent), radial-gradient(circle 3px at 205px 30px, #e8f4ff, transparent); background-size: 240px 240px; animation: mwfall 9s linear infinite; }
+#townmap .xlit { animation: xlit 1.2s steps(2) infinite; }
+@keyframes xlit { 50% { opacity: .35; } }
+
+/* The Library's own stories (storybook.js) and decorations */
+#librarypad .spine.own { height: 92px; width: 28px; justify-content: flex-start; gap: 3px; overflow: hidden; }
+#librarypad .spine.own i { font: 700 10.5px Georgia, serif; font-style: normal; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 64px; }
+#librarypad .spine.add { --h: #3a3440; border-style: dashed; border-color: #f2c230; }
+.strow { display: flex; flex-wrap: wrap; gap: 6px; } .strow .tbtn.tbig { width: 96px; text-align: center; line-height: 1.15; }
+.stnew { font-size: 42px; display: grid; place-items: center; aspect-ratio: 1; }
+#librarypad .lborb { animation: lborb 4s ease-in-out infinite alternate; } @keyframes lborb { to { transform: translateY(-14px); } }
+#librarypad .lbfly { animation: lbfly 2.6s ease-in-out infinite; } @keyframes lbfly { 50% { opacity: .15; transform: translate(8px, -10px); } }
+#librarypad .lbzz { animation: lbfly 3s ease-in-out infinite; }
+#librarypad .lbswim { animation: lbswim 5s ease-in-out infinite alternate; } @keyframes lbswim { to { transform: translateX(26px); } }
+#librarypad .lbswing { transform-box: view-box; transform-origin: 445px 366px; animation: lbswing 1s ease-in-out infinite alternate; } @keyframes lbswing { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+#librarypad .xlit { animation: xlit 1.2s steps(2) infinite; }
+
+/* The Toy Shop (toyshop.js): the shop on the stage, your toys on its shelves, the one being made on the counter. */
+#toypad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; }
+.toymode #toypad { display: block; }
+.toymode #rig, .toymode #mrig, .toymode #shadow, .toymode #mshadow { display: none !important; }
+.toymode #nametag { z-index: 3; pointer-events: none; }
+#toypad > svg { position: absolute; left: 0; top: 0; }
+.toyshelf { position: absolute; width: 92px; height: 92px; margin-top: -10px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .15s; }
+.toyshelf:hover { transform: translateY(-4px) scale(1.06); }
+#toyrig { position: absolute; left: 130px; top: 120px; width: 300px; height: 300px; pointer-events: none; transform-origin: 50% 96%; }
+#toyfx { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+#toysay { position: absolute; left: 0; right: 0; top: 18px; text-align: center; pointer-events: none; z-index: 3; }
+#toysay span { display: inline-block; background: #fff; color: #2a2550; font-weight: 800; font-size: 20px; padding: 8px 16px; border-radius: 16px; border: 3px solid #2a2550; animation: toypop .3s ease-out; }
+@keyframes toypop { from { transform: scale(.3); } }
+.toycard .bcover { height: 112px; }
+.tbtn.weird { position: relative; background: linear-gradient(135deg, #3a2a6a, #1d3a5a); border-color: #b06aff88; }
+.tbtn.weird::after { content: "✨"; position: absolute; top: 2px; right: 3px; font-size: 12px; }
+.tpic.toypic { width: 60px; height: 52px; border: 0; }
+/* What the toys do all the time */
+.toyblink { animation: toyblink 1s steps(2) infinite; }
+@keyframes toyblink { 50% { opacity: .25; } }
+.toygoog { animation: toygoog 1.3s ease-in-out infinite; }
+@keyframes toygoog { 40% { transform: rotate(160deg); } 70% { transform: rotate(-60deg); } }
+.toyprop { animation: toyprop .4s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes toyprop { to { transform: scaleX(-1); } }
+.toyflap { animation: toyflap .7s ease-in-out infinite alternate; }
+@keyframes toyflap { to { transform: rotate(-14deg) scaleY(.85); } }
+.toywig { animation: toywig 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes toywig { to { transform: rotate(14deg); } }
+.toyflame { animation: toyflame .2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes toyflame { to { transform: scaleY(.6); } }
+.toysmoke { animation: toysmoke 2s ease-out infinite; }
+@keyframes toysmoke { to { transform: translateY(-30px); opacity: 0; } }
+/* Play! */
+.td-walk { animation: tdwalk 2.8s ease-in-out; } .td-walk .toykey { animation: tdturn .5s linear infinite; }
+@keyframes tdwalk { 0%, 100% { transform: none; } 25% { transform: translateX(-90px) rotate(-4deg); } 50% { transform: translateX(-90px) scaleX(-1); } 75% { transform: translateX(90px) scaleX(-1) rotate(4deg); } 90% { transform: translateX(90px); } }
+@keyframes tdturn { to { transform: rotate(360deg); } }
+.td-walk .toywheel, .td-spin .toywheel { animation: tdturn .4s linear infinite; }
+.td-bounce { animation: tdbounce .55s cubic-bezier(.3, 0, .7, 1) 5; }
+@keyframes tdbounce { 0%, 100% { transform: scale(1.1, .9); } 50% { transform: translateY(-120px) scale(.95, 1.05); } }
+.td-spin { animation: tdspin 2.8s ease-in-out; }
+@keyframes tdspin { to { transform: rotate(1080deg); } }
+.td-beep { animation: tdbeep .35s steps(2) 8; }
+@keyframes tdbeep { 50% { filter: brightness(1.6) drop-shadow(0 0 20px #ff3b30); transform: translateY(-6px); } }
+.td-fly { animation: tdfly 2.8s ease-in-out; }
+@keyframes tdfly { 30% { transform: translate(60px, -300px) rotate(20deg) scale(.5); } 50% { transform: translate(-300px, -260px) rotate(-30deg) scale(.4); } 75% { transform: translate(-120px, -120px) rotate(10deg) scale(.8); } }
+.td-glitter { animation: tdburp 2.8s ease-in-out; }
+@keyframes tdburp { 8% { transform: scale(1.15, .85); } 16% { transform: scale(.9, 1.15); } 24%, 100% { transform: none; } }
+.toybit { position: absolute; left: 50%; top: 48%; width: 12px; height: 12px; border-radius: 3px; animation: toybit 1.6s ease-out both; }
+@keyframes toybit { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; } }
+.td-opera { animation: tdopera .7s ease-in-out 4; transform-origin: 50% 96%; }
+@keyframes tdopera { 50% { transform: scale(1.06, 1.12) rotate(-3deg); } }
+.toynote { position: absolute; top: 40%; font-size: 30px; font-style: normal; animation: toynote 1.4s ease-out both; }
+@keyframes toynote { from { transform: none; opacity: 1; } to { transform: translate(60px, -180px) rotate(30deg); opacity: 0; } }
+.td-vanish { animation: tdvanish 2.8s ease-in-out; }
+@keyframes tdvanish { 15%, 70% { opacity: 0; filter: blur(6px); } 80% { opacity: .2; } }
+.toycopy { position: absolute; left: 130px; top: 120px; width: 300px; height: 300px; animation: toycopy 2.8s ease-in-out both; }
+@keyframes toycopy { 0% { transform: none; opacity: 0; } 20%, 85% { transform: translateX(calc(var(--s) * 170px)) scale(.8); opacity: 1; } 100% { transform: none; opacity: 0; } }
+.td-confetti { animation: tdpop 2.8s ease-in-out; }
+@keyframes tdpop { 10% { transform: scale(1.3); opacity: 1; } 16%, 70% { transform: scale(.2); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* The North Pole (northpole.js): a snowy map, snow falling over it, and the flurry of snow on the way there and back. */
+#town.inpole #townmap { background: #f2f7ff; }
+#town.inpole #mwweather { display: block; }
+#town.inpole #mwweather.mww-xsnow::before { filter: drop-shadow(0 0 2px #7a9ad0); }
+.poleaur { animation: poleaur 5s ease-in-out infinite alternate; }
+@keyframes poleaur { to { opacity: .12; transform: translateY(30px); } }
+#poletrip { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; background: radial-gradient(#fff0, #dfeaffee 70%); animation: poletrip 1.5s ease-in-out both; display: grid; place-items: center; }
+#poletrip i { position: absolute; top: -60px; font-style: normal; animation: polesnow 1.1s linear both; }
+#poletrip u { text-decoration: none; font-size: 64px; font-weight: 900; color: #3f7be0; text-shadow: 0 4px 0 #fff; animation: ptword 1.5s ease-in-out both; }
+@keyframes poletrip { 0%, 100% { opacity: 0; } 30%, 60% { opacity: 1; } }
+@keyframes polesnow { to { transform: translate(-80px, 110vh) rotate(360deg); } }
+.polecard { max-width: 560px; margin: 10px auto; padding: 22px; text-align: center; border-radius: 18px; background: linear-gradient(160deg, #1d3a6a, #13204a); border: 2px solid #8ab8ff66; }
+.polecard p { line-height: 1.5; } .polepic { font-size: 54px; }
+
+/* Santa's Grotto (grotto.js), the Elves' Workshop (elfwork.js) and the Reindeer Barn (reindeer.js): each fills the stage. */
+#grottopad, #ewpad, #rdpad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; }
+.grottomode #grottopad, .ewmode #ewpad, .barnmode #rdpad { display: block; }
+.grottomode #rig, .grottomode #mrig, .grottomode #shadow, .grottomode #mshadow, .ewmode #rig, .ewmode #mrig, .ewmode #shadow, .ewmode #mshadow, .barnmode #rig, .barnmode #mrig, .barnmode #shadow, .barnmode #mshadow { display: none !important; }
+.grottomode #nametag, .ewmode #nametag, .barnmode #nametag { z-index: 600; pointer-events: none; }
+#grottopad > svg, #ewpad > svg, #rdpad > svg { position: absolute; left: 0; top: 0; }
+.grglow { animation: grglow 2.4s ease-in-out infinite alternate; } @keyframes grglow { to { filter: brightness(1.35) drop-shadow(0 0 8px #ffb040); } }
+.grswing { animation: grswing 1.6s ease-in-out infinite alternate; } @keyframes grswing { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.grflake { animation: grflake 4s linear infinite; } @keyframes grflake { from { transform: translateY(-40px); } to { transform: translateY(260px); } }
+.grtwinkle { animation: toyblink 1.1s steps(2) infinite; }
+.grfly { animation: grfly 7s linear infinite; } @keyframes grfly { from { transform: translateX(-160px); } to { transform: translateX(200px); } }
+.grbang { animation: grbang 1.8s ease-out infinite; } @keyframes grbang { from { transform: scale(.1); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
+.grsteam { animation: toysmoke 2s ease-out infinite; }
+.grc { position: absolute; width: 0; height: 0; }
+.grcb { position: absolute; transform-origin: 50% 96%; }
+.grcb > div { transform-origin: 0 0; }
+.grbowing .grl .grcb { animation: grbowl .8s ease-in-out 3 var(--d); } .grbowing .grr .grcb { animation: grbowr .8s ease-in-out 3 var(--d); }
+@keyframes grbowl { 45%, 60% { transform: translateY(14px) rotate(40deg) scaleY(.8); } }
+@keyframes grbowr { 45%, 60% { transform: translateY(14px) rotate(-40deg) scaleY(.8); } }
+.grho #grsanta { animation: grho .3s ease-in-out 6; transform-origin: 280px 330px; } @keyframes grho { 50% { transform: scale(1.04, .97) translateY(3px); } }
+#grsay, #ewsay, #rdsay { position: absolute; left: 0; right: 0; top: 18px; text-align: center; pointer-events: none; z-index: 700; padding: 0 60px; }
+#grsay span, #rdsay span { display: inline-block; background: #fff; color: #2a1a1a; font-weight: 800; font-size: 18px; padding: 8px 16px; border-radius: 16px; border: 3px solid #2a1a1a; animation: toypop .3s ease-out; }
+/* The Workshop's game */
+#ewpress { position: absolute; left: 210px; top: 136px; width: 140px; pointer-events: none; z-index: 3; }
+#ewpress.ewstamp { animation: ewstamp .3s ease-in-out; } @keyframes ewstamp { 50% { transform: translateY(60px); } }
+.ewspin { animation: tdturn 6s linear infinite; } .ewspinb { animation: tdturn 4s linear infinite reverse; }
+.ewlive .ewspin { animation-duration: 2s; } .ewlive .ewspinb { animation-duration: 1.4s; }
+.ewbelt { animation: ewbelt 1s linear infinite paused; } .ewlive .ewbelt { animation-play-state: running; } @keyframes ewbelt { to { transform: translateX(20px); } }
+.ewpuff, .ewsmoke { animation: toysmoke 2.4s ease-out infinite; }
+.ewneedle { animation: grswing 1.3s ease-in-out infinite alternate; }
+.ewelf { position: absolute; top: 210px; width: 100px; height: 134px; pointer-events: none; z-index: 2; }
+.ewlive .ewelf svg { animation: ewhop .5s ease-in-out infinite alternate; } @keyframes ewhop { to { transform: translateY(-7px) rotate(3deg); } }
+#ewitems { position: absolute; left: 0; top: 0; width: 560px; height: 480px; pointer-events: none; z-index: 2; }
+.ewitem { position: absolute; left: -40px; top: 262px; width: 80px; display: grid; justify-items: center; }
+.ewtoy { width: 80px; height: 80px; margin-top: -8px; } .ewitem > svg { margin-top: 2px; }
+.ewtag { position: absolute; top: -26px; right: -6px; width: 30px; height: 30px; border-radius: 6px; border: 3px solid #1a1410; display: grid; place-items: center; box-shadow: 0 2px 0 #0006; }
+.ewtag::before { content: ""; position: absolute; left: -10px; top: 10px; width: 12px; height: 2px; background: #1a1410; }
+.ewitem.under .ewtag { animation: ewunder .4s ease-in-out infinite alternate; } @keyframes ewunder { to { transform: scale(1.25); box-shadow: 0 0 12px #fff; } }
+#ewbtns { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 18px; z-index: 4; }
+#ewbtns button { width: 76px; height: 64px; border-radius: 16px; border: 4px solid #1a1410; background: var(--c); cursor: pointer; display: grid; place-items: center; position: relative; box-shadow: 0 5px 0 #1a1410; font: inherit; padding: 0; }
+#ewbtns button:active { transform: translateY(4px); box-shadow: 0 1px 0 #1a1410; }
+#ewbtns b { position: absolute; right: 4px; bottom: 2px; color: #fff; font-size: 14px; text-shadow: 0 1px 2px #000; }
+#ewsack { position: absolute; right: 2px; top: 248px; width: 120px; height: 110px; z-index: 3; pointer-events: none; }
+#ewpile { position: absolute; left: 20px; bottom: 30px; width: 80px; height: 80px; } #ewpile i { position: absolute; }
+#ewhud { position: absolute; right: 14px; top: 14px; display: flex; gap: 8px; z-index: 600; pointer-events: none; }
+#ewhud span { background: #1a1410cc; color: #fff; font-weight: 800; padding: 6px 12px; border-radius: 12px; }
+#ewsay span { display: inline-block; background: #fff; color: #1a1410; font-weight: 800; font-size: 18px; padding: 6px 14px; border-radius: 14px; border: 3px solid #1a1410; animation: toypop .2s ease-out; margin-top: 40px; }
+#ewmsg { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 650; }
+.ewcard { pointer-events: auto; max-width: 400px; display: grid; gap: 10px; justify-items: center; text-align: center; padding: 20px 24px; border-radius: 18px; background: #1a1410ee; border: 3px solid #c8963a; color: #fff; }
+.ewcard b { font-size: 24px; } .ewcard strong { font-size: 32px; } .ewcard strong s { opacity: .25; text-decoration: none; } .ewcard i { font-size: 14px; color: #e8c890; }
+/* The Reindeer Barn */
+#rdstalls { position: absolute; left: 8px; right: 8px; top: 128px; display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; z-index: 2; }
+.rdstall { height: 150px; padding: 0; border: 3px solid #3a2010; border-radius: 8px 8px 0 0; background: linear-gradient(#4a2a14, #5a3418); cursor: pointer; display: grid; grid-template-rows: 1fr auto; overflow: hidden; font: inherit; }
+.rdstall.on { border-color: #ffd54a; box-shadow: 0 0 10px #ffd54a88; }
+.rdhead { display: block; width: 110px; height: 88px; margin: 8px 0 0 -52px; }
+.rdstall b { display: block; background: #e8c890; color: #3a2010; font-size: 10px; padding: 3px 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 3px solid #3a2010; }
+#rdrig { position: absolute; left: 80px; top: 172px; width: 350px; height: 280px; z-index: 3; pointer-events: none; transform-origin: 50% 96%; }
+#rdfx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.rdglow { animation: grglow 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.rdrain { animation: rdrain 2s linear infinite; } @keyframes rdrain { to { filter: hue-rotate(360deg); } }
+.rp-fly #rdrig { animation: tdfly 3s ease-in-out; }
+.rp-zoom #rdrig { animation: rdzoom 3s ease-in-out; } @keyframes rdzoom { 20% { transform: translateX(700px) skewX(-20deg); filter: blur(4px); } 21% { transform: translateX(-700px) skewX(-20deg); } 45%, 100% { transform: none; filter: none; } 60% { transform: translateX(700px) skewX(-20deg); filter: blur(4px); } 61% { transform: translateX(-700px); } 85% { transform: none; filter: none; } }
+.rp-glow::after { content: ""; position: absolute; inset: 0; background: #000a; z-index: 3; animation: rddark 3s ease-in-out both; pointer-events: none; } .rp-glow #rdrig { z-index: 5; } .rp-glow .rdglow { animation-duration: .3s; }
+@keyframes rddark { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
+.rp-invisible #rdrig { animation: tdvanish 3s ease-in-out; }
+.rp-rainbow #rdrig { animation: rdarc 3s ease-in-out; } @keyframes rdarc { 50% { transform: translate(0, -160px) rotate(-8deg); } }
+.rdtrail { position: absolute; left: 60px; top: 150px; width: 420px; height: 260px; opacity: 0; animation: rdtrail 3s ease-in-out both; }
+@keyframes rdtrail { 30%, 80% { opacity: .8; } }
+.rdflake { position: absolute; left: 420px; top: 290px; font-style: normal; font-size: 22px; animation: rdflake 1.4s ease-out both; } @keyframes rdflake { from { transform: none; opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+.rp-teleport #rdrig { animation: rdtele 3s steps(1); } @keyframes rdtele { 0% { opacity: 1; } 28% { opacity: 0; } 32% { opacity: 1; transform: translateX(-180px) scaleX(-1); } 62% { opacity: 0; } 66%, 100% { opacity: 1; transform: none; } }
+.rdpop { position: absolute; font-style: normal; font-size: 70px; opacity: 0; animation: rdpop .6s ease-out both; } @keyframes rdpop { 30% { opacity: 1; transform: scale(1.4); } 100% { opacity: 0; transform: scale(.5); } }
+.rp-giant #rdrig { animation: rdgiant 3s ease-in-out; } @keyframes rdgiant { 30%, 75% { transform: scale(1.55); } }
+.rp-dance #rdrig { animation: rddance .4s ease-in-out 7; } @keyframes rddance { 25% { transform: rotate(-5deg) translateY(-12px); } 75% { transform: rotate(5deg) translateY(-12px); } }
+.rp-sing #rdrig { animation: tdopera .7s ease-in-out 4; }
+.rp-freeze svg, .rp-freeze svg * { animation-play-state: paused !important; } .rp-freeze > svg { filter: saturate(.2) brightness(.8); transition: filter .4s; }
+.rdclock { position: absolute; left: 50%; top: 40%; font-size: 90px; transform: translate(-50%, -50%); animation: rdpop 3s ease-out both; }

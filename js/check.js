@@ -733,13 +733,24 @@ if (location.search.includes("check")) (async () => {
     toCastle(); if (qg) problems.push("leaving doesn't stop a quest's game");
     quest = null; world = "town"; area = "Town"; tab = ""; render();
     // The Library: all seven books open at every chapter, and your place is kept.
-    enterBuilding("library"); if (area !== "Library" || BOOKS.length !== 7 || $("options").querySelectorAll("[data-read]").length !== 7) problems.push("the Library doesn't show its seven books");
-    save.library = { at: {}, done: {}, size: 22, book: 0 };
+    enterBuilding("library"); if (area !== "Library" || BOOKS.length !== 7 || $("options").querySelectorAll("[data-read]:not([data-read^=o])").length !== 7) problems.push("the Library doesn't show its seven books");
+    save.library = { at: {}, done: {}, size: 22, book: 0, look: { ...was.lib.look }, own: [], draft: { ...ST_START } };
     BOOKS.forEach((B, b) => { openBook(b, 0); B.chapters.forEach((C, c) => { if (c) turnPage(1); if (reading.c !== c || !$("bktext").textContent.includes(C.name) || $("bktext").textContent.length < 60) problems.push(`${B.title}: ${C.name} doesn't open`); }); turnPage(1); if ($("bookbox").open) problems.push(`${B.title} doesn't close at the end`); });
     if (Object.keys(save.library.done).length !== 7) problems.push("finished books aren't marked");
     save.library.done = {}; openBook(0, 2); $("bookbox").close(); reading = null; openBook(0); if (reading.c !== 2) problems.push("a book doesn't open where you left it");
     bookSize(1); if (save.library.size !== 26) problems.push("the book's words don't get bigger");
     $("bookbox").close(); reading = null;
+    // Decorating, and writing your own story: every choice makes a whole book, and it goes on the shelf.
+    tab = "Decorate"; render(); for (const k in LIB_LOOK) for (const v in LIB_LOOK[k][1]) { $("options").querySelector(`[data-lbl="${k}:${v}"]`).click(); if (save.library.look[k] !== v || /undefined|NaN/.test($("librarypad").innerHTML)) problems.push(`the Library's ${k} ${v} isn't drawn`); }
+    const D = save.library.draft; for (const [k, , list] of ST_ROWS) for (const v in list) { const bk = stBook({ ...D, [k]: v }); if (bk.chapters.length !== 6 || bk.chapters.some(C => !C.name || C.text.some(t => !t || /undefined|NaN|\[object/.test(t)))) problems.push(`the story with ${k} ${v} doesn't write properly`); }
+    tab = "Write a story"; render(); $("options").querySelector('[data-st="villain:pirate"]').click(); $("options").querySelector("[data-stwrite]").click();
+    if (save.library.own.length !== 1 || !reading || !$("bktext").textContent.includes("Bad News") || !$("bookbox").textContent.includes("Captain Bonejaw")) problems.push("writing a story doesn't make a book and open it");
+    for (let c = 1; c < 6; c++) turnPage(1); if (!$("bktext").textContent.includes("THE END")) problems.push("your own story doesn't reach The End"); turnPage(1); if ($("bookbox").open) problems.push("your own story doesn't close at the end");
+    reading = null; tab = "Bookshelf"; render(); const ownKey = "o" + save.library.own[0].id;
+    if (!$("librarypad").querySelector(`[data-book="${ownKey}"]`) || !$("options").querySelector(`[data-read="${ownKey}"]`) || !$("nametag").textContent.includes("Captain Bonejaw")) problems.push("your own story isn't on the shelf and the stand");
+    $("options").querySelector("[data-stedit]").click(); if (tab !== "Write a story" || save.library.draft.editing !== save.library.own[0].id) problems.push("a story on the shelf can't be changed");
+    $("options").querySelector('[data-st="end:party"]').click(); $("options").querySelector("[data-stwrite]").click(); $("bookbox").close(); reading = null;
+    if (save.library.own.length !== 1 || save.library.own[0].end !== "party") problems.push("changing a story makes another one instead");
     Object.assign(save.pick, was.pick); save.castle = was.castle; save.people = was.people; save.editing = was.editing; save.library = was.lib; world = "town"; area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`castle: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Monster Pit and customising the Monster Dimension.
@@ -753,6 +764,7 @@ if (location.search.includes("check")) (async () => {
     gribSurprise(); const look = JSON.stringify(lookNow(kind())); $("nameIn").value = "Test the Many"; $("nameBox").returnValue = "ok"; $("nameBox").onclose(); if (save.gribblies.length !== 1 || JSON.stringify(save.gribblies[0].pick) !== look || !$("gallery").querySelector(".gribpic svg")) problems.push("a gribbly isn't saved"); if (!randomName("monster").includes(" the ")) problems.push("gribblies aren't given their names");
     $("areas").querySelector("[data-town]").click(); if (world !== "monster" || area !== "Town") problems.push("leaving the Pit doesn't go back to the Monster Dimension"); if (!$("townmap").querySelector('[data-sp="roam0"]')) problems.push("a saved gribbly isn't out on the map"); else { spaceTap("roam0"); if (!queue.some(q => q[0].includes("Test the Many"))) problems.push("a gribbly on the map doesn't say who it is"); }
     $("townEditBtn").click(); for (const k in MW_LOOKS) for (const v in MW_LOOKS[k][1]) { $("townpanel").querySelector(`[data-mwl="${k}:${v}"]`).click(); if (M[k] !== v || /undefined|NaN/.test($("townmap").innerHTML)) problems.push(`the Monster Dimension's ${k} ${v} isn't drawn properly`); } if ($("townmap").querySelector('[data-sp="roam0"]')) problems.push("gribblies kept in are still out");
+    for (const k in MW_TRIPS) { M.trip = k; $("portaltrip")?.remove(); $("townpanel").querySelector("[data-mwtry]").click(); if (!$("portaltrip")?.classList.contains("pt-" + k) || /undefined|NaN/.test($("portaltrip").innerHTML)) problems.push(`the portal trip ${k} doesn't play`); $("portaltrip")?.remove(); if (world !== "monster") problems.push("trying the portal trip goes somewhere"); }
     $("townpanel").querySelector("[data-mwroll]").click(); if (!M.name || M.name.length > MW_NAME_MAX) problems.push("the dice doesn't name the Monster Dimension"); M.name = "Test <b>Land"; $("townpanel").querySelector("[data-tdone]").click(); if (townEdit) problems.push("Done doesn't close the Monster Dimension's panel");
     const map = $("town").textContent; if (!map.includes("Test <b>Land") || map.includes("Monster Dimension") || !$("townEditBtn").textContent.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't used on its map"); enterBuilding("pit"); if (!$("areas").textContent.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't on the button back to it"); if (!QUESTS.portal.says.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't in its quest");
     Object.assign(save.gribbly, was.gribbly); Object.assign(save, { gribblies: was.gribblies, editingGribbly: was.editingGribbly, monsterWorld: was.monsterWorld }); queue.splice(0); clearTimeout(toastTimer); world = "monster"; area = "Town"; render(); enterBuilding("mportal"); if ($("townEditBtn").textContent !== "🎨 Customise town") problems.push("the town's customise button has the wrong name"); area = "Town"; tab = ""; render();
@@ -843,6 +855,90 @@ if (location.search.includes("check")) (async () => {
     whStart(); $("areas").querySelector("[data-town]").click(); if (wh || world !== "monster" || area !== "Town") problems.push("leaving the Wall doesn't stop the smashing or go back to the Monster Dimension");
     whStop(); Object.assign(save, was); queue.splice(0); clearTimeout(toastTimer); world = "town"; area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`wall: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
+  // The Toy Shop: every part on every toy, every trick, and toys saved on the shelf, on the map and changed.
+  try {
+    const was = save.toyshop, lb = lastBuilding; save.toyshop = { toy: { ...TOY_START }, toys: [], editing: null }; world = "town"; area = "Town"; tab = ""; render();
+    enterBuilding("toys"); if (area !== "Toys" || !$("toyrig")?.querySelector("svg")) problems.push("the Toy Shop doesn't open with a toy on the counter");
+    for (const t of Object.keys(AREAS.Toys.tabs)) { tab = t; render(); if (!$("options").querySelector("button")) problems.push(`the Toy Shop's ${t} tab is empty`); }
+    for (const toy in TOYS) for (const k in TOY_ROWS) if (k !== "toy") for (const v in TOY_ROWS[k][1]) { const a = toyArt({ ...TOY_START, toy, [k]: v, b: k === "a" ? "gold" : TOY_START.b }); if (/undefined|NaN/.test(a)) problems.push(`the ${TOYS[toy].name} with ${k} ${v} isn't drawn properly`); }
+    for (const v in TOY_DOES) { save.toyshop.toy.does = v; toyPlay(); if (!$("toyrig").classList.contains("td-" + v) || !$("toysay").textContent) problems.push(`the toy doesn't ${TOY_DOES[v].name.toLowerCase()}`); }
+    tab = "Colours"; render(); if ($("toyrig").className) problems.push("a redraw doesn't stop the toy playing");
+    Object.assign(save.toyshop.toy, { toy: "dino", a: "green", name: "Rexy" }); tab = "Make a toy"; render(); $("options").querySelector("[data-toysave]").click();
+    const s0 = save.toyshop.toys; if (s0.length !== 1 || s0[0].name !== "Rexy" || !$("toypad").querySelector(".toyshelf")) problems.push("a saved toy isn't on the shelf");
+    if (!BUILDING_ART.toys().includes("#3fae5a")) problems.push("the Toy Shop's window doesn't show the newest toy");
+    tab = "Colours"; render(); $("options").querySelector('[data-toy="a:red"]').click(); $("options").querySelector("[data-toysave]").click();
+    if (save.toyshop.toys.length !== 1 || save.toyshop.toys[0].look.a !== "red") problems.push("changing a saved toy makes a copy instead");
+    $("options").querySelector("[data-toyroll]").click(); if (!save.toyshop.toy.name || save.toyshop.toy.name === "Rexy") problems.push("the dice doesn't name a toy");
+    tab = "My toys"; render(); $("options").querySelector("[data-toynew]").click(); if (save.toyshop.editing !== null || save.toyshop.toy.toy !== TOY_START.toy) problems.push("Make a new toy doesn't start a new one");
+    $("toypad").querySelector("[data-toyload]").click(); if (save.toyshop.toy.toy !== "dino") problems.push("tapping a toy on the shelf doesn't bring it back");
+    for (let i = 0; i < 20; i++) { toySurprise(); if (/undefined|NaN/.test($("toyrig").innerHTML) || save.toyshop.toy.a === save.toyshop.toy.b) problems.push("the dice makes a broken toy"); }
+    $("areas").querySelector("[data-town]").click(); if (area !== "Town" || toyTimers.length) problems.push("leaving the Toy Shop doesn't stop the toy");
+    save.toyshop = was; lastBuilding = lb; queue.splice(0); clearTimeout(toastTimer); render();
+  } catch (e) { problems.push(`toy shop: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
+  // The Jolly Man quest: the Toy Shop's secret door, the North Pole, Santa's Grotto, the Workshop's game and the Reindeer Barn.
+  try {
+    const was = { castle: save.castle, people: save.people, editing: save.editing, pets: save.pets, grotto: save.grotto, workshop: save.workshop, reindeer: save.reindeer, pick: { ...save.pick } }, lb = lastBuilding;
+    save.castle = { done: {}, gold: 0, lairBest: 0, goblinBest: 0 }; save.people = [{ name: "Holly", id: 81, pick: lookOf(DEFAULT, PERSON) }]; save.pets = [{ name: "Pip", id: 82, pick: { pet: PETS[0], pcolour: "natural", psize: "normal" } }]; save.editing = 0;
+    save.grotto = { look: { ...GR_START }, court: [] }; save.workshop = { ...EW_START, best: {} }; save.reindeer = { sel: 0, deer: Array.from({ length: 9 }, (_, i) => rdStart(i)) };
+    if (valuesIn("Castle", "weapon").includes("candy")) problems.push("the Candy Cane Sword shows before it's won");
+    world = "town"; area = "Town"; render(); enterBuilding("toys");
+    if (AREAS.Toys.tabs["Travel to the North Pole"]) problems.push("the Toy Shop's North Pole tab shows with no quest on");
+    toCastle(); $("options").querySelector('[data-vow="jolly"]').click();
+    if (quest?.q !== "jolly" || questBuildings().length) problems.push("vowing to find the Jolly Man should put nothing new on the map");
+    world = "town"; area = "Town"; render(); enterBuilding("toys"); tab = "Travel to the North Pole"; render();
+    const go = $("options").querySelector("[data-polego]"); if (!go) problems.push("the Toy Shop has no Travel to the North Pole tab on the quest");
+    go?.click(); if (world !== "pole" || area !== "Town" || !$("town").classList.contains("inpole")) problems.push("Travel to the North Pole doesn't go to the North Pole");
+    if (/undefined|NaN/.test($("townmap").innerHTML)) problems.push("the North Pole isn't drawn properly");
+    if ($("townmap").querySelectorAll("[data-b]").length !== POLE_BUILDINGS.length) problems.push("the North Pole should show its three buildings and the way home");
+    if (POLE_BUILDINGS.some(b => b.area && document.querySelector(".townhint").textContent.includes(b.name))) problems.push("the North Pole's message names a building");
+    for (const el of $("townmap").querySelectorAll("[data-sp]")) spaceTap(el.dataset.sp);
+    for (const b of POLE_BUILDINGS.filter(b => b.area)) { world = "pole"; area = "Town"; render(); enterBuilding(b.id); if (area !== b.area) problems.push(`tapping the ${b.name} doesn't go in`); for (const t of Object.keys(AREAS[b.area].tabs)) { tab = t; render(); }
+      if (!$("areas").querySelector("[data-town]")?.textContent.includes("North Pole")) problems.push(`the ${b.name}'s way out doesn't say North Pole`);
+      $("areas").querySelector("[data-town]").click(); if (world !== "pole" || area !== "Town") problems.push(`leaving the ${b.name} doesn't go back to the North Pole`); }
+    if (!quest?.explored) problems.push("meeting Santa doesn't explore the Jolly Man quest");
+    enterBuilding("poledoor"); if (world !== "town" || area !== "Toys") problems.push("the red door doesn't lead back to the Toy Shop");
+    toCastle(); $("options").querySelector("[data-qdone]")?.click(); if ($("askBox")?.open) $("askBox").close();
+    if (quest || !valuesIn("Castle", "weapon").includes("candy")) problems.push("finding the Jolly Man doesn't give the Candy Cane Sword");
+    if (/undefined|NaN/.test(personArt({ ...DEFAULT, weapon: "candy" }))) problems.push("the Candy Cane Sword isn't drawn properly");
+    if (AREAS.Toys.tabs["Travel to the North Pole"]) problems.push("the Toy Shop's North Pole tab stays after the quest");
+    // Santa's Grotto: every choice draws, courtiers of every kind kneel and bow.
+    world = "pole"; area = "Grotto"; tab = "The Palace"; render();
+    for (const k in GR_ROWS) for (const v in GR_ROWS[k][1]) { const a = grRoom({ ...GR_START, [k]: v }); if (/undefined|NaN/.test(a)) problems.push(`the Grotto with ${k} ${v} isn't drawn properly`); }
+    tab = "Courtiers"; render(); $("options").querySelector('[data-grwho="pid:81"]')?.click(); $("options").querySelector('[data-grwho="petid:82"]')?.click();
+    if ($("grottopad").querySelectorAll(".grc").length !== 2 || /undefined|NaN/.test($("grottopad").innerHTML)) problems.push("the courtiers don't kneel before Santa");
+    $("options").querySelector("[data-grbow]").click(); if (!$("grottopad").classList.contains("grbowing")) problems.push("Kowtow! doesn't make them bow");
+    for (let i = 0; i < 9; i++) save.grotto.court.push("pid:81"); render(); if ($("grottopad").querySelectorAll(".grc").length > GR_MAX) problems.push("too many courtiers");
+    grottoSurprise(); if (/undefined|NaN/.test($("grottopad").innerHTML)) problems.push("the Grotto's dice makes a broken room");
+    // The Workshop: a perfect shift, wrong paper, a toy missed, a controller, and leaving.
+    area = "Workshop"; tab = "Wrap presents"; save.workshop.length = "short"; render(); $("options").querySelector("[data-ewgo]").click();
+    if (!ewLive() || !$("ewpad").classList.contains("ewlive")) problems.push("Start the shift doesn't start it");
+    let wrong = false;
+    for (let i = 0; i < 6000 && !ew.over; i++) { ewStep(.02); const o = ew.items.find(o => o.wrapped == null && Math.abs(o.x - EW_AT) < 10);
+      if (o && o.id === 2 && !ew.missed) continue;
+      if (o && o.id === 3 && !wrong) { wrong = true; ewWrap((o.want + 1) % 4); continue; }
+      if (o) ewWrap(o.want); }
+    if (!ew?.over || ew.done !== 10 || ew.perfect !== 9 || ew.missed < 1) problems.push(`a shift should end with 10 presents, 9 perfect and one round again (${ew?.done}, ${ew?.perfect}, ${ew?.missed})`);
+    if (save.workshop.best.short !== 9 || !$("ewmsg").querySelector("[data-ewgo]")) problems.push("the end of a shift doesn't keep the record or offer another");
+    if (!$("ewmsg").querySelector("[data-ewgo]").disabled) problems.push("Another shift can be tapped by accident straight away");
+    { const keepPad = { ...padSet }; Object.assign(padSet, { on: true, swap: false }); ewStart(); const n = toyN; for (let i = 0; i < 400 && !ew.items.some(o => Math.abs(o.x - EW_AT) < 10); i++) ewStep(.02);
+      const o = ew.items.find(o => Math.abs(o.x - EW_AT) < 20), P = k => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: i === PAD_B[k] })), axes: [0, 0, 0, 0] });
+      padTick(P("x")); padTick(P("none")); if (!o || o.wrapped !== 2) problems.push("a controller's X doesn't wrap in snowflake paper"); Object.assign(padSet, keepPad); }
+    tab = "Workshop"; render(); if (!ewLive()) problems.push("changing tab stops the shift");
+    for (const k in EW_ROWS) for (const v in EW_ROWS[k][1]) { $("options").querySelector(`[data-ew="${k}:${v}"]`).click(); if (/undefined|NaN/.test($("ewpad").innerHTML)) problems.push(`the Workshop with ${k} ${v} isn't drawn properly`); }
+    if (ew) problems.push("changing the Workshop doesn't stop the shift");
+    tab = "Wrap presents"; render(); ewStart(); $("areas").querySelector("[data-town]").click(); if (ew) problems.push("leaving the Workshop doesn't stop the shift");
+    // The Reindeer Barn: every choice on every reindeer, every power, names.
+    enterBuilding("barn"); if (area !== "Barn" || $("rdpad").querySelectorAll(".rdstall").length !== 9) problems.push("the Reindeer Barn should have nine stalls");
+    if (save.reindeer.deer[8].nose !== "red" || save.reindeer.deer[8].name !== "Rudolph") problems.push("the ninth reindeer should be Rudolph, with a red nose");
+    for (const k in RD_ROWS) for (const v in RD_ROWS[k][1]) { const a = rdArt({ ...rdStart(0), [k]: v }); if (/undefined|NaN/.test(a)) problems.push(`a reindeer with ${k} ${v} isn't drawn properly`); }
+    $("rdpad").querySelector('[data-rdpick="4"]').click(); if (save.reindeer.sel !== 4 || !$("nametag").textContent.includes("Comet")) problems.push("tapping a stall doesn't pick that reindeer");
+    tab = "Powers"; render(); for (const v in RD_POWER) { $("options").querySelector(`[data-rd="power:${v}"]`).click(); if ($("rdpad").className !== "rp-" + v || !$("rdsay").textContent) problems.push(`the ${RD_POWER[v].name} power doesn't show off`); }
+    $("options").querySelector("[data-rdroll]").click(); const nm = save.reindeer.deer[4].name; if (nm === "Comet" || save.reindeer.deer.filter(d => d.name === nm).length > 1) problems.push("the dice doesn't give a reindeer a new name");
+    if (!POLE_BUILDING_ART.barn().includes("<svg")) problems.push("the barn's weathervane isn't the chosen reindeer");
+    barnSurprise(); if (/undefined|NaN/.test($("rdpad").innerHTML)) problems.push("the Barn's dice makes a broken reindeer");
+    $("areas").querySelector("[data-town]").click(); rdStop();
+    Object.assign(save, was); save.pick = was.pick; quest = null; world = "town"; lastBuilding = lb; area = "Town"; tab = ""; queue.splice(0); clearTimeout(toastTimer); render();
+  } catch (e) { problems.push(`north pole: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Bakery: every recipe bakes from its own ingredients, epics wait for theirs, and the Spitooty from start to last bite.
   try {
     const was = save.bakery, lb = lastBuilding; save.bakery = { n: {}, r: -1, own: [] }; world = "town"; area = "Town"; tab = ""; render();

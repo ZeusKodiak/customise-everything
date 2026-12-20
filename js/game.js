@@ -15,6 +15,10 @@ function draw() {
   $("stage").classList.toggle("hallmode", area === "Hall");
   $("stage").classList.toggle("librarymode", area === "Library");
   $("stage").classList.toggle("bakerymode", area === "Bakery");
+  $("stage").classList.toggle("toymode", area === "Toys");
+  $("stage").classList.toggle("grottomode", area === "Grotto");
+  $("stage").classList.toggle("ewmode", area === "Workshop");
+  $("stage").classList.toggle("barnmode", area === "Barn");
   $("stage").classList.toggle("questmode", qgOn());
   $("stage").classList.toggle("cinemamode", area === "Cinema");
   $("stage").classList.toggle("bholemode", area === "BlackHole");
@@ -41,9 +45,12 @@ function draw() {
   foRest();        // and any attack on the Doom Fortress
   sbStop();        // and any space battle
   bkStop();        // and anything in the Bakery's oven
+  toyStop();       // and any toy being played with
+  grStop(); rdStop();   // and any bowing to Santa, or a reindeer showing off
+  if (area !== "Workshop") ewStop(true);   // and a shift in the Elves' Workshop, once you leave it
   qgStop();        // and any quest game
   lbStop();        // and any run through the Shadow Labyrinth
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery");
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Toys" || area === "Grotto" || area === "Workshop" || area === "Barn");
   document.body.classList.toggle("atquest", qgOn());
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
@@ -56,6 +63,10 @@ function draw() {
   castleStage();   // the Castle's gold, and the quest's hero (castle.js)
   if (area === "Library") return drawLibrary();
   if (area === "Bakery") return drawBakery();
+  if (area === "Toys") return drawToyShop();
+  if (area === "Grotto") return drawGrotto();
+  if (area === "Workshop") return drawWorkshop();
+  if (area === "Barn") return drawBarn();
   if (qgOn()) return drawQuestGame();
   if (lbOn()) return drawLabyrinth();
   if (area === "Party") return drawParty();
@@ -152,7 +163,7 @@ function render() {
   }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
-  if (area === "Town") { stopMovie(); bhStop(); beastAway(); luAway(); bkStop(); lbStop(); foStop(); whStop(); return drawTown(); }
+  if (area === "Town") { stopMovie(); bhStop(); toyStop(); ewStop(true); beastAway(); luAway(); bkStop(); lbStop(); foStop(); whStop(); return drawTown(); }
   $("areas").innerHTML = townNav();
   const TABS = AREAS[area].tabs, K = kind();
   if (area === "Home" && !TABS[tab]) tab = ROOMS[save.homeRoom].name;   // back into the room you were last in
@@ -176,7 +187,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
   hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
-  quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), books: () => booksPanel(), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(), bkown: () => ownPanel(), bkshow: () => bkShowPanel(),
+  quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), books: () => booksPanel(), lbstory: () => stPanel(), lbdeco: () => libDecoPanel(), toymake: () => toyRowsPanel(TOY_TABS["Make a toy"]), toycol: () => toyRowsPanel(TOY_TABS.Colours), toyface: () => toyRowsPanel(TOY_TABS.Face), toyext: () => toyRowsPanel(TOY_TABS.Extras), toydoes: () => toyRowsPanel(TOY_TABS["What it does"]), toyshelf: () => toyShelfPanel(), pole: () => polePanel(), grpalace: () => grPanel(["wall", "pillar", "lantern", "window", "carpet", "deco"]), grregal: () => grPanel(["robe", "hat", "beard", "held", "throne"]), grcourt: () => grCourtPanel(), ewplay: () => ewPlayPanel(), ewset: () => ewSetPanel(), rdpick: () => rdPickPanel(), rdlook: () => rdPanel(["coat", "antlers", "nose", "harness", "extra"]), rdpow: () => rdPanel(["power"]), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(), bkown: () => ownPanel(), bkshow: () => bkShowPanel(),
   mokind: () => moPanel(["kind", "shape", "metal"]), mogems: () => moGemPanel(), molook: () => moPanel(["mark", "extra", "aura"]), mopow: () => moPowPanel(), mowear: () => moWearPanel(),
   whwalls: () => whPanel(["mat", "top", "deco"]), whfaces: () => whPanel(["eyes", "eye", "mouth", "glow"]), whbits: () => whPanel(["arms", "crawl", "voice"]), whout: () => whPanel(["canyon", "sky", "beyond"]), whsmash: () => whSmashPanel(),
   fokeep: () => foPanel(["keep", "wall", "roof", "roofc"]), fodetail: () => foPanel(["gate", "glow", "top", "deco", "sky"]), fodig: () => foPanel(["moat", "pit", "trap"]), foarm: () => foPanel(["towers", "weapon", "drop", "guard"]), fowar: () => foWarPanel(),
@@ -270,7 +281,7 @@ $("gallery").onclick = async e => {
 };
 
 // Back out to the map the building stands on: the town, or space (space.js).
-$("areas").onclick = e => { if (e.target.closest("[data-town]")) { const b = buildingOf(area); world = SPACE_BUILDINGS.includes(b) ? "space" : MONSTER_BUILDINGS.includes(b) ? "monster" : "town"; area = "Town"; render(); } };
+$("areas").onclick = e => { if (e.target.closest("[data-town]")) { const b = buildingOf(area); world = SPACE_BUILDINGS.includes(b) ? "space" : MONSTER_BUILDINGS.includes(b) ? "monster" : POLE_BUILDINGS.includes(b) ? "pole" : "town"; area = "Town"; render(); } };
 $("tabs").onclick = e => { const t = e.target.closest(".tab"); if (t) { tab = t.dataset.tab; render(); } };
 $("options").onclick = e => {
   const b = e.target.closest(".opt"), guest = e.target.closest("[data-pid]"), pet = e.target.closest("[data-petid]"), mon = e.target.closest("[data-monid]");
@@ -282,6 +293,10 @@ $("options").onclick = e => {
   if (area === "Castle" && castleClick(e)) return;
   if (area === "Library") return libraryClick(e);
   if (area === "Bakery") return bakeryClick(e);
+  if (area === "Toys") return toyClick(e);
+  if (area === "Grotto") return grottoClick(e);
+  if (area === "Workshop") return workshopClick(e);
+  if (area === "Barn") return barnClick(e);
   if (qgOn()) return questGameClick(e);
   if (area === "Wedding") return chapelClick(e);
   if (area === "Rocket") return rocketClick(e);
@@ -327,6 +342,10 @@ $("surprise").onclick = () => {
   const any = k => { if (area !== "Castle") armourOff(save.pick, k); const vs = valuesIn(area, k); save.pick[k] = vs[Math.floor(Math.random() * vs.length)]; };
   if (area === "Library") return librarySurprise();
   if (area === "Bakery") return bakerySurprise();
+  if (area === "Toys") return toySurprise();
+  if (area === "Grotto") return grottoSurprise();
+  if (area === "Workshop") return workshopSurprise();
+  if (area === "Barn") return barnSurprise();
   if (area === "Hypno") return hypnoSurprise();
   if (area === "Wedding") return weddingSurprise();
   if (area === "Rocket") return rocketSurprise();

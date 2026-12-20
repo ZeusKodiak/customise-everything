@@ -44,7 +44,6 @@ const HILLS = [[5100, 700, 520, 300], [5800, 560, 640, 360], [6250, 900, 380, 26
 // w is half its width and h its height (for keeping trees and lamps off it), and a tap on it says one of its lines.
 const DECOR = [
   { id: "cafe", kind: "cafe", x: 3980, y: 2050 },
-  { id: "toys", kind: "toyshop", x: 2700, y: 2750 },
   { id: "h1", kind: "house", x: 800, y: 3350, seed: 1 }, { id: "h2", kind: "house", x: 1220, y: 3350, seed: 2 },
   { id: "h3", kind: "house", x: 2100, y: 3350, seed: 3 }, { id: "h4", kind: "house", x: 2500, y: 3350, seed: 4 },
   { id: "h5", kind: "house", x: 760, y: 3950, seed: 5 }, { id: "h6", kind: "house", x: 1170, y: 3950, seed: 6 },
@@ -64,13 +63,12 @@ const DECOR = [
   { id: "s-beach", kind: "sign", x: 4240, y: 3010, text: "Beach", dir: -1 },
   { id: "s-maple", kind: "sign", x: 1600, y: 3040, text: "Maple Lane", dir: -1 },
 ];
-const DECOR_SIZE = { townhall: [190, 360], cafe: [125, 250], toyshop: [135, 270], house: [130, 300],
+const DECOR_SIZE = { townhall: [190, 360], cafe: [125, 250], house: [130, 300],
   barn: [165, 280], windmill: [130, 400], office: [95, 560], cinema: [155, 290], icecream: [95, 230], lighthouse: [80, 460], hut: [120, 260],
   playground: [200, 220], stones: [180, 120], sign: [80, 150] };
 const DECOR_SAYS = {
   townhall: ["The mayor is out to lunch.", "The town clock says it's playtime."],
   cafe: ["Hot chocolate, anyone? ☕", "Two marshmallows, please!"],
-  toyshop: ["So many toys! 🧸", "A wind-up robot just walked past the window. 🤖"],
   house: ["Nobody's home.", "Someone's baking cookies in there. 🍪", "A dog barks inside! 🐕", "Someone's practising the drums! 🥁"],
   barn: ["Moo! 🐄", "Cluck cluck! 🐔", "Oink! 🐖"],
   windmill: ["Whoosh! The sails go round and round."],
@@ -330,6 +328,7 @@ const SQUARE_STYLES = { fountain: { name: "Fountain", icon: "⛲" }, statue: { n
   bandstand: { name: "Bandstand", icon: "🎺" }, tree: { name: "Giant tree", icon: "🌳" } };
 function squareMiddle(k, T) {
   const [x, y] = SQUARE;
+  if (T.xmas) return xmasTree(x, y + 40, 2.6) + `<g transform="translate(${x} ${y + 40})">${[[-80, 0], [70, 6], [-40, 14], [100, -4]].map(([a, b], i) => `<g transform="translate(${a} ${b}) scale(2)"><rect x="-12" y="-20" width="24" height="20" rx="2" fill="${XMAS_C[i]}" stroke="#1b1848" stroke-width="1.5"/><path d="M0,-20 v20 M-12,-10 h24" stroke="${XMAS_C[i + 1]}" stroke-width="3"/></g>`).join("")}</g>`;
   if (k === "statue") {
     const who = save.people?.[0]?.pick || DEFAULT;
     return `<g transform="translate(${x} ${y + 40})"><defs><filter id="stone" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".3 .5 .2 0 .08  .3 .5 .2 0 .08  .3 .5 .2 0 .12  0 0 0 1 0"/></filter></defs>
@@ -451,11 +450,6 @@ const DECOR_ART = {
     ${win(-96, -150, 70, 70, "#cfeefa")}${win(26, -150, 70, 70, "#cfeefa")}${doorArt(44, 96, "#fff4e0")}
     <g transform="translate(-90 0)"><path d="M0,0 v-56" stroke="#6b7080" stroke-width="4"/><path d="M-36,-56 q36,-34 72,0Z" fill="#ff7ab8" ${ol(undefined, 3)}/><rect x="-20" y="-24" width="40" height="6" fill="#fff" ${ol(undefined, 2)}/></g>
     <text x="70" y="-8" font-size="30">☕</text>`,
-  toyshop: () => `<rect x="-120" y="-210" width="240" height="210" fill="#ffd54a" ${ol()}/><path d="M-130,-210 h260 l-16,-30 h-228Z" fill="#e04848" ${ol()}/>
-    ${signBoard(-276, 150, "TOYS", "#3f7be0", "#fff", 26)}
-    <rect x="-104" y="-170" width="100" height="100" fill="#cfeefa" ${ol(undefined, 3)}/><text x="-96" y="-102" font-size="44">🧸</text>
-    <rect x="34" y="-170" width="70" height="100" fill="#cfeefa" ${ol(undefined, 3)}/><text x="44" y="-110" font-size="34">🚀</text><text x="48" y="-78" font-size="22">⚽</text>
-    ${doorArt(44, 100, "#3fae5a")}`,
   house: s => {
     const [wall, roof, door] = HOUSE_LOOKS[(s - 1) % HOUSE_LOOKS.length], flat = s % 3 === 0, tall = s % 2 === 0;
     const h = tall ? 220 : 170;
@@ -538,7 +532,7 @@ const DECOR_ART = {
     <text x="${d.dir * -2}" y="-100" text-anchor="middle" font-size="${d.text.length > 10 ? 15 : 17}" font-weight="900" fill="#3a2416">${d.text}</text>`,
 };
 // Where each everyday building's windows light up at night.
-const DECOR_LIGHT = { townhall: [[0, -120]], cafe: [[0, -110]], toyshop: [[-50, -120]], house: [[0, -120]],
+const DECOR_LIGHT = { townhall: [[0, -120]], cafe: [[0, -110]], house: [[0, -120]],
   cinema: [[0, -230]], icecream: [[0, -70]], lighthouse: [[0, -347]], hut: [[-50, -90]], office: [[0, -240]], barn: [], windmill: [[0, -180]], playground: [], stones: [[0, -60]], sign: [] };
 function decorArt(d) {
   return `<g transform="translate(${d.x} ${d.y})"><g class="dec" data-d="${d.id}">${d.kind === "sign" || d.kind === "stones" || d.kind === "playground" ? "" : `<ellipse cx="0" cy="4" rx="${DECOR_SIZE[d.kind][0]}" ry="20" fill="#0002"/>`}${DECOR_ART[d.kind](d.seed, d)}</g></g>`;

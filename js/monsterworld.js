@@ -107,7 +107,7 @@ function drawMonsterWorld(keep) {
   el.style.height = Math.max(300, innerHeight / z - document.querySelector("header").offsetHeight) + "px";
   $("town").style.setProperty("--mwground", mwLook("land").ground);
   el.innerHTML = monsterWorldArt();
-  $("town").classList.add("inspace", "inmonster"); $("town").classList.remove("popopen"); $("town").classList.toggle("editing", townEdit);
+  $("town").classList.add("inspace", "inmonster"); $("town").classList.remove("popopen", "inpole"); $("town").classList.toggle("editing", townEdit);
   $("mwweather").className = "mww-" + save.monsterWorld.weather;
   $("townEditBtn").textContent = "🎨 Customise " + mwName(true);
   $("townpanel").innerHTML = townEdit ? monsterWorldPanel() : "";   // monstercustom.js
@@ -132,7 +132,14 @@ function throughPortal(there) {
     if (there) { toast(`🌀 You've entered ${mwName(true)}…`, 3000); questExplored("portal"); }
   };
   if (location.search.includes("check")) return go();
-  const d = document.createElement("div"); d.id = "portaltrip"; d.innerHTML = `<i></i><i></i><i></i>`; document.body.append(d);
-  tune([[110, 1], [147, 1], [196, 1], [262, 1], [349, 2]], .18, "sawtooth", .04);
-  portalTimer = setTimeout(go, 900); setTimeout(() => d.remove(), 1700);
+  portalTimer = portalTrip(go);
+}
+// The trip through the portal, as chosen in the 🎨 panel (monstercustom.js's MW_TRIPS, sound and speed). `mid` runs when the
+// screen is covered; gives its timer. Also the panel's ▶ Try it, with nothing in the middle.
+function portalTrip(mid) {
+  const s = mwLook("tripspeed").s, T = Math.round(1700 * s), P = mwLook("portal").c, kind = save.monsterWorld.trip;
+  $("portaltrip")?.remove();
+  const d = document.createElement("div"); d.id = "portaltrip"; d.className = "pt-" + kind; d.style.cssText = `--pt:${T}ms;--pa:${P[0]};--pb:${P[1]}`;
+  d.innerHTML = MW_TRIPS[kind].art(); document.body.append(d); mwLook("tripsound").play(s);
+  setTimeout(() => d.remove(), T); return mid ? setTimeout(mid, T * .53) : 0;
 }

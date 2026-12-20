@@ -19,12 +19,30 @@ const SEASONS = {
     r < .45 ? `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="2" rx="24" ry="7" fill="#0002"/><path d="M-9,-38 h-14 v-22 M9,-50 h14 v-18" stroke="#3f9a5a" stroke-width="12" stroke-linecap="round" fill="none"/><rect x="-10" y="-84" width="20" height="86" rx="10" fill="#3f9a5a"/><path d="M0,-78 v70" stroke="#2f7a46" stroke-width="2"/></g>`
     : r < .8 ? `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="2" rx="28" ry="8" fill="#0002"/><path d="M0,0 q-6,-50 8,-100" stroke="#8a5a36" stroke-width="10" fill="none" stroke-linecap="round"/>${[-150, -110, -60, -20, 20].map(a => `<ellipse cx="${(8 + Math.cos(a * Math.PI / 180) * 26).toFixed(0)}" cy="${(-100 + Math.sin(a * Math.PI / 180) * 14).toFixed(0)}" rx="28" ry="9" transform="rotate(${a + 90 > 90 ? a : a} ${(8 + Math.cos(a * Math.PI / 180) * 26).toFixed(0)} ${(-100 + Math.sin(a * Math.PI / 180) * 14).toFixed(0)})" fill="#3f9a4a"/>`).join("")}</g>`
     : `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="24" ry="13" fill="#b89a6a"/><ellipse cx="-6" cy="-5" rx="12" ry="7" fill="#cdb07c"/></g>` },
+  christmas: { name: "Christmas", icon: "🎄", ground: "#eef4fa", blot: "#ffffff", lake: ["#cbe8f7", "#8fc2df"], leaf: ["#dce8f2", "#ffffff", "#c4d6e6"], pine: "#2f6b4a", snow: true, xmas: true, bush: ["#e4eef6", "#f4f8fc"], dots: ["#e04848", "#ffd54a"], plants: xmasPlant },
   candy: { name: "Candy Land", icon: "🍭", ground: "#f7b8d8", blot: "#fbd0e6", lake: ["#c79af0", "#a37ad6"], plants: (x, y, r, sc) => {
     const c = ["#ff6b8a", "#2ee6c5", "#ffd54a", "#a78bfa", "#ff9a3c"][Math.floor(r * 50) % 5];
     return r < .45 ? `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="2" rx="22" ry="7" fill="#0002"/><rect x="-4" y="-70" width="8" height="72" rx="3" fill="#fff"/><circle cx="0" cy="-90" r="30" fill="${c}"/><path d="M0,-90 m-18,0 a18,18 0 1,1 18,18 a12,12 0 1,1 -12,-12 a6,6 0 1,1 6,6" stroke="#fff" stroke-width="5" fill="none"/></g>`
       : r < .8 ? `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="2" rx="26" ry="8" fill="#0002"/><path d="M-26,0 q0,-46 26,-46 q26,0 26,46Z" fill="${c}"/><path d="M-12,-30 q6,-8 14,-8" stroke="#fff8" stroke-width="5" fill="none" stroke-linecap="round"/>${[[-12, -14], [8, -22], [14, -8], [-4, -34]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="2.5" fill="#fff"/>`).join("")}</g>`
       : `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="14" ry="9" fill="${c}"/><path d="M-14,0 l-8,-6 v12Z M14,0 l8,-6 v12Z" fill="${c}"/></g>`; } },
 };
+// Christmas: winter's snow, with decorated trees, snowmen, presents and candy canes instead of trees; snow falling
+// over the map (#mwweather's .mww-xsnow), lights and a wreath on every building with no extra of its own, and a big
+// tree in the square (townplan.js's squareMiddle).
+const XMAS_C = ["#e04848", "#ffd54a", "#3f7be0", "#ff9a3c", "#f4f1ea", "#8a4fd6"];
+const xmasTree = (x, y, sc, k = 0) => `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="2" rx="34" ry="10" fill="#0002"/><rect x="-7" y="-16" width="14" height="18" fill="#6b4426"/><polygon points="-38,-12 0,-62 38,-12" fill="#2f6b4a"/><polygon points="-30,-40 0,-88 30,-40" fill="#357a52"/><polygon points="-20,-66 0,-108 20,-66" fill="#3a8a5a"/>
+  <path d="M-32,-18 Q0,-6 30,-26 M-24,-46 Q0,-36 24,-52 M-14,-72 Q2,-64 14,-78" stroke="#ffd54a" stroke-width="3" fill="none"/>${[[-22, -20], [14, -24], [-4, -44], [18, -48], [-14, -60], [6, -80], [-28, -16], [26, -16]].map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="4.5" fill="${XMAS_C[(i + k) % 6]}" stroke="#1b1848" stroke-width="1"/>`).join("")}
+  <path d="M0,-122 l4,9 l10,1 l-8,6 l3,10 l-9,-5 l-9,5 l3,-10 l-8,-6 l10,-1Z" fill="#ffd54a" stroke="#c88a1a" stroke-width="1.5"/></g>`;
+function xmasPlant(x, y, r, sc) {
+  const k = Math.floor(r * 60);
+  if (r < .58) return xmasTree(x, y, sc, k);
+  if (r < .72) return `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="2" rx="30" ry="9" fill="#0002"/><circle cx="0" cy="-24" r="26" fill="#fff" stroke="#b8c8d8" stroke-width="2"/><circle cx="0" cy="-62" r="18" fill="#fff" stroke="#b8c8d8" stroke-width="2"/>
+    <circle cx="-6" cy="-66" r="2.6" fill="#1b1848"/><circle cx="6" cy="-66" r="2.6" fill="#1b1848"/><path d="M0,-60 l12,3 l-12,3Z" fill="#ff7a1a"/><path d="M-16,-46 q16,8 32,0 v7 q-16,8 -32,0Z" fill="${XMAS_C[k % 3]}"/><circle cx="0" cy="-30" r="2.6" fill="#1b1848"/><circle cx="0" cy="-18" r="2.6" fill="#1b1848"/>
+    <rect x="-14" y="-92" width="28" height="16" rx="2" fill="#1b1848"/><rect x="-20" y="-78" width="40" height="5" rx="2" fill="#1b1848"/><path d="M-24,-30 l-22,-16 M24,-30 l22,-18" stroke="#6b4426" stroke-width="4" stroke-linecap="round"/></g>`;
+  if (r < .86) return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="2" rx="34" ry="9" fill="#0002"/>${[[-14, 0, 26, 22, 0], [12, 0, 22, 28, 1], [-2, -22, 20, 18, 2]].map(([a, b, w, h, i]) => { const c = XMAS_C[(k + i) % 6], d = XMAS_C[(k + i + 2) % 6];
+    return `<rect x="${a - w / 2}" y="${b - h}" width="${w}" height="${h}" rx="2" fill="${c}" stroke="#1b1848" stroke-width="1.5"/><path d="M${a},${b - h} v${h} M${a - w / 2},${b - h / 2} h${w}" stroke="${d}" stroke-width="3"/>`; }).join("")}</g>`;
+  return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="2" rx="14" ry="5" fill="#0002"/><path d="M0,0 V-50 Q0,-64 -12,-64 Q-22,-64 -22,-54" stroke="#e04848" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M0,0 V-50 Q0,-64 -12,-64 Q-22,-64 -22,-54" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="6 6"/></g>`;
+}
 // Paths: an edge colour and a middle colour, and lines across for stones and bricks. The rainbow path is all stripes.
 const PATHS = {
   sand: { name: "Sandy", edge: "#d4bf8a", fill: "#ead9ac" },
@@ -42,7 +60,7 @@ const BSHAPE = { people: [140, -226, 0, -226], pets: [140, -226, 0, -226], house
   wizard: [60, -300, 0, -460], hero: [130, -280, 0, -344], party: [160, -120, 0, -310], market: [180, -200, 0, -252], lab: [170, -232, 0, -328], hypno: [170, -218, 0, -322], chapel: [136, -200, 0, -440],
   rocket: [150, -92, -134, -580], cinema: [150, -210, 0, -290], hall: [190, -230, 0, -410],
   castle: [270, -150, 0, -420], library: [145, -230, 0, -292],
-  bakery: [152, -190, 0, -378] };
+  bakery: [152, -190, 0, -378], toys: [145, -220, 0, -290] };
 
 function extraArt(id) {
   const ex = save.town.b[id]?.extra, [w, top, px, py] = BSHAPE[id];
@@ -61,6 +79,10 @@ function extraArt(id) {
     `<circle cx="0" cy="-6" r="4" fill="#2a2550"/></g>`;
   if (ex === "sparkles") return [[-w - 30, top + 20, 18], [w + 30, top - 10, 22], [px - 60, py - 30, 14], [px + 70, py + 10, 16], [-w + 10, -60, 12], [w - 4, -110, 13]].map(([x, y, r]) =>
     `<path d="M${x},${y - r} Q${x},${y} ${x + r},${y} Q${x},${y} ${x},${y + r} Q${x},${y} ${x - r},${y} Q${x},${y} ${x},${y - r}Z" fill="#ffe58a" stroke="#e8b931" stroke-width="2"/>`).join("");
+  if (SEASONS[save.town.season]?.xmas) { const n = Math.max(6, Math.round(w / 22));   // Christmas: lights along the walls' top and a wreath over the door
+    return `<path d="M${-w},${top + 8} Q0,${top + 30} ${w},${top + 8}" fill="none" stroke="#1b4a2a" stroke-width="3"/>` + Array.from({ length: n + 1 }, (_, i) => { const x = -w + 2 * w * i / n, y = top + 8 + Math.sin(i / n * Math.PI) * 11 + 6;
+      return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="6" fill="${XMAS_C[i % 4]}" class="xlit" style="animation-delay:${(i % 3) * .4}s"/>`; }).join("") +
+      `<g transform="translate(0 -96)"><circle r="20" fill="none" stroke="#2f6b4a" stroke-width="11"/><circle r="20" fill="none" stroke="#3f8a5a" stroke-width="5" stroke-dasharray="4 6"/>${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${(Math.cos(i) * 20).toFixed(1)}" cy="${(Math.sin(i) * 20).toFixed(1)}" r="3" fill="#e04848"/>`).join("")}<path d="M-8,18 l8,-6 l8,6 l-4,10 M0,12 l-4,16" fill="#e04848" stroke="#b02a2a" stroke-width="2"/></g>`; }
   return "";
 }
 // The roads, each [d, width]: every road's edge first, then every road's middle, so where they meet they join up.
