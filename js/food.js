@@ -88,7 +88,7 @@ function foodArt(p, size = "100%") {
   const c = p.fcolour === "rainbow" ? `url(#${id})` : FCOL[p.fcolour]?.[0] || null;
   const grad = p.fcolour === "rainbow" ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${RAINBOW.map((r, i) => `<stop offset="${i / (RAINBOW.length - 1)}" stop-color="${r}"/>`).join("")}</linearGradient></defs>` : "";
   const plate = p.food === "icecream" ? `<path d="M80,170 h40 l-6,16 h-28Z" fill="#c9d3e6" ${L()}/>` : `<ellipse cx="100" cy="174" rx="84" ry="14" fill="#fff" ${L()}/><ellipse cx="100" cy="172" rx="60" ry="8" fill="#e8eef8"/>`;
-  return `<svg viewBox="14 18 172 172" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${grad}${plate}<g transform="translate(0 ${F.dy || 0})">${F.draw(c)}${p.ftop !== "none" && TOPS[p.ftop] ? TOPS[p.ftop](F.top) : ""}</g></svg>`;
+  return `<svg viewBox="14 18 172 172" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${grad}${plate}<g transform="translate(0 ${F.dy || 0})">${F.draw(c)}${p.ftop !== "none" && TOPS[p.ftop] ? `<g class="ftop">${TOPS[p.ftop](F.top)}</g>` : ""}</g></svg>`;
 }
 // The option buttons show the food on the stage with that one choice changed.
 function foodThumb(k, v) {
@@ -182,10 +182,9 @@ function feedNow() {
   eating = true;
   dish.style.transition = "transform .6s cubic-bezier(.4, 0, .3, 1.4)";
   dish.style.transform = `translate(${mx - cx + 40}px, ${my - cy}px) scale(.55)`;
-  const bites = [];
   for (let i = 0; i < n; i++) soon(700 + i * 480, () => {
-    bites.push(BITE_SPOTS[i % BITE_SPOTS.length]);
-    const art = dish.querySelector("svg"); if (art) art.style.webkitMaskImage = art.style.maskImage = bites.map(([x, y]) => `radial-gradient(circle at ${x}% ${y}%, transparent 17%, #000 17.5%)`).join(", ");
+    dish.querySelector(".ftop")?.remove();   // the first bite takes the topping
+    const art = dish.querySelector("svg"); if (art) art.style.clipPath = biteClip("%", i + 1, n + 1, -5, 105, 4, 84);
     const chew = $("market").querySelector(".chewer"); if (chew) { chew.classList.remove("chew"); void chew.offsetWidth; chew.classList.add("chew"); }
     eatFx(bits(6, j => `<i class="crumb" style="left:${mx + 20 + (rnd(i * 9 + j) - .5) * 50}px;top:${my + 10}px;animation-delay:${j * .03}s"></i>`) +
       `<b class="nom" style="left:${mx + 30}px;top:${my - 70 - i * 6}px">${["NOM!", "MUNCH!", "CHOMP!", "YUM!", "GULP!"][i % 5]}</b>`, 900);
@@ -201,7 +200,13 @@ function feedNow() {
   // Then a fresh one appears on the counter.
   soon(700 + n * 480 + 1800, () => { stopEating(); if (feeding()) { drawFood(); $("dish")?.classList.add("fresh"); } });
 }
-const BITE_SPOTS = [[78, 30], [28, 40], [70, 62], [36, 66], [52, 40], [56, 78]];
+// Food is always eaten from the top down, each bite right across it, so nothing is ever left floating. What's left after k of n
+// bites, as the corners of a shape: x0 to x1 across, top and base the food's own, sloping one way then the other, with toothmarks.
+function biteShape(k, n, x0, x1, top, base) {
+  const deep = j => top + (base - top) * j / n, lean = k % 2 ? .35 : -.35, L = deep(k - lean), R = deep(k + lean), N = 6;
+  return [...Array.from({ length: N * 8 + 1 }, (_, i) => { const t = i / 8 % 1; return [x0 + (x1 - x0) * i / 8 / N, L + (R - L) * i / 8 / N + (base - top) * .28 * t * (1 - t)]; }), [x1, base + 400], [x0, base + 400]];
+}
+const biteClip = (unit, ...a) => `polygon(${biteShape(...a).map(p => p.map(v => v.toFixed(1) + unit).join(" ")).join(", ")})`;
 function eatFx(html, ms) {
   const box = $("eatfx"); if (!box) return;
   const el = document.createElement("div"); el.innerHTML = html; box.append(el);

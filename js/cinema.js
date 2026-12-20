@@ -42,10 +42,18 @@ const mStars = n => Array.from({ length: n }, (_, i) => `<circle cx="${(rnd(i) *
 const mSvg = s => `<svg class="mbg" viewBox="0 0 ${MW} 292" width="${MW}" height="292">${s}</svg>`;
 // A prop: HTML placed in the scene, with its own animation (cls) that starts `at` seconds into the scene.
 const mProp = (x, y, w, h, inner, cls = "", at = 0) => `<div class="mprop ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;--at:${at}s">${inner}</div>`;
-const M_DRAGON = `<svg viewBox="0 0 200 120" width="100%" height="100%"><path d="M70,60 Q40,0 10,20 Q40,40 60,62 Z M110,58 Q130,-4 170,10 Q130,36 116,62 Z" fill="#3fae5a" stroke="#2a2550" stroke-width="4" class="mflap"/>
-  <ellipse cx="96" cy="70" rx="50" ry="24" fill="#5fd06a" stroke="#2a2550" stroke-width="4"/><path d="M50,72 Q20,90 0,70 Q20,82 46,62" fill="#5fd06a" stroke="#2a2550" stroke-width="4"/>
-  <circle cx="150" cy="58" r="20" fill="#5fd06a" stroke="#2a2550" stroke-width="4"/><circle cx="156" cy="52" r="4" fill="#1d1b26"/><path d="M144,40 l-4,-14 l12,10 Z" fill="#ffd23f" stroke="#2a2550" stroke-width="3"/>
-  <path d="M170,64 q24,-4 30,8 q-10,-2 -14,8 q-6,-8 -16,-6 Z" fill="#ff8a3c" class="mfire"/></svg>`;
+// Side-on and flying left: fire, head, neck, body with a wing each side, two legs and a long tail with a spike on the end.
+const M_DRAGON = `<svg viewBox="-64 -22 324 180" width="100%" height="100%" overflow="visible"><g transform="translate(-14 2)"><g class="mwing"><path d="M126,90 Q116,40 150,-8 Q196,-4 232,30 Q206,30 200,50 Q178,42 172,66 Q156,64 156,92 Z" fill="#2f8a48" stroke="#2a2550" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M150,-8 Q148,40 142,86 M150,-8 Q180,20 172,66 M150,-8 Q196,14 200,50" stroke="#236a38" stroke-width="4" fill="none" stroke-linecap="round"/></g></g>
+  <path d="M226,62 L214,48 L240,20 L252,58 L238,66Z" fill="#ffd23f" stroke="#2a2550" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M84,40 C92,62 104,76 130,76 C160,76 176,92 196,90 C214,88 224,76 228,58 L238,62 C236,94 218,112 194,114 C178,134 140,140 114,124 C88,110 70,94 62,66Z" fill="#5fd06a" stroke="#2a2550" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M66,72 C74,96 92,110 115,121 C138,133 166,130 186,114 C160,116 134,114 114,102 C96,92 86,80 80,64Z" fill="#ffe9a8"/><path d="M76,84 L88,76 M90,102 L101,90 M110,116 L118,104 M134,126 L137,112 M158,126 L157,114" stroke="#c9a04a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M92,54 l14,-8 l0,18Z M108,68 l15,-10 l2,18Z M170,82 l16,-10 l0,17Z M192,88 l15,-11 l1,15Z" fill="#ffd23f" stroke="#2a2550" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M108,118 q-10,16 -24,14 q-6,8 2,10 l18,2 q18,-4 22,-20Z M158,124 q4,16 -8,20 q-4,8 4,9 l18,-2 q14,-12 8,-32Z" fill="#4fbf5c" stroke="#2a2550" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M82,142 l-8,2 M88,145 l-6,5 M150,153 l-7,4 M157,154 l-4,6" stroke="#2a2550" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <g class="mfire"><path d="M40,57 Q16,34 -10,42 Q-2,48 -24,46 Q-46,46 -58,60 Q-38,60 -30,70 Q0,84 40,58Z" fill="#ff7a2a" stroke="#c8321a" stroke-width="3" stroke-linejoin="round"/><path d="M38,57 Q18,46 2,50 Q4,56 -20,58 Q4,72 38,58Z" fill="#ffe14a"/></g>
+  <path d="M78,22 Q94,14 104,-4 Q108,18 92,34Z M66,20 Q78,8 84,-8 Q92,10 80,28Z" fill="#ffd23f" stroke="#2a2550" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M30,46 L66,56 L36,66Z" fill="#8a1f3a"/><path d="M94,38 C94,22 76,16 62,22 L32,32 C20,36 20,48 32,49 L62,55 L38,62 C30,66 34,76 44,76 L72,76 C90,74 96,56 94,38Z" fill="#5fd06a" stroke="#2a2550" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M34,49 l4,8 l5,-6Z M48,52 l3,7 l5,-5Z M44,61 l3,-6 l4,4Z" fill="#fff" stroke="#2a2550" stroke-width="1.5" stroke-linejoin="round"/><circle cx="31" cy="39" r="2.5" fill="#2a2550"/><ellipse cx="64" cy="36" rx="8" ry="9" fill="#fff" stroke="#2a2550" stroke-width="3"/><circle cx="61" cy="37" r="4" fill="#1d1b26"/><path d="M52,24 L72,28" stroke="#2a2550" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <g><g class="mwing"><path d="M126,90 Q116,40 150,-8 Q196,-4 232,30 Q206,30 200,50 Q178,42 172,66 Q156,64 156,92 Z" fill="#3fae5a" stroke="#2a2550" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M150,-8 Q148,40 142,86 M150,-8 Q180,20 172,66 M150,-8 Q196,14 200,50" stroke="#2f8a48" stroke-width="4" fill="none" stroke-linecap="round"/></g></g></svg>`;
 const M_SAUCER = `<svg viewBox="0 0 200 90" width="100%" height="100%"><path d="M60,40 A40,36 0 0 1 140,40 Z" fill="#9fe8ff" stroke="#2a2550" stroke-width="4"/>
   <ellipse cx="100" cy="50" rx="94" ry="22" fill="#d8dee8" stroke="#2a2550" stroke-width="4"/>${[40, 70, 100, 130, 160].map((x, i) => `<circle cx="${x}" cy="54" r="6" fill="${["#ffd23f", "#ff5c8a", "#2ee6c5"][i % 3]}" class="rblink" style="animation-delay:${i * .15}s"/>`).join("")}</svg>`;
 const M_CHEST = `<svg viewBox="0 0 120 100" width="100%" height="100%" overflow="visible"><rect x="10" y="44" width="100" height="52" rx="6" fill="#a8642e" stroke="#2a2550" stroke-width="4"/>
@@ -78,7 +86,7 @@ const BLOCKS = {
   middle: {
     dragon: { name: "A dragon!", icon: "🐉", title: "the Dragon", cap: () => `Suddenly... a DRAGON!`,
       bg: () => mSky("#ff8a5a", "#ffd08a") + mGrass("#6a9a4a") + `<path d="M380,250 V170 h20 v-14 h16 v14 h20 v-14 h16 v14 h20 V250 Z" fill="#b0a8c0" stroke="#2a2550" stroke-width="4"/>`,
-      props: () => mProp(520, 10, 200, 120, M_DRAGON, "m-flyleft", .2), a: "m-shake", b: "m-shake" },
+      props: () => mProp(520, 0, 300, 167, M_DRAGON, "m-flyleft", .2), a: "m-shake", b: "m-shake" },
     aliens: { name: "Aliens!", icon: "👽", title: "the Aliens", cap: A => `Whoosh! Aliens beamed ${A} up into their spaceship!`,
       bg: () => mSky("#0c0a2a", "#2a1f5a") + mStars(40) + mGrass("#2a4a3a"),
       props: () => mProp(170, 4, 200, 90, M_SAUCER, "m-hover", 0) + mProp(200, 60, 140, 200, `<svg viewBox="0 0 140 200" width="100%" height="100%"><path d="M50,0 L90,0 L140,200 L0,200 Z" fill="#9ffff0" opacity=".45"/></svg>`, "m-beamon", .7),

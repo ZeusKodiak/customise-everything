@@ -61,7 +61,7 @@ const ING_ART = {
 const ingArt = k => ING_ART[k] ? `<svg viewBox="0 0 100 100" class="ingpic">${ING_ART[k]()}</svg>` : `<span class="ingpic">${ING_EMOJI[k]}</span>`;
 // The Spitooty, on a 300 x 380 board: pink milkshake in a huge glass, waffles, cream, sprinkles, icing and gummy bears.
 // `bites` are eaten away from the top. `dark` is only its shape, for before you've ever baked it.
-const SPIT_BITES = [[150, 34, 56], [234, 74, 64], [66, 82, 64], [150, 122, 58], [222, 182, 60], [84, 190, 66]];
+const SPIT_BITES = 6;
 let spitId = 0;
 function spitootyArt(bites = 0, dark = false) {
   const id = "spit" + ++spitId, o = (c = "#5a2a3a", w = 4) => `stroke="${c}" stroke-width="${w}" stroke-linejoin="round"`, C = ["#ff5d8f", "#33b5e5", "#ffc400", "#5cc96b", "#a678ff", "#ff8c1a"];
@@ -75,9 +75,9 @@ function spitootyArt(bites = 0, dark = false) {
     ${berry(62, 208, .9)}${berry(236, 208, .9)}${gummyArt(150, 46, "#ff5d6c", 1.1)}${gummyArt(104, 78, "#5cc96b", .62)}${gummyArt(196, 80, "#ffc400", .62)}`;
   const glass = `<path d="M44,206 H256 L222,312 Q150,334 78,312Z" fill="#ff9ec7"/><path d="M58,236 Q96,222 150,238 T244,232 L240,256 Q196,246 150,260 T66,258Z" fill="#ffc4dc"/><path d="M36,196 H264 L228,314 Q150,340 72,314Z" fill="#e8f4ff" fill-opacity=".28" ${o("#8aa0b8", 5)}/><path d="M60,214 L86,300" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".8"/>
     <path d="M138,326 H162 V354 H138Z" fill="#dcebfa" ${o("#8aa0b8")}/><ellipse cx="150" cy="360" rx="62" ry="12" fill="#dcebfa" ${o("#8aa0b8")}/>`;
-  const eaten = Math.min(bites, SPIT_BITES.length);
-  return `<svg viewBox="0 0 300 380" width="100%" height="100%" overflow="visible"${dark ? ' style="filter:brightness(0);opacity:.75"' : ""}>${eaten ? `<mask id="${id}"><rect x="-60" y="-60" width="420" height="500" fill="#fff"/>${SPIT_BITES.slice(0, eaten).map(([x, y, r]) => [[0, 0, r], [-r * .7, r * .5, r * .6], [r * .7, r * .5, r * .6]].map(([a, b, q]) => `<circle cx="${x + a}" cy="${y + b}" r="${q}"/>`).join("")).join("")}${eaten === SPIT_BITES.length ? `<rect x="-60" y="-60" width="420" height="300"/>` : ""}</mask>` : ""}
-    <g${eaten ? ` mask="url(#${id})"` : ""}>${all}</g>${eaten === SPIT_BITES.length ? glass.replace(/<path d="M44,206[^>]*>|<path d="M58,236[^>]*>/g, "") : glass}</svg>`;
+  const eaten = Math.min(bites, SPIT_BITES);
+  return `<svg viewBox="0 0 300 380" width="100%" height="100%" overflow="visible"${dark ? ' style="filter:brightness(0);opacity:.75"' : ""}>${eaten ? `<clipPath id="${id}"><polygon points="${eaten === SPIT_BITES ? "-60,240 360,240 360,500 -60,500" : biteShape(eaten, SPIT_BITES, -40, 340, 14, 214).map(p => p.map(v => v.toFixed(1)).join()).join(" ")}"/></clipPath>` : ""}
+    <g${eaten ? ` clip-path="url(#${id})"` : ""}>${all}</g>${eaten === SPIT_BITES ? glass.replace(/<path d="M44,206[^>]*>|<path d="M58,236[^>]*>/g, "") : glass}</svg>`;
 }
 // What tells two bakes with the same picture apart: the ingredients worth showing off.
 const PLAIN_ING = ["flour", "eggs", "sugar", "butter", "milk"];
@@ -200,12 +200,16 @@ const bakeryFront = () => `<svg viewBox="0 0 560 480" width="560" height="480"><
 const BAKE_BOWL = `<svg viewBox="0 0 220 130" width="220" height="130" overflow="visible"><path d="M10,26 Q18,118 78,122 H142 Q202,118 210,26Z" fill="#4fb8e8" stroke="#1f5f86" stroke-width="5" stroke-linejoin="round"/><path d="M16,52 Q110,74 204,52" stroke="#fff" stroke-width="10" fill="none"/><path d="M34,74 Q42,104 70,110" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".6"/><rect x="2" y="14" width="216" height="18" rx="9" fill="#8ad6f6" stroke="#1f5f86" stroke-width="5"/></svg>`;
 const BOWL_PILE = [[0, 0], [-46, 4], [46, 4], [-24, -30], [24, -30], [-72, -14], [72, -14], [0, -54]];   // where things poke out of the bowl
 const BK_PLATE = `<svg viewBox="0 0 200 150" width="200" height="150" style="position:absolute;left:0;top:0"><ellipse cx="100" cy="132" rx="96" ry="16" fill="#fff" stroke="#8a8fa8" stroke-width="4"/><ellipse cx="100" cy="128" rx="66" ry="8" fill="#e8ecf4"/></svg>`;
-// Bites out of anything but the Spitooty: [x, y, size] on the 260 x 220 box round the dish (.bkeat), cut away with a mask. One
-// more after these and only crumbs are left.
-const DISH_BITES = [[188, 92, 40], [76, 100, 40], [134, 118, 44]];
-const bkBitesIn = i => i === SPIT ? SPIT_BITES.length : DISH_BITES.length + 1;
+// Bites, always from the top down (food.js's biteShape). Anything but the Spitooty goes in four, and only crumbs are left.
+const DISH_BITES = 4;
+const bkBitesIn = i => i === SPIT ? SPIT_BITES : DISH_BITES;
 const isDrink = i => { const b = bakeOf(i); return b.shape === "shake" || b.name === "Strawberry Milkshake"; };
-const bkMask = n => { const g = DISH_BITES.slice(0, n).flatMap(([x, y, r]) => [[0, 0, r], [-r * .7, r * .5, r * .62], [r * .7, r * .5, r * .62]].map(([a, b, q]) => `radial-gradient(circle ${q.toFixed(0)}px at ${(x + a).toFixed(0)}px ${(y + b).toFixed(0)}px, #0000 96%, #000)`)).join(", "); return `-webkit-mask:${g};-webkit-mask-composite:source-in;mask:${g};mask-composite:intersect`; };
+// The clip on the 260 x 220 box round the dish (.bkeat), from the top of the bake: one of your own by its shape, and the
+// gingerbread house lower, so its second bite takes the ends of the roof too.
+const DISH_TOP = { cake: 143, tower: 116, cupcake: 124, pie: 152, cookie: 125, donut: 139, pancakes: 147, sundae: 117, shake: 112, jelly: 133, volcano: 145, pizza: 151 };
+const bkMask = (n, i) => { const b = bakeOf(i), top = b.level === "own" ? DISH_TOP[b.shape] || 130 : b.name === "Gingerbread House" ? 112 : 86; return `clip-path:${biteClip("px", n, DISH_BITES, 30, 230, top, b.level === "own" ? 212 : 202)}`; };
+// What's being eaten: the first bite takes whatever is on top of one of your own.
+const bkEating = (n, i) => bakeOf(i).level === "own" && n ? `<span class="dishpic own">${ownArt({ ...bakeOf(i), top: "none" })}</span>` : dishArt(i);
 const BK_CRUMBS = `<svg viewBox="0 0 200 150" width="200" height="150" style="position:absolute;left:0;top:0">${[[70, 126, 5], [88, 131, 3.5], [104, 124, 4], [124, 130, 5.5], [140, 125, 3], [96, 118, 2.5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c98a4a" stroke="#7a4520" stroke-width="2"/>`).join("")}</svg>`;
 function drawBakery() {
   const S = save.bakery, making = tab === "Create a recipe", R = bakeOf(S.r), D = making ? null : bk.done, spit = D === SPIT, seen = baked(SPIT);
@@ -216,8 +220,8 @@ function drawBakery() {
     : `<button class="bkframe won mine" data-bktab="My Bakery" title="Change the picture">${dishSvg(W)}<em${wname.length > 13 ? ` class="long"` : ""}>${esc(wname)}</em></button>`;
   const bowl = D === null && !making ? `<div id="bkbowl"><div class="bkpile">${bk.bowl.map((k, i) => `<button data-out="${k}" title="Take out the ${ingName(k).toLowerCase()}" style="left:${84 + BOWL_PILE[i][0]}px;top:${48 + BOWL_PILE[i][1]}px;z-index:${9 - i}">${ingArt(k)}</button>`).join("")}</div><div class="bkspoon">🥄</div><button class="bkbowlart" data-stir title="The mixing bowl">${BAKE_BOWL}</button></div>` : "";
   const dish = making ? `<div class="bkdish">${BK_PLATE}<span class="dishpic own">${ownArt(ownNow())}</span></div>` : D === null ? "" : D === "mush" ? `<div class="bkdish mush"><svg viewBox="0 0 200 150" width="200" height="150"><ellipse cx="100" cy="136" rx="92" ry="13" fill="#f4f4f8" stroke="#8a8fa8" stroke-width="4"/><path d="M28,132 Q20,96 54,92 Q58,54 96,62 Q130,40 142,82 Q182,88 174,132Z" fill="#8fae5a" stroke="#4a5f28" stroke-width="5"/><circle cx="82" cy="94" r="11" fill="#fff"/><circle cx="122" cy="94" r="11" fill="#fff"/><circle cx="84" cy="97" r="5"/><circle cx="120" cy="97" r="5"/><path d="M84,118 q18,-12 36,0" stroke="#33421a" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>`
-    : spit ? `<div class="bkrays"></div><div class="bkhero">${spitootyArt(bk.bites)}</div>` : `<div class="bkdish"${bk.bites ? ` style="animation:none"` : ""}>${BK_PLATE}${bk.bites < DISH_BITES.length + 1 ? `<div class="bkeat"${bk.bites ? ` style="${bkMask(bk.bites)}"` : ""}><div>${dishArt(D)}</div></div>` : BK_CRUMBS}</div>`;
-  const full = bk.bowl.length >= 2, btns = making ? `<button class="big go" data-ownsave>💾 Save recipe</button>` : spit ? (bk.bites < SPIT_BITES.length ? `<button class="big go" data-bite>😋 Take a bite!</button>` : `<button class="big go" data-again>🥣 Bake something else</button>`)
+    : spit ? `<div class="bkrays"></div><div class="bkhero">${spitootyArt(bk.bites)}</div>` : `<div class="bkdish"${bk.bites ? ` style="animation:none"` : ""}>${BK_PLATE}${bk.bites < DISH_BITES ? `<div class="bkeat"${bk.bites ? ` style="${bkMask(bk.bites, D)}"` : ""}><div>${bkEating(bk.bites, D)}</div></div>` : BK_CRUMBS}</div>`;
+  const full = bk.bowl.length >= 2, btns = making ? `<button class="big go" data-ownsave>💾 Save recipe</button>` : spit ? (bk.bites < SPIT_BITES ? `<button class="big go" data-bite>😋 Take a bite!</button>` : `<button class="big go" data-again>🥣 Bake something else</button>`)
     : D !== null && D !== "mush" && bk.bites < bkBitesIn(D) ? `<button class="big go" data-bite>${isDrink(D) ? "🥤 Take a slurp!" : "😋 Take a bite!"}</button><button class="big" data-again>🥣 Bake something else</button>`
     : D !== null ? `<button class="big go" data-again>🥣 ${D === "mush" ? "Try again" : "Bake something else"}</button>${D === "mush" && bk.mush.length >= 2 ? `<button class="big" data-ownmush>📝 Make it my recipe</button>` : ""}` : bk.bowl.length ? `<button class="big go" data-bake${full ? "" : " disabled"}>🔥 Bake it!</button><button class="big" data-empty>↺ Empty</button>` : "";
   $("bakerypad").className = (bk.busy ? "bk-" + bk.busy : "") + (spit ? " bk-spit" + (bk.bites ? " bk-bitten" : "") : "");
@@ -334,14 +338,14 @@ const BK_YUM = { chocolate: "Chocolatey!", lemons: "Zingy!", honey: "Sticky!", g
 function dishBite(i) {
   const b = bakeOf(i), n = bk.bites++, last = bk.bites >= bkBitesIn(i), yum = b.need.map(k => BK_YUM[k]).filter(Boolean);
   bk.say = isDrink(i) ? ["Sluuurp!", "Slurp slurp!", "Is this bit the glass?", "Oops. I ate the glass."][n] : last ? lbAny(["All gone!", "BURP! Pardon me.", "Only crumbs left!", "Can I lick the plate?"]) : yum[n] || ["Mmmmm!", "Yum yum!", "One more…"][n];
-  render(); tune(isDrink(i) ? [[520, 1], [380, 1], [560, 1]] : [[300, 1], [180, 1]], .06, "square", .05); const [x, y] = DISH_BITES[n] || [130, 130]; bkBurst(150 + x, 144 + y, last ? 26 : 10, last ? 170 : 90);
+  render(); tune(isDrink(i) ? [[520, 1], [380, 1], [560, 1]] : [[300, 1], [180, 1]], .06, "square", .05); bkBurst(n % 2 ? 235 : 325, 250 + n * 28, last ? 26 : 10, last ? 170 : 90);
 }
 function bkBite() {
   if (bk.done === null || bk.done === "mush" || bk.bites >= bkBitesIn(bk.done)) return;
   if (bk.done !== SPIT) return dishBite(bk.done);
-  const [x, y] = SPIT_BITES[bk.bites]; bk.bites++;
+  const n = bk.bites++;
   bk.say = ["Mmmmmm!", "Waffly!", "So many sprinkles!", "Creamy!", "One more…", "All gone! Best pudding EVER!"][bk.bites - 1];
-  render(); tune([[300, 1], [180, 1]], .06, "square", .06); bkBurst(170 + x * .74, 46 + y * .74, bk.bites === SPIT_BITES.length ? 40 : 12, bk.bites === SPIT_BITES.length ? 240 : 110);
+  render(); tune([[300, 1], [180, 1]], .06, "square", .06); bkBurst(n % 2 ? 225 : 340, 80 + n * 25, bk.bites === SPIT_BITES ? 40 : 12, bk.bites === SPIT_BITES ? 240 : 110);
 }
 // Clicks on the stage and in the panel.
 function bakeryClick(e) {

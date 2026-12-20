@@ -1,5 +1,5 @@
 // The Crown Monolith, a building in the Monster Dimension (monsterworld.js): make a crown or another artefact (MO_KINDS),
-// fill its holes with crystals of the seven elements (MO_EL), and let the power out. The two elements used most decide
+// fill its slots with crystals of the seven elements (MO_EL), and let the power out. The two elements used most decide
 // which power it is (MO_POWERS): one for each element, one for each pair, and a secret one for all seven at once.
 // save.relic is the artefact being made (like the Space Beast: own/start in game.js's kind()), save.relics the saved ones,
 // save.monolith = { who: the id of the saved person trying it on (null: on its stand), found: [powers] }.
@@ -27,8 +27,8 @@ const MO_CUT = {
   eye: ["Dragon's eye", (c, d) => `<path d="M-26,0 Q0,-30 26,0 Q0,30 -26,0Z" fill="${c}" ${moo(4)}/><path d="M-16,4 Q0,22 18,3 Q0,28 -16,4Z" fill="${d}" opacity=".7"/><ellipse rx="4.5" ry="14" fill="#0c0814"/><circle cx="-8" cy="-7" r="3.5" fill="#fff"/>`],
 };
 // The kinds of artefact. mid: the middle of the part things wrap round, and half its width; on: where it goes on a person,
-// as an SVG transform onto personArt's 600 × 720 board (hand: the hand is drawn back over it, at x). Each of the three
-// shapes: its outline d (filled with the metal), what's under and over it, and its holes [x, y, size].
+// as an SVG transform onto personArt's 600 × 720 board (held: it goes behind their head; hand: the hand is drawn back over it, at x). Each of the three
+// shapes: its outline d (filled with the metal), what's under and over it, and its slots [x, y, size].
 const moGrip = (y, h, c) => `<rect x="187" y="${y}" width="26" height="${h}" rx="6" fill="#4a2f3a" ${moo()}/>${Array.from({ length: Math.round(h / 15) - 1 }, (_, i) => `<path d="M189,${y + 12 + i * 15} L211,${y + 6 + i * 15}" stroke="${c}" stroke-width="4"/>`).join("")}`;
 const moHilt = c => `<path d="M100,262 Q200,286 300,262 L306,292 Q200,318 94,292Z" fill="${shade(c, .85)}" ${moo()}/>${moGrip(306, 54, c)}<circle cx="200" cy="374" r="21" fill="${c}" ${moo()}/>`;
 const moPole = c => `<rect x="188" y="140" width="24" height="256" rx="8" fill="#4a3346" ${moo()}/>${[204, 250, 296, 342, 382].map(y => `<rect x="182" y="${y}" width="36" height="11" rx="5" fill="${c}" ${moo(4)}/>`).join("")}`;
@@ -44,15 +44,15 @@ const MO_KINDS = {
     3: { name: "Emperor", d: "M62,272 Q200,296 338,272 L334,344 Q200,370 66,344Z", slots: [[200, 76, 27], [92, 184, 17], [308, 184, 17], [200, 186, 18], [112, 318, 17], [200, 326, 21], [288, 318, 17]],
       under: () => `<path d="M72,284 Q50,120 200,112 Q350,120 328,284Z" fill="#7a1a3c" ${moo()}/><path d="M120,262 Q110,170 160,130 M280,262 Q290,170 240,130" stroke="#a83a5c" stroke-width="7" fill="none" stroke-linecap="round"/>`,
       over: c => { const a = "M78,280 Q58,130 200,114 Q342,130 322,280 M200,114 V284"; return `<path d="${a}" fill="none" ${moo(31)}/><path d="${a}" fill="none" stroke="${c}" stroke-width="20" stroke-linecap="round"/><path d="M64,290 Q200,314 336,290" fill="none" stroke="${shade(c, .58)}" stroke-width="6"/>`; } } } },
-  sword: { name: "Sword", mid: [200, 284, 100], on: "translate(198 500) rotate(-12) scale(1.05) translate(-200 -332)", hand: 197, shapes: {
+  sword: { name: "Sword", mid: [200, 284, 100], on: "translate(198 500) rotate(-12) scale(1.05) translate(-200 -332)", held: true, hand: 197, shapes: {
     1: { name: "Hero's blade", d: "M174,272 V76 L200,20 L226,76 V272Z", slots: [[200, 286, 21], [110, 278, 14], [290, 278, 14], [200, 220, 12], [200, 374, 14]], over: c => `<path d="M200,66 V196" stroke="${shade(c, .6)}" stroke-width="8" stroke-linecap="round"/>${moHilt(c)}` },
     2: { name: "Flame blade", d: "M174,272 Q152,238 176,206 Q198,176 172,146 Q152,110 180,74 L206,16 L224,74 Q248,110 228,146 Q204,176 228,206 Q250,238 226,272Z", slots: [[200, 286, 21], [110, 278, 14], [290, 278, 14], [200, 224, 12], [200, 374, 14]], over: c => `<path d="M202,64 Q220,110 204,144 Q186,172 200,196" stroke="${shade(c, .6)}" stroke-width="7" fill="none" stroke-linecap="round"/>${moHilt(c)}` },
     3: { name: "Jagged blade", d: "M168,272 V206 L136,186 L168,170 V128 L136,108 L168,92 V66 L200,18 L232,66 V92 L264,108 L232,128 V170 L264,186 L232,206 V272Z", slots: [[200, 286, 21], [110, 278, 14], [290, 278, 14], [200, 150, 17], [200, 374, 14]], over: c => `<path d="M200,52 V108 M200,192 V240" stroke="${shade(c, .6)}" stroke-width="8" stroke-linecap="round"/>${moHilt(c)}` } } },
-  shield: { name: "Shield", mid: [200, 210, 160], on: "translate(408 486) scale(.62) translate(-200 -200)", shapes: {
+  shield: { name: "Shield", mid: [200, 210, 160], on: "translate(408 486) scale(.62) translate(-200 -200)", held: true, shapes: {
     1: { name: "Knight's", d: MO_SHIELD[0], slots: [[200, 190, 38], [110, 112, 19], [290, 112, 19], [134, 244, 18], [266, 244, 18]], over: c => moRim(MO_SHIELD[0], c) },
     2: { name: "Round", d: MO_SHIELD[1], slots: [[200, 200, 40], [112, 112, 19], [288, 112, 19], [112, 288, 19], [288, 288, 19]], over: c => moRim(MO_SHIELD[1], c) + `<circle cx="200" cy="200" r="66" fill="none" stroke="${shade(c, .58)}" stroke-width="8"/>` },
     3: { name: "Bat", d: MO_SHIELD[2], slots: [[200, 190, 36], [112, 124, 19], [288, 124, 19], [150, 238, 16], [250, 238, 16]], over: c => moRim(MO_SHIELD[2], c, .85) } } },
-  staff: { name: "Staff", mid: [200, 170, 90], on: "translate(198 500) rotate(-17) scale(1.22) translate(-200 -268)", hand: 197, shapes: {
+  staff: { name: "Staff", mid: [200, 170, 90], on: "translate(198 500) rotate(-17) scale(1.22) translate(-200 -268)", held: true, hand: 197, shapes: {
     1: { name: "Claw", d: "M186,184 Q88,160 90,66 Q96,34 130,14 Q122,68 148,104 Q170,130 200,130 Q230,130 252,104 Q278,68 270,14 Q304,34 310,66 Q312,160 214,184Z", slots: [[200, 74, 34], [114, 108, 13], [286, 108, 13], [200, 158, 14]], under: moPole },
     2: { name: "Moon", d: "M200,176 Q96,164 100,84 Q108,18 186,8 Q138,48 156,96 Q182,138 240,122 Q282,108 292,64 Q314,150 200,176Z", slots: [[210, 70, 30], [122, 104, 13], [204, 150, 13], [276, 126, 12]], under: moPole },
     3: { name: "Sun", d: "M200,0 L222,44 L268,26 L254,72 L300,92 L256,116 L270,164 L222,146 L200,190 L178,146 L130,164 L144,116 L100,92 L146,72 L132,26 L178,44Z", slots: [[200, 95, 34], [200, 230, 14], [200, 276, 14], [200, 322, 14]], under: moPole, after: true } } },
@@ -60,7 +60,7 @@ const MO_KINDS = {
     1: { name: "Moon disc", d: "M200,144 A112,112 0 1 1 199.9,144Z", slots: [[200, 256, 42], [200, 172, 14], [128, 298, 14], [272, 298, 14]], under: moChain, over: c => `<circle cx="200" cy="256" r="62" fill="none" stroke="${shade(c, .58)}" stroke-width="7"/>` },
     2: { name: "All-seeing", d: "M46,252 Q124,148 200,146 Q276,148 354,252 Q276,356 200,358 Q124,356 46,252Z", slots: [[200, 252, 46], [92, 252, 14], [308, 252, 14], [200, 334, 13]], under: moChain, over: c => `<path d="M86,224 Q200,120 314,224" fill="none" stroke="${shade(c, .58)}" stroke-width="7"/>` },
     3: { name: "Pyramid", d: "M200,388 L70,170 Q200,124 330,170Z", slots: [[200, 232, 38], [110, 188, 14], [290, 188, 14], [200, 338, 16]], under: moChain, over: c => `<path d="M200,360 L98,186 Q200,152 302,186Z" fill="none" stroke="${shade(c, .58)}" stroke-width="6"/>` } } },
-  goblet: { name: "Goblet", mid: [200, 150, 115], on: "translate(402 500) scale(.5) translate(-200 -262)", hand: 403, shapes: {
+  goblet: { name: "Goblet", mid: [200, 150, 115], on: "translate(402 500) scale(.5) translate(-200 -262)", held: true, hand: 403, shapes: {
     1: { name: "Feast cup", d: "M94,62 H306 Q304,198 220,224 V298 Q280,308 290,354 H110 Q120,308 180,298 V224 Q96,198 94,62Z", slots: [[200, 136, 28], [136, 122, 14], [264, 122, 14], [200, 330, 14]],
       under: c => `<path d="M100,90 Q30,80 44,134 Q60,180 124,176 M300,90 Q370,80 356,134 Q340,180 276,176" fill="none" ${moo(25)}/><path d="M100,90 Q30,80 44,134 Q60,180 124,176 M300,90 Q370,80 356,134 Q340,180 276,176" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round"/>`, over: () => moBrew(200, 62, 106) },
     2: { name: "Skull cup", d: "M88,84 H312 Q330,184 280,208 L270,246 H218 V306 Q278,314 288,354 H112 Q122,314 182,306 V246 H130 L120,208 Q70,184 88,84Z", slots: [[148, 142, 27], [252, 142, 27], [200, 330, 14]], over: c => `${moBrew(200, 84, 112)}<path d="M200,168 l-11,22 h22Z" fill="#0c0814"/><path d="M148,220 V244 M174,222 V246 M200,222 V246 M226,222 V246 M252,220 V244 M130,218 H270" stroke="#0c0814" stroke-width="6" stroke-linecap="round"/><path d="M110,116 Q146,94 180,118 M290,116 Q254,94 220,118" stroke="${shade(c, .58)}" stroke-width="7" fill="none" stroke-linecap="round"/>` },
@@ -104,7 +104,7 @@ const moSlots = L => MO_SLOTS.slice(0, moShape(L).slots.length);
 const moGems = L => moSlots(L).map(g => L[g]).filter(e => MO_EL[e]);   // the elements in it, in order
 const moGem = (cut, e) => MO_EL[e] ? MO_CUT[cut][1](MO_EL[e][2], MO_EL[e][3]) : `<circle r="17" fill="#120c1c" ${moo(4)}/><circle r="11" fill="none" stroke="#6a6290" stroke-width="2.5" stroke-dasharray="5 4"/>`;
 let moId = 0;
-// Only the inside of the drawing (to go in another one), `sel` the hole being filled (-1: none).
+// Only the inside of the drawing (to go in another one), `sel` the slot being filled (-1: none).
 function moInner(L, sel = -1, air = true) {
   const K = MO_KINDS[L.kind] || MO_KINDS.crown, P = moShape(L), c = MO_METAL[L.metal][0], id = "mo" + ++moId, els = [...new Set(moGems(L))], C = els.length ? els.map(e => MO_EL[e][2]) : ["#8a7ab8"], A = MO_AURA[L.aura], X = MO_EXTRA[L.extra], mark = MO_MARK[L.mark][1];
   return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(c, 1.28)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, .66)}"/></linearGradient>${mark ? `<pattern id="${id}m" width="46" height="46" patternUnits="userSpaceOnUse"><path d="${mark}" fill="none" stroke="${shade(c, .5)}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></pattern>` : ""}
@@ -160,16 +160,18 @@ const MO_ROOM = `<svg viewBox="0 0 560 480" width="560" height="480"><radialGrad
   <path d="M0,404 H560 V480 H0Z" fill="#2a1f44" ${moo(5)}/><path d="M60,404 L0,480 M180,404 L150,480 M380,404 L410,480 M500,404 L560,480 M0,438 H560" stroke="#0c0814" stroke-width="3" opacity=".5"/></svg>`;
 const MO_STAND = `<svg viewBox="0 0 560 480" width="560" height="480"><ellipse cx="280" cy="452" rx="130" ry="20" fill="#000" opacity=".4"/><path d="M196,458 L214,404 H346 L364,458Z" fill="#4a4266" ${moo()}/><ellipse cx="280" cy="402" rx="82" ry="17" fill="#6a6290" ${moo()}/><ellipse cx="280" cy="399" rx="60" ry="9" fill="#c9a8ff" class="moaura"/><path d="M280,420 l12,14 l-12,14 l-12,-14Z" fill="#2ee6c5" ${moo(4)}/></svg>`;
 const moWho = () => save.people.find(p => p.id === save.monolith.who);
-// Somebody wearing or holding it.
+// Somebody wearing or holding it. Anything held goes behind their head (so it never hides their face) and in front of the rest of
+// them, so it's drawn twice: all of it behind them, then the part below the chin in front.
 function moWorn(p) {
   const K = MO_KINDS[save.relic.kind], look = { ...p.pick, held: "none", weapon: "none", cshield: "none", ...(save.relic.kind === "crown" ? { hat: "none", helm: "none" } : {}) }, skin = PC.skin[look.skin] || PC.skin[1];
-  return `${personArt(look)}<svg viewBox="0 0 600 720"><g transform="${K.on}">${moInner(save.relic, tab === "Crystals" ? moSel : -1, false)}</g>${K.hand ? `<circle cx="${K.hand}" cy="500" r="25" fill="${skin}" stroke="${shade(skin, .7)}" stroke-width="3"/>` : ""}</svg>`;
+  const it = below => `<svg viewBox="0 0 600 720">${below ? `<clipPath id="mochin"><path d="M-400,318 H225 Q240,352 300,354 Q360,352 375,318 H1000 V1100 H-400Z"/></clipPath><g clip-path="url(#mochin)">` : "<g>"}<g transform="${K.on}">${moInner(save.relic, tab === "Crystals" ? moSel : -1, false)}</g></g></svg>`;
+  return `${K.held ? it() : ""}${personArt(look)}${it(K.held)}<svg viewBox="0 0 600 720" style="pointer-events:none">${K.hand ? `<circle cx="${K.hand}" cy="500" r="25" fill="${skin}" stroke="${shade(skin, .7)}" stroke-width="3"/>` : ""}</svg>`;
 }
 function drawMonolith() {
   const who = moWho(), n = moSlots(save.relic).length, left = n - moGems(save.relic).length; moSel = Math.min(moSel, n - 1);
   $("stage").style.background = "#140d24";
   $("nametag").textContent = save.editingRelic >= 0 ? save.relics[save.editingRelic].name : "New artefact";
-  $("monopad").innerHTML = `${MO_ROOM}${who ? `<div id="mowearer">${moWorn(who)}</div>` : `${MO_STAND}<div id="morelic">${moArt(save.relic, tab === "Crystals" ? moSel : -1, "-34 -34 468 468")}</div>`}<div id="mofx"></div>${left === n ? `<div id="momsg">💎 The crystals are missing! Tap a hole to put one in.</div>` : ""}`;
+  $("monopad").innerHTML = `${MO_ROOM}${who ? `<div id="mowearer">${moWorn(who)}</div>` : `${MO_STAND}<div id="morelic">${moArt(save.relic, tab === "Crystals" ? moSel : -1, "-34 -34 468 468")}</div>`}<div id="mofx"></div>${left === n ? `<div id="momsg">💎 The crystals are missing! Select a slot to place one.</div>` : ""}`;
 }
 
 // --- The panels -----------------------------------------------------------------------------------------------------
@@ -179,8 +181,8 @@ const moPanel = parts => moGo + parts.map(k => `<h3>${MO_ROWS[k][0]}</h3><div cl
 const moBtn = (attr, on, e, label) => `<button ${attr} class="${on ? "on" : ""}"><svg viewBox="-32 -32 64 64">${moGem(save.relic.cut, e)}</svg>${label}</button>`;
 function moGemPanel() {
   const L = save.relic, S = moSlots(L); moSel = Math.min(moSel, S.length - 1); const now = L[S[moSel]];
-  return moGo + `<p class="ptip">The two kinds you use most decide the power. Try mixing them!</p><h3>1. Pick a hole</h3><div class="mogems">${S.map((g, i) => moBtn(`data-moslot="${i}"`, i === moSel, L[g], i + 1)).join("")}</div>
-    <h3>2. Put a crystal in it</h3><div class="mogems">${moKeys.map(e => moBtn(`data-moel="${e}"`, now === e, e, `${MO_EL[e][1]} ${MO_EL[e][0]}`)).join("")}${moBtn(`data-moel="none"`, now === "none", "none", "Empty")}</div>
+  return moGo + `<p class="ptip">The two kinds you use most decide the power. Try mixing them!</p><h3>1. Select a slot</h3><div class="mogems">${S.map((g, i) => moBtn(`data-moslot="${i}"`, i === moSel, L[g], i + 1)).join("")}</div>
+    <h3>2. Place a crystal</h3><div class="mogems">${moKeys.map(e => moBtn(`data-moel="${e}"`, now === e, e, `${MO_EL[e][1]} ${MO_EL[e][0]}`)).join("")}${moBtn(`data-moel="none"`, now === "none", "none", "Empty")}</div>
     <div class="brow">${now === "none" ? "" : `<button class="big" data-mofill>💎 Fill them all with ${MO_EL[now][0]}</button>`}<button class="big" data-moempty>↺ Take them all out</button></div>` + moPanel(["cut"]).replace(moGo, "");
 }
 function moPowPanel() {
@@ -188,14 +190,14 @@ function moPowPanel() {
   return moGo + `<p class="ptip">⭐ <b>${F.length}</b> of ${Object.keys(MO_POWERS).length} powers found. The two kinds of crystal you use most decide which one you get.</p><div class="mopows">${Object.entries(MO_POWERS).map(([id, [icon, name]]) => F.includes(id) ? `<button class="won" data-mopow="${id}"><i>${icon}</i><b>${name}</b><span>${need(id)}</span></button>` : `<button disabled><i>❔</i><b>???</b><span>${need(id)}</span></button>`).join("")}</div>`;
 }
 const moWearPanel = () => moGo + (save.people.length ? `<p class="ptip">Who's trying it on? Tap them again to put it back on its stand.</p><div class="gallery">${save.people.map(p => `<button class="card${save.monolith.who === p.id ? " on" : ""}" data-mowho="${p.id}">${cardPic("person", p.pick)}<div class="nm">${esc(p.name)}</div></button>`).join("")}</div>` : `<div class="empty">Save somebody first and they can try it on!</div>`);
-// Fill the holes with these elements in turn (all seven need a crown).
+// Fill the slots with these elements in turn (all seven need a crown).
 function moFillWith(els) { const L = save.relic; if (els.length > moSlots(L).length) { L.kind = "crown"; L.shape = "1"; } moSlots(L).forEach((g, i) => L[g] = els[i % els.length]); }
 // Taps on the stage and in the panel.
 function moClick(e) {
   const at = k => e.target.closest(`[data-${k}]`), d = k => at(k).dataset[k], L = save.relic;
   if (at("moboom")) return moPower();
   if (at("moslot")) { moSel = +d("moslot"); if (tab !== "Crystals") { tab = "Crystals"; moStop(); } return render(); }
-  if (at("moel")) { const S = moSlots(L), i = moSel; L[S[i]] = d("moel"); tune([[520 + i * 70, 1], [780 + i * 70, 1]], .06, "triangle", .06); if (d("moel") !== "none") moSel = (i + 1) % S.length; }   // on to the next hole
+  if (at("moel")) { const S = moSlots(L), i = moSel; L[S[i]] = d("moel"); tune([[520 + i * 70, 1], [780 + i * 70, 1]], .06, "triangle", .06); if (d("moel") !== "none") moSel = (i + 1) % S.length; }   // on to the next slot
   else if (at("mofill")) moFillWith([L[moSlots(L)[moSel]]]);
   else if (at("moempty")) MO_SLOTS.forEach(g => L[g] = "none");
   else if (at("mopow")) { const id = d("mopow"); moFillWith(id === "all" ? moKeys : id.split("+")); store(); render(); return moPower(); }

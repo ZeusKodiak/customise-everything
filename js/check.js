@@ -807,7 +807,7 @@ if (location.search.includes("check")) (async () => {
     save.bakery.r = SPIT; bk.done = null; bk.bowl = []; render(); for (const k of BAKES[SPIT].need) bkAdd(k); bkBake(); if (bk.busy !== "stir") problems.push("the Spitooty doesn't need stirring");
     for (let i = 0; i < STIRS; i++) $("bakerypad").querySelector("[data-stir]").click(); if (bk.busy !== "oven") problems.push("stirring doesn't put the Spitooty in the oven");
     bkFinish(SPIT); bkParty(); if (bk.done !== SPIT || bakeStars() !== BAKES.reduce((a, b) => a + BAKE_LEVELS[b.level][1], 0)) problems.push("the Spitooty isn't baked");
-    for (let i = 0; i < SPIT_BITES.length; i++) $("bakerypad").querySelector("[data-bite]").click(); if (!$("bakerypad").querySelector("[data-again]")) problems.push("the Spitooty can't be finished");
+    for (let i = 0; i < SPIT_BITES; i++) $("bakerypad").querySelector("[data-bite]").click(); if (!$("bakerypad").querySelector("[data-again]")) problems.push("the Spitooty can't be finished");
     const spitRoof = BUILDING_ART.bakery(); if (spitRoof === cake) problems.push("the Bakery's roof doesn't get its Spitooty");
     bkGo("My Bakery"); $("options").querySelector('[data-bkshow="roof:20"]').click(); $("options").querySelector('[data-bkshow="wall:4"]').click(); if (BUILDING_ART.bakery() === spitRoof || !$("bakerypad").querySelector(".bkframe.mine")) problems.push("a recipe can't go on the Bakery's roof or wall");
     $("options").querySelector('[data-bkshow="roof:cupcake"]').click(); if (BUILDING_ART.bakery() !== cake) problems.push("the Bakery's cupcake can't go back on the roof");
