@@ -66,10 +66,20 @@ function drawWorkshop() {
   $("stage").style.background = "#3a1a12";
   $("nametag").textContent = "⚙️ Elves' Workshop";
   if (ew && !ew.over) return;   // a shift goes on through a redraw (the panel), it's only drawn once
+  $("ewpad").classList.remove("ewdemo");
   $("ewpad").innerHTML = ewScene() + ewPress() + ewElf(140, false, "ewelfa") + ewElf(392, true, "ewelfb") + `<div id="ewsack"><svg viewBox="0 0 120 110" width="120" height="110"><path d="M10,100 Q0,40 30,30 L26,10 Q60,0 94,10 L90,30 Q120,40 110,100Z" fill="#8a2a1a" ${ewO()}/><path d="M28,30 Q60,40 92,30" stroke="#e8b931" stroke-width="6" fill="none"/></svg><div id="ewpile"></div></div><div id="ewitems"></div>
     <div id="ewbtns">${EW_PAPER.map((p, i) => `<button data-ewp="${i}" style="--c:${p.c}" title="${p.name}"><svg viewBox="0 0 20 20" width="34" height="34">${p.art(p.c2)}</svg><b>${padSet.on ? p.pad.toUpperCase() : p.key}</b></button>`).join("")}</div><div id="ewhud"></div><div id="ewmsg"></div><div id="ewsay"></div>`;
-  if (!ewOn()) return $("ewmsg").innerHTML = `<div class="ewcard"><b>⚙️ The Elves' Workshop</b><span>Clank! Hiss! Whirr! The elves are making presents for Christmas Eve. Go to <i>Wrap presents</i> to lend a hand.</span></div>`;
+  if (!ewOn()) return ewDemo();
   ewCard(ew);
+}
+// The Workshop tab: no card in the way, just the belt running at the chosen speed with the chosen toys on it, so every
+// choice shows. Pure CSS (each toy slides the whole way, one after another), nothing to stop.
+function ewDemo() {
+  const v = EW_SPEED[save.workshop.speed].v, dur = 680 / v, n = 4;
+  $("ewpad").classList.add("ewdemo"); $("ewpad").style.setProperty("--ewdur", dur.toFixed(2) + "s");
+  $("ewitems").innerHTML = Array.from({ length: n }, (_, i) => `<div class="ewitem ewslide" style="animation-delay:${(-i * dur / n).toFixed(2)}s"><div class="ewtoy">${toyArt(ewToy())}</div>${ewTag(i % 4)}</div>`).join("");
+  $("ewhud").innerHTML = `<span>🎁 ${EW_LENGTH[save.workshop.length].n} presents a shift</span>`;
+  $("ewpad").style.setProperty("--ewbelt", (20 / v).toFixed(3) + "s");
 }
 function ewCard(G) {
   const W = save.workshop, N = EW_LENGTH[W.length].n, best = W.best[W.length];

@@ -33,7 +33,7 @@ const RD_EXTRA = {   // [behind, in front]
   bowtie: { name: "Bow tie", icon: "🎀", art: () => ["", `<path d="M268,150 l-20,-12 v24Z M268,150 l20,-12 v24Z" fill="#e04848" ${rdO(3)}/><circle cx="268" cy="150" r="6" fill="#a01a14"/>`] },
 };
 const RD_POWER = {
-  fly: { name: "Flying", icon: "🛫", say: "Up, up and away!", tune: [[392, 1], [523, 1], [659, 1], [784, 2]] },
+  none: { name: "No power yet", icon: "🚫", say: "No special power yet. Just flying, like every reindeer!", tune: [[392, 1], [523, 1], [659, 1], [784, 2]] },
   zoom: { name: "Super speed", icon: "⚡", say: "Zoom! Round the world and back!", tune: [[880, .3], [1175, .3], [1568, .6], [0, 1], [1568, .3], [1175, .3], [880, .6]] },
   glow: { name: "Glows in the dark", icon: "💡", say: "Lights out! Follow the nose!", tune: [[523, 1], [659, 1], [784, 2]] },
   invisible: { name: "Invisible", icon: "👻", say: "Now you see me… now you don't!", tune: [[784, .5], [659, .5], [523, .5], [392, 2]] },
@@ -47,10 +47,14 @@ const RD_POWER = {
 };
 const RD_ROWS = { coat: ["Coat", RD_COAT], antlers: ["Antlers", RD_ANTLERS], nose: ["Nose", RD_NOSE], harness: ["Harness", RD_HARNESS], extra: ["Extras", RD_EXTRA], power: ["Its special power", RD_POWER] };
 const RD_NAMES0 = ["Dasher", "Dancer", "Prancer", "Vixen", "Comet", "Cupid", "Donner", "Blitzen", "Rudolph"];
-const RD_POW0 = ["zoom", "dance", "fly", "invisible", "rainbow", "sing", "giant", "teleport", "glow"];
+// Every reindeer flies already, so that isn't a power. Only Rudolph starts with one: his nose glows.
+const RD_POW0 = ["none", "none", "none", "none", "none", "none", "none", "none", "glow"];
+const RD_POW_WAS = ["zoom", "dance", "fly", "invisible", "rainbow", "sing", "giant", "teleport", "glow"];   // what they started with until 20 December 2026
 const RD_NAMES = ["Sparkle", "Thunderhoof", "Twinkletoes", "Biscuit", "Jingles", "Snowball", "Rocket", "Nutmeg", "Pudding", "Frostbite", "Captain Antlers", "Tinsel", "Glitterhoof", "Moonbeam", "Sprout", "Clatter", "Sleighbelle", "Gingersnap", "Hoofington", "Blizzard"];
 const rdStart = i => ({ name: RD_NAMES0[i], coat: i === 8 ? "light" : ["brown", "light", "brown", "grey", "brown", "light", "black", "grey"][i], antlers: i === 8 ? "tiny" : "classic", nose: i === 8 ? "red" : "black", harness: "red", extra: "none", power: RD_POW0[i] });
 save.reindeer = { sel: 0, deer: [], ...save.reindeer };
+// A reindeer still on the power it was given at the start loses it: it was never chosen.
+if (!save.reindeer.pow0) { save.reindeer.deer.forEach((D, i) => { if (D && D.power === RD_POW_WAS[i] && i < 8) D.power = "none"; }); save.reindeer.pow0 = 1; }
 for (let i = 0; i < 9; i++) { const D = save.reindeer.deer[i] = { ...rdStart(i), ...save.reindeer.deer[i] }; for (const k in RD_ROWS) if (!RD_ROWS[k][1][D[k]]) D[k] = rdStart(i)[k]; }
 const rdNow = () => save.reindeer.deer[save.reindeer.sel];
 // The reindeer.
@@ -124,8 +128,9 @@ function barnSurprise() { const D = rdNow(), any = o => { const k = Object.keys(
 POLE_BUILDING_ART.barn = () => { const D = save.reindeer.deer[save.reindeer.sel];
   return `<ellipse cx="0" cy="6" rx="260" ry="34" fill="#a8c4ea"/><path d="M-220,0 V-200 L-130,-300 H130 L220,-200 V0Z" fill="#b8302a" ${poleO()}/>${Array.from({ length: 14 }, (_, i) => `<path d="M${-200 + i * 30},-6 V${-200 - Math.max(0, 100 - Math.abs(-200 + i * 30) * .75)}" stroke="#8a2018" stroke-width="3"/>`).join("")}
     <path d="M-236,-196 L-136,-310 H136 L236,-196" stroke="#fff" stroke-width="22" fill="none" stroke-linejoin="round"/><path d="M-226,-196 L-130,-304 H130 L226,-196" stroke="#26304a" stroke-width="4" fill="none"/>
-    <rect x="-50" y="-260" width="100" height="70" fill="#ffd97a" ${poleO(4)}/><path d="M-50,-260 l100,70 M50,-260 l-100,70" stroke="#fff" stroke-width="6"/><text x="0" y="-206" text-anchor="middle" font-size="34">🌾</text>
+    <rect x="-50" y="-260" width="100" height="70" fill="#3a2418" ${poleO(4)}/><path d="M-46,-190 V-222 Q-30,-236 -10,-226 Q10,-240 28,-226 Q42,-232 46,-218 V-190Z" fill="#e8c15a"/><path d="M-36,-214 l8,-6 M-8,-220 l4,-8 M18,-216 l8,-6 M-30,-200 l10,-4 M6,-204 l10,-6" stroke="#b8902a" stroke-width="3"/><rect x="-50" y="-260" width="100" height="70" fill="none" stroke="#fff" stroke-width="6"/>
     <rect x="-90" y="-160" width="180" height="160" fill="#fff" ${poleO()}/><rect x="-80" y="-150" width="76" height="150" fill="#b8302a"/><rect x="4" y="-150" width="76" height="150" fill="#b8302a"/><path d="M-80,-150 l76,150 M-4,-150 l-76,150 M4,-150 l76,150 M80,-150 l-76,150" stroke="#fff" stroke-width="7"/>
-    <g transform="translate(0 -172) scale(.6)">${rdBranch("#7a5a3a", 1)}<g transform="scale(-1 1)">${rdBranch("#7a5a3a", 1)}</g></g>
-    <path d="M0,-310 V-380" stroke="#26304a" stroke-width="5"/>${nest(rdArt({ ...D, harness: "none", extra: "none" }), -46, -446, 92, 74)}
-    ${[-160, 160].map(x => `<rect x="${x - 30}" y="-140" width="60" height="50" fill="#ffd97a" ${poleO(3)}/><path d="M${x},-140 v50 M${x - 30},-115 h60" stroke="#fff" stroke-width="5"/>`).join("")}`; };
+    <circle cx="0" cy="-174" r="16" fill="none" stroke="#2f8a4a" stroke-width="8"/><circle cx="0" cy="-160" r="4" fill="#e04848"/>
+    <filter id="rdvane" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .15  0 0 0 0 .19  0 0 0 0 .29  0 0 0 1 0"/></filter><path d="M0,-310 V-392 M-34,-360 H34" stroke="#26304a" stroke-width="5"/><path d="M34,-360 l-12,-8 v16Z M-34,-360 l10,-7 v14Z" fill="#26304a"/><g filter="url(#rdvane)">${nest(rdArt({ ...rdStart(0), antlers: "classic" }), -44, -452, 88, 70)}</g>
+    ${[-160, 160].map(x => `<rect x="${x - 30}" y="-140" width="60" height="50" fill="#ffd97a" ${poleO(3)}/><path d="M${x},-140 v50 M${x - 30},-115 h60" stroke="#fff" stroke-width="5"/>`).join("")}
+    ${nest(rdArt({ ...D, extra: "none" }), 96, -128, 160, 128)}`; };   // the chosen reindeer, waiting by the door

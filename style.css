@@ -326,7 +326,7 @@ html:has(body.intown), body.intown { overflow: hidden; }
 
 /* ---- The Party Zone (party.js): a wide stage, guests to drag, effects over the top ---- */
 body.atparty #left, body.atparty #stage { width: 860px; }
-body.atparty:not(.atfort) #saveBtn, body.atparty:not(.atfort) #newBtn, body.atparty:not(.atfort) #people { display: none; }
+html body.atparty:not(.atfort) #saveBtn, html body.atparty:not(.atfort) #newBtn, html body.atparty:not(.atfort) #people { display: none; }
 #party { display: none; position: absolute; inset: 0; z-index: 1; touch-action: none; }
 .battlemode #battle { display: block; }
 #market { display: none; position: absolute; inset: 0; z-index: 1; }
@@ -705,7 +705,7 @@ svg.hspinme { transform-box: border-box; transform-origin: 50% 50%; }
 @keyframes hy-obey { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(8px) rotate(1.5deg); } }
 
 /* The Wedding Chapel (wedding.js). Save, New and the gallery are hidden: the Couple tab picks who. */
-body.atwed #saveBtn, body.atwed #newBtn, body.atwed #people { display: none; }
+html body.atwed #saveBtn, html body.atwed #newBtn, html body.atwed #people { display: none; }
 #chapel { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; }
 .chapelmode #chapel { display: block; }
 .chapelmode #rig, .chapelmode #mrig, .chapelmode #shadow, .chapelmode #mshadow { display: none !important; }
@@ -2004,7 +2004,7 @@ html.small:not(.upright) header { padding: 3px 24px; } html.small:not(.upright) 
 .grbowing .grl .grcb { animation: grbowl .8s ease-in-out 3 var(--d); } .grbowing .grr .grcb { animation: grbowr .8s ease-in-out 3 var(--d); }
 @keyframes grbowl { 45%, 60% { transform: translateY(14px) rotate(40deg) scaleY(.8); } }
 @keyframes grbowr { 45%, 60% { transform: translateY(14px) rotate(-40deg) scaleY(.8); } }
-.grho #grsanta { animation: grho .3s ease-in-out 6; transform-origin: 280px 330px; } @keyframes grho { 50% { transform: scale(1.04, .97) translateY(3px); } }
+.grho #grsanta, .grho #grhand { animation: grho .3s ease-in-out 6; transform-origin: 280px 330px; } @keyframes grho { 50% { transform: scale(1.04, .97) translateY(3px); } }
 #grsay, #ewsay, #rdsay { position: absolute; left: 0; right: 0; top: 18px; text-align: center; pointer-events: none; z-index: 700; padding: 0 60px; }
 #grsay span, #rdsay span { display: inline-block; background: #fff; color: #2a1a1a; font-weight: 800; font-size: 18px; padding: 8px 16px; border-radius: 16px; border: 3px solid #2a1a1a; animation: toypop .3s ease-out; }
 /* The Workshop's game */
@@ -2045,7 +2045,7 @@ html.small:not(.upright) header { padding: 3px 24px; } html.small:not(.upright) 
 #rdfx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .rdglow { animation: grglow 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 .rdrain { animation: rdrain 2s linear infinite; } @keyframes rdrain { to { filter: hue-rotate(360deg); } }
-.rp-fly #rdrig { animation: tdfly 3s ease-in-out; }
+.rp-none #rdrig { animation: tdfly 3s ease-in-out; }   /* no power yet: it just flies, like every reindeer */
 .rp-zoom #rdrig { animation: rdzoom 3s ease-in-out; } @keyframes rdzoom { 20% { transform: translateX(700px) skewX(-20deg); filter: blur(4px); } 21% { transform: translateX(-700px) skewX(-20deg); } 45%, 100% { transform: none; filter: none; } 60% { transform: translateX(700px) skewX(-20deg); filter: blur(4px); } 61% { transform: translateX(-700px); } 85% { transform: none; filter: none; } }
 .rp-glow::after { content: ""; position: absolute; inset: 0; background: #000a; z-index: 3; animation: rddark 3s ease-in-out both; pointer-events: none; } .rp-glow #rdrig { z-index: 5; } .rp-glow .rdglow { animation-duration: .3s; }
 @keyframes rddark { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
@@ -2061,3 +2061,11 @@ html.small:not(.upright) header { padding: 3px 24px; } html.small:not(.upright) 
 .rp-sing #rdrig { animation: tdopera .7s ease-in-out 4; }
 .rp-freeze svg, .rp-freeze svg * { animation-play-state: paused !important; } .rp-freeze > svg { filter: saturate(.2) brightness(.8); transition: filter .4s; }
 .rdclock { position: absolute; left: 50%; top: 40%; font-size: 90px; transform: translate(-50%, -50%); animation: rdpop 3s ease-out both; }
+
+/* The Toy Shop glows on the map while the Jolly Man quest is on, so it's clear where to go. */
+.bld.qglow { animation: qglow 1.6s ease-in-out infinite; }
+@keyframes qglow { 0%, 100% { filter: drop-shadow(0 0 8px #ffb000) drop-shadow(0 0 3px #ff8a00); } 50% { filter: drop-shadow(0 0 30px #ffb000) drop-shadow(0 0 14px #ff8a00) drop-shadow(0 0 4px #fff); } }
+/* The Workshop tab: the belt runs at the chosen speed with toys sliding along it, nothing to press. */
+.ewdemo .ewbelt { animation-play-state: running; animation-duration: var(--ewbelt, 1s); }
+.ewdemo #ewbtns { opacity: .45; pointer-events: none; }
+.ewslide { animation: ewslide var(--ewdur, 8s) linear infinite; } @keyframes ewslide { from { transform: translateX(-60px); } to { transform: translateX(620px); } }

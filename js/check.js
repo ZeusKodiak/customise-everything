@@ -855,6 +855,19 @@ if (location.search.includes("check")) (async () => {
     whStart(); $("areas").querySelector("[data-town]").click(); if (wh || world !== "monster" || area !== "Town") problems.push("leaving the Wall doesn't stop the smashing or go back to the Monster Dimension");
     whStop(); Object.assign(save, was); queue.splice(0); clearTimeout(toastTimer); world = "town"; area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`wall: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
+  // No building shows My people where tapping one would leave for the People Shop (only the people-making buildings
+  // and the Hypnosis Academy pick a person in place). Tried as on a computer screen, where a wider rule once won.
+  try {
+    const was = { people: save.people, editing: save.editing, wasStacked: document.documentElement.classList.contains("stacked") };
+    save.people = [{ name: "Gal", id: 91, pick: lookOf(DEFAULT, PERSON) }]; document.documentElement.classList.remove("stacked");
+    for (const a of Object.keys(AREAS)) {
+      const b = allBuildings().find(b => b.area === a); if (!b) continue;
+      world = SPACE_BUILDINGS.includes(b) ? "space" : MONSTER_BUILDINGS.includes(b) ? "monster" : POLE_BUILDINGS.includes(b) ? "pole" : "town";
+      area = a; tab = Object.keys(AREAS[a].tabs)[0]; render();
+      if (getComputedStyle($("people")).display !== "none" && kind().word === "person" && !PERSON_AREAS.includes(a) && a !== "Hypno") problems.push(`${a} shows My people, and tapping one would leave for the People Shop`);
+    }
+    document.documentElement.classList.toggle("stacked", was.wasStacked); save.people = was.people; save.editing = was.editing; world = "town"; area = "Town"; tab = ""; render();
+  } catch (e) { problems.push(`galleries: ${e.message}`); }
   // The Toy Shop: every part on every toy, every trick, and toys saved on the shelf, on the map and changed.
   try {
     const was = save.toyshop, lb = lastBuilding; save.toyshop = { toy: { ...TOY_START }, toys: [], editing: null }; world = "town"; area = "Town"; tab = ""; render();
@@ -906,6 +919,8 @@ if (location.search.includes("check")) (async () => {
     for (const k in GR_ROWS) for (const v in GR_ROWS[k][1]) { const a = grRoom({ ...GR_START, [k]: v }); if (/undefined|NaN/.test(a)) problems.push(`the Grotto with ${k} ${v} isn't drawn properly`); }
     tab = "Courtiers"; render(); $("options").querySelector('[data-grwho="pid:81"]')?.click(); $("options").querySelector('[data-grwho="petid:82"]')?.click();
     if ($("grottopad").querySelectorAll(".grc").length !== 2 || /undefined|NaN/.test($("grottopad").innerHTML)) problems.push("the courtiers don't kneel before Santa");
+    { const svg = $("grottopad").querySelector("svg"); if (svg.querySelector("#grsanta").parentNode.lastElementChild?.id !== "grhand") problems.push("Santa's hand and what he holds should be drawn over his throne"); }
+    if (GR_HAT.emperor || GR_HELD.fan || GR_DECO.screens) problems.push("the Grotto still has the emperor's crown, the fan or the screens");
     $("options").querySelector("[data-grbow]").click(); if (!$("grottopad").classList.contains("grbowing")) problems.push("Kowtow! doesn't make them bow");
     for (let i = 0; i < 9; i++) save.grotto.court.push("pid:81"); render(); if ($("grottopad").querySelectorAll(".grc").length > GR_MAX) problems.push("too many courtiers");
     grottoSurprise(); if (/undefined|NaN/.test($("grottopad").innerHTML)) problems.push("the Grotto's dice makes a broken room");
@@ -924,17 +939,20 @@ if (location.search.includes("check")) (async () => {
       const o = ew.items.find(o => Math.abs(o.x - EW_AT) < 20), P = k => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: i === PAD_B[k] })), axes: [0, 0, 0, 0] });
       padTick(P("x")); padTick(P("none")); if (!o || o.wrapped !== 2) problems.push("a controller's X doesn't wrap in snowflake paper"); Object.assign(padSet, keepPad); }
     tab = "Workshop"; render(); if (!ewLive()) problems.push("changing tab stops the shift");
+    ewStop(true); render(); if ($("ewmsg").textContent.trim() || $("ewitems").querySelectorAll(".ewslide").length < 3) problems.push("the Workshop tab should show toys going along the belt, with nothing in the way");
     for (const k in EW_ROWS) for (const v in EW_ROWS[k][1]) { $("options").querySelector(`[data-ew="${k}:${v}"]`).click(); if (/undefined|NaN/.test($("ewpad").innerHTML)) problems.push(`the Workshop with ${k} ${v} isn't drawn properly`); }
     if (ew) problems.push("changing the Workshop doesn't stop the shift");
     tab = "Wrap presents"; render(); ewStart(); $("areas").querySelector("[data-town]").click(); if (ew) problems.push("leaving the Workshop doesn't stop the shift");
     // The Reindeer Barn: every choice on every reindeer, every power, names.
     enterBuilding("barn"); if (area !== "Barn" || $("rdpad").querySelectorAll(".rdstall").length !== 9) problems.push("the Reindeer Barn should have nine stalls");
     if (save.reindeer.deer[8].nose !== "red" || save.reindeer.deer[8].name !== "Rudolph") problems.push("the ninth reindeer should be Rudolph, with a red nose");
+    if (save.reindeer.deer.some((D, i) => D.power !== (i === 8 ? "glow" : "none")) || RD_POWER.fly) problems.push("only Rudolph should start with a power, and flying isn't one (they all fly)");
+    tab = "Powers"; render(); $("options").querySelector('[data-rd="power:none"]').click(); if (getComputedStyle($("rdrig")).animationName !== "tdfly") problems.push("a reindeer with no power doesn't fly when it shows off"); rdStop();
     for (const k in RD_ROWS) for (const v in RD_ROWS[k][1]) { const a = rdArt({ ...rdStart(0), [k]: v }); if (/undefined|NaN/.test(a)) problems.push(`a reindeer with ${k} ${v} isn't drawn properly`); }
     $("rdpad").querySelector('[data-rdpick="4"]').click(); if (save.reindeer.sel !== 4 || !$("nametag").textContent.includes("Comet")) problems.push("tapping a stall doesn't pick that reindeer");
     tab = "Powers"; render(); for (const v in RD_POWER) { $("options").querySelector(`[data-rd="power:${v}"]`).click(); if ($("rdpad").className !== "rp-" + v || !$("rdsay").textContent) problems.push(`the ${RD_POWER[v].name} power doesn't show off`); }
     $("options").querySelector("[data-rdroll]").click(); const nm = save.reindeer.deer[4].name; if (nm === "Comet" || save.reindeer.deer.filter(d => d.name === nm).length > 1) problems.push("the dice doesn't give a reindeer a new name");
-    if (!POLE_BUILDING_ART.barn().includes("<svg")) problems.push("the barn's weathervane isn't the chosen reindeer");
+    if (!POLE_BUILDING_ART.barn().includes("<svg")) problems.push("the barn on the map doesn't show the chosen reindeer");
     barnSurprise(); if (/undefined|NaN/.test($("rdpad").innerHTML)) problems.push("the Barn's dice makes a broken reindeer");
     $("areas").querySelector("[data-town]").click(); rdStop();
     Object.assign(save, was); save.pick = was.pick; quest = null; world = "town"; lastBuilding = lb; area = "Town"; tab = ""; queue.splice(0); clearTimeout(toastTimer); render();

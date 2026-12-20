@@ -217,7 +217,7 @@ function townArt() {
   const standing = [
     ...L.trees.map(t => [t[1], treeArt(t, T)]),
     ...BUILDINGS.map(b => { const [w, , , top] = BSHAPE[b.id];
-      return [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld${b.soon ? " soon" : ""}${townEdit && townSel === b.id ? " picked" : ""}" data-b="${b.id}">
+      return [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld${b.soon ? " soon" : ""}${townEdit && townSel === b.id ? " picked" : ""}${quest?.q === "jolly" && b.id === "toys" ? " qglow" : ""}" data-b="${b.id}">
       <ellipse cx="0" cy="4" rx="${w + 40}" ry="26" fill="#0002"/>${BUILDING_ART[b.id]()}${extraArt(b.id)}${b.soon ? soonArt(150) : ""}
       <rect x="${-w - 30}" y="${top - 20}" width="${2 * w + 60}" height="${-top + 90}" fill="transparent"/></g></g>`]; }),
     ...questBuildings().map(b => { const [w, h] = QUEST_SIZE[b.id];   // the quest's own building, while the quest is on (castle.js)

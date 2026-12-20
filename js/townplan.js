@@ -325,10 +325,10 @@ const lampLight = (x, y, k) => k === "none" ? null : k === "lantern" ? [x + 30, 
 
 // The middle of the Town Square: a town feature. The statue is of the first person you saved.
 const SQUARE_STYLES = { fountain: { name: "Fountain", icon: "⛲" }, statue: { name: "Statue of you", icon: "🗿" }, clock: { name: "Clock tower", icon: "🕰️" },
-  bandstand: { name: "Bandstand", icon: "🎺" }, tree: { name: "Giant tree", icon: "🌳" } };
+  bandstand: { name: "Bandstand", icon: "🎺" }, tree: { name: "Giant tree", icon: "🌳" }, xmas: { name: "Christmas tree", icon: "🎄" } };
 function squareMiddle(k, T) {
   const [x, y] = SQUARE;
-  if (T.xmas) return xmasTree(x, y + 40, 2.6) + `<g transform="translate(${x} ${y + 40})">${[[-80, 0], [70, 6], [-40, 14], [100, -4]].map(([a, b], i) => `<g transform="translate(${a} ${b}) scale(2)"><rect x="-12" y="-20" width="24" height="20" rx="2" fill="${XMAS_C[i]}" stroke="#1b1848" stroke-width="1.5"/><path d="M0,-20 v20 M-12,-10 h24" stroke="${XMAS_C[i + 1]}" stroke-width="3"/></g>`).join("")}</g>`;
+  if (k === "xmas") return xmasTree(x, y + 40, 2.6) + `<g transform="translate(${x} ${y + 40})">${[[-80, 0], [70, 6], [-40, 14], [100, -4]].map(([a, b], i) => `<g transform="translate(${a} ${b}) scale(2)"><rect x="-12" y="-20" width="24" height="20" rx="2" fill="${XMAS_C[i]}" stroke="#1b1848" stroke-width="1.5"/><path d="M0,-20 v20 M-12,-10 h24" stroke="${XMAS_C[i + 1]}" stroke-width="3"/></g>`).join("")}</g>`;
   if (k === "statue") {
     const who = save.people?.[0]?.pick || DEFAULT;
     return `<g transform="translate(${x} ${y + 40})"><defs><filter id="stone" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".3 .5 .2 0 .08  .3 .5 .2 0 .08  .3 .5 .2 0 .12  0 0 0 1 0"/></filter></defs>
