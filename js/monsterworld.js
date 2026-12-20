@@ -110,7 +110,7 @@ function drawMonsterWorld(keep) {
   $("mwweather").className = "mww-" + save.monsterWorld.weather;
   $("townEditBtn").textContent = "🎨 Customise " + mwName(true);
   $("townpanel").innerHTML = townEdit ? monsterWorldPanel() : "";   // monstercustom.js
-  document.querySelector(".townhint").textContent = mwName() + "! Visit the Monster Pit, the Shadow Labyrinth, the Crown Monolith or the Doom Fortress, or tap the Dark Portal to go home.";
+  document.querySelector(".townhint").textContent = mwName() + "! Tap a building to go in, or the Dark Portal to go home.";
   if (keep) { el.scrollLeft = sl; el.scrollTop = st; return; }
   const b = MONSTER_BUILDINGS.find(b => b.id === lastMonster);
   el.scrollLeft = b.x - el.clientWidth / 2; el.scrollTop = b.y - (b.area ? 150 : 50) - el.clientHeight / 2;

@@ -1,14 +1,13 @@
 // The Doom Fortress, a building in the Monster Dimension (monsterworld.js): build a huge fortress, dig its moat and pits, set
-// its traps, arm its towers and then let everybody attack it. save.fort is the fortress being built (like the Space Beast:
-// own/start in game.js's kind()), save.forts the saved ones, save.fortress = { from: who attacks, held: attacks beaten }.
+// its traps, arm its towers and choose what it's guarding. The attack on it is fortsiege.js. save.fort is the fortress being
+// built (like the Space Beast: own/start in game.js's kind()), save.forts the saved ones.
 // It's on the wide stage (860 × 480, body.atparty) but keeps Save, New and the gallery (body.atfort). The ground is cut through,
 // so you can see into the pit and the moat: the grass is at FO_Y. A fortress is drawn with the middle of its gate at (0, 0),
 // 225 to each side and up to 400 high. Nobody gets hurt: everyone who's stopped runs home. The names here start with fo or FO.
 const FO_START = { keep: "black", wall: "stone", roof: "cone", roofc: "purple", gate: "bars", glow: "fire", top: "skull", deco: "torches", sky: "storm",
-  moat: "water", pit: "none", trap: "none", towers: "2", weapon: "cannon", drop: "none", guard: "none" };
+  moat: "water", pit: "none", trap: "none", towers: "2", weapon: "cannon", drop: "none", guard: "none", prize: "doom" };
 save.forts = save.forts || [];
 save.fort = { ...FO_START, ...save.fort };
-save.fortress = { from: "knights", held: 0, ...save.fortress };
 if (save.editingFort === undefined) save.editingFort = -1;
 const FO_Y = 404, FO_X = 612, FO_K = .92, FO_INK = "#0c0814";   // the grass, the middle of the gate, how big the fortress is drawn, and the outline colour
 const foo = (w = 5, c = FO_INK) => `stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -45,7 +44,13 @@ const FO_GATE = {
   doors: ["Mighty doors", (g, c) => `<path d="M-35,0 V-58 Q-35,-92 0,-92 Q35,-92 35,-58 V0Z" fill="${shade(c, .8)}" ${foo()}/><path d="M0,-92 V0" ${foo(4)}/><path d="M-34,-62 H34 M-34,-22 H34" stroke="#b8bccb" stroke-width="7"/>${foTwo(`<circle cx="22" cy="-62" r="2.6" fill="${FO_INK}"/><circle cx="22" cy="-22" r="2.6" fill="${FO_INK}"/><circle cx="10" cy="-42" r="6" fill="none" stroke="${g}" stroke-width="4"/>`)}`],
   eye: ["A watching eye", g => `<circle cx="0" cy="-45" r="46" fill="#f2ecec" ${foo()}/><path d="M-42,-58 q16,4 20,-6 M-40,-28 q14,-2 18,6 M42,-56 q-14,4 -18,-6 M40,-26 q-12,-4 -18,4" stroke="#d04a5a" stroke-width="3" fill="none"/><g class="folook"><circle cx="0" cy="-45" r="24" fill="${g}" ${foo(4)}/><ellipse cx="0" cy="-45" rx="7" ry="19" fill="${FO_INK}"/><circle cx="-9" cy="-54" r="5" fill="#fff"/></g><path d="M-50,-44 Q-44,-96 0,-96 Q44,-96 50,-44 Q28,-76 0,-76 Q-28,-76 -50,-44Z" fill="#5a3a5a" ${foo(4)}/>`],
   vault: ["Bank vault", g => `<circle cx="0" cy="-45" r="46" fill="#8a94a6" ${foo()}/><circle cx="0" cy="-45" r="34" fill="#b8c0ce" ${foo(4)}/>${[0, 45, 90, 135].map(a => `<path d="M0,-71 V-19" stroke="#59637a" stroke-width="7" stroke-linecap="round" transform="rotate(${a} 0 -45)"/>`).join("")}<circle cx="0" cy="-45" r="12" fill="${g}" ${foo(4)}/>`],
-  portal: ["Swirling portal", g => `<path d="M-35,0 V-58 Q-35,-92 0,-92 Q35,-92 35,-58 V0Z" fill="${shade(g, .35)}" ${foo()}/><g class="fospin" style="transform-origin:0 -44px"><path d="M0,-44 q10,-12 20,0 q4,22 -18,24 q-28,-2 -26,-30 q6,-30 36,-26 M0,-44 q-8,10 -14,2 q-2,-14 14,-16" stroke="${g}" stroke-width="6" fill="none" stroke-linecap="round"/></g>`],
+  portal: ["Swirling portal", g => {
+    const id = "fop" + ++foId, arch = "M-33,0 V-58 Q-33,-89 0,-89 Q33,-89 33,-58 V0Z", R = [5, 9, 14, 20, 28, 38, 50, 64];
+    const at = (r, a) => { a -= Math.log(r / 5) * 1.35; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r - 46).toFixed(1)}`; };
+    const arms = (n, c, w, secs, o) => `<g class="fospin" style="transform-origin:0 -46px;animation-duration:${secs}s" opacity="${o}">${Array.from({ length: n }, (_, i) => `<path d="M${R.map(r => at(r, i / n * 6.283)).join(" L")} L${[...R].reverse().map(r => at(r, i / n * 6.283 + w * r / 64 + .12)).join(" L")}Z" fill="${c}"/>`).join("")}</g>`;
+    return `<path d="M-41,0 V-60 Q-41,-99 0,-99 Q41,-99 41,-60 V0Z" fill="#2c2838" ${foo()}/><clipPath id="${id}"><path d="${arch}"/></clipPath><radialGradient id="${id}g" gradientUnits="userSpaceOnUse" cx="0" cy="-46" r="58"><stop offset="0" stop-color="${g}"/><stop offset=".45" stop-color="${shade(g, .45)}"/><stop offset="1" stop-color="${shade(g, .12)}"/></radialGradient>
+      <g clip-path="url(#${id})"><path d="${arch}" fill="url(#${id}g)"/>${arms(5, shade(g, .75), .75, 11, .8)}${arms(3, shade(g, 1.35), .5, 6, .9)}<circle cx="0" cy="-46" r="13" fill="${g}" opacity=".55" class="foglow"/><circle cx="0" cy="-46" r="7" fill="#fff"/>${[[-20, -66, 2.4], [17, -72, 1.8], [22, -24, 2.6], [-16, -20, 2]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" class="foglow" style="animation-delay:-${i * .6}s"/>`).join("")}</g>
+      <path d="${arch}" fill="none" ${foo(4)}/>${foTwo([[37, -14], [37, -36], [36, -58], [26, -81]].map(([x, y], i) => `<path d="M${x},${y - 4} l3,4 l-3,4 l-3,-4Z" fill="${g}" class="foglow" style="animation-delay:-${i * .4}s"/>`).join(""))}`; }],
 };
 // On the very top, its bottom at (0, 0), up to 50 high. c: the roofs' colour.
 const foPole = s => `<path d="M0,4 V-52" ${foo(6)}/>${s}`;
@@ -56,7 +61,6 @@ const FO_TOP = {
   eye: ["All-seeing eye", (c, g) => foTwo(`<path d="M8,4 Q44,-14 34,-56 Q62,-14 26,6Z" fill="${c}" ${foo(4)}/>`) + `<path d="M-26,-26 Q0,-56 26,-26 Q0,2 -26,-26Z" fill="${g}" ${foo(4)} class="foglow"/><ellipse cx="0" cy="-26" rx="5" ry="14" fill="${FO_INK}"/>`],
   bats: ["Bats", () => [[-52, -14, 1], [44, -34, .85], [2, -44, .7]].map(([x, y, s], i) => `<g transform="translate(${x} ${y}) scale(${s * .55})"><g class="mwfloat" style="animation-delay:-${i * .6}s"><path d="M0,-8 Q-18,-34 -60,-28 Q-48,-16 -48,-4 Q-34,-10 -26,4 Q-14,-4 0,12 Q14,-4 26,4 Q34,-10 48,-4 Q48,-16 60,-28 Q18,-34 0,-8Z" fill="#8a7ab8" ${foo(5)}/><circle cx="-4" cy="-3" r="3" fill="#ff4a4a"/><circle cx="4" cy="-3" r="3" fill="#ff4a4a"/></g></g>`).join("")],
   crown: ["A giant crown", (c, g) => `<path d="M-32,2 L-40,-38 L-18,-18 L0,-50 L18,-18 L40,-38 L32,2Z" fill="#ffc93a" ${foo(4)}/>${[[-40, -38], [0, -50], [40, -38]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${g}" ${foo(3)}/>`).join("")}`],
-  cauldron: ["Bubbling cauldron", (c, g) => `<path d="M-34,-34 H34 Q42,0 16,4 H-16 Q-42,0 -34,-34Z" fill="#2c2838" ${foo(4)}/><ellipse cx="0" cy="-34" rx="36" ry="8" fill="${g}" ${foo(4)}/>${[[-14, -42, 7], [6, -46, 9], [20, -39, 5]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${g}" ${foo(3)} class="foglow" style="animation-delay:-${i * .5}s"/>`).join("")}`],
 };
 // Along the front wall, which is 225 to each side and 104 high, with the gatehouse 54 to each side of the middle.
 const FO_DECO = {
@@ -104,8 +108,20 @@ const FO_TRAP = {
   mouse: ["Giant mousetrap", `<rect x="-36" y="-9" width="72" height="10" rx="3" fill="#c98a4a" ${foo(4)}/><path d="M-30,-10 V-30 Q-30,-36 -24,-34 L6,-14" ${foo(6)} fill="none"/><path d="M10,-10 L32,-10 L30,-26Z" fill="#ffd23f" ${foo(3)}/><circle cx="26" cy="-15" r="2.5" fill="#c9952a"/>`, "fosquash", ["SNAP! Ow!", "But… cheese!", "I only wanted a nibble!"]],
   glue: ["Super-sticky glue", `<path d="M-40,2 Q-44,-8 -22,-8 Q0,-14 20,-8 Q44,-8 40,2Z" fill="#f4f4ff" ${foo(4)}/><path d="M-18,-12 q6,-10 0,-16 M12,-12 q8,-8 2,-14" stroke="#f4f4ff" stroke-width="5" fill="none" stroke-linecap="round"/>`, "fostick", ["I'm stuck!", "My shoe!", "Has anyone got a wet wipe?"]],
   banana: ["Banana skin", `<path d="M0,-18 Q-34,-16 -34,2 Q-20,-8 -8,-6 Q-6,4 2,4 Q4,-6 12,-6 Q26,-6 36,2 Q32,-16 0,-18 V-28" fill="#ffd93a" ${foo(4)}/>`, "fofling", ["Whoooops!", "Who left that there?", "Wa-a-a-ah!"]],
-  glove: ["Boxing glove", `<path d="M-30,0 V-26 H-6 V0Z" fill="#7a5a3a" ${foo(4)}/><path d="M-8,-16 l6,-5 l4,10 l5,-10 l4,10" ${foo(4)} fill="none"/><path d="M10,-30 Q34,-36 34,-16 Q34,2 14,0 Q4,-2 6,-14 Q4,-28 10,-30Z" fill="#e0303e" ${foo(4)}/><path d="M12,-22 q8,4 6,12" ${foo(3)} fill="none"/>`, "fofling", ["BIFF!", "Right on the nose!", "I'll get my coat."]],
-  net: ["Net from the sky", `<path d="M-38,0 Q-30,-12 0,-12 Q30,-12 38,0Z" fill="#8a7a4a" ${foo(4)}/><path d="M-26,-2 L-14,-12 M-10,0 L6,-12 M10,0 L22,-9 M-22,-10 L-8,0 M-4,-12 L12,0 M14,-11 L28,-2" stroke="#e0d090" stroke-width="3"/>`, "fostick", ["Let me out!", "I'm not a fish!", "Who's throwing nets?"]],
+  glove: ["Boxing glove", `<g transform="scale(-1 1)"><path d="M-8,-16 l6,-5 l4,10 l5,-10 l4,10" ${foo(4)} fill="none" class="fospring"/><path d="M-34,0 V-30 H-6 V0Z" fill="#7a5a3a" ${foo(4)}/><path d="M-27,-22 H-13 M-27,-9 H-13" stroke="#4a3420" stroke-width="3"/><g class="fofist"><path d="M10,-32 Q36,-38 36,-17 Q36,3 14,1 Q3,-1 5,-14 Q3,-30 10,-32Z" fill="#e0303e" ${foo(4)}/><path d="M9,-24 q13,-1 13,9 q-5,6 -14,3" ${foo(3)} fill="#c8202e"/></g></g>`, "fofling", ["BIFF!", "Right on the nose!", "I'll get my coat."]],
+  net: ["Net from the sky", `<path d="M-24,-1 L24,3 M24,-1 L-24,3" stroke="#e04848" stroke-width="6" stroke-linecap="round"/>${[-34, 34].map((x, i) => `<g transform="translate(${x} -232) scale(.42)"><g class="mwfloat" style="animation-delay:-${i * .5}s"><path d="M0,-8 Q-18,-34 -60,-28 Q-48,-16 -48,-4 Q-34,-10 -26,4 Q-14,-4 0,16 Q14,-4 26,4 Q34,-10 48,-4 Q48,-16 60,-28 Q18,-34 0,-8Z" fill="#8a7ab8" ${foo(8)}/><circle cx="-5" cy="-3" r="4" fill="#ff4a4a"/><circle cx="5" cy="-3" r="4" fill="#ff4a4a"/></g></g>`).join("")}<g class="fonet"><path d="M-34,-224 Q-40,-190 -24,-172 Q0,-160 24,-172 Q40,-190 34,-224 Q0,-204 -34,-224Z" fill="#c8b878" fill-opacity=".35" ${foo(4)}/><path d="M-36,-206 Q0,-188 36,-206 M-33,-188 Q0,-172 33,-188 M-20,-218 Q-22,-186 -12,-168 M0,-213 V-164 M20,-218 Q22,-186 12,-168" stroke="#f0e0a0" stroke-width="3" fill="none"/></g>`, "fostick", ["Let me out!", "I'm not a fish!", "Who's throwing nets?"]],
+};
+// What's being guarded, in the vault under the keep: the button, its name in a sentence, and its drawing in the glow g, its
+// bottom middle at (0, 0), about 44 high.
+const FO_PRIZE = {
+  doom: ["The Doomstone", "the Doomstone", g => `<ellipse cx="0" cy="-24" rx="27" ry="27" fill="${g}" opacity=".35" class="foglow"/><path d="M-12,0 L-17,-24 L-5,-46 L10,-42 L17,-20 L11,0Z" fill="#2a1c44" ${foo(4)}/><path d="M-5,-46 L-3,-22 L-12,0 M-3,-22 L17,-20 M-3,-22 L-17,-24" stroke="${g}" stroke-width="3" fill="none" class="foglow"/>`],
+  crown: ["The Crown of Shadows", "the Crown of Shadows", g => `<path d="M-21,-2 L-28,-32 L-12,-18 L0,-42 L12,-18 L28,-32 L21,-2Z" fill="#4a4268" ${foo(4)}/><path d="M-20,-8 H20" stroke="#d8a52c" stroke-width="5"/>${[[-28, -33], [0, -43], [28, -33]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${g}" ${foo(3)} class="foglow"/>`).join("")}`],
+  egg: ["The last dragon's egg", "the last dragon's egg", () => `<path d="M0,-46 Q19,-34 18,-18 Q16,-3 0,-3 Q-16,-3 -18,-18 Q-19,-34 0,-46Z" fill="#3f9a6a" ${foo(4)}/><path d="M-9,-30 q4,6 8,0 M3,-34 q4,6 8,0 M-13,-20 q4,6 8,0 M-1,-22 q4,6 8,0" stroke="#a8f0c0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-26,0 Q-30,-12 -18,-10 Q0,-4 18,-10 Q30,-12 26,0Z" fill="#a8834a" ${foo(3)}/>`],
+  book: ["A forbidden spell book", "the forbidden spell book", g => `<path d="M-22,0 V-40 H18 Q24,-40 24,-34 V0Z" fill="#7a2a50" ${foo(4)}/><path d="M-20,-5 H23" stroke="#f4ecd4" stroke-width="5" fill="none"/><path d="M1,-36 l4,8 l9,1 l-7,6 l2,8 l-8,-4 l-8,4 l2,-8 l-7,-6 l9,-1Z" fill="${g}" ${foo(2.5)} class="foglow"/>`],
+  gold: ["A dragon's hoard", "the dragon's hoard", () => `<path d="M-30,0 Q-22,-18 -8,-24 Q4,-30 14,-20 Q28,-12 30,0Z" fill="#e8b02c" ${foo(4)}/><path d="M-12,-20 L-15,-42 H7 L4,-20 Q-4,-14 -12,-20Z" fill="#ffd95a" ${foo(3)}/>${[[-18, -6], [-4, -8], [10, -5], [21, -5], [2, -15]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="#ffe68a" ${foo(2)}/>`).join("")}<path d="M13,-24 l6,-6 l6,6 l-6,8Z" fill="#e0384a" ${foo(2.5)}/>`],
+  skull: ["The crystal skull", "the crystal skull", g => `<path d="M-19,-24 Q-19,-45 0,-45 Q19,-45 19,-24 Q19,-14 11,-11 V0 H-11 V-11 Q-19,-14 -19,-24Z" fill="#b8e8ff" ${foo(4)}/><path d="M-12,-36 Q-8,-41 -2,-41" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-8" cy="-23" r="5.5" fill="#17121f"/><circle cx="8" cy="-23" r="5.5" fill="#17121f"/><circle cx="-8" cy="-23" r="2.5" fill="${g}" class="foglow"/><circle cx="8" cy="-23" r="2.5" fill="${g}" class="foglow"/><path d="M-4,-9 V-1 M4,-9 V-1" ${foo(2.5)}/>`],
+  lamp: ["A genie's lamp", "the genie's lamp", g => `<path d="M-31,-28 q10,-4 4,-12 q-4,-8 8,-9" stroke="${g}" stroke-width="5" fill="none" stroke-linecap="round" class="foglow"/><path d="M20,-20 Q34,-30 30,-16 Q26,-8 16,-9" ${foo(8)} fill="none"/><path d="M20,-20 Q34,-30 30,-16 Q26,-8 16,-9" stroke="#e8b02c" stroke-width="3.5" fill="none"/><path d="M-32,-24 Q-18,-18 -14,-10 Q-6,-4 6,-4 Q22,-6 22,-24 H-4 Q-18,-24 -32,-24Z" fill="#e8b02c" ${foo(4)}/><path d="M-7,-25 Q5,-42 17,-25Z" fill="#ffd95a" ${foo(3)}/><path d="M-8,0 H18 L11,-5 H-1Z" fill="#e8b02c" ${foo(3)}/>`],
+  biscuits: ["The last biscuits", "the last biscuits", () => `${[[-13, -34], [3, -37], [15, -32]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#d89a4a" ${foo(3)}/><circle cx="${x - 3}" cy="${y - 3}" r="1.8" fill="#5a3010"/><circle cx="${x + 4}" cy="${y - 1}" r="1.8" fill="#5a3010"/>`).join("")}<path d="M-24,0 V-27 H24 V0Z" fill="#b03a5a" ${foo(4)}/><path d="M-12,-13 H12" stroke="#ffe0b0" stroke-width="6" stroke-linecap="round"/>`],
 };
 // Tower weapons: the weapon in the window, pointing left, and what it fires (about 0, 0).
 const FO_WEAPON = {
@@ -145,10 +161,10 @@ const FO_FROM = {
 };
 // Every choice, by its part of save.fort: [title, choices].
 const FO_ROWS = { keep: ["The great keep", FO_KEEP], wall: ["The walls", FO_WALL], roof: ["The roofs", FO_ROOF], roofc: ["Colour of the roofs", FO_COL], gate: ["The gate", FO_GATE], glow: ["Light in the windows", FO_GLOW], top: ["On the very top", FO_TOP], deco: ["On the walls", FO_DECO], sky: ["The weather", FO_SKY],
-  moat: ["The moat", FO_MOAT], pit: ["The pit", FO_PIT], trap: ["The trap", FO_TRAP], towers: ["How many towers?", FO_TOWERS], weapon: ["What do the towers fire?", FO_WEAPON], drop: ["What gets dropped off the wall?", FO_DROP], guard: ["Who guards the gate?", FO_GUARD] };
+  moat: ["The moat", FO_MOAT], pit: ["The pit", FO_PIT], trap: ["The trap", FO_TRAP], towers: ["How many towers?", FO_TOWERS], weapon: ["What do the towers fire?", FO_WEAPON], drop: ["What gets dropped off the wall?", FO_DROP], guard: ["Who guards the gate?", FO_GUARD], prize: ["What are you guarding?", FO_PRIZE] };
 // An older save might hold a choice that's gone.
 for (const k in FO_ROWS) if (!FO_ROWS[k][1][save.fort[k]]) save.fort[k] = FO_START[k];
-if (!FO_FROM[save.fortress.from]) save.fortress.from = "knights";
+for (const f of save.forts) for (const k in FO_ROWS) if (f.pick[k] && !FO_ROWS[k][1][f.pick[k]]) f.pick[k] = FO_START[k];
 const foName = (k, v) => ["wall", "roofc", "glow"].includes(k) ? FO_ROWS[k][1][v][1] : FO_ROWS[k][1][v][0];
 
 // --- Drawing it -----------------------------------------------------------------------------------------------------
@@ -176,8 +192,9 @@ const foGrass = L => L.sky === "snow" ? "#e4eef8" : L.sky === "sunny" ? "#6fb84a
 function foLand(L) {
   const [p, q] = FO_AT.pit, [a, b] = FO_AT.moat, G = foGrass(L), top = `M-6,${FO_Y} ${L.pit === "none" ? "" : `H${p} L${p + 5},474 H${q - 5} L${q},${FO_Y}`} ${L.moat === "none" ? "" : `H${a} Q${a + 4},462 ${a + 30},462 H${b - 30} Q${b - 4},462 ${b},${FO_Y}`} H866`;
   return `${L.pit === "none" ? "" : `<rect x="${p}" y="${FO_Y}" width="${q - p}" height="74" fill="#17101f"/><g transform="translate(${(p + q) / 2} 470)">${FO_PIT[L.pit][1]}</g>`}${L.moat === "none" ? "" : `<path d="M${a},${FO_Y} Q${a + 4},462 ${a + 30},462 H${b - 30} Q${b - 4},462 ${b},${FO_Y}Z" fill="#17101f"/>`}
-    <path d="${top} V486 H-6Z" fill="#3a2a36"/>${[[40, 440, 12], [90, 462, 8], [150, 436, 9], [440, 446, 12], [520, 464, 9], [600, 440, 8], [700, 458, 13], [800, 440, 9]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .7}" fill="#54404e"/>`).join("")}<path d="${top}" fill="none" ${foo(12)}/><path d="${top}" fill="none" stroke="${G}" stroke-width="6" stroke-linejoin="round"/>
-    ${L.trap === "none" ? "" : `<g transform="translate(${FO_AT.trap} ${FO_Y - 4})"><g id="fotrap">${FO_TRAP[L.trap][1]}</g></g>`}`;
+    <path d="${top} V486 H-6Z" fill="#3a2a36"/>${[[40, 440, 12], [90, 462, 8], [150, 436, 9], [440, 446, 12], [520, 464, 9], [600, 440, 8], [650, 466, 7], [838, 450, 9]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .7}" fill="#54404e"/>`).join("")}<path d="${top}" fill="none" ${foo(12)}/><path d="${top}" fill="none" stroke="${G}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M672,486 V436 Q672,414 694,414 H786 Q808,414 808,436 V486Z" fill="#17101f" ${foo()}/><ellipse cx="740" cy="448" rx="56" ry="30" fill="${FO_GLOW[L.glow][0]}" opacity=".2" class="foglow"/><path d="M712,486 L718,470 H762 L768,486Z" fill="#5a5470" ${foo(4)}/><g transform="translate(740 470)"><g id="foprize">${FO_PRIZE[L.prize][2](FO_GLOW[L.glow][0])}</g></g>
+    ${L.trap === "none" ? "" : `<g transform="translate(${FO_AT.trap} ${FO_Y - 4})"><g id="fotrap" class="t-${L.trap}">${FO_TRAP[L.trap][1]}</g></g>`}`;
 }
 // What's in the moat goes in front of whoever falls in.
 function foLiquid(L) {
@@ -188,113 +205,14 @@ function foLiquid(L) {
 const foSvg = (s, id = "") => `<svg${id ? ` id="${id}"` : ""} viewBox="0 0 860 480" width="860" height="480">${s}</svg>`;
 function foScene(L) {
   const [, [s0, s1], ridge, sky] = FO_SKY[L.sky];
-  return foSvg(`<linearGradient id="fosk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s0}"/><stop offset="1" stop-color="${s1}"/></linearGradient><rect width="860" height="480" fill="url(#fosk)"/>${sky()}<path d="M0,404 V330 L60,268 L110,318 L176,236 L236,312 L300,262 L372,330 L460,270 L540,330 L640,250 L760,330 L860,264 V404Z" fill="${ridge}" opacity=".9"/>${foLand(L)}<g transform="translate(${FO_X} ${FO_Y}) scale(${FO_K})">${fortInner(L)}</g>${L.guard === "none" ? "" : `<g transform="translate(${FO_AT.guard - 4} ${FO_Y + 4})"><g id="foguard">${FO_GUARD[L.guard][1]()}</g></g>`}`);
+  return foSvg(`<linearGradient id="fosk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s0}"/><stop offset="1" stop-color="${s1}"/></linearGradient><rect width="860" height="480" fill="url(#fosk)"/>${sky()}<path d="M0,404 V330 L60,268 L110,318 L176,236 L236,312 L300,262 L372,330 L460,270 L540,330 L640,250 L760,330 L860,264 V404Z" fill="${ridge}" opacity=".9"/>${foLand(L)}<g transform="translate(${FO_X} ${FO_Y}) scale(${FO_K})">${fortInner(L)}<g id="focrack"></g></g>${L.guard === "none" ? "" : `<g transform="translate(${FO_AT.guard - 4} ${FO_Y + 4})"><g id="foguard">${FO_GUARD[L.guard][1]()}</g></g>`}`);
 }
 function drawFortress() {
   if (foLive()) return;   // an attack's going on (foRest)
   const L = save.fort;
   $("stage").style.background = "#171630";
   $("nametag").textContent = save.editingFort >= 0 ? save.forts[save.editingFort].name : "New fortress";
-  $("fortpad").innerHTML = `${foScene(L)}<div id="fothings"></div>${foSvg(foLiquid(L), "foliquid")}<div id="fofx"></div><div id="fohud"></div><div id="focard"></div>`;
-}
-
-// --- The attack -----------------------------------------------------------------------------------------------------
-// They walk in from the left. Each defence stops one of them, then needs a moment to get ready again, and whoever comes along
-// in that moment jumps over it. The towers fire now and then by themselves, and whenever the player says so (Fire!, or a tap).
-// Anybody who gets in pinches a biscuit from the tin: when all of FO_TIN are gone, it's over.
-const FO_TIN = 3, FO_READY = { trap: 3, pit: 3.4, moat: 3, drop: 3.8, guard: 3.8 }, FO_SLOW = 7, FO_FIRE = .8, FO_FLY = .42;
-let foGame = null;
-const foLive = () => !!foGame && !foGame.over;
-const foCount = n => Math.min(26, 6 + n * 2), foGap = n => Math.max(.42, 1.5 - n * .09);   // how many attack number n brings, and how far apart
-function foStop() { if (foGame) { cancelAnimationFrame(foGame.raf); foGame = null; foButtons(); } }
-// A redraw (game.js's draw): a new tab doesn't stop an attack, but a change to the fortress does.
-const foKey = () => JSON.stringify([save.fort, save.editingFort, save.fortress.from]);
-const foRest = () => { if (!foLive() || area !== "Fortress" || foGame.key !== foKey()) foStop(); };
-const foGoText = () => foLive() ? "🔥 Fire!" : `⚔️ Let them attack!`;
-const foButtons = () => document.querySelectorAll("[data-fogo]").forEach(b => { b.textContent = foGoText(); b.classList.toggle("fofire", foLive()); });
-function foStart() {
-  foStop(); drawFortress();
-  const n = save.fortress.held + 1;
-  foGame = { key: foKey(), t: 0, n, left: foCount(n), all: foCount(n), next: .4, men: [], shots: [], ready: {}, fired: -9, tower: foTowers(save.fort).map((_, i) => 2 + i * 1.1), tin: FO_TIN, stopped: 0, over: null, raf: 0, last: 0 };
-  foButtons(); foHud(); foPop(430, 150, `Attack number ${n}!`, "big"); tune([[196, 1], [196, 1], [294, 2]], .16, "sawtooth", .05);
-  if (!location.search.includes("check")) foGame.raf = requestAnimationFrame(foLoop);
-}
-function foLoop(now) {
-  const G = foGame; if (!G) return;
-  foStep(Math.min(.05, G.last ? (now - G.last) / 1000 : 0)); G.last = now;
-  if (foGame) G.raf = requestAnimationFrame(foLoop);
-}
-function foHud() { const G = foGame; $("fohud").innerHTML = `<span title="Biscuits left">${"🍪".repeat(G.tin)}${"▫️".repeat(FO_TIN - G.tin)}</span><span>🛡️ ${G.stopped} of ${G.all}</span>`; }
-function foPop(x, y, text, cls = "") {
-  const p = document.createElement("b"); p.className = "fopop " + cls; p.style.cssText = `left:${Math.max(90, Math.min(770, x))}px;top:${y}px`; p.textContent = text;
-  $("fofx").append(p); setTimeout(() => p.remove(), cls ? 1700 : 1300);
-}
-const foAgain = (el, cls) => { if (el) { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); } };
-function foStep(dt) {
-  const G = foGame; if (!G) return; G.t += dt;
-  const L = save.fort, v = 78 + Math.min(44, G.n * 4);
-  if (G.left && (G.next -= dt) <= 0 && !G.over) {
-    const i = G.all - G.left--, el = document.createElement("div"); el.className = "foman"; el.innerHTML = `<div class="foin"><div class="fowalk" style="animation-delay:-${i * .13 % .4}s">${FO_FROM[save.fortress.from][1](i + G.n * 3)}</div></div>`;
-    $("fothings").append(el); G.men.push({ el, x: -46, y: 0, v: v * (.88 + srnd(i + G.n * 9) * .3), past: {}, hop: null }); G.next = foGap(G.n);
-  }
-  // The defences, in the order they're met: [where, which, its choices].
-  const D = [["trap", FO_AT.trap, FO_TRAP], ["pit", FO_AT.pit[0], FO_PIT], ["moat", FO_AT.moat[0], FO_MOAT], ["drop", FO_AT.drop, FO_DROP], ["guard", FO_AT.guard - 34, FO_GUARD]];
-  for (const m of G.men) {
-    if (m.out !== undefined) { if (G.t - m.out > 1.25) { m.gone = true; m.el.remove(); } continue; }
-    if (G.over) { if (G.over === "lost") continue; }
-    m.x += m.v * dt;
-    for (const [k, x, list] of D) if (!m.past[k] && m.x >= x && L[k] !== "none") {
-      m.past[k] = true;
-      if ((G.ready[k] || 0) <= G.t && !m.aim) { G.ready[k] = G.t + FO_READY[k]; foCatch(m, k, list[L[k]]); break; }
-      const to = k === "pit" ? FO_AT.pit[1] : k === "moat" ? FO_AT.moat[1] : k === "trap" ? x + 46 : 0; if (to) m.hop = [m.x, to + 10];   // it isn't ready: hop over it
-    }
-    if (m.out !== undefined) continue;
-    if (m.hop && m.x > m.hop[1]) m.hop = null;
-    m.y = m.hop ? -Math.sin((m.x - m.hop[0]) / (m.hop[1] - m.hop[0]) * Math.PI) * 54 : 0;
-    if (m.x >= FO_AT.gate && !G.over) { m.out = G.t; m.el.classList.add("foenter"); G.tin--; foHud(); foPop(FO_X, 280, G.tin ? "Biscuit thief!" : "The last biscuit!"); tune([[330, 1], [262, 1], [196, 2]], .1, "square", .05); if (!G.tin) return foEnd("lost"); }
-  }
-  // The towers.
-  if (!G.over && L.weapon !== "none") G.tower.forEach((t, i) => { if (t <= G.t && foShoot(null, i)) G.tower[i] = G.t + FO_SLOW + srnd(i + G.t) * 1.5; });
-  for (const s of G.shots) {
-    const k = Math.min(1, (G.t - s.t) / FO_FLY), m = s.m, x = s.x + (m.x - s.x) * k, y = s.y + (FO_Y - 40 + m.y - s.y) * k - Math.sin(k * Math.PI) * 46;
-    s.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(k * 300).toFixed(0)}deg)`;
-    if (k >= 1) { s.gone = true; s.el.remove(); if (m.out === undefined) foOut(m, "fofling", FO_HITS[L.weapon], true); }
-  }
-  G.men = G.men.filter(m => !m.gone); G.shots = G.shots.filter(s => !s.gone);
-  for (const m of G.men) m.el.style.transform = `translate(${m.x.toFixed(1)}px, ${(FO_Y - 3 + m.y).toFixed(1)}px)`;
-  if (!G.over && !G.left && !G.men.length) foEnd("won");
-}
-// Somebody's stopped: what happens to them, and what they shout.
-function foOut(m, cls, says, shot) {
-  const G = foGame; m.out = G.t; G.stopped++; m.el.classList.add(cls); foHud();
-  foPop(m.x, FO_Y - 104 - G.stopped % 3 * 24, says[(G.stopped + G.n) % says.length]); tune(shot ? [[140, 1], [90, 1]] : [[520, 1], [300, 1]], .07, "square", .05);
-}
-function foCatch(m, k, choice) {
-  const cls = choice.at(-2), says = choice.at(-1), L = save.fort;
-  if (k === "pit") m.x = (FO_AT.pit[0] + FO_AT.pit[1]) / 2; if (k === "moat") m.x = (FO_AT.moat[0] + FO_AT.moat[1]) / 2; if (k === "trap") m.x = FO_AT.trap;
-  if (k === "drop") { const d = document.createElement("div"); d.className = "fodrop"; d.style.left = m.x + "px"; d.innerHTML = `<svg viewBox="-30 -30 60 60" width="60" height="60">${FO_DROP[L.drop][1]}</svg>`; $("fofx").append(d); setTimeout(() => d.remove(), 900); }
-  if (k === "trap") foAgain($("fotrap"), "fosnap"); if (k === "guard") foAgain($("foguard"), L.guard === "hammer" ? "foswing" : "folunge");
-  foOut(m, cls, says);
-}
-// A shot at whoever has got furthest (tower `from` by itself: only at somebody who's past the pit, so the traps get a go), or nearest to a tap at x. Tells whether there was anybody to shoot at.
-function foShoot(x, from) {
-  const G = foGame, free = G.men.filter(m => m.out === undefined && !m.aim && m.x > (from === undefined ? 10 : FO_AT.moat[0] + 20)), m = free.sort((a, b) => x === null ? b.x - a.x : Math.abs(a.x - x) - Math.abs(b.x - x))[0]; if (!m) return false;
-  const T = foTowers(save.fort), [tx, h] = T[from ?? G.stopped % T.length], el = document.createElement("div"); m.aim = true;
-  el.className = "foshot"; el.innerHTML = `<svg viewBox="-24 -24 48 48" width="40" height="40">${FO_WEAPON[save.fort.weapon][2]}</svg>`; $("fofx").append(el);
-  G.shots.push({ el, m, t: G.t, x: FO_X + (tx - 34) * FO_K, y: FO_Y - (h + 25) * FO_K }); tune([[200, 1], [120, 1]], .05, "sawtooth", .04); return true;
-}
-function foFire(x = null) {
-  const G = foGame; if (!foLive()) return;
-  if (save.fort.weapon === "none") return remark("🏹 Your towers have nothing to fire! Choose something in Towers.", 2600);
-  if (G.t - G.fired < FO_FIRE) return;
-  if (foShoot(x)) G.fired = G.t;
-}
-function foEnd(how) {
-  const G = foGame, won = how === "won"; G.over = how; if (won) { save.fortress.held = G.n; store(); }
-  foButtons();
-  $("focard").innerHTML = `<div class="focard"><b>${won ? "🏆 The fortress stands!" : "🍪 They ate all the biscuits!"}</b><span>${won ? `${G.stopped} of ${G.all} sent home${G.tin === FO_TIN ? " and not one biscuit lost" : ""}. Attack number ${G.n + 1} will be bigger!` : `You stopped ${G.stopped}. Add another trap, or more towers, and try again.`}</span><button class="big go" data-fogo disabled>⚔️ ${won ? "Next attack" : "Try again"}</button></div>`;
-  setTimeout(() => $("focard").querySelector("button")?.removeAttribute("disabled"), 900);   // so a last Fire! doesn't start the next one
-  tune(won ? [[392, 1], [523, 1], [659, 1], [784, 3]] : [[330, 1], [294, 1], [262, 1], [196, 3]], .14, won ? "square" : "triangle", .06);
+  $("fortpad").innerHTML = `${foScene(L)}<div id="fothings"></div>${foSvg(foLiquid(L), "foliquid")}<div id="fobars"></div><div id="fofx"></div><div id="foaim"><svg viewBox="-30 -30 60 60" width="60" height="60"><circle r="19" fill="none" ${foo(8)}/><circle r="19" fill="none" stroke="#ff4a3a" stroke-width="4"/><path d="M0,-28 V-11 M0,28 V11 M-28,0 H-11 M28,0 H11" ${foo(8)}/><path d="M0,-27 V-12 M0,27 V12 M-27,0 H-12 M27,0 H12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle r="3" fill="#ff4a3a"/></svg></div><div id="fohud"></div><button id="fodoom" data-fodoom></button><div id="focard"></div>`;
 }
 
 // --- The panels -----------------------------------------------------------------------------------------------------
@@ -310,28 +228,25 @@ function foThumb(k, v) {
   if (none) return foPic(none);
   if (k === "moat") { const [c, hi] = FO_MOAT[v][1]; return `<svg viewBox="-50 -50 100 88"><g transform="translate(0 2)">${FO_MOAT[v][2]}</g><path d="M-50,4 q12,-8 25,0 t25,0 t25,0 t25,0 V40 H-50Z" fill="${c}"/><path d="M-50,4 q12,-8 25,0 t25,0 t25,0 t25,0" stroke="${hi}" stroke-width="6" fill="none"/><circle cx="-18" cy="22" r="5" fill="${hi}"/><circle cx="20" cy="26" r="7" fill="${hi}"/></svg>`; }
   if (k === "pit") return `<svg viewBox="-50 -50 100 88"><path d="M-50,-28 H-41 L-38,26 H38 L41,-28 H50 V40 H-50Z" fill="#54404e" ${foo(4)}/><g transform="translate(0 20)">${FO_PIT[v][1]}</g></svg>`;
+  if (k === "prize") return `<svg viewBox="-40 -56 80 64">${FO_PRIZE[v][2](FO_GLOW[L.glow][0])}</svg>`;
+  if (v === "net") return `<svg viewBox="-68 -252 136 100">${FO_TRAP[v][1]}</svg>`;
   if (k === "trap") return foPic(`<g transform="translate(0 18) scale(1.15)">${FO_TRAP[v][1]}</g>`);
   if (k === "weapon") return foPic(`<g transform="translate(6 -8) scale(1.4)">${FO_WEAPON[v][1]}</g>`);
   if (k === "drop") return foPic(`<g transform="translate(0 -6) scale(1.5)">${FO_DROP[v][1]}</g>`);
   return `<svg viewBox="-70 -118 140 126">${FO_GUARD[v][1]()}</svg>`;
 }
-const foPanel = parts => foGo() + parts.map(k => `<h3>${FO_ROWS[k][0]}</h3><div class="opts sopts">` + Object.entries(FO_ROWS[k][1]).map(([v, o]) =>
-  `<button class="opt sopt${save.fort[k] === v ? " on" : ""}" data-fo="${k}:${v}"><span class="pthumb sthumb gbthumb${k === "roofc" || k === "glow" ? " gbcol" : ""}">${k === "roofc" || k === "glow" ? `<span class="gbsw" style="background:linear-gradient(135deg, ${shade(o[0], 1.3)}, ${o[0]} 50%, ${shade(o[0], .6)})"></span>` : foThumb(k, v)}</span><span class="scenename">${foName(k, v)}</span></button>`).join("") + `</div>`).join("");
-function foWarPanel() {
-  const n = save.fortress.held;
-  return foGo() + `<p class="ptip">They're after your biscuits! Your defences work by themselves. Press 🔥 Fire! or tap the attackers to make your towers shoot.</p><h3>Who's attacking?</h3><div class="opts sopts">` +
-    Object.entries(FO_FROM).map(([v, [name, art]]) => `<button class="opt sopt${save.fortress.from === v ? " on" : ""}" data-fofrom="${v}"><span class="pthumb sthumb gbthumb"><span class="fowho">${art(v === "animals" ? 1 : 0)}</span></span><span class="scenename">${name}</span></button>`).join("") +
-    `</div><h3>So far</h3><p class="ptip">🏆 Attacks beaten: <b>${n}</b>. Next: attack number <b>${n + 1}</b>, with ${foCount(n + 1)} of them.${n ? ` <button class="foreset" data-foreset>↺ Start again from number 1</button>` : ""}</p>
-    <ul class="sbhow"><li>Every trap, pit and moat stops one of them, then needs a moment to get ready again.</li><li>More towers fire more often.</li><li>Three biscuits gone and it's all over.</li></ul>`;
-}
+const foRow = k => `<h3>${FO_ROWS[k][0]}</h3>${k === "weapon" && FO_GUN[save.fort.weapon] ? `<p class="ptip">${FO_GUN[save.fort.weapon].says}</p>` : k === "towers" ? `<p class="ptip">${FO_GUNS[save.fort.towers][2]}</p>` : ""}<div class="opts sopts">` + Object.entries(FO_ROWS[k][1]).map(([v, o]) =>
+  `<button class="opt sopt${save.fort[k] === v ? " on" : ""}" data-fo="${k}:${v}"><span class="pthumb sthumb gbthumb${k === "roofc" || k === "glow" ? " gbcol" : ""}">${k === "roofc" || k === "glow" ? `<span class="gbsw" style="background:linear-gradient(135deg, ${shade(o[0], 1.3)}, ${o[0]} 50%, ${shade(o[0], .6)})"></span>` : foThumb(k, v)}</span><span class="scenename">${foName(k, v)}</span></button>`).join("") + `</div>`;
+const foPanel = parts => foGo() + parts.map(foRow).join("");
 // Taps on the stage and in the panel.
 function fortClick(e) {
   const at = k => e.target.closest(`[data-${k}]`), d = k => at(k).dataset[k];
-  if (at("fogo")) return foLive() ? foFire() : foStart();
-  if (at("foreset")) { save.fortress.held = 0; store(); return render(); }
+  if (at("fogo")) return foLive() ? (foStop(), render()) : foStart();
+  if (at("fodoom")) return foDoom();
+  if (at("foreset")) { save.fortress.beaten[save.fortress.tough] = 0; store(); return render(); }
   if (at("fofrom")) save.fortress.from = d("fofrom");
+  else if (at("fotough")) save.fortress.tough = d("fotough");
   else if (at("fo")) { const [k, v] = d("fo").split(":"); save.fort[k] = v; }
-  else if (foLive() && e.target.closest("#fortpad")) { const r = $("fortpad").getBoundingClientRect(); return foFire((e.clientX - r.left) / r.width * 860); }
   else return;
   store(); render();
 }

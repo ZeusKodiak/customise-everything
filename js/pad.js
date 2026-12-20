@@ -218,6 +218,18 @@ function padTick(gp) {
     if (!busy && now - qg.overAt > QG_WAIT) { qg.padLock = false; const go = $("qgmsg")?.querySelector("[data-qggo]"); if (go) padShow(go); }
     padWas = held; return;
   }
+  // An attack on the Doom Fortress (fortsiege.js): the stick or D-pad aims, A fires, Y or X is the doom power. Then it waits.
+  if (padSet.on && area === "Fortress" && foLive()) {
+    foIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, vy: Math.abs(ly) > .2 ? ly : held.up ? -1 : held.down ? 1 : 0 };
+    if (held.a && !padWas.a) foFire(); if (held.y && !padWas.y || held.x && !padWas.x) foDoom();
+    padWas = held; return;
+  }
+  foIn.pad = null;
+  if (padSet.on && area === "Fortress" && foGame?.padLock) {
+    const go = $("focard")?.querySelector("[data-fogo]"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
+    if (!busy && go && !go.disabled) { foGame.padLock = false; padShow(go); }
+    padWas = held; return;
+  }
   // The Shadow Labyrinth (labyrinth.js): the stick or D-pad walks. Afterwards it waits, like a battle.
   if (padSet.on && lbOn() && lbLive()) {
     lbIn.pad = { vx: Math.abs(lx) > .3 ? lx : held.left ? -1 : held.right ? 1 : 0, vy: Math.abs(ly) > .3 ? ly : held.up ? -1 : held.down ? 1 : 0 };
