@@ -155,6 +155,8 @@ const AREAS = {
   Pit: { tabs: { Body: "gbody", Heads: "gheads", Legs: "glegs", "Back & tail": "gback", Colours: "gcolour", Breath: "gbreath" } },
   // The Doom Fortress (fortress.js), in the Monster Dimension: build it, defend it, then let them attack.
   Fortress: { tabs: { Fortress: "fokeep", Details: "fodetail", "Moat & traps": "fodig", Towers: "foarm", "Attack!": "fowar" } },
+  // The Wall of Horror (horrorwall.js), in the Monster Dimension: make it horrible, then smash it down.
+  Horror: { tabs: { Wall: "whwalls", Face: "whfaces", "Nasty bits": "whbits", "Out here": "whout", "Smash!": "whsmash" } },
   // The Crown Monolith (monolith.js), in the Monster Dimension: make a crown or another artefact and fill it with crystals.
   Monolith: { tabs: { Artefact: "mokind", Crystals: "mogems", Looks: "molook", Powers: "mopow", "Try it on": "mowear" } },
   // The Shadow Labyrinth (labyrinth.js), in the Monster Dimension: a maze whose walls move, and doppelgangers to run from.

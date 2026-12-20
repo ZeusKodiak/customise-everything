@@ -218,6 +218,20 @@ function padTick(gp) {
     if (!busy && now - qg.overAt > QG_WAIT) { qg.padLock = false; const go = $("qgmsg")?.querySelector("[data-qggo]"); if (go) padShow(go); }
     padWas = held; return;
   }
+  // Smashing the Wall of Horror (wallsmash.js): the stick or D-pad aims, A throws, LB and RB (or the triggers) choose what. Its
+  // card waits like the fortress's.
+  if (padSet.on && area === "Horror" && whLive()) {
+    whIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, vy: Math.abs(ly) > .2 ? ly : held.up ? -1 : held.down ? 1 : 0 };
+    const now1 = k => held[k] && !padWas[k];
+    if (now1("a")) whThrow(); if (now1("lb") || now1("lt")) whNext(-1); if (now1("rb") || now1("rt")) whNext(1);
+    padWas = held; return;
+  }
+  whIn.pad = null;
+  if (padSet.on && area === "Horror" && wh?.padLock) {
+    const go = $("whcard")?.querySelector("[data-whgo]"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
+    if (!busy && go && !go.disabled) { wh.padLock = false; padShow(go); }
+    padWas = held; return;
+  }
   // An attack on the Doom Fortress (fortsiege.js): the stick or D-pad aims (and is helped: foAssist), A fires, LB and RB jump to
   // another attacker, and any other button is the doom power. Then it waits.
   if (padSet.on && area === "Fortress" && foLive()) {

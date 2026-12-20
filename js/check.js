@@ -815,6 +815,31 @@ if (location.search.includes("check")) (async () => {
     foStart(); $("areas").querySelector("[data-town]").click(); if (foGame || world !== "monster" || area !== "Town") problems.push("leaving the Fortress doesn't stop the attack or go back to the Monster Dimension");
     foStop(); Object.assign(save, was); queue.splice(0); clearTimeout(toastTimer); world = "town"; area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`fortress: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
+  // The Wall of Horror: every choice is drawn, everything thrown breaks it, its hands and mouth stop the light things, the bottom
+  // holds up the top, and it can be won, lost and left.
+  try {
+    const keys = ["wall", "walls", "editingWall", "smash"], was = Object.fromEntries(keys.map(k => [k, save[k]])), quiet = { mouth: "none", arms: "none", eyes: "none" }, go = (o, tough = "solid") => { whStop(); save.wall = { ...WH_START, ...o }; save.smash.tough = tough; whStart(); }, run = s => { for (let i = 0; i < s * 20 && whLive(); i++) whStep(.05); };
+    const at = (k, x, y, s = 1.6) => { wh.kind = k; wh.load = {}; whIn.x = x; whIn.y = y; const n = whStands(); whThrow(); run(s); return n - whStands(); };
+    save.walls = []; save.editingWall = -1; save.smash = { tough: "solid", best: {} }; save.wall = { ...WH_START };
+    world = "monster"; lastMonster = "mportal"; area = "Town"; tab = ""; render(); enterBuilding("wall"); if (area !== "Horror" || !$("whclip")) problems.push("the Wall of Horror doesn't open");
+    for (const t of Object.keys(AREAS.Horror.tabs)) { tab = t; render(); if (!$("options").querySelector("[data-whgo]") || /undefined|NaN/.test($("options").innerHTML)) problems.push(`the Wall's ${t} tab isn't drawn properly`); buttons += $("options").querySelectorAll("[data-wh]").length; }
+    for (const k in WH_ROWS) for (const v in WH_ROWS[k][1]) { save.wall = { ...WH_START, [k]: v }; drawHorror(); if (/undefined|NaN/.test($("wallpad").innerHTML + MONSTER_BUILDING_ART.wall())) problems.push(`wall ${k} ${v} isn't drawn properly`); }
+    for (const k in WH_AMMO) { go(quiet, "crumbly"); if (!(at(k, 420, 200) > 0) || /undefined|NaN/.test($("whfx").innerHTML)) problems.push(`${WH_AMMO[k][0]} don't break the wall`); if (whReady(k) && WH_AMMO[k][4] > 2) problems.push(`${WH_AMMO[k][0]} don't need a rest`); }
+    go(quiet, "crumbly"); whBreak(Array.from({ length: WH_C }, (_, c) => (WH_R - 2) * WH_C + c)); if (whStands() !== WH_C) problems.push("blocks stay up with nothing under them");
+    go({ ...quiet, arms: "bones" }); if (at("person", ...WH_ARM_AT[0].slice(2)) || !at("hammer", wh.arms[0].x, wh.arms[0].y) || !(wh.arms[0].off > wh.t)) problems.push("the wall's hands don't catch people, or a hammer doesn't stop them");
+    go({ ...quiet, mouth: "fangs" }); wh.mouth.open = true; wh.mouth.next = 99; if (at("person", WH_MOUTH_AT[0], WH_MOUTH_AT[1])) problems.push("the wall doesn't eat people"); wh.mouth.open = true; wh.mouth.next = 99; if (at("bomb", WH_MOUTH_AT[0], WH_MOUTH_AT[1], 1) < 8 || !wh.mouth.gone) problems.push("a bomb in the mouth does nothing");
+    go({ ...quiet, eyes: "two" }); at("hammer", WH_EYES.two[1][0][0], WH_EYES.two[1][0][1]); if (!wh.eyes[0].shut) problems.push("hitting the wall's eye does nothing");
+    go(quiet); at("hammer", 420, 200); const gap = whStands(); run(8); if (!(whStands() > gap)) problems.push("the wall doesn't grow back");
+    go({}); const n = wh.left; run(40); if (!whLive() || wh.left !== n) problems.push("the wall falls down on its own"); wh.left = 1; at("person", 420, 200, 3); if (wh.over !== "lost" || !$("whcard").textContent.includes("wall wins")) problems.push("running out of throws doesn't lose");
+    for (const t in WH_TOUGH) { go({}, t); wh.B = wh.B.map((h, i) => i % WH_C < 11 ? 0 : h); whRedraw(); run(.1); if (wh.over !== "won" || save.smash.best[t] === undefined || !$("whcard").textContent.includes("through")) problems.push(`the ${t} wall can't be won`); }
+    const mockPad = ({ press = -1, axes = [0, 0] }) => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: i === press })), axes: [...axes, 0, 0] }), keepPad = { ...padSet }; Object.assign(padSet, { on: true, swap: false });
+    go({}); padTick(mockPad({ axes: [1, 0] })); if (!(whIn.pad?.vx > .9)) problems.push("a controller doesn't aim at the wall"); padTick(mockPad({ press: 5 })); if (wh.kind !== "pet") problems.push("RB doesn't choose what to throw"); padTick(mockPad({})); padTick(mockPad({ press: 0 })); if (!wh.shots.length) problems.push("A doesn't throw"); padTick(mockPad({})); Object.assign(padSet, keepPad);
+    go({}); tab = "Face"; render(); if (!whLive()) problems.push("another tab stops the smashing"); $("options").querySelector('[data-wh="eyes:one"]').click(); if (wh) problems.push("changing the wall doesn't stop the smashing");
+    wallSurprise(); const look = JSON.stringify(lookNow(kind())), made = randomName("wall"); if (!WH_NAME_A.some(a => made.startsWith(a))) problems.push("walls aren't given their names"); $("nameIn").value = "Test Wall"; $("nameBox").returnValue = "ok"; $("nameBox").onclose();
+    if (save.walls.length !== 1 || JSON.stringify(save.walls[0].pick) !== look || !MONSTER_BUILDING_ART.wall().includes("TEST WALL")) problems.push("saving a wall doesn't keep it or put its name on the map");
+    whStart(); $("areas").querySelector("[data-town]").click(); if (wh || world !== "monster" || area !== "Town") problems.push("leaving the Wall doesn't stop the smashing or go back to the Monster Dimension");
+    whStop(); Object.assign(save, was); queue.splice(0); clearTimeout(toastTimer); world = "town"; area = "Town"; tab = ""; render();
+  } catch (e) { problems.push(`wall: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Bakery: every recipe bakes from its own ingredients, epics wait for theirs, and the Spitooty from start to last bite.
   try {
     const was = save.bakery, lb = lastBuilding; save.bakery = { n: {}, r: -1, own: [] }; world = "town"; area = "Town"; tab = ""; render();
