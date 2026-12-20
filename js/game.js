@@ -23,6 +23,7 @@ function draw() {
   $("stage").classList.toggle("beastmode", area === "Beast");
   $("stage").classList.toggle("pitmode", area === "Pit");
   $("stage").classList.toggle("monomode", area === "Monolith");
+  $("stage").classList.toggle("fortmode", area === "Fortress");
   $("stage").classList.toggle("mazemode", lbOn());
   $("stage").classList.toggle("sbmode", area === "Beast" && tab === "Space Battle");
   if (!feeding() && eating) stopEating();
@@ -35,6 +36,7 @@ function draw() {
   stopRoar();      // and the Space Beast's attacks
   pitStop();       // and any roaring in the Monster Pit
   moStop();        // and any power let loose in the Crown Monolith
+  foRest();        // and any attack on the Doom Fortress
   sbStop();        // and any space battle
   bkStop();        // and anything in the Bakery's oven
   qgStop();        // and any quest game
@@ -44,7 +46,8 @@ function draw() {
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
-  document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn() || lbOn());
+  document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn() || lbOn() || area === "Fortress");
+  document.body.classList.toggle("atfort", area === "Fortress");   // wide, but with Save, New and the gallery
   fit();   // the wide stage needs a different zoom on a small screen (index.html)
   if (area !== "Party") partyMusic(false);
   if (!inBattle() && fight) stopBattle();   // leaving the arena ends the fight
@@ -70,6 +73,7 @@ function draw() {
   if (area === "Beast") return drawBeast();
   if (area === "Pit") return drawPit();
   if (area === "Monolith") return drawMonolith();
+  if (area === "Fortress") return drawFortress();
   if (inRoom) { $("stage").style.background = ""; $("nametag").textContent = ROOMS[save.homeRoom].icon + " " + ROOMS[save.homeRoom].name; drawRoom(); return; }
   // Each building has its own background: a plain shop, the tower room; the others still show the person's scene.
   $("stage").style.background = BACKDROPS[area] || SCENES[p.scene];
@@ -145,7 +149,7 @@ function render() {
   }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
-  if (area === "Town") { stopMovie(); bhStop(); beastAway(); luAway(); bkStop(); lbStop(); return drawTown(); }
+  if (area === "Town") { stopMovie(); bhStop(); beastAway(); luAway(); bkStop(); lbStop(); foStop(); return drawTown(); }
   $("areas").innerHTML = townNav();
   const TABS = AREAS[area].tabs, K = kind();
   if (area === "Home" && !TABS[tab]) tab = ROOMS[save.homeRoom].name;   // back into the room you were last in
@@ -171,6 +175,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
   quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), books: () => booksPanel(), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(), bkown: () => ownPanel(), bkshow: () => bkShowPanel(),
   mokind: () => moPanel(["kind", "shape", "metal"]), mogems: () => moGemPanel(), molook: () => moPanel(["mark", "extra", "aura"]), mopow: () => moPowPanel(), mowear: () => moWearPanel(),
+  fokeep: () => foPanel(["keep", "wall", "roof", "roofc"]), fodetail: () => foPanel(["gate", "glow", "top", "deco", "sky"]), fodig: () => foPanel(["moat", "pit", "trap"]), foarm: () => foPanel(["towers", "weapon", "drop", "guard"]), fowar: () => foWarPanel(),
   gbody: () => gribPanel(["body", "skin", "belly"]), gheads: () => gribPanel(["heads", "head", "eyes", "horns"]), glegs: () => gribPanel(["legn", "legs"]), gback: () => gribPanel(["back", "tail"]), gcolour: () => gribPanel(["col", "col2", "glow"]), gbreath: () => gribPanel(["breath"]),
   lbwho: () => lbWhoPanel(), lbmaze: () => lbPanel(["size", "walls", "faces"]), lbcopy: () => lbPanel(["trick", "tint", "copies"], "Doppelgangers can turn into anybody. They never get it quite right."), lbtreasure: () => lbPanel(["prize", "find"], `Treasures found: ${save.maze.found.length} of ${Object.keys(LB_PRIZES).length}.`), lbmood: () => lbPanel(["lamp", "air"]),
   lucrew: () => luCrewPanel(), luship: () => luShipPanel(), luland: () => luLandPanel(), luwalk: () => luWalkPanel(),
@@ -185,6 +190,7 @@ const cardPic = (word, p) => word === "flag" ? `<div class="pic petpic flagpic">
   : word === "ship" ? `<div class="pic petpic shippic">${shipArt({ ...SHIP_START, ...p }, "0 0 440 240", false)}</div>`
   : word === "monster" ? `<div class="pic petpic gribpic">${gribArt({ ...GRIB_START, ...p })}</div>`
   : word === "artefact" ? `<div class="pic petpic gribpic">${moArt({ ...MO_START, ...p })}</div>`
+  : word === "fortress" ? `<div class="pic petpic gribpic">${fortArt({ ...FO_START, ...p })}</div>`
   : word === "beast" ? `<div class="pic petpic beastpic">${beastArt({ ...BEAST_START, ...p })}</div>`
   : `<div class="pic" style="background:${BACKDROPS.People}"><div>${personArt(p)}</div></div>`;
 
@@ -201,6 +207,7 @@ const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots:
   : area === "Beast" ? { list: save.beasts, ed: "editingBeast", own: save.beast, start: BEAST_START, word: "beast", many: "beasts", key: "beastid" }
   : area === "Pit" ? { list: save.gribblies, ed: "editingGribbly", own: save.gribbly, start: GRIB_START, word: "monster", many: "monsters", key: "gribid" }
   : area === "Monolith" ? { list: save.relics, ed: "editingRelic", own: save.relic, start: MO_START, word: "artefact", many: "artefacts", key: "relicid" }
+  : area === "Fortress" ? { list: save.forts, ed: "editingFort", own: save.fort, start: FO_START, word: "fortress", many: "fortresses", key: "fortid" }
   : { list: save.people, ed: "editing", slots: PERSON, word: "person", many: "people", key: "pid" };
 const lookOf = (p, slots) => Object.fromEntries(slots.map(k => [k, p[k]]));
 const isDefault = K => K.own ? Object.keys(K.start).every(k => K.own[k] === K.start[k]) : K.slots.every(k => save.pick[k] === DEFAULT[k]);
@@ -279,6 +286,7 @@ $("options").onclick = e => {
   if (area === "Beast") return beastClick(e);
   if (area === "Pit") return gribClick(e);
   if (area === "Monolith") return moClick(e);
+  if (area === "Fortress") return fortClick(e);
   if (lbOn()) return labyrinthClick(e);
   if (b) pick(b.dataset.k, b.dataset.v);
   else if (spell) castSpell(spell.dataset.spell);
@@ -322,6 +330,7 @@ $("surprise").onclick = () => {
   if (area === "Beast") return beastSurprise();
   if (area === "Pit") return gribSurprise();
   if (area === "Monolith") return moSurprise();
+  if (area === "Fortress") return fortSurprise();
   if (lbOn()) return labyrinthSurprise();
   if (area === "Party") partySurprise();
   else if (inBattle()) battleSurprise();

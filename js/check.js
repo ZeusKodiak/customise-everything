@@ -793,6 +793,24 @@ if (location.search.includes("check")) (async () => {
     $("areas").querySelector("[data-town]").click(); if (world !== "monster" || area !== "Town" || /undefined|NaN/.test($("townmap").innerHTML)) problems.push("leaving the Monolith doesn't go back to the Monster Dimension");
     Object.assign(save, was); Object.assign(save.relic, L); queue.splice(0); clearTimeout(toastTimer); world = "town"; area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`monolith: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
+  // The Doom Fortress: every choice is drawn, each defence stops somebody, an empty one loses its biscuits, a full one holds.
+  try {
+    const keys = ["fort", "forts", "editingFort", "fortress"], was = Object.fromEntries(keys.map(k => [k, save[k]]));
+    const bare = { moat: "none", pit: "none", trap: "none", weapon: "none", drop: "none", guard: "none" }, put = o => { foStop(); save.fort = { ...FO_START, ...bare, ...o }; }, tap = q => $("options").querySelector(q).click();
+    const run = fire => { foStart(); for (let i = 0; i < 2400 && foLive(); i++) { foStep(.05); if (fire) foFire(); } return foGame.over; };
+    save.forts = []; save.editingFort = -1; save.fortress = { from: "knights", held: 0 }; save.fort = { ...FO_START };
+    world = "monster"; lastMonster = "mportal"; area = "Town"; tab = ""; render(); enterBuilding("fortress"); if (area !== "Fortress" || !$("fortpad").querySelector("#foliquid")) problems.push("the Doom Fortress doesn't open");
+    for (const t of Object.keys(AREAS.Fortress.tabs)) { tab = t; render(); if (!$("options").querySelector("[data-fogo]") || /undefined|NaN/.test($("options").innerHTML)) problems.push(`the Fortress's ${t} tab isn't drawn properly`); buttons += $("options").querySelectorAll("[data-fo]").length; }
+    for (const k in FO_ROWS) for (const v in FO_ROWS[k][1]) { put({ [k]: v }); drawFortress(); if (/undefined|NaN/.test($("fortpad").innerHTML + MONSTER_BUILDING_ART.fortress())) problems.push(`fortress ${k} ${v} isn't drawn properly`); }
+    put({}); if (run() !== "lost" || foGame.stopped || save.fortress.held) problems.push("a fortress with no defences isn't beaten");
+    for (const k of ["moat", "pit", "trap", "drop", "guard", "weapon"]) for (const v in FO_ROWS[k][1]) if (v !== "none") { put({ [k]: v }); run(); if (!foGame.stopped) problems.push(`fortress ${k} ${v} stops nobody`); }
+    for (const from in FO_FROM) { save.fortress.from = from; save.fortress.held = 0; put({ moat: "sharks", pit: "snakes", trap: "banana", drop: "pants", guard: "hammer", weapon: "teddy", towers: "6" }); if (run(true) !== "won" || save.fortress.held !== 1) problems.push(`a full fortress doesn't hold against ${from}`); }
+    foStart(); tab = "Moat & traps"; render(); if (!foLive()) problems.push("another tab stops the attack"); tap('[data-fo="moat:lava"]'); if (foGame || !$("options").querySelector("[data-fogo]").textContent.includes("attack")) problems.push("changing the fortress doesn't stop the attack");
+    fortSurprise(); const look = JSON.stringify(lookNow(kind())); const made = randomName("fortress"); if (!FO_NAME_A.some(a => made.startsWith(a))) problems.push("fortresses aren't given their names"); $("nameIn").value = "Test Fort"; $("nameBox").returnValue = "ok"; $("nameBox").onclose();
+    if (save.forts.length !== 1 || JSON.stringify(save.forts[0].pick) !== look || !MONSTER_BUILDING_ART.fortress().includes("TEST FORT")) problems.push("saving a fortress doesn't keep it or put its name on the map");
+    foStart(); $("areas").querySelector("[data-town]").click(); if (foGame || world !== "monster" || area !== "Town") problems.push("leaving the Fortress doesn't stop the attack or go back to the Monster Dimension");
+    foStop(); Object.assign(save, was); queue.splice(0); clearTimeout(toastTimer); world = "town"; area = "Town"; tab = ""; render();
+  } catch (e) { problems.push(`fortress: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Bakery: every recipe bakes from its own ingredients, epics wait for theirs, and the Spitooty from start to last bite.
   try {
     const was = save.bakery, lb = lastBuilding; save.bakery = { n: {}, r: -1, own: [] }; world = "town"; area = "Town"; tab = ""; render();

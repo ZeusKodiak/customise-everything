@@ -326,7 +326,7 @@ html:has(body.intown), body.intown { overflow: hidden; }
 
 /* ---- The Party Zone (party.js): a wide stage, guests to drag, effects over the top ---- */
 body.atparty #left, body.atparty #stage { width: 860px; }
-body.atparty #saveBtn, body.atparty #newBtn, body.atparty #people { display: none; }
+body.atparty:not(.atfort) #saveBtn, body.atparty:not(.atfort) #newBtn, body.atparty:not(.atfort) #people { display: none; }
 #party { display: none; position: absolute; inset: 0; z-index: 1; touch-action: none; }
 .battlemode #battle { display: block; }
 #market { display: none; position: absolute; inset: 0; z-index: 1; }
@@ -1753,3 +1753,42 @@ html.upright .bkposterpic { width: 110px; height: 140px; } html.upright .bkhead 
 #momsg { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; width: max-content; max-width: 500px; padding: 7px 16px; border-radius: 12px; background: #1b1848e6; font-weight: 700; font-size: 16px; pointer-events: none; }
 .mogems { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } .mogems button { font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); cursor: pointer; width: 88px; white-space: nowrap; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); } .mogems button.on { border-color: #2ee6c5; box-shadow: 0 0 12px #2ee6c588; } .mogems svg { width: 46px; height: 46px; overflow: visible; }
 .mopows { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; } .mopows button { font: inherit; color: var(--ink); padding: 10px 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; } .mopows button.won { border-color: #ffc93a; cursor: pointer; } .mopows i { font-style: normal; font-size: 34px; line-height: 1.1; } .mopows span { font-size: 18px; } .mopows button:not(.won) i { opacity: .35; }
+
+/* ---- The Doom Fortress (fortress.js) ---- */
+#fortpad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; }
+.fortmode #fortpad { display: block; } .fortmode { touch-action: manipulation; }
+.fortmode #rig, .fortmode #mrig, .fortmode #shadow, .fortmode #mshadow { display: none !important; }
+.fortmode #nametag { z-index: 4; pointer-events: none; }
+#fortpad > svg, #fothings, #fofx { position: absolute; left: 0; top: 0; } #foliquid, #fofx { pointer-events: none; }
+.foglow { animation: foglow 1.6s ease-in-out infinite alternate; } @keyframes foglow { from { opacity: .72; } }
+.foflick { transform-box: fill-box; transform-origin: 50% 100%; animation: foflick .22s ease-in-out infinite alternate; } @keyframes foflick { from { transform: scale(.86, .9) skewX(5deg); } }
+.foflag { animation: foflag 1.1s ease-in-out infinite alternate; } @keyframes foflag { from { transform: skewY(-4deg); } to { transform: skewY(4deg) scaleX(.94); } }
+.fospin { animation: mospin 9s linear infinite; } .folook { animation: folook 5s ease-in-out infinite; } @keyframes folook { 0%, 30% { transform: translateX(-9px); } 45%, 75% { transform: translateX(9px); } 90% { transform: none; } }
+.fobolt { animation: fobolt 5.2s linear infinite; } @keyframes fobolt { 0%, 90%, 94%, 100% { opacity: 0; } 91%, 93%, 96% { opacity: 1; } }
+.fodrift { animation: fodrift 9s ease-in-out infinite alternate; } @keyframes fodrift { from { transform: translateX(-40px); } to { transform: translateX(40px); } }
+.fosnow { animation: fosnow 6s linear infinite; } @keyframes fosnow { to { transform: translate(-70px, 430px); } }
+.fofin { animation: fofin 2.8s ease-in-out infinite alternate; } @keyframes fofin { from { transform: translateX(-20px); } to { transform: translateX(18px); } }
+.fosway { animation: fosway .9s ease-in-out infinite alternate; } @keyframes fosway { from { transform: translate(-2px, 2px); } to { transform: translate(3px, -3px); } }
+.fohammer { transform-origin: 0 -8px; transform: rotate(38deg); } .foswing .fohammer { animation: foswing .8s ease-in-out; } @keyframes foswing { 25% { transform: rotate(-62deg); } 45% { transform: rotate(-50deg); } }
+.fosnap { animation: fosnap .5s ease-out; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes fosnap { 25% { transform: scale(1.1, 1.7); } 55% { transform: scale(1.1, .8); } }
+.folunge { animation: folunge .8s ease-in-out; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes folunge { 30% { transform: translateX(-26px) scale(1.18); } 60% { transform: translateX(-18px) scale(1.14); } }
+.foman { position: absolute; left: 0; top: 0; width: 0; height: 0; } .foin { position: absolute; left: 0; top: 0; } .foart { position: absolute; transform-origin: 0 0; } .foart > svg { display: block; }
+.fowalk { position: absolute; transform-origin: 0 0; animation: fowalk .2s ease-in-out infinite alternate; } @keyframes fowalk { from { transform: rotate(-5deg); } to { transform: translateY(-5px) rotate(5deg); } }
+.foin { transform-origin: 0 -36px; }
+.fofling .foin { animation: fofling 1.2s cubic-bezier(.2, .6, .6, 1) both; } @keyframes fofling { 40% { transform: translate(-150px, -190px) rotate(-360deg); } 100% { transform: translate(-420px, -40px) rotate(-800deg) scale(.5); opacity: 0; } }
+.foboing .foin { animation: foboing 1.2s ease-out both; } @keyframes foboing { 18% { transform: translateY(24px); } 55% { transform: translate(-70px, -170px) rotate(-60deg); } 100% { transform: translate(-260px, 0) rotate(-20deg); opacity: 0; } }
+.fofall .foin { animation: fofall 1.1s ease-in both; } @keyframes fofall { 12% { transform: translateY(-14px); } 60% { transform: translateY(46px) rotate(20deg); } 100% { transform: translateY(62px) rotate(30deg) scale(.5); opacity: 0; } }
+.fosink .foin { animation: fosink 1.25s ease-in-out both; } @keyframes fosink { 15% { transform: translateY(-24px); } 40% { transform: translateY(40px); } 60% { transform: translateY(22px) rotate(-8deg); } 80% { transform: translateY(34px) rotate(8deg); opacity: 1; } 100% { transform: translateY(54px); opacity: 0; } }
+.fosquash .foin { transform-origin: 0 0; animation: fosquash 1.2s ease-out both; } @keyframes fosquash { 16%, 45% { transform: scale(1.5, .3); } 62% { transform: none; opacity: 1; } 100% { transform: translateX(-190px); opacity: 0; } }
+.fostick .foin { transform-origin: 0 0; animation: fostick 1.2s ease-in-out both; } @keyframes fostick { 10%, 30%, 50% { transform: skewX(-16deg) scaleY(1.1); } 20%, 40%, 60% { transform: skewX(16deg); } 72% { transform: none; opacity: 1; } 100% { transform: translateY(-50px); opacity: 0; } }
+.foflee .foin { animation: foflee 1.2s ease-in both; } @keyframes foflee { 14% { transform: translateY(-44px) scale(1.1); } 28% { transform: none; opacity: 1; } 100% { transform: translateX(-340px) scaleX(-1); opacity: 0; } }
+.foenter .foin { animation: foenter .7s ease-in both; } @keyframes foenter { to { transform: translate(12px, -12px) scale(.5); opacity: 0; } }
+.foshot { position: absolute; left: 0; top: 0; width: 0; height: 0; } .foshot svg { position: absolute; left: -20px; top: -20px; }
+.fodrop { position: absolute; top: 250px; width: 0; } .fodrop svg { position: absolute; left: -30px; animation: fodropin .26s ease-in both, fogone .3s .5s both; } @keyframes fodropin { from { transform: translateY(0); } to { transform: translateY(74px); } } @keyframes fogone { to { opacity: 0; } }
+.fopop { position: absolute; translate: -50% -50%; white-space: nowrap; font: 900 22px "Segoe UI", sans-serif; color: #fff; -webkit-text-stroke: 6px #14081c; paint-order: stroke fill; animation: fopop 1.3s ease-out both; } .fopop.big { font-size: 46px; -webkit-text-stroke-width: 9px; animation-duration: 1.7s; color: #ffd54a; }
+@keyframes fopop { from { transform: scale(.3); opacity: 0; } 15% { transform: scale(1.12); opacity: 1; } 25%, 70% { transform: none; opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
+#fohud { position: absolute; right: 12px; top: 10px; display: flex; gap: 8px; pointer-events: none; } #fohud span { background: #14081cd0; padding: 5px 12px; border-radius: 12px; font-weight: 800; font-size: 18px; }
+.focard { position: absolute; left: 50%; top: 46%; translate: -50% -50%; width: 420px; padding: 18px 22px; border-radius: 18px; background: #1b1848f2; border: 2px solid #ffd54a; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; } .focard b { font-size: 26px; } .focard span { font-size: 16px; } .focard .big { font-size: 19px; padding: 12px 24px; }
+.big.go.fofire { background: linear-gradient(135deg, #ff5a2a, #ffb02a); color: #2a0a00; }
+.foreset { font: inherit; font-size: 12px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; cursor: pointer; margin-left: 6px; }
+.fowho { position: relative; width: 0; height: 0; top: 36px; } .gbthumb .fowho svg { width: auto; height: auto; } .gbthumb .fowho .foart > svg { width: 100%; height: 100%; }
