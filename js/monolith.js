@@ -2,13 +2,13 @@
 // fill its slots with crystals of the seven elements (MO_EL), and let the power out. The two elements used most decide
 // which power it is (MO_POWERS): one for each element, one for each pair, and a secret one for all seven at once.
 // save.relic is the artefact being made (like the Space Beast: own/start in game.js's kind()), save.relics the saved ones,
-// save.monolith = { who: the id of the saved person trying it on (null: on its stand), found: [powers] }.
+// save.monolith = { who: the id of the saved person trying it on (null: on its stand) }.
 // An artefact is drawn on a 400 × 400 board. The names here start with mo or MO.
 const MO_SLOTS = ["g1", "g2", "g3", "g4", "g5", "g6", "g7"];
 const MO_START = { kind: "crown", shape: "1", metal: "gold", cut: "point", mark: "none", extra: "none", aura: "glow", ...Object.fromEntries(MO_SLOTS.map(g => [g, "none"])) };
 save.relics = save.relics || [];
 save.relic = { ...MO_START, ...save.relic };
-save.monolith = { who: null, found: [], ...save.monolith };
+save.monolith = { who: null, ...save.monolith };
 if (save.editingRelic === undefined) save.editingRelic = -1;
 const moo = (w = 6, c = "#0c0814") => `stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -139,7 +139,6 @@ function moPower() {
   const fx = $("mofx"), id = moPowerOf(save.relic); if (!fx) return;
   moStop(); fx.innerHTML = "";
   if (!id) { remark("💎 Nothing happened. It needs at least one crystal!", 2400); return tune([[196, 1], [165, 2]], .16, "triangle", .06); }
-  const M = save.monolith, isNew = !M.found.includes(id); if (isNew) { M.found.push(id); store(); if (tab === "Powers") $("options").innerHTML = moPowPanel(); }
   const [icon, name, says] = MO_POWERS[id], E = (id === "all" ? moKeys : id.split("+")).map(e => MO_EL[e]), big = id === "all", pad = $("monopad"); void pad.offsetWidth; pad.classList.add("moboom");
   tune(moGems(save.relic).map((_, i) => [330 * 2 ** (i * 2 / 12), 1]), .09, "triangle", .08);
   moLater(900, () => {
@@ -147,7 +146,7 @@ function moPower() {
     fx.innerHTML = `<div id="moflash" style="--a:${E[0][2]};--b:${E.at(-1)[3]}"></div>` + Array.from({ length: n }, (_, i) => { const e = E[i % E.length], a = i * 2.39996, far = 150 + srnd(i + 3) * 230; return `<i class="gbp ${e[4]}" style="left:280px;top:214px;--x:${(Math.cos(a) * far * 1.15).toFixed(0)}px;--y:${(Math.sin(a) * far).toFixed(0)}px;--a:${e[2]};--b:${e[3]};--k:${(.8 + srnd(i + 50) * 1.1).toFixed(2)};--r:${(a * 57.3 % 360).toFixed(0)}deg;animation-duration:1.7s;animation-delay:${(srnd(i + 80) * (big ? 1.3 : .7)).toFixed(2)}s"></i>`; }).join("") +
       `<div class="moword" style="font-size:${Math.min(50, 800 / name.length).toFixed(0)}px"><i>${icon}</i>${name}!</div>`;
     tune(big ? [[523, 1], [659, 1], [784, 1], [1047, 1], [1319, 3]] : [[110, 1], [82, 2], [262, 1], [392, 2]], .12, big ? "square" : "sawtooth", .05);
-    remark(`${icon} ${says}${isNew ? ` ⭐ New power! ${M.found.length} of ${Object.keys(MO_POWERS).length} found.` : ""}`, 3600);
+    remark(`${icon} ${says}`, 3600);
   });
   moLater(3700, () => fx.innerHTML = "");
 }
@@ -184,8 +183,8 @@ function moGemPanel() {
     <div class="brow">${now === "none" ? "" : `<button class="big" data-mofill>💎 Fill them all with ${MO_EL[now][0]}</button>`}<button class="big" data-moempty>↺ Take them all out</button></div>` + moPanel(["cut"]).replace(moGo, "");
 }
 function moPowPanel() {
-  const F = save.monolith.found, need = id => id === "all" ? "🤫 A secret" : id.includes("+") ? id.split("+").map(e => MO_EL[e][1]).join(" + ") : `Only ${MO_EL[id][1]}`;
-  return moGo + `<p class="ptip">⭐ <b>${F.length}</b> of ${Object.keys(MO_POWERS).length} powers found. The two kinds of crystal you use most decide which one you get.</p><div class="mopows">${Object.entries(MO_POWERS).map(([id, [icon, name]]) => F.includes(id) ? `<button class="won" data-mopow="${id}"><i>${icon}</i><b>${name}</b><span>${need(id)}</span></button>` : `<button disabled><i>❔</i><b>???</b><span>${need(id)}</span></button>`).join("")}</div>`;
+  const need = id => id === "all" ? "All seven" : id.includes("+") ? id.split("+").map(e => MO_EL[e][1]).join(" + ") : `Only ${MO_EL[id][1]}`;
+  return moGo + `<p class="ptip">Tap a power to fill your artefact with its crystals and try it out. Or fill it yourself: the two kinds of crystal you use most decide which power you get.</p><div class="mopows">${Object.entries(MO_POWERS).map(([id, [icon, name]]) => `<button class="won" data-mopow="${id}"><i>${icon}</i><b>${name}</b><span>${need(id)}</span></button>`).join("")}</div>`;
 }
 const moWearPanel = () => moGo + (save.people.length ? `<p class="ptip">Who's trying it on? Tap them again to put it back on its stand.</p><div class="gallery">${save.people.map(p => `<button class="card${save.monolith.who === p.id ? " on" : ""}" data-mowho="${p.id}">${cardPic("person", p.pick)}<div class="nm">${esc(p.name)}</div></button>`).join("")}</div>` : `<div class="empty">Save somebody first and they can try it on!</div>`);
 // Fill the slots with these elements in turn (all seven need a crown).

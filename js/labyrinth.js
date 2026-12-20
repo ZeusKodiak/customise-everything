@@ -203,9 +203,7 @@ function lbStart() {
   lbLayout(M); $("mazepad").classList.add("live"); $("nametag").textContent = "";
   lb = { M, t: 0, last: performance.now(), over: null, tags: 0, got: 0, need: size.n, lit: 0, safe: 0, nextShift: 11, nextSay: 4, nextCrystal: 5, speed: 250 / M.C,
     hero: { el: lbPart.hero, c: home[0], r: home[1], d: null, p: 0, face: -1 }, finds: [], home };
-  // Things to find: not at the way in, not in the middle, and not next to each other if that can be helped.
-  const D = lbSteps(M, ...home), cells = []; for (let r = 0; r < M.rows; r++) for (let c = 0; c < M.cols; c++) if (D.get(lbKey(c, r)) > 2 && lbKey(c, r) !== lbKey(...M.mid)) cells.push([c, r]);
-  for (let gap = 3; lb.finds.length < size.n; gap--) for (const [c, r] of cells.sort(() => Math.random() - .5)) if (lb.finds.length < size.n && !lb.finds.some(o => Math.abs(o.c - c) + Math.abs(o.r - r) < Math.max(1, gap))) lb.finds.push({ c, r, el: lbAddThing("lbfind", lbLook("find").art(), c, r, M) });
+  lb.finds = lbHide(M, size.n, home).map(([c, r]) => ({ c, r, el: lbAddThing("lbfind", lbLook("find").art(), c, r, M) }));
   lb.prize = lbAddThing("lbprize locked", lbLook("prize").art(), ...M.mid, M);
   lb.copies = lbHomes(M).map(([c, r], i) => ({ el: lbAddCopy(M), home: [c, r], c, r, d: null, p: 0, face: 1, wait: 2.5 + i * 4, chase: [.8, .6, .4][i] }));
   Object.assign(lbIn, { ptr: null, keys: [], tap: null });
@@ -216,6 +214,20 @@ function lbStop() { if (lb?.raf) cancelAnimationFrame(lb.raf); lb = null; lbIn.p
 function lbLoop(now) { if (!lb) return; const dt = Math.min(.05, (now - lb.last) / 1000); lb.last = now; lbStep(dt); if (lbLive()) lb.raf = requestAnimationFrame(lbLoop); }
 const lbAt = o => o.d ? [o.c + LB_DIR[o.d][0] * o.p, o.r + LB_DIR[o.d][1] * o.p] : [o.c, o.r];
 const lbCells = o => o.d ? [[o.c, o.r], [o.c + LB_DIR[o.d][0], o.r + LB_DIR[o.d][1]]] : [[o.c, o.r]];
+// Squares for `n` things to find: not at the way in or in the middle, nor where a doppelganger starts or right beside it, and
+// not close to each other if that can be helped. `not`: squares to keep off as well.
+function lbHide(M, n, home, not = []) {
+  const D = lbSteps(M, ...home), cells = [], out = [], H = lbHomes(M), same = new Set([lbKey(...M.mid), ...not.map(c => lbKey(...c))]);
+  for (let r = 0; r < M.rows; r++) for (let c = 0; c < M.cols; c++) if (D.get(lbKey(c, r)) > 2 && !same.has(lbKey(c, r)) && !H.some(([a, b]) => Math.abs(a - c) + Math.abs(b - r) < 2)) cells.push([c, r]);
+  for (let gap = 3; out.length < n; gap--) for (const [c, r] of cells.sort(() => Math.random() - .5)) if (out.length < n && !out.some(o => Math.abs(o[0] - c) + Math.abs(o[1] - r) < Math.max(1, gap))) out.push([c, r]);
+  return out;
+}
+// A tag also moves whatever's still to be found, so nobody's stuck going back for the same awkward one.
+function lbMoveFinds() {
+  const S = lb, left = S.finds.filter(o => !o.got), to = lbHide(S.M, left.length, S.home, [...left.map(o => [o.c, o.r]), ...(S.crystal ? [[S.crystal.c, S.crystal.r]] : [])]);
+  left.forEach((o, i) => { o.el.remove(); [o.c, o.r] = to[i]; o.el = lbAddThing("lbfind", lbLook("find").art(), o.c, o.r, S.M); qgReplay(o.el, "lbpoof"); });
+  if (left.length) lbSay(430, 200, left.length > 1 ? "The rest have moved!" : "The last one's moved!", "big");
+}
 // The way the player wants to go from a square, if it's open: keys, then the controller, then the mouse or a finger.
 function lbWant(c, r) {
   const M = lb.M, open = lbWays(M, c, r), keys = [...lbIn.keys].reverse().find(d => open.includes(d)); if (keys) return keys;
@@ -262,7 +274,7 @@ function lbStep(dt) {
     if (lit) { lbSay(x, y - M.C * .8, "Eep! Not the light!", "say"); lbHomeAgain(o, ...o.home); o.wait = S.t + 5; tune([[900, .6], [600, .6], [300, 1]], .07, "triangle", .07); }
     else if (S.t > S.safe) {
       S.tags++; lbSay(x, y - M.C * .8, lbAny(["Tag! You're me!", "Got you! I mean, got me!", "Boop!", "Ha! Back to the start, me!"]), "say"); tune([[392, 1], [330, 1], [262, 1.5]], .1, "triangle", .07);
-      lbHomeAgain(h, ...S.home); S.safe = S.t + 2.5; lbIn.ptr = null; S.copies.forEach((q, i) => { lbHomeAgain(q, ...q.home); q.wait = S.t + 2 + i * 2; }); break;
+      lbHomeAgain(h, ...S.home); S.safe = S.t + 2.5; lbIn.ptr = null; S.copies.forEach((q, i) => { lbHomeAgain(q, ...q.home); q.wait = S.t + 2 + i * 2; }); lbMoveFinds(); break;
     }
   }
   // The walls move, with a rumble first.

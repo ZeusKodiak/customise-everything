@@ -13,7 +13,7 @@
 const PAD_KEY = "customise-everything-pad";
 const padSet = { on: true, swap: false, ...JSON.parse(localStorage.getItem(PAD_KEY) || "{}") };
 const padStore = () => localStorage.setItem(PAD_KEY, JSON.stringify(padSet));
-const PAD_B = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, back: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
+const PAD_B = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, back: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
 let padEl = null, padShown = false, padWas = {}, padRepeat = {}, padLoop = 0;
 
 // Where the highlight can go: inside an open question or the setup box only; on the opening screens only them;
@@ -218,10 +218,12 @@ function padTick(gp) {
     if (!busy && now - qg.overAt > QG_WAIT) { qg.padLock = false; const go = $("qgmsg")?.querySelector("[data-qggo]"); if (go) padShow(go); }
     padWas = held; return;
   }
-  // An attack on the Doom Fortress (fortsiege.js): the stick or D-pad aims, A fires, Y or X is the doom power. Then it waits.
+  // An attack on the Doom Fortress (fortsiege.js): the stick or D-pad aims (and is helped: foAssist), A fires, LB and RB jump to
+  // another attacker, and any other button is the doom power. Then it waits.
   if (padSet.on && area === "Fortress" && foLive()) {
     foIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, vy: Math.abs(ly) > .2 ? ly : held.up ? -1 : held.down ? 1 : 0 };
-    if (held.a && !padWas.a) foFire(); if (held.y && !padWas.y || held.x && !padWas.x) foDoom();
+    const now1 = k => held[k] && !padWas[k]; foGame.help = foGame.padUsed = true;
+    if (now1("lb")) foJump(-1); if (now1("rb")) foJump(1); if (now1("a")) foFire(); if (["y", "x", "b", "lt", "rt"].some(now1)) foDoom();
     padWas = held; return;
   }
   foIn.pad = null;

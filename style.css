@@ -1816,3 +1816,10 @@ html.upright .bkposterpic { width: 110px; height: 140px; } html.upright .bkhead 
 .t-net.fosnap .fonet { animation: fonet 1.3s ease-in; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes fonet { 18% { transform: translateY(166px) scale(1.35, 1.5); } 60% { transform: translateY(166px) scale(1.35, 1.3); opacity: 1; } 75% { transform: translateY(166px); opacity: 0; } 76% { transform: none; opacity: 0; } 100% { opacity: 1; } }
 .t-glove.fosnap .fofist { animation: fofist .6s ease-out; } .t-glove.fosnap .fospring { animation: fospring .6s ease-out; transform-origin: -8px 0; } @keyframes fofist { 18%, 40% { transform: translateX(44px) scale(1.15); } } @keyframes fospring { 18%, 40% { transform: scaleX(3.6); } }
 .fonetover { position: absolute; inset: 0; pointer-events: none; } .fonetover .t-net > *:not(.fonet), #fotrap.t-net.fosnap .fonet { visibility: hidden; }
+/* ---- The stage stays in view while a long list of choices scrolls (index.html's fit() sets --vh and .stacked) ---- */
+html:not(.stacked) #left { position: sticky; top: 12px; max-height: calc(var(--vh, 820px) - 24px); display: flex; flex-direction: column; }
+html:not(.stacked) #buttons { flex: none; } html:not(.stacked) #people { flex: 0 1 auto; min-height: 150px; display: flex; flex-direction: column; } html:not(.stacked) #people h4 { flex: none; }
+html:not(.stacked) #gallery { min-height: 0; overflow-y: auto; align-content: flex-start; padding: 2px; scrollbar-width: thin; scrollbar-color: #5a54b0 transparent; }
+html.stacked #left { display: contents; } html.stacked #stage { position: sticky; top: 4px; z-index: 6; } html.stacked #buttons, html.stacked #people { width: 100%; margin-top: -10px; }
+html.stacked { scroll-padding-top: 500px; }
+#fodoom kbd { font: 900 13px "Segoe UI", sans-serif; margin-left: 8px; padding: 2px 8px; border-radius: 50%; background: #fff; color: #2a0510; }

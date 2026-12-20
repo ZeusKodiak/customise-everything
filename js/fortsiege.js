@@ -125,7 +125,7 @@ function foDraw() {
   for (const b of $("fobars").children) { const k = b.dataset.k, p = Math.max(0, Math.min(1, 1 - ((G.ready[k] || 0) - G.t) / FO_READY[k])); b.firstChild.style.transform = `scaleX(${p.toFixed(2)})`; b.classList.toggle("on", p === 1); }
   const hud = `<span>🚪<em class="${G.gate < 35 ? "low" : ""}"><b style="width:${Math.ceil(G.gate)}%"></b></em></span><span>⚔️ ${G.all - G.stopped}</span>${save.fort.weapon !== "none" ? `<span class="foammo">${G.load.map(t => `<i class="${t <= G.t ? "on" : ""}"></i>`).join("")}</span>` : ""}`;
   if (hud !== G.hud) $("fohud").innerHTML = G.hud = hud;
-  const d = Math.floor(Math.min(1, G.doom + 1e-6) * 20) / 20; if (d !== G.doomWas) { G.doomWas = d; const D = $("fodoom"); D.style.setProperty("--p", d * 100 + "%"); D.classList.toggle("on", d === 1); D.textContent = d === 1 ? `💥 ${FO_DOOM[save.fort.keep][0]}` : "Doom power"; }
+  const d = Math.floor(Math.min(1, G.doom + 1e-6) * 20) / 20; if (d !== G.doomWas || G.padUsed !== G.padShown) { G.padShown = G.padUsed; G.doomWas = d; const D = $("fodoom"); D.style.setProperty("--p", d * 100 + "%"); D.classList.toggle("on", d === 1); D.innerHTML = (d === 1 ? `💥 ${FO_DOOM[save.fort.keep][0]}` : "Doom power") + (G.padUsed ? "<kbd>Y</kbd>" : ""); }
 }
 // The gate takes a knock; it cracks at two thirds and one third.
 function foGateHit(n) {
@@ -156,9 +156,35 @@ function foCatch(m, k, choice) {
 // --- Firing ---------------------------------------------------------------------------------------------------------
 const foPoint = e => { const r = $("fortpad").getBoundingClientRect(); foIn.x = (e.clientX - r.left) / r.width * 860; foIn.y = (e.clientY - r.top) / r.height * 480; foAimShow(); };
 function foAimShow() { foIn.x = Math.max(8, Math.min(FO_AT.gate + 6, foIn.x)); foIn.y = Math.max(60, Math.min(FO_Y - 8, foIn.y)); const a = $("foaim"); if (a) a.style.transform = `translate(${foIn.x.toFixed(1)}px, ${foIn.y.toFixed(1)}px)`; }
+// How long a shot fired now at (x, y) takes to land there, and where to aim to hit somebody: where they'll be by then.
+const foFlight = (from, x, y) => FO_GUN[save.fort.weapon].fly * (.34 + Math.hypot(from[0] - x, from[1] - y) / 1100);
+const foMuzzle = i => { const [tx, h] = foGame.towers[i]; return [FO_X + (tx - 34) * FO_K, FO_Y - (h + 25) * FO_K]; };
+function foLead(m) {
+  const y = m.kind === "fly" ? FO_Y - 36 * m.F.size + m.up : FO_Y - 30, from = foMuzzle(0); let x = m.x;
+  for (let i = 0; i < 3; i++) { const t = foFlight(from, x, y); x = m.x + m.v * Math.max(0, t - Math.max(0, m.stun - foGame.t)); if (m.kind !== "fly") x = Math.min(m.stand, x); }
+  return [x, y];
+}
+const foTargets = () => foHere(foGame).filter(m => m.x > 5).map(m => [m, ...foLead(m)]);
+// LB and RB: the sights jump to the next attacker along.
+function foJump(way) {
+  if (save.fort.weapon === "none") return; const L = foTargets().sort((a, b) => a[1] - b[1]); if (!L.length) return;
+  const n = L.find(t => t[0] === foGame.mark) ? L.findIndex(t => t[0] === foGame.mark) + way : way > 0 ? L.findIndex(t => t[1] > foIn.x) : L.findLastIndex(t => t[1] < foIn.x);
+  const t = L[(n + L.length) % L.length]; foGame.mark = t[0]; foIn.x = t[1]; foIn.y = t[2]; foAimShow();
+}
+// Help with aiming, for a controller or the keys (a mouse or finger doesn't need it): the sights slow down near where somebody's
+// going to be, and once you let go they close in on them and keep up, so a shot at the one you picked lands.
+function foAssist(dt, moving) {
+  const G = foGame; if (!G.help || save.fort.weapon === "none") return 1;
+  const L = foTargets().map(t => [...t, Math.hypot(t[1] - foIn.x, t[2] - foIn.y)]).sort((a, b) => a[3] - b[3]), t = !moving && L.find(t => t[0] === G.mark && t[3] < 190) || L[0];
+  G.mark = t && t[3] < (moving ? 60 : 190) ? t[0] : null; $("foaim").classList.toggle("lock", !!G.mark);
+  if (moving) return G.mark ? .5 : 1;
+  if (G.mark) { const k = Math.min(1, dt * 420 / (t[3] || 1)); foIn.x += (t[1] - foIn.x) * k; foIn.y += (t[2] - foIn.y) * k; foAimShow(); }
+  return 1;
+}
 function foAimMove(dt) {
   const K = foIn.keys, p = foIn.pad, on = (...k) => k.some(x => K[x]) ? 1 : 0, vx = p ? p.vx : on("ArrowRight", "d") - on("ArrowLeft", "a"), vy = p ? p.vy : on("ArrowDown", "s") - on("ArrowUp", "w");
-  if (vx || vy) { foIn.x += vx * 430 * dt; foIn.y += vy * 330 * dt; foAimShow(); }
+  if (!p && (vx || vy)) foGame.help = true;
+  const k = foAssist(dt, !!(vx || vy)); if (vx || vy) { foIn.x += vx * 430 * k * dt; foIn.y += vy * 330 * k * dt; foAimShow(); }
 }
 function foShot(size, s) {
   const el = document.createElement("div"); el.className = "foshot"; el.innerHTML = `<svg viewBox="-24 -24 48 48" width="${size}" height="${size}" style="left:${-size / 2}px;top:${-size / 2}px">${FO_WEAPON[save.fort.weapon][2]}</svg>`;
@@ -169,9 +195,9 @@ function foFire() {
   const G = foGame, L = save.fort; if (!foLive()) return false;
   if (L.weapon === "none") { remark("🏹 Your towers have nothing to fire! Choose something on the Towers tab.", 2600); return false; }
   const i = G.load.reduce((a, t, j) => t <= G.t && (a < 0 || t < G.load[a]) ? j : a, -1); if (i < 0) { foAgain($("fohud").querySelector(".foammo"), "foempty"); return false; }
-  const W = FO_GUN[L.weapon], [slow, wide] = FO_GUNS[L.towers], [tx, h] = G.towers[i], x = FO_X + (tx - 34) * FO_K, y = FO_Y - (h + 25) * FO_K, ground = foIn.y > FO_Y - 82, ty = ground ? FO_Y - 30 : foIn.y, far = Math.hypot(x - foIn.x, y - ty);
+  const W = FO_GUN[L.weapon], [slow, wide] = FO_GUNS[L.towers], [x, y] = foMuzzle(i), ground = foIn.y > FO_Y - 82, ty = ground ? FO_Y - 30 : foIn.y, fly = foFlight([x, y], foIn.x, ty);
   G.load[i] = G.t + W.load * slow;
-  foShot(40 * wide, { x, y, tx: foIn.x, ty, ground, W, fly: W.fly * (.34 + far / 1100), up: W.fly > .6 ? 60 : 8, r: W.r * wide, left: L.weapon === "cabbage" ? 2 : 0, spin: ["cannon", "cabbage", "teddy"].includes(L.weapon) ? -420 : 0 });
+  foShot(40 * wide, { x, y, tx: foIn.x, ty, ground, W, fly, up: W.fly > .6 ? 60 : 8, r: W.r * wide, left: L.weapon === "cabbage" ? 2 : 0, spin: ["cannon", "cabbage", "teddy"].includes(L.weapon) ? -420 : 0 });
   if (L.weapon === "bolt") foLine("bolt", [x, y], [foIn.x, ty]);
   foAgain($("foaim"), "fokick"); tune([[200, 1], [120, 1]], .05, "sawtooth", .04); return true;
 }
@@ -236,8 +262,8 @@ function foCard() {
   const b = $("focard").querySelector("button"); setTimeout(() => b.removeAttribute("disabled"), 900);   // so a last shot doesn't start the next one
 }
 // --- Mouse, finger and keys (a controller is in pad.js) ---------------------------------------------------------------
-$("fortpad").addEventListener("pointermove", e => { if (foLive()) foPoint(e); });
-$("fortpad").addEventListener("pointerdown", e => { if (!foLive() || e.button > 0 || e.target.closest("button")) return; e.preventDefault(); foPoint(e); foFire(); });
+$("fortpad").addEventListener("pointermove", e => { if (foLive()) { foGame.help = false; $("foaim").classList.remove("lock"); foPoint(e); } });
+$("fortpad").addEventListener("pointerdown", e => { if (!foLive() || e.button > 0 || e.target.closest("button")) return; e.preventDefault(); foGame.help = false; foPoint(e); foFire(); });
 addEventListener("keydown", e => {
   if (!foLive() || e.target.closest?.("input, dialog")) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (k === "Enter") { e.preventDefault(); if (!e.repeat) foDoom(); } else if (SB_KEYS.includes(k)) { e.preventDefault(); if (k !== " ") foIn.keys[k] = true; else if (!e.repeat) foFire(); }
@@ -251,5 +277,5 @@ function foWarPanel() {
     `<h3>Who's attacking?</h3><div class="opts sopts">` + Object.entries(FO_FROM).map(([v, [name, art]]) => btn("fofrom", v, save.fortress.from === v, `<span class="fowho">${art(v === "animals" ? 1 : 0)}</span>`, name)).join("") +
     `</div><h3>How tough?</h3><div class="opts sopts">` + Object.entries(FO_TOUGH).map(([v, T]) => btn("fotough", v, save.fortress.tough === v, `<span class="fotough">${T[4]}</span>`, T[0] + (save.fortress.beaten[v] ? ` 🏆${save.fortress.beaten[v]}` : ""))).join("") +
     `</div><h3>So far</h3><p class="ptip" id="fosofar">${foSoFar()}</p>
-    <h3>How to play</h3><ul class="sbhow"><li>🖱️ Click, or 👆 tap, where the shot should land. ⌨️ Arrow keys and space, or 🎮 the stick and A.</li><li>Each tower has to load again: the dots at the top show which are ready.</li><li>Traps and pits work by themselves, then need a while. Their bars fill up when they're ready.</li><li>💥 When your doom power is full, press it (or Enter, or 🎮 Y) to hit everybody at once.</li><li>Balloons, shields, battering rams and bosses turn up as you go on.</li></ul>`;
+    <h3>How to play</h3><ul class="sbhow"><li>🖱️ Click, or 👆 tap, where the shot should land. ⌨️ Arrow keys and space, or 🎮 the stick and A. They help you aim: let go near somebody and the sights stay on them.</li><li>🎮 LB and RB jump to the next attacker.</li><li>Each tower has to load again: the dots at the top show which are ready.</li><li>Traps and pits work by themselves, then need a while. Their bars fill up when they're ready.</li><li>💥 When your doom power is full, press it (or Enter, or 🎮 Y, X, B or a trigger) to hit everybody at once.</li><li>Balloons, shields, battering rams and bosses turn up as you go on.</li></ul>`;
 }
