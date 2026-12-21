@@ -1898,12 +1898,20 @@ html.small:not(.upright) header { padding: 3px 24px; } html.small:not(.upright) 
 #townmap .xlit { animation: xlit 1.2s steps(2) infinite; }
 @keyframes xlit { 50% { opacity: .35; } }
 
-/* The Library's own stories (storybook.js) and decorations */
-#librarypad .spine.own { height: 92px; width: 28px; justify-content: flex-start; gap: 3px; overflow: hidden; }
-#librarypad .spine.own i { font: 700 10.5px Georgia, serif; font-style: normal; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 64px; }
-#librarypad .spine.add { --h: #3a3440; border-style: dashed; border-color: #f2c230; }
+/* The Library's adventure book (adventure.js) and decorations */
+#librarypad .spine.adv { --h: #e0a030; height: 100px; width: 44px; justify-content: flex-start; gap: 4px; overflow: hidden; background: linear-gradient(90deg, #0006, transparent 25%, #fff2 45%, transparent 70%), #1c2340; border-color: #e0a030; }
+#librarypad .spine.adv i { font: 700 11px Georgia, serif; font-style: normal; color: #ffd97a; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 74px; }
+#librarypad .advshelf { align-self: center; margin-left: 10px; font: 700 12px/1.25 Georgia, serif; color: #f2c230; text-align: center; text-shadow: 0 1px 2px #000; }
+.bktext .advpic { font-size: 2.4em; line-height: 1; margin: .2em 0 .4em; }
+.bktext .advgo { display: flex; flex-direction: column; gap: 10px; margin-top: 1.4em; padding-top: 1em; border-top: 2px dashed color-mix(in srgb, var(--h) 50%, #6a4a20); }
+.bktext .advbtn { display: flex; justify-content: space-between; align-items: center; gap: 14px; text-align: left; font-family: Georgia, serif; font-size: 1em; color: #2a1c12; background: #fff8e6; border: 2px solid color-mix(in srgb, var(--h) 60%, #6a4a20); }
+.bktext .advbtn:hover { background: #fff1c8; } .bktext .advbtn i { flex: none; font-size: .8em; color: color-mix(in srgb, var(--h) 45%, #300); }
+.bktext .advend { margin-top: 1.4em; padding-top: 1em; border-top: 2px dashed color-mix(in srgb, var(--h) 50%, #6a4a20); text-align: center; } .bktext .advname { font-weight: 800; font-size: 1.15em; }
+.bktext .advnew { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #2f8a4a; color: #fff; font-size: .7em; vertical-align: middle; }
+.advends { display: flex; flex-wrap: wrap; gap: 6px; } .adve { padding: 6px 11px; border-radius: 10px; border: 2px dashed var(--line); color: #fff8; } .adve.on { border-style: solid; border-color: #e0a030; color: var(--ink); }
+#advlist .ptip { margin: 0; }
+html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; gap: 4px; }
 .strow { display: flex; flex-wrap: wrap; gap: 6px; } .strow .tbtn.tbig { width: 96px; text-align: center; line-height: 1.15; }
-.stnew { font-size: 42px; display: grid; place-items: center; aspect-ratio: 1; }
 #librarypad .lborb { animation: lborb 4s ease-in-out infinite alternate; } @keyframes lborb { to { transform: translateY(-14px); } }
 #librarypad .lbfly { animation: lbfly 2.6s ease-in-out infinite; } @keyframes lbfly { 50% { opacity: .15; transform: translate(8px, -10px); } }
 #librarypad .lbzz { animation: lbfly 3s ease-in-out infinite; }

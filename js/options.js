@@ -126,7 +126,7 @@ const AREAS = {
   Goblins: { tabs: { "Bandit Camp": "goblins" } },
   Lair: { tabs: { "Dragon's Lair": "lair" } },
   // The Library (library.js): books to read.
-  Library: { tabs: { Bookshelf: "books", "Write a story": "lbstory", Decorate: "lbdeco" } },
+  Library: { tabs: { Bookshelf: "books", "Adventure book": "lbadv", Decorate: "lbdeco" } },
   // The Bakery (bakery.js): recipes from the Bakery Takery board game.
   // The Toy Shop (toyshop.js). While the Jolly Man quest is on it has one more tab (northpole.js's poleTabs).
   Toys: { get tabs() { return { "Make a toy": "toymake", Colours: "toycol", Face: "toyface", Extras: "toyext", "What it does": "toydoes", "My toys": "toyshelf", ...(poleOn() ? { "Travel to the North Pole": "pole" } : {}) }; } },

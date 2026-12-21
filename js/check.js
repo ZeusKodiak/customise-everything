@@ -733,26 +733,40 @@ if (location.search.includes("check")) (async () => {
     toCastle(); if (qg) problems.push("leaving doesn't stop a quest's game");
     quest = null; world = "town"; area = "Town"; tab = ""; render();
     // The Library: all seven books open at every chapter, and your place is kept.
-    enterBuilding("library"); if (area !== "Library" || BOOKS.length !== 7 || $("options").querySelectorAll("[data-read]:not([data-read^=o])").length !== 7) problems.push("the Library doesn't show its seven books");
-    save.library = { at: {}, done: {}, size: 22, book: 0, look: { ...was.lib.look }, own: [], draft: { ...ST_START } };
+    enterBuilding("library"); if (area !== "Library" || BOOKS.length !== 7 || $("options").querySelectorAll("[data-read]:not([data-read=adv])").length !== 7) problems.push("the Library doesn't show its seven books");
+    save.library = { at: {}, done: {}, size: 22, book: 0, look: { ...was.lib.look }, adv: { at: "start", path: ["start"], ends: {} } };
     BOOKS.forEach((B, b) => { openBook(b, 0); B.chapters.forEach((C, c) => { if (c) turnPage(1); if (reading.c !== c || !$("bktext").textContent.includes(C.name) || $("bktext").textContent.length < 60) problems.push(`${B.title}: ${C.name} doesn't open`); }); turnPage(1); if ($("bookbox").open) problems.push(`${B.title} doesn't close at the end`); });
     if (Object.keys(save.library.done).length !== 7) problems.push("finished books aren't marked");
     save.library.done = {}; openBook(0, 2); $("bookbox").close(); reading = null; openBook(0); if (reading.c !== 2) problems.push("a book doesn't open where you left it");
     bookSize(1); if (save.library.size !== 26) problems.push("the book's words don't get bigger");
     $("bookbox").close(); reading = null;
-    // Decorating, and writing your own story: every choice makes a whole book, and it goes on the shelf.
+    // Decorating, and the adventure book: every page can be reached, every choice leads somewhere, and every ending can be found by choosing.
     tab = "Decorate"; render(); for (const k in LIB_LOOK) for (const v in LIB_LOOK[k][1]) { $("options").querySelector(`[data-lbl="${k}:${v}"]`).click(); if (save.library.look[k] !== v || /undefined|NaN/.test($("librarypad").innerHTML)) problems.push(`the Library's ${k} ${v} isn't drawn`); }
     for (const v of ["clock", "fish", "cat"]) { save.library.look.thing = v; render(); for (const el of $("librarypad").querySelectorAll(".lbpend, .lbhand, .lbfish, .lbbreathe")) if (getComputedStyle(el).transformBox !== "fill-box" || getComputedStyle(el).animationName === "none") problems.push(`the Library's ${v} doesn't move round its own middle`); }
     { const sv = $("librarypad").querySelector("svg"); save.library.look.thing = "clock"; render(); const g = $("librarypad").querySelector("svg > g[transform]"), r = g.getBoundingClientRect(), s = $("librarypad").querySelector("svg").getBoundingClientRect(); if ((r.top - s.top) / s.height * 480 < 280) problems.push("the Library's clock reaches up into the shelf"); }
-    const D = save.library.draft; for (const [k, , list] of ST_ROWS) for (const v in list) { const bk = stBook({ ...D, [k]: v }); if (bk.chapters.length !== 6 || bk.chapters.some(C => !C.name || C.text.some(t => !t || /undefined|NaN|\[object/.test(t)))) problems.push(`the story with ${k} ${v} doesn't write properly`); }
-    tab = "Write a story"; render(); $("options").querySelector('[data-st="villain:pirate"]').click(); $("options").querySelector("[data-stwrite]").click();
-    if (save.library.own.length !== 1 || !reading || !$("bktext").textContent.includes("Bad News") || !$("bookbox").textContent.includes("Captain Bonejaw")) problems.push("writing a story doesn't make a book and open it");
-    for (let c = 1; c < 6; c++) turnPage(1); if (!$("bktext").textContent.includes("THE END")) problems.push("your own story doesn't reach The End"); turnPage(1); if ($("bookbox").open) problems.push("your own story doesn't close at the end");
-    reading = null; tab = "Bookshelf"; render(); const ownKey = "o" + save.library.own[0].id;
-    if (!$("librarypad").querySelector(`[data-book="${ownKey}"]`) || !$("options").querySelector(`[data-read="${ownKey}"]`) || !$("nametag").textContent.includes("Captain Bonejaw")) problems.push("your own story isn't on the shelf and the stand");
-    $("options").querySelector("[data-stedit]").click(); if (tab !== "Write a story" || save.library.draft.editing !== save.library.own[0].id) problems.push("a story on the shelf can't be changed");
-    $("options").querySelector('[data-st="end:party"]').click(); $("options").querySelector("[data-stwrite]").click(); $("bookbox").close(); reading = null;
-    if (save.library.own.length !== 1 || save.library.own[0].end !== "party") problems.push("changing a story makes another one instead");
+    { const nums = Object.values(ADV).map(P => P.n).sort((x, y) => x - y), from = { start: null }, todo = ["start"];
+      if (nums.some((n, i) => n !== i + 1)) problems.push("the adventure book's pages aren't numbered 1 to " + nums.length);
+      while (todo.length) { const k = todo.shift(); for (const [t, to] of ADV[k].go || []) { if (!ADV[to]) problems.push(`the adventure's "${t}" goes to a page that isn't there`); else if (!(to in from)) { from[to] = k; todo.push(to); } } }
+      for (const k in ADV) { if (!(k in from)) problems.push(`the adventure's page ${ADV[k].n} can't be reached`); if (!ADV[k].end && !ADV[k].go?.length) problems.push(`the adventure's page ${ADV[k].n} goes nowhere`); if (ADV[k].text.some(s => /undefined|\[object/.test(s))) problems.push(`the adventure's page ${ADV[k].n} has broken words`); }
+      if (ADV_ENDS.length !== 12) problems.push("the adventure book doesn't have 12 endings");
+      tab = "Bookshelf"; render(); if (!$("librarypad").querySelector('[data-book="adv"]') || !$("options").querySelector('[data-read="adv"]')) problems.push("the adventure book isn't on the shelf");
+      tab = "Adventure book"; render(); $("options").querySelector('[data-read="adv"]').click();
+      if (!reading || reading.b !== "adv" || !$("bktext").textContent.includes("Page 1") || $("bktext").querySelectorAll("[data-adv]").length !== 3) problems.push("the adventure book doesn't open on page 1 with three choices");
+      for (const e of ADV_ENDS) {   // choose the way to every ending, tapping the choices at the bottom of each page
+        if (!(e in from)) continue;   // already reported as not reachable
+        const way = []; for (let k = e; k !== "start"; k = from[k]) way.unshift(k);
+        $("bookbox").querySelector("[data-advagain]").click();
+        for (const k of way) { const btn = $("bktext").querySelector(`.advgo [data-adv="${k}"]`); if (!btn) { problems.push(`the way to "${ADV[e].end[1]}" can't be chosen`); break; } if (!btn.textContent.includes("page " + ADV[k].n)) problems.push(`a choice doesn't say which page it goes to`); btn.click(); }
+        if (save.library.adv.at !== e || !$("bktext").textContent.includes("THE END") || !$("bktext").textContent.includes(ADV[e].end[1])) problems.push(`the ending "${ADV[e].end[1]}" doesn't show`);
+      }
+      if (advFound() !== 12 || !$("bktext").textContent.includes("12 of the 12")) problems.push("the endings found aren't counted");
+      const was2 = save.library.adv.at; $("bookbox").querySelector("[data-advback]").click(); if (save.library.adv.at === was2 || !$("bktext").querySelector(".advgo")) problems.push("Back doesn't go back a page in the adventure");
+      $("bookbox").querySelector("[data-advagain]").click(); if (save.library.adv.at !== "start" || save.library.adv.path.length !== 1 || !$("bookbox").querySelector("[data-advback]").disabled) problems.push("Start again doesn't go back to page 1");
+      advGo("peak"); turnPage(1); if (save.library.adv.at !== "cave") problems.push("on a page with one way on, Next doesn't turn to it"); turnPage(-1); if (save.library.adv.at !== "peak") problems.push("the left arrow doesn't go back in the adventure");
+      $("bookbox").close(); reading = null; render(); if (!$("options").textContent.includes("12 of 12") || $("options").querySelectorAll(".adve.on").length !== 12) problems.push("the Adventure book tab doesn't show the endings found");
+      if (!$("options").textContent.includes("page " + ADV.peak.n)) problems.push("the adventure book doesn't say which page you'd carry on from");
+      save.library.book = "adv"; render(); if (!$("nametag").textContent.includes(ADV_TITLE)) problems.push("the adventure book isn't on the stand");
+    }
     Object.assign(save.pick, was.pick); save.castle = was.castle; save.people = was.people; save.editing = was.editing; save.library = was.lib; world = "town"; area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`castle: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Monster Pit and customising the Monster Dimension.
