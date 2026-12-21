@@ -2069,3 +2069,4 @@ html.small:not(.upright) header { padding: 3px 24px; } html.small:not(.upright) 
 .ewdemo .ewbelt { animation-play-state: running; animation-duration: var(--ewbelt, 1s); }
 .ewdemo #ewbtns { opacity: .45; pointer-events: none; }
 .ewslide { animation: ewslide var(--ewdur, 8s) linear infinite; } @keyframes ewslide { from { transform: translateX(-60px); } to { transform: translateX(620px); } }
+.toyflamex { transform-origin: 100% 50%; animation-name: toyflamex; } @keyframes toyflamex { to { transform: scaleX(.6); } }   /* a booster's flame, pointing backwards */

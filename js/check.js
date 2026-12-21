@@ -874,6 +874,10 @@ if (location.search.includes("check")) (async () => {
     enterBuilding("toys"); if (area !== "Toys" || !$("toyrig")?.querySelector("svg")) problems.push("the Toy Shop doesn't open with a toy on the counter");
     for (const t of Object.keys(AREAS.Toys.tabs)) { tab = t; render(); if (!$("options").querySelector("button")) problems.push(`the Toy Shop's ${t} tab is empty`); }
     for (const toy in TOYS) for (const k in TOY_ROWS) if (k !== "toy") for (const v in TOY_ROWS[k][1]) { const a = toyArt({ ...TOY_START, toy, [k]: v, b: k === "a" ? "gold" : TOY_START.b }); if (/undefined|NaN/.test(a)) problems.push(`the ${TOYS[toy].name} with ${k} ${v} isn't drawn properly`); }
+    for (const toy in TOYS) { const T = TOYS[toy]; if (!T.key || !T.pack || !T.cape || !T.spikes || !T.tent || !T.box) problems.push(`the ${T.name} doesn't say where its extras go`); }
+    if (/M200,88 V64/.test(toyArt({ ...TOY_START, toy: "robot", top: "crown" })) || !/V64/.test(toyArt({ ...TOY_START, toy: "robot", top: "none" }))) problems.push("the robot's aerial pokes through what's on its head");
+    if (toyDoes("walk", "car").name !== "Drives" || toyDoes("walk", "teddy").name !== "Walks") problems.push("a car walks instead of driving");
+    const nm = save.toyshop.toy.name = toyRandomName(); for (let i = 0; i < 40; i++) if (toyRandomName() === nm) { problems.push("the toy name dice gives the name it already has"); break; }
     for (const v in TOY_DOES) { save.toyshop.toy.does = v; toyPlay(); if (!$("toyrig").classList.contains("td-" + v) || !$("toysay").textContent) problems.push(`the toy doesn't ${TOY_DOES[v].name.toLowerCase()}`); }
     tab = "Colours"; render(); if ($("toyrig").className) problems.push("a redraw doesn't stop the toy playing");
     Object.assign(save.toyshop.toy, { toy: "dino", a: "green", name: "Rexy" }); tab = "Make a toy"; render(); $("options").querySelector("[data-toysave]").click();
