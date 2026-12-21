@@ -19,6 +19,7 @@ function draw() {
   $("stage").classList.toggle("grottomode", area === "Grotto");
   $("stage").classList.toggle("ewmode", area === "Workshop");
   $("stage").classList.toggle("barnmode", area === "Barn");
+  $("stage").classList.toggle("portalmode", area === "Portal");
   $("stage").classList.toggle("questmode", qgOn());
   $("stage").classList.toggle("cinemamode", area === "Cinema");
   $("stage").classList.toggle("bholemode", area === "BlackHole");
@@ -50,7 +51,7 @@ function draw() {
   if (area !== "Workshop") ewStop(true);   // and a shift in the Elves' Workshop, once you leave it
   qgStop();        // and any quest game
   lbStop();        // and any run through the Shadow Labyrinth
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Toys" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Home");   // no Save, New or gallery: picking a card would leave for the People Shop
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Toys" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Portal" || area === "Home");   // no Save, New or gallery: picking a card would leave for the People Shop
   document.body.classList.toggle("atquest", qgOn());
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
@@ -67,6 +68,7 @@ function draw() {
   if (area === "Grotto") return drawGrotto();
   if (area === "Workshop") return drawWorkshop();
   if (area === "Barn") return drawBarn();
+  if (area === "Portal") return drawPortal();
   if (qgOn()) return drawQuestGame();
   if (lbOn()) return drawLabyrinth();
   if (area === "Party") return drawParty();
@@ -187,7 +189,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
   hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
-  quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), books: () => booksPanel(), lbadv: () => advPanel(), lbdeco: () => libDecoPanel(), toymake: () => toyRowsPanel(TOY_TABS["Make a toy"]), toycol: () => toyRowsPanel(TOY_TABS.Colours), toyface: () => toyRowsPanel(TOY_TABS.Face), toyext: () => toyRowsPanel(TOY_TABS.Extras), toydoes: () => toyRowsPanel(TOY_TABS["What it does"]), toyshelf: () => toyShelfPanel(), pole: () => polePanel(), grpalace: () => grPanel(["wall", "pillar", "lantern", "window", "carpet", "deco"]), grregal: () => grPanel(["robe", "hat", "beard", "held", "throne"]), grcourt: () => grCourtPanel(), ewplay: () => ewPlayPanel(), ewset: () => ewSetPanel(), rdpick: () => rdPickPanel(), rdlook: () => rdPanel(["coat", "antlers", "nose", "harness", "extra"]), rdpow: () => rdPanel(["power"]), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(), bkown: () => ownPanel(), bkshow: () => bkShowPanel(),
+  quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), books: () => booksPanel(), lbadv: () => advPanel(), ptgo: () => portalPanel("go"), ptcol: () => portalPanel("col"), pttrip: () => portalPanel("trip"), lbdeco: () => libDecoPanel(), toymake: () => toyRowsPanel(TOY_TABS["Make a toy"]), toycol: () => toyRowsPanel(TOY_TABS.Colours), toyface: () => toyRowsPanel(TOY_TABS.Face), toyext: () => toyRowsPanel(TOY_TABS.Extras), toydoes: () => toyRowsPanel(TOY_TABS["What it does"]), toyshelf: () => toyShelfPanel(), pole: () => polePanel(), grpalace: () => grPanel(["wall", "pillar", "lantern", "window", "carpet", "deco"]), grregal: () => grPanel(["robe", "hat", "beard", "held", "throne"]), grcourt: () => grCourtPanel(), ewplay: () => ewPlayPanel(), ewset: () => ewSetPanel(), rdpick: () => rdPickPanel(), rdlook: () => rdPanel(["coat", "antlers", "nose", "harness", "extra"]), rdpow: () => rdPanel(["power"]), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(), bkown: () => ownPanel(), bkshow: () => bkShowPanel(),
   mokind: () => moPanel(["kind", "shape", "metal"]), mogems: () => moGemPanel(), molook: () => moPanel(["mark", "extra", "aura"]), mopow: () => moPowPanel(), mowear: () => moWearPanel(),
   whwalls: () => whPanel(["mat", "top", "deco"]), whfaces: () => whPanel(["eyes", "eye", "mouth", "glow"]), whbits: () => whPanel(["arms", "crawl", "voice"]), whout: () => whPanel(["canyon", "sky", "beyond"]), whsmash: () => whSmashPanel(),
   fokeep: () => foPanel(["keep", "wall", "roof", "roofc"]), fodetail: () => foPanel(["gate", "glow", "top", "deco", "sky"]), fodig: () => foPanel(["moat", "pit", "trap"]), foarm: () => foPanel(["towers", "weapon", "drop", "guard"]), fowar: () => foWarPanel(),
@@ -297,6 +299,7 @@ $("options").onclick = e => {
   if (area === "Grotto") return grottoClick(e);
   if (area === "Workshop") return workshopClick(e);
   if (area === "Barn") return barnClick(e);
+  if (area === "Portal") return portalClick(e);
   if (qgOn()) return questGameClick(e);
   if (area === "Wedding") return chapelClick(e);
   if (area === "Rocket") return rocketClick(e);
@@ -346,6 +349,7 @@ $("surprise").onclick = () => {
   if (area === "Grotto") return grottoSurprise();
   if (area === "Workshop") return workshopSurprise();
   if (area === "Barn") return barnSurprise();
+  if (area === "Portal") return portalSurprise();
   if (area === "Hypno") return hypnoSurprise();
   if (area === "Wedding") return weddingSurprise();
   if (area === "Rocket") return rocketSurprise();

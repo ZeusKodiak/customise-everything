@@ -19,11 +19,13 @@ let quest = null;   // {q: which quest, name and pick: who vowed it, id: their s
 const QUEST_BUILDINGS = [
   { id: "camp", quest: "goblins", name: "Bandit Camp", icon: "👺", area: "Goblins", x: 1260, y: 660 },        // Misty Woods
   { id: "lair", quest: "lair", name: "Dragon's Lair", icon: "🐉", area: "Lair", x: 5060, y: 800 },            // the hills
-  { id: "portal", quest: "portal", name: "Dark Portal", icon: "🌀", area: null, x: 5960, y: 3290 },           // Boggy Marsh; leads to the Monster Dimension (monsterworld.js)
+  { id: "portal", quest: "portal", name: "Dark Portal", icon: "🌀", area: "Portal", x: 5960, y: 3290 },           // Boggy Marsh; leads to the Monster Dimension (monsterworld.js)
 ];
 const QUEST_SIZE = { camp: [210, 250], lair: [210, 300], portal: [150, 310] };   // half the width, and the height
 const questBuilding = () => quest ? QUEST_BUILDINGS.find(b => b.quest === quest.q) : null;
 const questBuildings = () => [questBuilding()].filter(Boolean);
+// The Dark Portal stays in Boggy Marsh for good (a feature building, portal.js); it only glows while its quest is on.
+const mapQuestBuildings = () => [...new Set([...questBuildings(), QUEST_BUILDINGS.find(b => b.id === "portal")])];
 const QUEST_ART = {
   camp: () => { const tent = (x, s, c) => `<g transform="translate(${x} 0) scale(${s})"><path d="M-84,0 L0,-150 L84,0Z" fill="${c}" ${ol()}/><path d="M-24,0 L0,-96 L24,0Z" fill="#241a2e"/><path d="M0,-150 L-10,-176 M0,-150 L12,-174" stroke="#5e3b20" stroke-width="7" stroke-linecap="round"/><path d="M-58,-30 l22,-8 M36,-70 l18,14" stroke="#2a2550" stroke-width="4"/><rect x="36" y="-44" width="24" height="22" fill="#c9a06a" ${ol("#5e3b20", 3)} transform="rotate(12 48 -33)"/></g>`;
     return `${[-196, -160, 160, 196].map((x, i) => `<path d="M${x - 11},0 V${-88 - i % 2 * 14} l11,-20 l11,20 V0Z" fill="#7a5134" ${ol("#3f2614", 4)}/>`).join("")}${tent(-92, 1.05, "#8a6a3a")}${tent(96, .95, "#6b7a3a")}${tent(0, 1.35, "#9c4a36")}
@@ -35,7 +37,7 @@ const QUEST_ART = {
     <g class="lairglow"><ellipse cx="0" cy="-70" rx="80" ry="50" fill="#ff7a1a" opacity=".28"/></g><g class="laireyes"><path d="M-46,-92 Q-30,-108 -12,-88 Q-30,-80 -46,-92Z M46,-92 Q30,-108 12,-88 Q30,-80 46,-92Z" fill="#ffd23f"/><path d="M-30,-98 V-84 M30,-98 V-84" stroke="#160f1c" stroke-width="5"/></g>
     <path d="M-90,0 Q-60,-34 -20,-26 Q10,-44 46,-24 Q80,-28 96,0Z" fill="#f2c230" ${ol("#a87a12", 4)}/>${[-60, -24, 8, 44, 70].map((x, i) => `<circle cx="${x}" cy="${-10 - i % 2 * 9}" r="7" fill="#ffe89a" stroke="#a87a12" stroke-width="2"/>`).join("")}
     <path d="M128,0 l8,-40 l12,0 l6,40Z M146,-46 a15,15 0 1 0 -8,0Z" fill="#f4f2ea" ${ol("#8a8474", 3)}/><circle cx="136" cy="-60" r="3.5" fill="#2a2033"/><circle cx="147" cy="-60" r="3.5" fill="#2a2033"/><path d="M-160,-4 l34,-9 M-154,-14 l24,16" stroke="#f4f2ea" stroke-width="9" stroke-linecap="round"/>`,
-  portal: () => portalArt("#b06aff", "#ff4fd8"),
+  portal: () => portalArt(...mwLook("portal").c),   // in the colours chosen inside it (portal.js), like the other side
 };
 // The portal, used here and in the Monster Dimension.
 function portalArt(c, c2) {

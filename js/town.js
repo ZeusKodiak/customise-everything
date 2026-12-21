@@ -25,7 +25,7 @@ const BUILDINGS = [
   { id: "toys", name: "Toy Shop", icon: "🧸", area: "Toys", x: 2700, y: 2750 },              // Market Street (toyshop.js)
   { id: "rocket", name: "Rocket Ship", icon: "🚀", area: "Rocket", x: 5870, y: 860 },         // up on the hills above Downtown, at the end of Launch Road
 ];
-const buildingOf = a => allBuildings().find(b => b.area === a);   // space.js has the space map's
+const buildingOf = a => a === "Portal" ? allBuildings().find(b => b.id === (world === "monster" ? "mportal" : "portal")) : allBuildings().find(b => b.area === a);   // the Dark Portal has a building on each side   // space.js has the space map's
 // Every building on any map: the town's, space's (space.js), the quest's (castle.js), the Monster Dimension's (monsterworld.js) and the North Pole's (northpole.js).
 const allBuildings = () => [...BUILDINGS, ...SPACE_BUILDINGS, ...QUEST_BUILDINGS, ...MONSTER_BUILDINGS, ...POLE_BUILDINGS];
 let world = "town";   // which map the map screen shows: "town", "space" (space.js), "monster" (monsterworld.js) or "pole" (northpole.js). Not saved: a new game starts in town.
@@ -220,15 +220,15 @@ function townArt() {
       return [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld${b.soon ? " soon" : ""}${townEdit && townSel === b.id ? " picked" : ""}${quest?.q === "jolly" && b.id === "toys" ? " qglow" : ""}" data-b="${b.id}">
       <ellipse cx="0" cy="4" rx="${w + 40}" ry="26" fill="#0002"/>${BUILDING_ART[b.id]()}${extraArt(b.id)}${b.soon ? soonArt(150) : ""}
       <rect x="${-w - 30}" y="${top - 20}" width="${2 * w + 60}" height="${-top + 90}" fill="transparent"/></g></g>`]; }),
-    ...questBuildings().map(b => { const [w, h] = QUEST_SIZE[b.id];   // the quest's own building, while the quest is on (castle.js)
-      return [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld qbld" data-b="${b.id}"><ellipse cx="0" cy="4" rx="${w + 30}" ry="28" fill="#0003"/>${QUEST_ART[b.id]()}<rect x="${-w - 20}" y="${-h - 20}" width="${2 * w + 40}" height="${h + 100}" fill="transparent"/></g></g>`]; }),
+    ...mapQuestBuildings().map(b => { const [w, h] = QUEST_SIZE[b.id];   // the quest's own building, while the quest is on, and the Dark Portal always (castle.js)
+      return [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld${questBuildings().includes(b) ? " qbld" : ""}" data-b="${b.id}"><ellipse cx="0" cy="4" rx="${w + 30}" ry="28" fill="#0003"/>${QUEST_ART[b.id]()}<rect x="${-w - 20}" y="${-h - 20}" width="${2 * w + 40}" height="${h + 100}" fill="transparent"/></g></g>`]; }),
     ...DECOR.map(d => [d.y, decorArt(d)]),
     ...(F.lamps === "none" ? [] : L.lamps.map(([x, y]) => [y, lampArt(x, y, F.lamps)])),
     ...(F.woods === "mushrooms" || F.woods === "all" ? L.glow.map(g => [g[1], shroom(g)]) : []),
     ...SECRETS.map(s => [s.z || s.y, secretArt(s)]),
     [SQUARE[1] + 40, squareMiddle(F.square, T)],
   ].sort((a, b) => a[0] - b[0]).map(x => x[1]).join("");
-  const labels = [...BUILDINGS, ...questBuildings()].map(b => `<g transform="translate(${b.x} ${b.y})" pointer-events="none">${label(b)}</g>`).join("");
+  const labels = [...BUILDINGS, ...mapQuestBuildings()].map(b => `<g transform="translate(${b.x} ${b.y})" pointer-events="none">${label(b)}</g>`).join("");
   return `<svg viewBox="0 0 ${TOWN_W} ${TOWN_H}" width="${TOWN_W}" height="${TOWN_H}" style="display:block">
     <rect width="${TOWN_W}" height="${TOWN_H}" fill="${T.ground}"/>
     ${Array.from({ length: 300 }, (_, i) => `<ellipse cx="${(i * 557) % TOWN_W}" cy="${(i * 331) % TOWN_H}" rx="${90 + (i * 37) % 120}" ry="${50 + (i * 23) % 60}" fill="${T.blot}" opacity=".5"/>`).join("")}
@@ -270,7 +270,6 @@ const townNav = () => { const b = buildingOf(area);
   return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : MONSTER_BUILDINGS.includes(b) ? "👹 " + esc(mwName()) : POLE_BUILDINGS.includes(b) ? "🎄 North Pole" : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + b.name : area}</span>`; };
 function enterBuilding(id) {
   const b = allBuildings().find(b => b.id === id);
-  if (id === "portal" || id === "mportal") return throughPortal(id === "portal");   // to the Monster Dimension and back (monsterworld.js)
   if (id === "poledoor") return poleHome();   // from the North Pole back to the Toy Shop (northpole.js)
   // Your rocket, parked in space: asks first, so a stray tap doesn't fly you home.
   if (b.id === "ship") return ask("Fly home in your rocket?", "🚀 Fly home", "Stay in space").then(yes => yes && flyHome());

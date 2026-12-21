@@ -134,6 +134,8 @@ const AREAS = {
   Grotto: { tabs: { "The Palace": "grpalace", Regalia: "grregal", Courtiers: "grcourt" } },
   Workshop: { tabs: { "Wrap presents": "ewplay", Workshop: "ewset" } },
   Barn: { tabs: { Reindeer: "rdpick", Looks: "rdlook", Powers: "rdpow" } },
+  // The Dark Portal (portal.js), on both sides: in the town while its quest is on, and in the Monster Dimension.
+  Portal: { tabs: { "Go through": "ptgo", "The portal": "ptcol", "The trip": "pttrip" } },
   Bakery: { tabs: { Recipes: "bkrecipes", "Create a recipe": "bkown", Bake: "bkbake", "The Spitooty": "bkspit", "My Bakery": "bkshow" } },
   // The Party Zone (party.js): every tab is a panel of its own.
   Party: { tabs: { Scene: "pscene", Guests: "guests", "Party effects": "pfx" } },

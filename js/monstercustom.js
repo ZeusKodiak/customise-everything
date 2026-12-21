@@ -1,6 +1,6 @@
 // Customising the Monster Dimension (monsterworld.js): its name and how it looks. save.monsterWorld holds the name ("" for
 // the ordinary one) and one choice from each list in MW_LOOKS. mwName() is the name, used everywhere the place is mentioned.
-save.monsterWorld = { name: "", land: "night", trees: "scream", lake: "fire", sky: "broken", weather: "clear", portal: "green", trip: "swirl", tripsound: "spooky", tripspeed: "normal", loose: "out", ...save.monsterWorld };
+save.monsterWorld = { name: "", land: "night", trees: "scream", lake: "fire", sky: "broken", weather: "clear", portal: "green", trip: "classic", tripsound: "spooky", tripspeed: "normal", loose: "out", ...save.monsterWorld };
 const MW_NAME_MAX = 30;
 // The name as a title, or (with `mid`) in the middle of a sentence.
 const mwName = mid => (mid ? save.monsterWorld.name.replace(/^The /, "the ") : save.monsterWorld.name) || (mid ? "the Monster Dimension" : "The Monster Dimension");
@@ -56,6 +56,7 @@ const ptMany = (n, f) => Array.from({ length: n }, (_, i) => f(i, ((i * 7919) % 
 const PT_BAT = `<svg viewBox="-20 -10 40 20"><path d="M0,-3 C-4,-8 -10,-8 -18,-4 C-14,-2 -13,1 -14,4 C-10,1 -7,2 -5,5 C-3,2 -1,2 0,3 C1,2 3,2 5,5 C7,2 10,1 14,4 C13,1 14,-2 18,-4 C10,-8 4,-8 0,-3Z" fill="#0c0814" stroke="var(--pa)" stroke-width="1"/><circle cx="-1.5" cy="-2" r=".8" fill="var(--pb)"/><circle cx="1.5" cy="-2" r=".8" fill="var(--pb)"/></svg>`;
 const ptJaw = () => `<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M0,0 H100 V48 ${ptMany(10, i => `L${95 - i * 10},60 L${90 - i * 10},48`)} V0Z" fill="#fff6e0"/><path d="M0,0 H100 V50 H0Z" fill="#5a1030"/><path d="M0,50 H100" stroke="#2a0614" stroke-width="2"/></svg>`;
 const MW_TRIPS = {
+  classic: { name: "The first swirl", icon: "🌀", art: () => "<i></i><i></i><i></i>" },   // how it always looked, before there were choices: its own colours
   swirl: { name: "Swirl", icon: "🌀", art: () => "<i></i><i></i><i></i>" },
   tunnel: { name: "Tunnel", icon: "🕳️", art: () => ptMany(8, i => `<i style="animation-delay:calc(var(--pt) * ${i / 16} - var(--pt))"></i>`) },
   fall: { name: "Falling", icon: "⬇️", art: () => ptMany(46, (i, a, b) => `<b style="left:${(a * 100).toFixed(1)}%;animation-delay:calc(var(--pt) * ${(b * .3).toFixed(2)} - var(--pt) * .3);height:${8 + b * 22 | 0}vh"></b>`) + "<u>Aaaaaa…</u>" },
@@ -75,16 +76,18 @@ const MW_TRIP_SOUNDS = {
 };
 const MW_TRIP_SPEED = { quick: { name: "Quick", icon: "⚡", s: .6 }, normal: { name: "Normal", icon: "🚶", s: 1 }, slow: { name: "Slow and dramatic", icon: "🐌", s: 1.9 } };
 const MW_LOOSE = { out: { name: "Let them out!", icon: "😈" }, in: { name: "Keep them in", icon: "⛓️" } };
-// The panel's rows: title and list.
-const MW_LOOKS = { land: ["The land", MW_LANDS], trees: ["The forest is full of…", MW_TREES], lake: ["A lake of…", MW_LAKES], sky: ["In the sky", MW_SKIES], weather: ["Weather", MW_WEATHER], portal: ["The Dark Portal", MW_PORTALS], trip: ["Going through the portal looks like…", MW_TRIPS], tripsound: ["…sounds like…", MW_TRIP_SOUNDS], tripspeed: ["…and takes", MW_TRIP_SPEED], loose: ["The monsters you save in the Pit", MW_LOOSE] };
-for (const k in MW_LOOKS) if (!MW_LOOKS[k][1][save.monsterWorld[k]]) save.monsterWorld[k] = Object.keys(MW_LOOKS[k][1])[0];
-const mwLook = k => MW_LOOKS[k][1][save.monsterWorld[k]];
+// The 🎨 panel's rows: title and list. The portal's own choices are chosen inside it (portal.js), from MW_PORTAL_LOOKS.
+const MW_PORTAL_LOOKS = { portal: ["The portal's colours", MW_PORTALS], trip: ["Going through looks like…", MW_TRIPS], tripsound: ["…sounds like…", MW_TRIP_SOUNDS], tripspeed: ["…and takes", MW_TRIP_SPEED] };
+const MW_LOOKS = { land: ["The land", MW_LANDS], trees: ["The forest is full of…", MW_TREES], lake: ["A lake of…", MW_LAKES], sky: ["In the sky", MW_SKIES], weather: ["Weather", MW_WEATHER], loose: ["The monsters you save in the Pit", MW_LOOSE] };
+if (!save.monsterWorld.trip0) { if (save.monsterWorld.trip === "swirl") save.monsterWorld.trip = "classic"; save.monsterWorld.trip0 = 1; }   // the first swirl came back as the start
+for (const L of [MW_LOOKS, MW_PORTAL_LOOKS]) for (const k in L) if (!L[k][1][save.monsterWorld[k]]) save.monsterWorld[k] = Object.keys(L[k][1])[0];
+const mwLook = k => (MW_LOOKS[k] || MW_PORTAL_LOOKS[k])[1][save.monsterWorld[k]];
 function monsterWorldPanel() {
   const M = save.monsterWorld, bg = { land: o => `linear-gradient(${o.sky[1]}, ${o.ground} 45%, ${o.path[1]})`, lake: o => `radial-gradient(${o.c[3]}, ${o.c[2]} 45%, ${o.c[1]})`, portal: o => `conic-gradient(${o.c[0]}, #1b0d33, ${o.c[1]}, #1b0d33, ${o.c[0]})` };
   return `<div class="tp-head"><b>🎨 Customise this place</b><button class="big go" data-tdone>Done</button></div><div class="tp-body">
     <h3>Its name</h3><div class="mwname"><b>${esc(mwName())}</b><div class="tp-row"><button class="big go" data-mwname>✏️ New name</button><button class="big" data-mwroll title="Make up a name">🎲</button>${M.name ? `<button class="big" data-mwnoname title="Back to The Monster Dimension">↺</button>` : ""}</div></div>` +
     Object.entries(MW_LOOKS).map(([k, [title, list]]) => `<h3>${title}</h3><div class="tp-row">` + Object.entries(list).map(([v, o]) =>
-      tbtn(`data-mwl="${k}:${v}"`, M[k] === v, `<span class="tpic"${bg[k] ? ` style="background:${bg[k](o)}"` : ""}>${o.icon || ""}</span>${o.name}`, "tbig")).join("") + `</div>` + (k === "tripspeed" ? `<button class="big go" data-mwtry>▶ Try it</button>` : "")).join("") +
+      tbtn(`data-mwl="${k}:${v}"`, M[k] === v, `<span class="tpic"${bg[k] ? ` style="background:${bg[k](o)}"` : ""}>${o.icon || ""}</span>${o.name}`, "tbig")).join("") + `</div>`).join("") + `<p class="ptip">The Dark Portal's colours, and what going through it is like, are chosen inside the portal.</p>` +
     `<h3>Surprise</h3><button class="big" data-mwdice>🎲 Change how it looks</button></div>`;
 }
 // A tap on one of the panel's buttons (towncustom.js).
@@ -94,7 +97,6 @@ async function monsterWorldClick(t) {
   else if ("mwroll" in d) M.name = mwRandomName(M.name);
   else if ("mwnoname" in d) M.name = "";
   else if (d.mwl) { const [k, v] = d.mwl.split(":"); M[k] = v; }
-  else if ("mwtry" in d) return portalTrip();
   else if ("mwdice" in d) for (const k in MW_LOOKS) if (k !== "loose") M[k] = Object.keys(MW_LOOKS[k][1])[Math.random() * Object.keys(MW_LOOKS[k][1]).length | 0];
   store(); const top = $("townpanel").scrollTop; drawTown(true); $("townpanel").scrollTop = top;
 }

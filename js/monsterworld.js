@@ -7,7 +7,7 @@
 // To add a building: a line in MONSTER_BUILDINGS with its art in MONSTER_BUILDING_ART. Monsters are MW_BEASTS.
 // What the place is called and looks like is the player's choice: monstercustom.js (mwName, mwLook).
 const MW_W = 5000, MW_H = 3400;
-const MONSTER_BUILDINGS = [{ id: "mportal", name: "Dark Portal", icon: "🌀", area: null, x: 2500, y: 1880, ly: 56 },
+const MONSTER_BUILDINGS = [{ id: "mportal", name: "Dark Portal", icon: "🌀", area: "Portal", x: 2500, y: 1880, ly: 56 },
   { id: "pit", name: "Monster Pit", icon: "👾", area: "Pit", x: 2500, y: 2480, ly: 96 },
   { id: "maze", name: "Shadow Labyrinth", icon: "🌀", area: "Maze", x: 1640, y: 900, ly: 92 },   // labyrinth.js, in the forest
   { id: "monolith", name: "Crown Monolith", icon: "👑", area: "Monolith", x: 2820, y: 1220, ly: 92, tall: 510 },   // monolith.js
@@ -90,7 +90,7 @@ function monsterWorldArt() {
   const roam = save.monsterWorld.loose === "out" ? save.gribblies.slice(-MW_ROAM.length) : [];
   const standing = [...bits, ...Object.entries(MW_BEASTS).map(([id, b]) => [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="sdecor" data-sp="${id}"><ellipse cx="0" cy="0" rx="150" ry="26" fill="#000" opacity="${b.move === "mwfloat" ? .28 : .4}"/><g class="${b.move}">${b.art()}</g></g></g>`]),
     ...roam.map((g, i) => { const [x, y] = MW_ROAM[i]; return [y, `<g transform="translate(${x} ${y})"><g class="sdecor" data-sp="roam${i}"><ellipse cx="0" cy="0" rx="220" ry="30" fill="#000" opacity=".4"/><g class="mwstomp" style="animation-duration:${2.2 + i * .3}s">${gribNest({ ...GRIB_START, ...g.pick }, -252, -459, 504, 468)}</g></g></g>`]; }),
-    ...MONSTER_BUILDINGS.map(b => [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld" data-b="${b.id}">${b.area ? "" : `<ellipse cx="0" cy="4" rx="190" ry="32" fill="${mwLook("portal").c[0]}" opacity=".25"/>`}${MONSTER_BUILDING_ART[b.id]()}<rect x="${b.area ? -260 : -180}" y="${-(b.tall || 330)}" width="${b.area ? 520 : 360}" height="${(b.tall || 330) + 90}" fill="transparent"/></g></g>`])].sort((a, b) => a[0] - b[0]).map(x => x[1]).join("");
+    ...MONSTER_BUILDINGS.map(b => [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld" data-b="${b.id}">${b.id === "mportal" ? `<ellipse cx="0" cy="4" rx="190" ry="32" fill="${mwLook("portal").c[0]}" opacity=".25"/>` : ""}${MONSTER_BUILDING_ART[b.id]()}<rect x="${b.id === "mportal" ? -180 : -260}" y="${-(b.tall || 330)}" width="${b.id === "mportal" ? 360 : 520}" height="${(b.tall || 330) + 90}" fill="transparent"/></g></g>`])].sort((a, b) => a[0] - b[0]).map(x => x[1]).join("");
   // Mountains along the top, under a green sky with a broken moon, and eyes that blink in the dark.
   const ridge = (y, h, c, n, seed) => `<path d="M0,${y} ${Array.from({ length: n }, (_, i) => `L${((i + .5) * MW_W / n).toFixed(0)},${(y - h - srnd(i + seed) * h).toFixed(0)} L${((i + 1) * MW_W / n).toFixed(0)},${(y - srnd(i + seed + 70) * 24).toFixed(0)}`).join(" ")} V${y + 26} H0Z" fill="${c}" ${mwo()}/>`;
   const sky = `<linearGradient id="mws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G.sky[0]}"/><stop offset="1" stop-color="${G.sky[1]}"/></linearGradient><rect width="${MW_W}" height="250" fill="url(#mws)"/>${mwLook("sky").art(G.sky[0])}${ridge(250, 64, G.ridge[0], 23, 800)}${ridge(276, 36, G.ridge[1], 31, 900)}`;
@@ -111,7 +111,7 @@ function drawMonsterWorld(keep) {
   $("mwweather").className = "mww-" + save.monsterWorld.weather;
   $("townEditBtn").textContent = "🎨 Customise " + mwName(true);
   $("townpanel").innerHTML = townEdit ? monsterWorldPanel() : "";   // monstercustom.js
-  document.querySelector(".townhint").textContent = mwName() + "! Tap a building to go in, or the Dark Portal to go home.";
+  document.querySelector(".townhint").textContent = mwName() + "! Tap a building to go in.";
   if (keep) { el.scrollLeft = sl; el.scrollTop = st; return; }
   const b = MONSTER_BUILDINGS.find(b => b.id === lastMonster);
   el.scrollLeft = b.x - el.clientWidth / 2; el.scrollTop = b.y - (b.area ? 150 : 50) - el.clientHeight / 2;
@@ -134,8 +134,8 @@ function throughPortal(there) {
   if (location.search.includes("check")) return go();
   portalTimer = portalTrip(go);
 }
-// The trip through the portal, as chosen in the 🎨 panel (monstercustom.js's MW_TRIPS, sound and speed). `mid` runs when the
-// screen is covered; gives its timer. Also the panel's ▶ Try it, with nothing in the middle.
+// The trip through the portal, as chosen inside it (portal.js; monstercustom.js's MW_TRIPS, sound and speed). `mid` runs when the
+// screen is covered; gives its timer. Also the portal's ▶ Try it, with nothing in the middle.
 function portalTrip(mid) {
   const s = mwLook("tripspeed").s, T = Math.round(1700 * s), P = mwLook("portal").c, kind = save.monsterWorld.trip;
   $("portaltrip")?.remove();

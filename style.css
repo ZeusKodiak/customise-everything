@@ -1486,6 +1486,9 @@ body.atquest #surprise { display: none; }
 @keyframes ptword { 0%, 30% { transform: scale(0); opacity: 0; } 42% { transform: scale(1.15); opacity: 1; } 50%, 62% { transform: scale(1); opacity: 1; } 75%, 100% { transform: scale(1.4); opacity: 0; } }
 @keyframes portaltrip { from { opacity: 0; } 35%, 62% { opacity: 1; } to { opacity: 0; } }
 /* Swirl */
+.pt-classic i { width: 150vmax; height: 150vmax; border-radius: 50%; background: conic-gradient(#b06aff, #1b0d33, #ff4fd8, #1b0d33, #2ee6c5, #1b0d33, #b06aff); animation: sspin calc(var(--pt) * .65) linear infinite; }   /* the first swirl: always these colours */
+.pt-classic i:nth-child(2) { width: 85vmax; height: 85vmax; animation-duration: calc(var(--pt) * .41); animation-direction: reverse; } .pt-classic i:nth-child(3) { width: 34vmax; height: 34vmax; animation-duration: calc(var(--pt) * .24); }
+#portalpad .ptgate { cursor: pointer; } #portalpad .ptgate:hover { filter: brightness(1.2); }
 .pt-swirl i { width: 150vmax; height: 150vmax; border-radius: 50%; background: conic-gradient(var(--pa), #1b0d33, #ff4fd8, #1b0d33, var(--pb), #1b0d33, var(--pa)); animation: sspin calc(var(--pt) * .65) linear infinite; }
 .pt-swirl i:nth-child(2) { width: 85vmax; height: 85vmax; animation-duration: calc(var(--pt) * .41); animation-direction: reverse; } .pt-swirl i:nth-child(3) { width: 34vmax; height: 34vmax; animation-duration: calc(var(--pt) * .24); }
 /* Tunnel: rings rushing past */
@@ -1999,11 +2002,11 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 .polecard p { line-height: 1.5; } .polepic { font-size: 54px; }
 
 /* Santa's Grotto (grotto.js), the Elves' Workshop (elfwork.js) and the Reindeer Barn (reindeer.js): each fills the stage. */
-#grottopad, #ewpad, #rdpad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; }
-.grottomode #grottopad, .ewmode #ewpad, .barnmode #rdpad { display: block; }
-.grottomode #rig, .grottomode #mrig, .grottomode #shadow, .grottomode #mshadow, .ewmode #rig, .ewmode #mrig, .ewmode #shadow, .ewmode #mshadow, .barnmode #rig, .barnmode #mrig, .barnmode #shadow, .barnmode #mshadow { display: none !important; }
-.grottomode #nametag, .ewmode #nametag, .barnmode #nametag { z-index: 600; pointer-events: none; }
-#grottopad > svg, #ewpad > svg, #rdpad > svg { position: absolute; left: 0; top: 0; }
+#grottopad, #ewpad, #rdpad, #portalpad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; }
+.grottomode #grottopad, .ewmode #ewpad, .barnmode #rdpad, .portalmode #portalpad { display: block; }
+.grottomode #rig, .grottomode #mrig, .grottomode #shadow, .grottomode #mshadow, .ewmode #rig, .ewmode #mrig, .ewmode #shadow, .ewmode #mshadow, .barnmode #rig, .barnmode #mrig, .barnmode #shadow, .barnmode #mshadow, .portalmode #rig, .portalmode #mrig, .portalmode #shadow, .portalmode #mshadow { display: none !important; }
+.grottomode #nametag, .ewmode #nametag, .barnmode #nametag, .portalmode #nametag { z-index: 600; pointer-events: none; }
+#grottopad > svg, #ewpad > svg, #rdpad > svg, #portalpad > svg { position: absolute; left: 0; top: 0; }
 .grglow { animation: grglow 2.4s ease-in-out infinite alternate; } @keyframes grglow { to { filter: brightness(1.35) drop-shadow(0 0 8px #ffb040); } }
 .grswing { animation: grswing 1.6s ease-in-out infinite alternate; } @keyframes grswing { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
 .grflake { animation: grflake 4s linear infinite; } @keyframes grflake { from { transform: translateY(-40px); } to { transform: translateY(260px); } }

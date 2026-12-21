@@ -708,17 +708,17 @@ if (location.search.includes("check")) (async () => {
       if (on !== b.id) problems.push(`the map should show just the ${b.name}, not "${on}"`);
     }
     // The portal, there and back, then claiming the reward.
-    enterBuilding("portal");
+    enterBuilding("portal"); if (area !== "Portal") problems.push("the Dark Portal isn't a building you go into"); $("options").querySelector("[data-ptgo]").click();
     if (world !== "monster" || !$("townmap").querySelector('[data-b="mportal"]')) problems.push("the Dark Portal doesn't lead to the Monster Dimension");
     if ($("townmap").querySelectorAll("[data-b]").length !== MONSTER_BUILDINGS.length) problems.push("the Monster Dimension should show the Dark Portal, the Monster Pit and the Shadow Labyrinth");
     if (/undefined|NaN/.test($("townmap").innerHTML)) problems.push("the Monster Dimension isn't drawn properly");
     for (const el of $("townmap").querySelectorAll("[data-sp]")) spaceTap(el.dataset.sp);
-    enterBuilding("mportal"); if (world !== "town" || $("town").classList.contains("inmonster")) problems.push("the Dark Portal doesn't lead back to the town");
+    enterBuilding("mportal"); $("options").querySelector("[data-ptgo]").click(); if (world !== "town" || $("town").classList.contains("inmonster")) problems.push("the Dark Portal doesn't lead back to the town");
     enterBuilding("castle"); tab = "Quests"; render();
     const done = $("options").querySelector("[data-qdone]"); if (!done) problems.push("there's no Complete Quest button after exploring");
     done?.click(); if ($("askBox")?.open) $("askBox").close();
     if (quest || save.castle.gold !== QUEST_GOLD || !valuesIn("Castle", "weapon").includes("shadow")) problems.push("completing a quest doesn't give the reward and end it");
-    lastBuilding = "portal"; area = "Town"; render(); if ($("townmap").querySelector(".qbld")) problems.push("a finished quest's building is still on the map");
+    lastBuilding = "portal"; area = "Town"; render(); if ($("townmap").querySelector(".qbld")) problems.push("a finished quest's building is still glowing on the map"); if (!$("townmap").querySelector("[data-b=portal]")) problems.push("the Dark Portal isn't on the town map for good");
     // The goblins: bashing every one wins. A controller moves the hero.
     vowQuest("goblins"); enterBuilding("camp"); qgStart();
     const x0 = qg.hero.x; qgIn.pad = { vx: 1, vy: 0 }; for (let i = 0; i < 20; i++) qgStep(.03); qgIn.pad = null; if (!(qg.hero.x > x0 + 30)) problems.push("a controller doesn't move the hero");
@@ -771,7 +771,7 @@ if (location.search.includes("check")) (async () => {
   } catch (e) { problems.push(`castle: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Monster Pit and customising the Monster Dimension.
   try {
-    const was = { gribblies: save.gribblies, gribbly: { ...save.gribbly }, editingGribbly: save.editingGribbly, monsterWorld: save.monsterWorld }, M = save.monsterWorld = { name: "", land: "night", trees: "scream", lake: "fire", sky: "broken", weather: "clear", portal: "green", loose: "out" };
+    const was = { gribblies: save.gribblies, gribbly: { ...save.gribbly }, editingGribbly: save.editingGribbly, monsterWorld: save.monsterWorld }, M = save.monsterWorld = { name: "", land: "night", trees: "scream", lake: "fire", sky: "broken", weather: "clear", portal: "green", trip: "classic", tripsound: "quiet", tripspeed: "normal", loose: "out" };
     save.gribblies = []; save.editingGribbly = -1; world = "monster"; lastMonster = "mportal"; area = "Town"; tab = ""; render();
     enterBuilding("pit"); if (area !== "Pit" || !$("gbody")?.querySelector("svg")) problems.push("the Monster Pit doesn't open");
     for (const b in GBBODY) for (const part in GBROWS) for (const v in GBROWS[part][1]) if (/undefined|NaN/.test(gribArt({ ...GRIB_START, body: b, [part]: v }))) problems.push(`gribbly ${part} ${v} on a ${b} isn't drawn properly`);
@@ -780,10 +780,24 @@ if (location.search.includes("check")) (async () => {
     gribSurprise(); const look = JSON.stringify(lookNow(kind())); $("nameIn").value = "Test the Many"; $("nameBox").returnValue = "ok"; $("nameBox").onclose(); if (save.gribblies.length !== 1 || JSON.stringify(save.gribblies[0].pick) !== look || !$("gallery").querySelector(".gribpic svg")) problems.push("a gribbly isn't saved"); if (!randomName("monster").includes(" the ")) problems.push("gribblies aren't given their names");
     $("areas").querySelector("[data-town]").click(); if (world !== "monster" || area !== "Town") problems.push("leaving the Pit doesn't go back to the Monster Dimension"); if (!$("townmap").querySelector('[data-sp="roam0"]')) problems.push("a saved gribbly isn't out on the map"); else { spaceTap("roam0"); if (!queue.some(q => q[0].includes("Test the Many"))) problems.push("a gribbly on the map doesn't say who it is"); }
     $("townEditBtn").click(); for (const k in MW_LOOKS) for (const v in MW_LOOKS[k][1]) { $("townpanel").querySelector(`[data-mwl="${k}:${v}"]`).click(); if (M[k] !== v || /undefined|NaN/.test($("townmap").innerHTML)) problems.push(`the Monster Dimension's ${k} ${v} isn't drawn properly`); } if ($("townmap").querySelector('[data-sp="roam0"]')) problems.push("gribblies kept in are still out");
-    for (const k in MW_TRIPS) { M.trip = k; $("portaltrip")?.remove(); $("townpanel").querySelector("[data-mwtry]").click(); if (!$("portaltrip")?.classList.contains("pt-" + k) || /undefined|NaN/.test($("portaltrip").innerHTML)) problems.push(`the portal trip ${k} doesn't play`); $("portaltrip")?.remove(); if (world !== "monster") problems.push("trying the portal trip goes somewhere"); }
+    if ($("townpanel").querySelector("[data-mwtry], [data-mwl^=trip], [data-mwl^=portal]")) problems.push("the portal's choices are still in the Monster Dimension's 🎨 panel");
+    townEdit = false;
+    // The Dark Portal, a building on both sides: its tabs, every choice, Try it, and through it either way.
+    if (Object.keys(MW_TRIPS)[0] !== "classic") problems.push("the first swirl isn't the portal trip a new game starts with");
+    world = "monster"; area = "Town"; tab = ""; render(); enterBuilding("mportal");
+    if (area !== "Portal" || !$("portalpad").querySelector(".ptgate") || !$("areas").textContent.includes(mwName())) problems.push("the Dark Portal doesn't open as a building in the Monster Dimension");
+    for (const t of Object.keys(AREAS.Portal.tabs)) { tab = t; render(); if (!$("options").querySelector("[data-ptgo]") || !$("options").querySelector("[data-pttry]")) problems.push(`the Dark Portal's ${t} tab has no way through`); }
+    tab = "The portal"; render(); for (const v in MW_PORTALS) { $("options").querySelector(`[data-pt="portal:${v}"]`).click(); if (M.portal !== v || !$("portalpad").innerHTML.includes(MW_PORTALS[v].c[0])) problems.push(`the Dark Portal's colour ${v} doesn't show`); }
+    tab = "The trip"; render(); for (const k of ["trip", "tripsound", "tripspeed"]) for (const v in MW_PORTAL_LOOKS[k][1]) { $("portaltrip")?.remove(); $("options").querySelector(`[data-pt="${k}:${v}"]`).click(); if (M[k] !== v) problems.push(`the Dark Portal's ${k} ${v} can't be chosen`); if (k === "trip" && (!$("portaltrip")?.classList.contains("pt-" + v) || /undefined|NaN/.test($("portaltrip").innerHTML))) problems.push(`the portal trip ${v} doesn't play`); }
+    $("portaltrip")?.remove(); $("options").querySelector("[data-pttry]").click(); if (!$("portaltrip") || world !== "monster" || area !== "Portal") problems.push("trying the portal trip goes somewhere"); $("portaltrip")?.remove();
+    $("areas").querySelector("[data-town]").click(); if (world !== "monster" || area !== "Town") problems.push("leaving the Dark Portal doesn't go back to the Monster Dimension");
+    enterBuilding("mportal"); $("options").querySelector("[data-ptgo]").click(); if (world !== "town" || area !== "Town") problems.push("the Dark Portal doesn't take you back to the town");
+    enterBuilding("portal"); if (area !== "Portal" || !$("options").textContent.includes(mwName(true))) problems.push("the town's Dark Portal doesn't open as a building"); $("areas").querySelector("[data-town]").click(); if (world !== "town") problems.push("leaving the town's Dark Portal goes to the wrong map");
+    enterBuilding("portal"); $("portalpad").querySelector(".ptgate").dispatchEvent(new MouseEvent("click", { bubbles: true })); if (world !== "monster") problems.push("tapping the portal doesn't take you through");
+    world = "monster"; area = "Town"; tab = ""; render(); $("townEditBtn").click();
     $("townpanel").querySelector("[data-mwroll]").click(); if (!M.name || M.name.length > MW_NAME_MAX) problems.push("the dice doesn't name the Monster Dimension"); M.name = "Test <b>Land"; $("townpanel").querySelector("[data-tdone]").click(); if (townEdit) problems.push("Done doesn't close the Monster Dimension's panel");
     const map = $("town").textContent; if (!map.includes("Test <b>Land") || map.includes("Monster Dimension") || !$("townEditBtn").textContent.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't used on its map"); enterBuilding("pit"); if (!$("areas").textContent.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't on the button back to it"); if (!QUESTS.portal.says.includes("Test <b>Land")) problems.push("the Monster Dimension's new name isn't in its quest");
-    Object.assign(save.gribbly, was.gribbly); Object.assign(save, { gribblies: was.gribblies, editingGribbly: was.editingGribbly, monsterWorld: was.monsterWorld }); queue.splice(0); clearTimeout(toastTimer); world = "monster"; area = "Town"; render(); enterBuilding("mportal"); if ($("townEditBtn").textContent !== "🎨 Customise town") problems.push("the town's customise button has the wrong name"); area = "Town"; tab = ""; render();
+    Object.assign(save.gribbly, was.gribbly); Object.assign(save, { gribblies: was.gribblies, editingGribbly: was.editingGribbly, monsterWorld: was.monsterWorld }); queue.splice(0); clearTimeout(toastTimer); world = "monster"; area = "Town"; render(); throughPortal(false); if ($("townEditBtn").textContent !== "🎨 Customise town") problems.push("the town's customise button has the wrong name"); area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`pit: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Shadow Labyrinth: every choice is drawn, the moving walls never shut a square off, and it can be won.
   try {
@@ -804,7 +818,7 @@ if (location.search.includes("check")) (async () => {
     lb.lit = lb.t + 99; lb.copies[0].wait = 0; Object.assign(lb.copies[0], { c: 0, r: lb.M.rows - 1 }); lbStep(.03); if (lb.tags !== 1 || lb.copies[0].wait < lb.t + 3) problems.push("the Crystal of Light doesn't send a doppelganger home");
     const x0 = lb.hero; lbIn.pad = { vx: 1, vy: -1 }; for (let i = 0; i < 20; i++) lbStep(.03); lbIn.pad = null; if (!x0.d && x0.c === 0 && x0.r === lb.M.rows - 1) problems.push("a controller doesn't walk in the Labyrinth");
     labyrinthSurprise(); if (lb) problems.push("a redraw doesn't stop the Labyrinth"); lbStart(); $("areas").querySelector("[data-town]").click(); if (lb || world !== "monster") problems.push("leaving the Labyrinth doesn't stop it and go back to the Monster Dimension");
-    Object.assign(save, was); queue.splice(0); clearTimeout(toastTimer); enterBuilding("mportal"); area = "Town"; tab = ""; render();
+    Object.assign(save, was); queue.splice(0); clearTimeout(toastTimer); throughPortal(false); area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`labyrinth: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Crown Monolith: every choice on every artefact is drawn, crystals go in, every power can be found, and it can be saved and tried on.
   try {
