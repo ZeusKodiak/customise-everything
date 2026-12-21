@@ -1485,21 +1485,23 @@ body.atquest #surprise { display: none; }
 #portaltrip u { text-decoration: none; font: 900 clamp(40px, 12vmin, 140px) system-ui, sans-serif; color: #fff; text-shadow: 0 0 .3em var(--pa), 0 6px 0 #0c0814; z-index: 2; animation: ptword var(--pt) ease-out both; }
 @keyframes ptword { 0%, 30% { transform: scale(0); opacity: 0; } 42% { transform: scale(1.15); opacity: 1; } 50%, 62% { transform: scale(1); opacity: 1; } 75%, 100% { transform: scale(1.4); opacity: 0; } }
 @keyframes portaltrip { from { opacity: 0; } 35%, 62% { opacity: 1; } to { opacity: 0; } }
+/* A computer set to reduce motion gets every trip as a plain fade through the portal's colours. */
+@media (prefers-reduced-motion: reduce) { #portaltrip, #portaltrip * { animation-duration: 0s !important; animation-iteration-count: 1 !important; } #portaltrip { animation: portaltrip var(--pt) ease-in-out both !important; background: radial-gradient(var(--pa), #1b0d33 70%) !important; } #portaltrip > * { display: none; } }
 /* Swirl */
-.pt-classic i { width: 150vmax; height: 150vmax; border-radius: 50%; background: conic-gradient(#b06aff, #1b0d33, #ff4fd8, #1b0d33, #2ee6c5, #1b0d33, #b06aff); animation: sspin calc(var(--pt) * .65) linear infinite; }   /* the first swirl: always these colours */
-.pt-classic i:nth-child(2) { width: 85vmax; height: 85vmax; animation-duration: calc(var(--pt) * .41); animation-direction: reverse; } .pt-classic i:nth-child(3) { width: 34vmax; height: 34vmax; animation-duration: calc(var(--pt) * .24); }
 #portalpad .ptgate { cursor: pointer; } #portalpad .ptgate:hover { filter: brightness(1.2); }
-.pt-swirl i { width: 150vmax; height: 150vmax; border-radius: 50%; background: conic-gradient(var(--pa), #1b0d33, #ff4fd8, #1b0d33, var(--pb), #1b0d33, var(--pa)); animation: sspin calc(var(--pt) * .65) linear infinite; }
-.pt-swirl i:nth-child(2) { width: 85vmax; height: 85vmax; animation-duration: calc(var(--pt) * .41); animation-direction: reverse; } .pt-swirl i:nth-child(3) { width: 34vmax; height: 34vmax; animation-duration: calc(var(--pt) * .24); }
+/* Kept safe for anyone sensitive to flashing (no more than about 2 light-dark changes a second at any spot, whatever the
+   speed chosen, and no full-screen white): soft colours with no black gaps, slow turns. The same goes for every trip below. */
+.pt-swirl i { --dim: color-mix(in srgb, var(--pa) 45%, #1b0d33); width: 150vmax; height: 150vmax; border-radius: 50%; background: conic-gradient(var(--pa), var(--dim), var(--pb), var(--dim), var(--pa)); animation: sspin 4s linear infinite; }
+.pt-swirl i:nth-child(2) { width: 85vmax; height: 85vmax; animation-duration: 3.2s; animation-direction: reverse; opacity: .85; } .pt-swirl i:nth-child(3) { width: 34vmax; height: 34vmax; animation-duration: 2.4s; opacity: .85; }
 /* Tunnel: rings rushing past */
 .pt-tunnel { background: radial-gradient(#000 10%, #1b0d33 60%); }
-.pt-tunnel i { width: 30vmax; height: 30vmax; border-radius: 50%; border: 2.4vmax solid var(--pa); box-shadow: 0 0 3vmax var(--pb), inset 0 0 3vmax var(--pb); animation: pttunnel calc(var(--pt) / 2) ease-in infinite; }
-.pt-tunnel i:nth-child(2n) { border-color: var(--pb); box-shadow: 0 0 3vmax var(--pa), inset 0 0 3vmax var(--pa); }
-@keyframes pttunnel { from { transform: scale(0); opacity: 0; } 20% { opacity: 1; } to { transform: scale(6); opacity: 1; } }
+.pt-tunnel i { width: 30vmax; height: 30vmax; border-radius: 50%; border: 1.4vmax solid var(--pa); box-shadow: 0 0 2vmax color-mix(in srgb, var(--pb) 50%, transparent); animation: pttunnel 2.4s ease-in infinite; }
+.pt-tunnel i:nth-child(2n) { border-color: var(--pb); }
+@keyframes pttunnel { from { transform: scale(0); opacity: 0; } 25% { opacity: .6; } to { transform: scale(6); opacity: .6; } }
 /* Falling past streaks of light */
 .pt-fall { background: linear-gradient(#0c0814, #1b0d33 60%, color-mix(in srgb, var(--pa) 40%, #1b0d33)); place-items: stretch; }
-.pt-fall b { position: absolute; top: 0; width: 4px; border-radius: 4px; background: linear-gradient(transparent, var(--pa), #fff); animation: ptfall calc(var(--pt) * .3) linear infinite; }
-.pt-fall b:nth-child(3n) { background: linear-gradient(transparent, var(--pb), #fff); width: 7px; }
+.pt-fall b { position: absolute; top: 0; width: 4px; border-radius: 4px; background: linear-gradient(transparent, var(--pa)); opacity: .7; animation: ptfall max(.9s, calc(var(--pt) * .5)) linear infinite; }
+.pt-fall b:nth-child(3n) { background: linear-gradient(transparent, var(--pb)); width: 6px; }
 .pt-fall u { place-self: center; }
 @keyframes ptfall { from { transform: translateY(110vh); } to { transform: translateY(-40vh); } }
 /* Swallowed by a huge mouth */
@@ -1517,9 +1519,9 @@ body.atquest #surprise { display: none; }
 #portaltrip.pt-crack { background: none; }
 .pt-crack svg { width: 100%; height: 100%; place-self: stretch; }
 .pt-crack path { fill: none; stroke: var(--pa); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-width: 8; filter: drop-shadow(0 0 8px var(--pb)); stroke-dasharray: 1; stroke-dashoffset: 1; animation: ptcrack var(--pt) ease-out both; }
-.pt-crack i { place-self: stretch; background: radial-gradient(#fff, var(--pb) 30%, var(--pa) 55%, #1b0d33 80%); animation: ptflash var(--pt) ease-in both; }
+.pt-crack i { place-self: stretch; background: radial-gradient(color-mix(in srgb, var(--pb) 70%, #fff), var(--pa) 40%, #1b0d33 80%); animation: ptflash max(1.6s, var(--pt)) ease-in-out both; }
 @keyframes ptcrack { 0% { stroke-dashoffset: 1; } 30%, 100% { stroke-dashoffset: 0; } }
-@keyframes ptflash { 0%, 28% { opacity: 0; transform: scale(.2); } 45%, 62% { opacity: 1; transform: scale(1.6); } 100% { opacity: 0; transform: scale(2); } }
+@keyframes ptflash { 0%, 25% { opacity: 0; transform: scale(.2); } 50%, 62% { opacity: .75; transform: scale(1.6); } 100% { opacity: 0; transform: scale(2); } }   /* one slow glow, never a white flash */
 /* A giant eye opens, looks at you, and blinks */
 .pt-eye { background: radial-gradient(#2a1240, #0c0814 70%); }
 .pt-eye svg { width: 90vmin; overflow: visible; animation: pteye var(--pt) ease-in-out both; }
@@ -1529,7 +1531,7 @@ body.atquest #surprise { display: none; }
 /* A swarm of bats */
 .pt-bats { background: linear-gradient(#0c0814, color-mix(in srgb, var(--pa) 35%, #1b0d33)); place-items: start; }
 .pt-bats b { position: absolute; left: 0; animation: ptbat calc(var(--pt) * .55) linear both; }
-.pt-bats b svg { width: 100%; display: block; animation: ptflap .18s ease-in-out infinite alternate; }
+.pt-bats b svg { width: 100%; display: block; animation: ptflap .3s ease-in-out infinite alternate; }
 @keyframes ptbat { from { transform: translateX(-20vmax) translateY(6vh); } 50% { transform: translateX(50vw) translateY(-4vh); } to { transform: translateX(110vw) translateY(4vh); } }
 @keyframes ptflap { to { transform: scaleY(.35); } }
 
@@ -1961,7 +1963,8 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 @keyframes toysmoke { to { transform: translateY(-30px); opacity: 0; } }
 /* Play! */
 .td-walk { animation: tdwalk 2.8s ease-in-out; } .td-walk .toykey { animation: tdturn .5s linear infinite; }
-@keyframes tdwalk { 0%, 100% { transform: none; } 25% { transform: translateX(-90px) rotate(-4deg); } 50% { transform: translateX(-90px) scaleX(-1); } 75% { transform: translateX(90px) scaleX(-1) rotate(4deg); } 90% { transform: translateX(90px); } }
+/* forwards first: the toys seen from the side face right, so they set off right, turn round, come back and turn to face front again */
+@keyframes tdwalk { 0%, 100% { transform: none; } 28% { transform: translateX(90px) rotate(4deg); } 34%, 38% { transform: translateX(90px) scaleX(-1); } 66% { transform: translateX(-90px) scaleX(-1) rotate(-4deg); } 72%, 76% { transform: translateX(-90px); } }
 @keyframes tdturn { to { transform: rotate(360deg); } }
 .td-walk .toywheel, .td-spin .toywheel { animation: tdturn .4s linear infinite; }
 .td-bounce { animation: tdbounce .55s cubic-bezier(.3, 0, .7, 1) 5; }

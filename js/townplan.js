@@ -315,7 +315,7 @@ function treeArt([x, y, r, part], T) {
 }
 
 // Street lamps: a town feature. Each gives its drawing and where its light is (for the night).
-const LAMP_STYLES = { classic: { name: "Classic", icon: "🏮" }, lantern: { name: "Lanterns", icon: "🪔" }, neon: { name: "Neon", icon: "💡" }, none: { name: "None", icon: "🚫" } };
+const LAMP_STYLES = { classic: { name: "Classic", icon: "💡" }, lantern: { name: "Lanterns", icon: "🪔" }, neon: { name: "Neon", icon: "💡" }, none: { name: "None", icon: "🚫" } };
 function lampArt(x, y, k) {
   if (k === "lantern") return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="2" rx="16" ry="5" fill="#0003"/><rect x="-5" y="-118" width="10" height="120" fill="#6b4426" stroke="#3a2416" stroke-width="2"/><path d="M0,-112 h30" stroke="#3a2416" stroke-width="5"/><path d="M30,-112 v8" stroke="#3a2416" stroke-width="3"/><rect x="18" y="-104" width="24" height="30" rx="5" fill="#ffcf6b" stroke="#3a2416" stroke-width="3"/><path d="M16,-104 h28 l-6,-8 h-16Z" fill="#3a2416"/></g>`;
   if (k === "neon") return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="2" rx="14" ry="5" fill="#0003"/><rect x="-4" y="-140" width="8" height="142" rx="4" fill="#d6dbe6" stroke="#6b7080" stroke-width="2"/><rect x="-26" y="-150" width="52" height="12" rx="6" fill="#7ff6ff" stroke="#2a8aa0" stroke-width="2"/></g>`;

@@ -5,13 +5,13 @@
 // try it, and 🌀 Travel through to the other side (monsterworld.js's throughPortal). Same building, same choices, either side.
 const ptThere = () => world !== "monster";   // true on the town's side: going through takes you to the Monster Dimension
 const ptWhere = () => ptThere() ? mwName(true) : "the town";
-// The signpost by the portal: its words wrapped onto as many lines as they need, the board as tall as they are.
+// The signpost by the portal, pointing left at it: its words wrapped onto as many lines as they need, the board as tall as they are.
 function ptSign(words) {
   const lines = [];
   for (const w of words.split(" ")) { const l = lines.at(-1); if (l && (l + " " + w).length <= 13) lines[lines.length - 1] = l + " " + w; else lines.push(w); }
   const fs = Math.min(15, Math.floor(150 / Math.max(...lines.map(l => l.length), 7))), h = lines.length * fs * 1.15 + 14, top = -80 - h;
-  return `<path d="M-4,0 V${top + 10}" stroke="#4a2a14" stroke-width="8"/><path d="M-74,${top} h120 l22,${h / 2} l-22,${h / 2} h-120Z" fill="#6a4424" stroke="#2a180a" stroke-width="3"/>` +
-    lines.map((l, i) => `<text x="-14" y="${top + 7 + fs * (i * 1.15 + .9)}" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="${fs}" fill="#ffe8b0">${esc(l)}</text>`).join("");
+  return `<path d="M-4,0 V${top + 10}" stroke="#4a2a14" stroke-width="8"/><path d="M68,${top} h-120 l-22,${h / 2} l22,${h / 2} h120Z" fill="#6a4424" stroke="#2a180a" stroke-width="3"/>` +
+    lines.map((l, i) => `<text x="8" y="${top + 7 + fs * (i * 1.15 + .9)}" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="${fs}" fill="#ffe8b0">${esc(l)}</text>`).join("");
 }
 function drawPortal() {
   const P = mwLook("portal").c, L = MW_LANDS[save.monsterWorld.land] || MW_LANDS.night, town = ptThere();

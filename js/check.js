@@ -771,7 +771,7 @@ if (location.search.includes("check")) (async () => {
   } catch (e) { problems.push(`castle: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Monster Pit and customising the Monster Dimension.
   try {
-    const was = { gribblies: save.gribblies, gribbly: { ...save.gribbly }, editingGribbly: save.editingGribbly, monsterWorld: save.monsterWorld }, M = save.monsterWorld = { name: "", land: "night", trees: "scream", lake: "fire", sky: "broken", weather: "clear", portal: "green", trip: "classic", tripsound: "quiet", tripspeed: "normal", loose: "out" };
+    const was = { gribblies: save.gribblies, gribbly: { ...save.gribbly }, editingGribbly: save.editingGribbly, monsterWorld: save.monsterWorld }, M = save.monsterWorld = { name: "", land: "night", trees: "scream", lake: "fire", sky: "broken", weather: "clear", portal: "green", trip: "swirl", tripsound: "quiet", tripspeed: "normal", loose: "out" };
     save.gribblies = []; save.editingGribbly = -1; world = "monster"; lastMonster = "mportal"; area = "Town"; tab = ""; render();
     enterBuilding("pit"); if (area !== "Pit" || !$("gbody")?.querySelector("svg")) problems.push("the Monster Pit doesn't open");
     for (const b in GBBODY) for (const part in GBROWS) for (const v in GBROWS[part][1]) if (/undefined|NaN/.test(gribArt({ ...GRIB_START, body: b, [part]: v }))) problems.push(`gribbly ${part} ${v} on a ${b} isn't drawn properly`);
@@ -783,12 +783,15 @@ if (location.search.includes("check")) (async () => {
     if ($("townpanel").querySelector("[data-mwtry], [data-mwl^=trip], [data-mwl^=portal]")) problems.push("the portal's choices are still in the Monster Dimension's 🎨 panel");
     townEdit = false;
     // The Dark Portal, a building on both sides: its tabs, every choice, Try it, and through it either way.
-    if (Object.keys(MW_TRIPS)[0] !== "classic") problems.push("the first swirl isn't the portal trip a new game starts with");
+    if (Object.keys(MW_TRIPS)[0] !== "swirl" || MW_TRIPS.classic) problems.push("the swirl isn't the portal trip a new game starts with, or the copy of it is back");
     world = "monster"; area = "Town"; tab = ""; render(); enterBuilding("mportal");
     if (area !== "Portal" || !$("portalpad").querySelector(".ptgate") || !$("areas").textContent.includes(mwName())) problems.push("the Dark Portal doesn't open as a building in the Monster Dimension");
     for (const t of Object.keys(AREAS.Portal.tabs)) { tab = t; render(); if (!$("options").querySelector("[data-ptgo]") || !$("options").querySelector("[data-pttry]")) problems.push(`the Dark Portal's ${t} tab has no way through`); }
     tab = "The portal"; render(); for (const v in MW_PORTALS) { $("options").querySelector(`[data-pt="portal:${v}"]`).click(); if (M.portal !== v || !$("portalpad").innerHTML.includes(MW_PORTALS[v].c[0])) problems.push(`the Dark Portal's colour ${v} doesn't show`); }
     tab = "The trip"; render(); for (const k of ["trip", "tripsound", "tripspeed"]) for (const v in MW_PORTAL_LOOKS[k][1]) { $("portaltrip")?.remove(); $("options").querySelector(`[data-pt="${k}:${v}"]`).click(); if (M[k] !== v) problems.push(`the Dark Portal's ${k} ${v} can't be chosen`); if (k === "trip" && (!$("portaltrip")?.classList.contains("pt-" + v) || /undefined|NaN/.test($("portaltrip").innerHTML))) problems.push(`the portal trip ${v} doesn't play`); }
+    // Nothing flashes: whatever the speed, nothing in a trip repeats faster than 0.3 s, and what spins or zooms takes 2 s or more.
+    for (const sp in MW_TRIP_SPEED) for (const k in MW_TRIPS) { M.trip = k; M.tripspeed = sp; portalTrip(); for (const el of [$("portaltrip"), ...$("portaltrip").querySelectorAll("*")]) { const s = getComputedStyle(el), n = s.animationName, d = parseFloat(s.animationDuration) * (s.animationDuration.endsWith("ms") ? .001 : 1); if (n === "none" || s.animationIterationCount !== "infinite") continue; if (d < .3 || (/sspin|pttunnel/.test(n) && d < 2)) problems.push(`the portal trip ${k} at ${sp} speed flickers (${n} every ${d} s)`); } $("portaltrip").remove(); } M.tripspeed = "normal";
+    if (!/M68,[^"]* h-120 l-22,/.test($("portalpad").innerHTML)) problems.push("the Dark Portal's signpost doesn't point at the portal");
     $("portaltrip")?.remove(); $("options").querySelector("[data-pttry]").click(); if (!$("portaltrip") || world !== "monster" || area !== "Portal") problems.push("trying the portal trip goes somewhere"); $("portaltrip")?.remove();
     $("areas").querySelector("[data-town]").click(); if (world !== "monster" || area !== "Town") problems.push("leaving the Dark Portal doesn't go back to the Monster Dimension");
     enterBuilding("mportal"); $("options").querySelector("[data-ptgo]").click(); if (world !== "town" || area !== "Town") problems.push("the Dark Portal doesn't take you back to the town");
@@ -907,6 +910,7 @@ if (location.search.includes("check")) (async () => {
     for (const toy in TOYS) { const T = TOYS[toy]; if (!T.key || !T.pack || !T.cape || !T.spikes || !T.tent || !T.box) problems.push(`the ${T.name} doesn't say where its extras go`); }
     if (/M200,88 V64/.test(toyArt({ ...TOY_START, toy: "robot", top: "crown" })) || !/V64/.test(toyArt({ ...TOY_START, toy: "robot", top: "none" }))) problems.push("the robot's aerial pokes through what's on its head");
     if (toyDoes("walk", "car").name !== "Drives" || toyDoes("walk", "teddy").name !== "Walks") problems.push("a car walks instead of driving");
+    if (!(TOYS.car.mouth[0] > TOYS.car.mid[0] && TOYS.car.pack[0] < TOYS.car.mid[0])) problems.push("the car doesn't face the way it drives off");
     const nm = save.toyshop.toy.name = toyRandomName(); for (let i = 0; i < 40; i++) if (toyRandomName() === nm) { problems.push("the toy name dice gives the name it already has"); break; }
     for (const v in TOY_DOES) { save.toyshop.toy.does = v; toyPlay(); if (!$("toyrig").classList.contains("td-" + v) || !$("toysay").textContent) problems.push(`the toy doesn't ${TOY_DOES[v].name.toLowerCase()}`); }
     tab = "Colours"; render(); if ($("toyrig").className) problems.push("a redraw doesn't stop the toy playing");

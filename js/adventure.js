@@ -197,15 +197,25 @@ delete save.library.draft; if (!save.library.own?.length) delete save.library.ow
 const advFound = () => ADV_ENDS.filter(k => save.library.adv.ends[k]).length;
 
 // The cover: Lantern Hill at night with the empty hook, the fog, and a little cloud dragon holding the lantern.
+// The cover: one big glowing lantern over a hollow full of clouds, at night, with the title underneath. Nothing else,
+// so it reads even small on the shelf.
 function advCover() {
-  const h = ADV_HUE, T = titleLines(ADV_TITLE, 14), fs = 18;
-  return `<svg viewBox="0 0 200 280" width="100%" height="100%"><rect x="2" y="2" width="196" height="276" rx="9" fill="#1c2340" stroke="#0e1226" stroke-width="4"/><rect x="4" y="4" width="15" height="272" rx="5" fill="#000" opacity=".3"/><rect x="27" y="11" width="162" height="258" rx="5" fill="none" stroke="${h}" stroke-width="2.5" opacity=".8"/>
-    ${[[50, 40], [160, 56], [130, 30], [70, 70], [176, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join("")}
-    <path d="M27,150 Q70,118 110,140 Q150,120 189,138 V200 H27Z" fill="#2c3658"/><path d="M60,150 L78,82 L86,150Z" fill="#4a3a2a"/><path d="M80,84 h22 v6" stroke="#2a1c10" stroke-width="4" fill="none"/><path d="M102,90 v8" stroke="#2a1c10" stroke-width="2"/>
-    <g transform="translate(140 126)"><circle r="30" fill="${h}" opacity=".25"/><path d="M-26,8 q-14,-20 6,-30 q4,-18 24,-12 q18,-10 26,8 q18,4 8,24 q-10,14 -32,10 q-22,8 -32,0Z" fill="#dfe6f2" stroke="#7a86a6" stroke-width="2.5"/><circle cx="14" cy="-10" r="2.5" fill="#1c2340"/><path d="M-6,-4 h16 v20 h-16Z" fill="#ffd97a" stroke="#8a5a10" stroke-width="2"/><path d="M-8,-4 h20 M2,-4 v-6" stroke="#8a5a10" stroke-width="2.5"/></g>
-    <path d="M27,170 Q60,160 90,172 Q130,184 189,166 V210 H27Z" fill="#cfd8ea" opacity=".35"/>
-    <text y="226" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="${fs}" fill="#fff">${T.map((l, n) => `<tspan x="108" dy="${n ? fs + 1 : 0}">${esc(l)}</tspan>`).join("")}</text>
-    <text x="108" y="30" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" fill="${h}">CHOOSE YOUR OWN ADVENTURE</text></svg>`;
+  const h = ADV_HUE, T = titleLines(ADV_TITLE, 14), fs = 19;
+  const puff = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-40,10 q-4,-16 12,-18 q4,-16 22,-12 q10,-14 26,-4 q18,-4 20,14 q10,4 4,20Z" fill="${c}"/>`;
+  return `<svg viewBox="0 0 200 280" width="100%" height="100%"><defs><radialGradient id="advglow"><stop offset="0" stop-color="#ffd97a" stop-opacity=".75"/><stop offset=".45" stop-color="${h}" stop-opacity=".3"/><stop offset="1" stop-color="${h}" stop-opacity="0"/></radialGradient><clipPath id="advpic"><rect x="27" y="11" width="162" height="182" rx="5"/></clipPath></defs>
+    <rect x="2" y="2" width="196" height="276" rx="9" fill="#141a34" stroke="#0e1226" stroke-width="4"/><rect x="4" y="4" width="15" height="272" rx="5" fill="#000" opacity=".3"/>
+    <g clip-path="url(#advpic)"><rect x="27" y="11" width="162" height="182" fill="#1c2546"/>${[[44, 30], [172, 36], [150, 20], [52, 76], [178, 92], [40, 120], [126, 24]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.4 : 2}" fill="#fff" opacity=".8"/>`).join("")}
+      <circle cx="108" cy="104" r="78" fill="url(#advglow)"/>
+      <path d="M108,26 v20" stroke="#3a2a14" stroke-width="3"/><circle cx="108" cy="50" r="7" fill="none" stroke="#c98a2a" stroke-width="4"/>
+      <path d="M86,70 L94,58 H122 L130,70Z" fill="#c98a2a" stroke="#5a3a10" stroke-width="2.5"/>
+      <rect x="86" y="70" width="44" height="58" rx="5" fill="#ffe7a0" stroke="#5a3a10" stroke-width="2.5"/>
+      <path d="M108,112 q-11,-12 0,-30 q11,18 0,30Z" fill="#ff9a2a"/><path d="M108,110 q-5,-7 0,-16 q5,9 0,16Z" fill="#fff4c0"/>
+      <path d="M100,70 v58 M116,70 v58" stroke="#8a5a1a" stroke-width="2.5" opacity=".7"/>
+      <path d="M82,128 H134 L128,138 H88Z" fill="#c98a2a" stroke="#5a3a10" stroke-width="2.5"/>
+      ${puff(48, 168, 1.3, "#8d9cc4")}${puff(168, 164, 1.4, "#8d9cc4")}${puff(108, 176, 1.6, "#b8c4e2")}${puff(56, 190, 1.5, "#dfe6f4")}${puff(160, 190, 1.5, "#dfe6f4")}
+      <path d="M96,168 l8,-8 l8,8 v8 h-16Z" fill="#3a3050"/><rect x="101" y="168" width="6" height="6" fill="#ffd97a"/></g>
+    <rect x="27" y="11" width="162" height="258" rx="5" fill="none" stroke="${h}" stroke-width="2.5" opacity=".8"/>
+    <text y="${T.length > 1 ? 222 : 236}" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="${fs}" fill="#fff">${T.map((l, n) => `<tspan x="108" dy="${n ? fs + 3 : 0}">${esc(l)}</tspan>`).join("")}</text></svg>`;
 }
 
 // The reader (library.js's #bookbox, from bookDialog()): one page at a time, with the choices at the bottom.
