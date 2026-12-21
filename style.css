@@ -1907,8 +1907,13 @@ html.small:not(.upright) header { padding: 3px 24px; } html.small:not(.upright) 
 #librarypad .lborb { animation: lborb 4s ease-in-out infinite alternate; } @keyframes lborb { to { transform: translateY(-14px); } }
 #librarypad .lbfly { animation: lbfly 2.6s ease-in-out infinite; } @keyframes lbfly { 50% { opacity: .15; transform: translate(8px, -10px); } }
 #librarypad .lbzz { animation: lbfly 3s ease-in-out infinite; }
-#librarypad .lbswim { animation: lbswim 5s ease-in-out infinite alternate; } @keyframes lbswim { to { transform: translateX(26px); } }
-#librarypad .lbswing { transform-box: view-box; transform-origin: 445px 366px; animation: lbswing 1s ease-in-out infinite alternate; } @keyframes lbswing { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+#librarypad .lbspin { animation: lbspin 9s linear infinite; } @keyframes lbspin { to { transform: translateX(64px); } }
+#librarypad .lbbreathe { transform-box: fill-box; transform-origin: 50% 100%; animation: lbbreathe 2.4s ease-in-out infinite alternate; } @keyframes lbbreathe { to { transform: scale(1.03, 1.06); } }
+#librarypad .lbfish { transform-box: fill-box; transform-origin: 50% 50%; animation: lbfish 6s linear infinite; }
+@keyframes lbfish { 0% { transform: translateX(-12px); } 45% { transform: translateX(14px); } 50% { transform: translateX(14px) scaleX(-1); } 95% { transform: translateX(-12px) scaleX(-1); } 100% { transform: translateX(-12px); } }
+#librarypad .lbbub { animation: lbbub 2.4s ease-in infinite; } @keyframes lbbub { 80% { opacity: .7; } to { transform: translateY(-46px); opacity: 0; } }
+#librarypad .lbpend { transform-box: fill-box; transform-origin: 50% 0; animation: lbpend 1s ease-in-out infinite alternate; } @keyframes lbpend { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+#librarypad .lbhand { transform-box: fill-box; transform-origin: 50% 50%; animation: lbturn 30s linear infinite; } #librarypad .lbhour { animation-duration: 360s; } @keyframes lbturn { to { transform: rotate(360deg); } }
 #librarypad .xlit { animation: xlit 1.2s steps(2) infinite; }
 
 /* The Toy Shop (toyshop.js): the shop on the stage, your toys on its shelves, the one being made on the counter. */
