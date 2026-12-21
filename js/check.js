@@ -4,6 +4,32 @@
 // Normal play skips all this. It never saves (saving is switched off while it runs), so progress on this computer is safe.
 if (location.search.includes("check")) (async () => {
   const problems = [];
+  // Nothing may flash: kept safe for anyone sensitive to flashing. Looks at every animation running now, and anything bigger
+  // than a quarter of the stage that gets lighter and darker (see-through-ness and brightness) more than twice a second,
+  // or a big spinning pattern whose colour bands pass a spot more than 2.5 times a second, is a problem.
+  const flashSeen = new Set();
+  const flashScan = where => {
+    for (const a of document.getAnimations()) {
+      const el = a.effect?.target, T = a.effect?.getComputedTiming(); if (!el?.isConnected || !T?.duration) continue;
+      const box = el.getBoundingClientRect(); if (box.width * box.height < 560 * 480 / 4) continue;
+      const dur = T.duration / 1000, many = T.iterations > 1, name = a.animationName || "", say = `${where}: ${name} on ${el.id || el.getAttribute("class") || el.tagName}`;
+      const L = a.effect.getKeyframes().map(k => ({ at: k.computedOffset, v: (k.opacity != null ? +k.opacity : null) === null && !/brightness/.test(k.filter || "") ? null : (k.opacity != null ? +k.opacity : 1) * +(((k.filter || "").match(/brightness\(([\d.]+)/) || [])[1] || 1) }));
+      L.forEach((k, i) => { if (k.v === null) k.v = i === 0 || i === L.length - 1 ? 1 : null; });
+      for (let i = 1; i < L.length - 1; i++) if (L[i].v === null) { const p = L.slice(0, i).reverse().find(k => k.v !== null), n = L.slice(i + 1).find(k => k.v !== null); L[i].v = p.v + (n.v - p.v) * (L[i].at - p.at) / ((n.at - p.at) || 1); }
+      // the changes of .1 or more, each going one way
+      const turns = [L[0]]; let dir = 0;
+      for (let i = 1; i < L.length; i++) { const d = Math.sign(L[i].v - L[i - 1].v); if (!d) continue; if (dir && d !== dir) turns.push(L[i - 1]); dir = d; }
+      turns.push(L.at(-1));
+      const swings = turns.slice(1).map((q, i) => [turns[i], q]);
+      const big = swings.filter(([p, q]) => Math.abs(q.v - p.v) >= .1);
+      let rate = 0;
+      if (big.length >= 2) rate = big.length / 2 / Math.max((big.at(-1)[1].at - big[0][0].at) * dur, .05);
+      if (many && big.length) rate = Math.max(rate, (big.length + (Math.abs(L.at(-1).v - L[0].v) >= .1 && T.direction === "normal" ? 1 : 0)) / 2 / dur);
+      if (rate > 2.05 && !flashSeen.has(say)) { flashSeen.add(say); problems.push(`${say} flashes ${rate.toFixed(1)} times a second`); }
+      const bg = getComputedStyle(el, a.effect.pseudoElement).backgroundImage;
+      if (/spin/.test(name) && /conic-gradient/.test(bg) && many) { const bands = (bg.match(/rgba?\(|color\(/g) || []).length; if (bands / dur > 2.5 && !flashSeen.has(say)) { flashSeen.add(say); problems.push(`${say} spins its colours past ${(bands / dur).toFixed(1)} times a second`); } }
+    }
+  };
   Storage.prototype.setItem = () => {};
   save.people = []; save.editing = -1; save.pets = []; save.editingPet = -1; save.monsters = []; save.editingMonster = -1;
   save.home = emptyHome(); save.homeRoom = "living";
@@ -373,6 +399,7 @@ if (location.search.includes("check")) (async () => {
     if (sb?.over !== "win") problems.push("the ship can't beat the Space Beast");
     else { if (!$("sbbeast").classList.contains("sbdown")) problems.push("the beaten beast doesn't flop over");
       if ((save.beast.wins || 0) !== (keepB.wins || 0) + 1) problems.push("a won space battle isn't counted"); }
+    sbStart(); sb.hurt = sb.t - .2; sbPlace(sb); if (!$("sbbeast").classList.contains("sbhurt")) problems.push("the space beast blinks when hit instead of staying lit while it's being hit");
     sbIn.fire = false; sbStart();
     for (let n = 0; n < 6000 && sb && !sb.over; n++) sbStep(1 / 30);
     if (sb?.over !== "lose") problems.push("the beast's attacks never knock the ship out");
@@ -484,7 +511,9 @@ if (location.search.includes("check")) (async () => {
     for (const g in GENRES) { save.cinema.genre = g; for (const part in MPARTS) for (const id in BLOCKS[part]) { save.cinema[part] = id; movieHTML(); } }
     for (const t of ["Genre", "Beginning", "Middle", "End", "Stars"]) { tab = t; render(); if (!$("options").querySelector("[data-watch]")) problems.push(`the Cinema's ${t} tab has no Watch button`); }
     if (save.people.length && !$("cinema").querySelector(".mposter").textContent.includes(save.people[0].name)) problems.push("the cinema poster doesn't name the star");
-    watchMovie();
+    for (const g in GENRES) { save.cinema.genre = g; render(); watchMovie(); flashScan(`the ${g} movie`); stopMovie(); }
+    save.cinema.genre = Object.keys(GENRES)[0]; for (const part in MPARTS) for (const id in BLOCKS[part]) { const was = save.cinema[part]; save.cinema[part] = id; render(); watchMovie(); flashScan(`the movie's ${id} scene`); stopMovie(); save.cinema[part] = was; }
+    render(); watchMovie();
     if ($("cinema").querySelectorAll(".msc").length !== 5 || !$("cinema").classList.contains("playing")) problems.push("the movie doesn't play a title, three scenes and The End");
     if (movieLength() > 12) problems.push("the movie is longer than about 10 seconds");
     area = "Town"; render();
@@ -503,6 +532,8 @@ if (location.search.includes("check")) (async () => {
     save.blackhole.who = save.people.length ? `pid:${save.people[0].id}` : null; save.blackhole.seen = [];
     for (const t in AREAS.BlackHole.tabs) { tab = t; render(); if (!$("options").querySelector("[data-bhgo]")) problems.push(`the Black Hole's ${t} tab has no Cross button`); }
     for (const part in BH_PARTS) for (const id in BH[part]) { save.blackhole[part] = id; bhTripHTML(); }
+    for (const part in BH_PARTS) for (const id in BH[part]) { const was = save.blackhole[part]; save.blackhole[part] = id; bhCross(); flashScan(`the Black Hole's ${id}`); bhStop(); save.blackhole[part] = was; }
+    save.blackhole.seen = [];
     tab = "The Inside"; render();
     const plain = () => $("bhole").innerHTML.replace(/\d+/g, ""), stage = plain(), btn = $("options").querySelector("[data-bh]");
     if (btn.querySelector(".bhs, .bht, .bhbg")) problems.push("a Black Hole button gives away what it does");
@@ -779,7 +810,7 @@ if (location.search.includes("check")) (async () => {
     for (const v in GBBREATH) { save.gribbly.breath = v; gbRoar(); if (!$("gbfx").querySelector(".gbp-" + GBBREATH[v][3])) problems.push(`the ${v} breath doesn't show`); } gbFeed(); if (!$("gbfx").querySelector(".gbsnack")) problems.push("a gribbly can't be fed"); render(); if (gbTimers.length) problems.push("a redraw doesn't stop the roaring");
     gribSurprise(); const look = JSON.stringify(lookNow(kind())); $("nameIn").value = "Test the Many"; $("nameBox").returnValue = "ok"; $("nameBox").onclose(); if (save.gribblies.length !== 1 || JSON.stringify(save.gribblies[0].pick) !== look || !$("gallery").querySelector(".gribpic svg")) problems.push("a gribbly isn't saved"); if (!randomName("monster").includes(" the ")) problems.push("gribblies aren't given their names");
     $("areas").querySelector("[data-town]").click(); if (world !== "monster" || area !== "Town") problems.push("leaving the Pit doesn't go back to the Monster Dimension"); if (!$("townmap").querySelector('[data-sp="roam0"]')) problems.push("a saved gribbly isn't out on the map"); else { spaceTap("roam0"); if (!queue.some(q => q[0].includes("Test the Many"))) problems.push("a gribbly on the map doesn't say who it is"); }
-    $("townEditBtn").click(); for (const k in MW_LOOKS) for (const v in MW_LOOKS[k][1]) { $("townpanel").querySelector(`[data-mwl="${k}:${v}"]`).click(); if (M[k] !== v || /undefined|NaN/.test($("townmap").innerHTML)) problems.push(`the Monster Dimension's ${k} ${v} isn't drawn properly`); } if ($("townmap").querySelector('[data-sp="roam0"]')) problems.push("gribblies kept in are still out");
+    $("townEditBtn").click(); for (const k in MW_LOOKS) for (const v in MW_LOOKS[k][1]) { $("townpanel").querySelector(`[data-mwl="${k}:${v}"]`).click(); flashScan(`the Monster Dimension's ${k} ${v}`); if (M[k] !== v || /undefined|NaN/.test($("townmap").innerHTML)) problems.push(`the Monster Dimension's ${k} ${v} isn't drawn properly`); } if ($("townmap").querySelector('[data-sp="roam0"]')) problems.push("gribblies kept in are still out");
     if ($("townpanel").querySelector("[data-mwtry], [data-mwl^=trip], [data-mwl^=portal]")) problems.push("the portal's choices are still in the Monster Dimension's 🎨 panel");
     townEdit = false;
     // The Dark Portal, a building on both sides: its tabs, every choice, Try it, and through it either way.
@@ -790,7 +821,7 @@ if (location.search.includes("check")) (async () => {
     tab = "The portal"; render(); for (const v in MW_PORTALS) { $("options").querySelector(`[data-pt="portal:${v}"]`).click(); if (M.portal !== v || !$("portalpad").innerHTML.includes(MW_PORTALS[v].c[0])) problems.push(`the Dark Portal's colour ${v} doesn't show`); }
     tab = "The trip"; render(); for (const k of ["trip", "tripsound", "tripspeed"]) for (const v in MW_PORTAL_LOOKS[k][1]) { $("portaltrip")?.remove(); $("options").querySelector(`[data-pt="${k}:${v}"]`).click(); if (M[k] !== v) problems.push(`the Dark Portal's ${k} ${v} can't be chosen`); if (k === "trip" && (!$("portaltrip")?.classList.contains("pt-" + v) || /undefined|NaN/.test($("portaltrip").innerHTML))) problems.push(`the portal trip ${v} doesn't play`); }
     // Nothing flashes: whatever the speed, nothing in a trip repeats faster than 0.3 s, and what spins or zooms takes 2 s or more.
-    for (const sp in MW_TRIP_SPEED) for (const k in MW_TRIPS) { M.trip = k; M.tripspeed = sp; portalTrip(); for (const el of [$("portaltrip"), ...$("portaltrip").querySelectorAll("*")]) { const s = getComputedStyle(el), n = s.animationName, d = parseFloat(s.animationDuration) * (s.animationDuration.endsWith("ms") ? .001 : 1); if (n === "none" || s.animationIterationCount !== "infinite") continue; if (d < .3 || (/sspin|pttunnel/.test(n) && d < 2)) problems.push(`the portal trip ${k} at ${sp} speed flickers (${n} every ${d} s)`); } $("portaltrip").remove(); } M.tripspeed = "normal";
+    for (const sp in MW_TRIP_SPEED) for (const k in MW_TRIPS) { M.trip = k; M.tripspeed = sp; portalTrip(); flashScan(`the portal trip ${k} at ${sp} speed`); for (const el of [$("portaltrip"), ...$("portaltrip").querySelectorAll("*")]) { const s = getComputedStyle(el), n = s.animationName, d = parseFloat(s.animationDuration) * (s.animationDuration.endsWith("ms") ? .001 : 1); if (n === "none" || s.animationIterationCount !== "infinite") continue; if (d < .3 || (/sspin|pttunnel/.test(n) && d < 2)) problems.push(`the portal trip ${k} at ${sp} speed flickers (${n} every ${d} s)`); } $("portaltrip").remove(); } M.tripspeed = "normal";
     if (!/M68,[^"]* h-120 l-22,/.test($("portalpad").innerHTML)) problems.push("the Dark Portal's signpost doesn't point at the portal");
     $("portaltrip")?.remove(); $("options").querySelector("[data-pttry]").click(); if (!$("portaltrip") || world !== "monster" || area !== "Portal") problems.push("trying the portal trip goes somewhere"); $("portaltrip")?.remove();
     $("areas").querySelector("[data-town]").click(); if (world !== "monster" || area !== "Town") problems.push("leaving the Dark Portal doesn't go back to the Monster Dimension");
@@ -912,7 +943,7 @@ if (location.search.includes("check")) (async () => {
     if (toyDoes("walk", "car").name !== "Drives" || toyDoes("walk", "teddy").name !== "Walks") problems.push("a car walks instead of driving");
     if (!(TOYS.car.mouth[0] > TOYS.car.mid[0] && TOYS.car.pack[0] < TOYS.car.mid[0])) problems.push("the car doesn't face the way it drives off");
     const nm = save.toyshop.toy.name = toyRandomName(); for (let i = 0; i < 40; i++) if (toyRandomName() === nm) { problems.push("the toy name dice gives the name it already has"); break; }
-    for (const v in TOY_DOES) { save.toyshop.toy.does = v; toyPlay(); if (!$("toyrig").classList.contains("td-" + v) || !$("toysay").textContent) problems.push(`the toy doesn't ${TOY_DOES[v].name.toLowerCase()}`); }
+    for (const v in TOY_DOES) { save.toyshop.toy.does = v; toyPlay(); flashScan(`the toy trick ${v}`); if (!$("toyrig").classList.contains("td-" + v) || !$("toysay").textContent) problems.push(`the toy doesn't ${TOY_DOES[v].name.toLowerCase()}`); }
     tab = "Colours"; render(); if ($("toyrig").className) problems.push("a redraw doesn't stop the toy playing");
     Object.assign(save.toyshop.toy, { toy: "dino", a: "green", name: "Rexy" }); tab = "Make a toy"; render(); $("options").querySelector("[data-toysave]").click();
     const s0 = save.toyshop.toys; if (s0.length !== 1 || s0[0].name !== "Rexy" || !$("toypad").querySelector(".toyshelf")) problems.push("a saved toy isn't on the shelf");
@@ -1008,7 +1039,7 @@ if (location.search.includes("check")) (async () => {
     BAKES.forEach((b, i) => { if (i === SPIT) return; save.bakery.r = i; bk.done = null; bk.bowl = []; render(); for (const k of b.need) $("options").querySelector(`[data-ing="${k}"]`).click(); bkBake(); if (bk.busy !== "mix") problems.push(`${b.name} won't bake`); bkFinish(bowlMakes()); if (bk.done !== i || baked(i) !== 1) problems.push(`${b.name} came out wrong`); for (let n = 0; n < 4; n++) $("bakerypad").querySelector("[data-bite]")?.click(); if (bk.bites !== 4 || $("bakerypad").querySelector("[data-bite]") || !$("bakerypad").querySelector("[data-again]")) problems.push(`${b.name} can't be eaten`); });
     save.bakery.r = SPIT; bk.done = null; bk.bowl = []; render(); for (const k of BAKES[SPIT].need) bkAdd(k); bkBake(); if (bk.busy !== "stir") problems.push("the Spitooty doesn't need stirring");
     for (let i = 0; i < STIRS; i++) $("bakerypad").querySelector("[data-stir]").click(); if (bk.busy !== "oven") problems.push("stirring doesn't put the Spitooty in the oven");
-    bkFinish(SPIT); bkParty(); if (bk.done !== SPIT || bakeStars() !== BAKES.reduce((a, b) => a + BAKE_LEVELS[b.level][1], 0)) problems.push("the Spitooty isn't baked");
+    bkFinish(SPIT); bkParty(); flashScan("the Spitooty party"); if (bk.done !== SPIT || bakeStars() !== BAKES.reduce((a, b) => a + BAKE_LEVELS[b.level][1], 0)) problems.push("the Spitooty isn't baked");
     for (let i = 0; i < SPIT_BITES; i++) $("bakerypad").querySelector("[data-bite]").click(); if (!$("bakerypad").querySelector("[data-again]")) problems.push("the Spitooty can't be finished");
     const spitRoof = BUILDING_ART.bakery(); if (spitRoof === cake) problems.push("the Bakery's roof doesn't get its Spitooty");
     bkGo("My Bakery"); $("options").querySelector('[data-bkshow="roof:20"]').click(); $("options").querySelector('[data-bkshow="wall:4"]').click(); if (BUILDING_ART.bakery() === spitRoof || !$("bakerypad").querySelector(".bkframe.mine")) problems.push("a recipe can't go on the Bakery's roof or wall");
@@ -1049,7 +1080,7 @@ if (location.search.includes("check")) (async () => {
     const won = POWERS.filter(p => p.unlock).length;
     if ($("options").querySelectorAll(".spell.locked").length !== won) problems.push(`the arena should show ${won} locked powers before any win`);
     for (const p of POWERS) if (BATTLE_POWERS[p.id].dmg) { fight.safe = [0, 0]; battleImpact(0, p.id); battleImpact(1, p.id); fight.hp = [100, 100]; fight.over = null; }
-    for (const p of POWERS) for (const a of [0, 1]) { fight.ready = 0; usePower(a, p.id); battleTimers.forEach(clearTimeout); battleTimers = []; fight.safe = [0, 0]; }
+    for (const p of POWERS) for (const a of [0, 1]) { fight.ready = 0; usePower(a, p.id); flashScan(`the arena's ${p.name}`); battleTimers.forEach(clearTimeout); battleTimers = []; fight.safe = [0, 0]; }
     for (let n = 0; n < 40 && fight.over == null; n++) battleImpact(0, "laser");
     if (fight.over !== 1) problems.push("the computer's fighter can't be beaten");
     if (!$("fighter1").classList.contains("down")) problems.push("the beaten fighter doesn't fall over");
@@ -1072,7 +1103,7 @@ if (location.search.includes("check")) (async () => {
   stopBattle();
   // Every spell casts without an error (in the tower, with its own timers stopped afterwards).
   area = "Wizard"; tab = "Spells"; render();
-  for (const s of [...SPELLS, ...POWERS]) try { castSpell(s.id); if (s.swap) $("rig").innerHTML = s.swap(); } catch (e) { problems.push(`spell ${s.id}: ${e.message}`); }
+  for (const s of [...SPELLS, ...POWERS]) try { castSpell(s.id); flashScan(`the ${s.name} spell`); if (s.swap) $("rig").innerHTML = s.swap(); } catch (e) { problems.push(`spell ${s.id}: ${e.message}`); }
   spellTimers.forEach(clearTimeout); $("fx").innerHTML = "";
   area = "Town"; tab = "";
   render();

@@ -122,7 +122,7 @@ function sbPlace(S) {
   ship.style.transform = `translate(${(S.ship.x - SB_SHIP.w / 2).toFixed(1)}px, ${(S.ship.y - SB_SHIP.h / 2).toFixed(1)}px)`;
   ship.classList.toggle("sbsafe", S.t - S.ship.hit < SB_SAFE);
   beast.style.top = `${sbTopAt(S.t).toFixed(1)}px`;
-  beast.classList.toggle("sbhurt", S.t - (S.hurt ?? -9) < .08);
+  beast.classList.toggle("sbhurt", S.t - (S.hurt ?? -9) < .4);   // held, not blinked: steady firing keeps it lit instead of strobing
   for (const o of [...S.shots, ...S.foes]) o.el.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px) translate(-50%, -50%)`;
   $("sbshields").innerHTML = Array.from({ length: SB_SHIELDS }, (_, i) => `<span${i < S.shields ? "" : ' class="off"'}>🛡️</span>`).join("");
   $("sbhp").style.width = `${Math.max(0, S.hp / SB_HP * 100).toFixed(1)}%`;
