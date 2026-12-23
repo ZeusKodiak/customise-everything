@@ -489,7 +489,7 @@ if (location.search.includes("check")) (async () => {
     }
   } catch (e) { problems.push(`backup: ${e.message}`); }
   // Saving online: a player code is tidied as typed, two saves send one save a moment later (to a pretend service, never
-  // the real one), and if another computer saved in between this one sends again on top of it.
+  // the real one), and if another computer saved in between the two are combined.
   try {
     if (syncCode(" tiger rocket_4821 ") !== "TIGER-ROCKET-4821") problems.push("a typed player code isn't tidied");
     const realFetch = window.fetch, keepWait = syncWait, sent = [];
@@ -498,9 +498,27 @@ if (location.search.includes("check")) (async () => {
     syncWait = 100; syncCheckLink = { code: "CHECK-CHECK-0000", ver: 3 }; save.checkMark = 8;
     store(); store(); await new Promise(r => setTimeout(r, 400));
     if (sent.length !== 1 || sent[0].path !== "/save" || sent[0].base !== 3 || sent[0].mark !== 8 || syncCheckLink.ver !== 4 || syncCheckLink.dirty) problems.push("saving doesn't send one online save a moment later");
-    answers = [[409, { ver: 9 }]]; sent.length = 0; store(); if (sent.length) problems.push("a save that changed nothing is sent online"); save.checkMark = 9; store(); await new Promise(r => setTimeout(r, 400));
-    if (sent.length !== 2 || sent[1].base !== 9 || syncCheckLink.ver !== 10) problems.push("an online save made elsewhere in between isn't saved over");
-    window.fetch = realFetch; syncWait = keepWait; syncCheckLink = null; delete save.checkMark; clearTimeout(syncTimer);
+    sent.length = 0; store(); if (sent.length || syncTimer) problems.push("a save that changed nothing is sent online");
+    // Another computer made a pet and won gold since: both sides are kept, and that is what's sent.
+    const pet = { id: 987654321, name: "Elsewhere", pick: { ...save.pets[0]?.pick, pet: PETS[0] } }, gold = save.castle.gold, keepPets = save.pets;
+    answers = [[409, { ver: 9 }], [200, { ver: 9, save: { ...JSON.parse(syncCheckBase), pets: [...keepPets, pet], castle: { ...save.castle, gold: gold + 700 } } }]];
+    save.checkMark = 9; store(); await new Promise(r => setTimeout(r, 500));
+    if (sent.length !== 3 || sent[2].base !== 9 || sent[2].mark !== 9 || syncCheckLink.ver !== 10 || syncCheckLink.dirty) problems.push("a save made elsewhere in between isn't combined and sent");
+    if (!save.pets.some(p => p.id === pet.id) || save.castle.gold !== gold + 700) problems.push("progress made on another computer is lost");
+    save.pets = save.pets.filter(p => p.id !== pet.id); save.castle.gold = gold;
+    syncReady = false; delete syncCheckLink.dirty; save.checkMark = 10; syncSoon(); if (syncCheckLink.dirty || syncTimer) problems.push("a save as the game opens counts as new progress"); syncReady = true;
+    // merge.js on its own: what one side changed, removals, records, looks, and an update's new parts.
+    const B = { people: [{ id: 1, name: "a", pick: { hat: "x", tie: "y" } }, { id: 2, name: "b" }], editing: 1, castle: { gold: 100, done: { portal: 1 } }, maze: { best: { huge: 60 }, found: ["egg"] }, town: { season: "winter", time: "day" } };
+    const A = JSON.parse(JSON.stringify(B)), T = JSON.parse(JSON.stringify(B));
+    A.people = [{ id: 1, name: "a", pick: { hat: "z", tie: "y" } }, { id: 2, name: "b" }, { id: 3, name: "c" }]; A.editing = 2; A.maze = { best: { huge: 50 }, found: ["egg", "cup"] }; A.town.time = "night"; A.castle.gold = 200;
+    T.people = [{ id: 1, name: "a", pick: { hat: "x", tie: "w" } }, { id: 4, name: "d" }]; T.maze = { best: { huge: 55 }, found: ["egg", "gem"] }; T.town.season = "summer"; T.castle = { gold: 500, done: { portal: 2 } };
+    const M = mergeSaves(A, T, B);
+    if (M.people.map(p => p.id).sort().join() !== "1,3,4" || M.people[M.editing]?.id !== 3 || M.people.find(p => p.id === 1).pick.hat !== "z" || M.people.find(p => p.id === 1).pick.tie !== "y") problems.push("combining two saves gets the made things wrong");
+    if (M.castle.gold !== 500 || M.castle.done.portal !== 2 || M.maze.best.huge !== 50 || M.maze.found.length !== 3 || M.town.season !== "summer" || M.town.time !== "night") problems.push("combining two saves loses progress");
+    const old = { castle: { gold: 0, done: {} }, people: [{ id: 1 }] }, on = { castle: { gold: 900, done: { lair: 1 } }, people: [{ id: 1 }, { id: 2 }] }, U = mergeSaves(old, on);
+    if (U.castle.gold !== 900 || U.castle.done.lair !== 1 || U.people.length !== 2) problems.push("an old save without a shared copy undoes newer progress");
+    if (mergeSaves({ a: 1, toy: "teddy" }, { a: 1, toy: "car" }, addNewParts({ a: 1 }, { a: 1 }, { a: 1, toy: "teddy" })).toy !== "car") problems.push("an update's new parts count as progress");
+    window.fetch = realFetch; syncWait = keepWait; syncCheckLink = null; syncCheckBase = null; delete save.checkMark; clearTimeout(syncTimer);
   } catch (e) { problems.push(`sync: ${e.message}`); }
   // The Cinema: every genre and story block draws, the poster names the star, the movie plays its scenes, and leaving stops it.
   try {

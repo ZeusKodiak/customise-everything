@@ -6,7 +6,8 @@
 const KEY = saveKeyOf(profile.id), BACKUP = backupKeyOf(profile.id);
 // done and seen are from when there were challenges (parked/): they are kept as they were, unused, for if they come back.
 let save = { done: [], seen: [], pick: {}, people: [], editing: -1, pets: [], editingPet: -1, monsters: [], editingMonster: -1, home: null, homeRoom: "living" };
-try { Object.assign(save, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+let savedText = null;   // the save exactly as it was kept, before this version adds anything (sync.js)
+try { savedText = localStorage.getItem(KEY); Object.assign(save, JSON.parse(savedText) || {}); } catch (e) {}
 // Every saved person has an id, so the room can refer to them even if others are removed.
 save.people.forEach((pp, i) => pp.id = pp.id || Date.now() + i);
 // Coming from the first version (stars for every click): keep the look, start the challenges fresh.
