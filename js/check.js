@@ -767,7 +767,7 @@ if (location.search.includes("check")) (async () => {
     const done = $("options").querySelector("[data-qdone]"); if (!done) problems.push("there's no Complete Quest button after exploring");
     done?.click(); if ($("askBox")?.open) $("askBox").close();
     if (quest || save.castle.gold !== QUEST_GOLD || !valuesIn("Castle", "weapon").includes("shadow")) problems.push("completing a quest doesn't give the reward and end it");
-    lastBuilding = "portal"; area = "Town"; render(); if ($("townmap").querySelector(".qbld")) problems.push("a finished quest's building is still glowing on the map"); if (!$("townmap").querySelector("[data-b=portal]")) problems.push("the Dark Portal isn't on the town map for good");
+    lastBuilding = "portal"; area = "Town"; render(); if ($("townmap").querySelector(".qbld")) problems.push("a finished quest's building is still glowing on the map"); if ($("townmap").querySelector("[data-b=portal]")) problems.push("the Dark Portal is on the town map with no quest that needs it");
     // The goblins: bashing every one wins. A controller moves the hero.
     vowQuest("goblins"); enterBuilding("camp"); qgStart();
     const x0 = qg.hero.x; qgIn.pad = { vx: 1, vy: 0 }; for (let i = 0; i < 20; i++) qgStep(.03); qgIn.pad = null; if (!(qg.hero.x > x0 + 30)) problems.push("a controller doesn't move the hero");
@@ -835,7 +835,7 @@ if (location.search.includes("check")) (async () => {
     if (Object.keys(MW_TRIPS)[0] !== "swirl" || MW_TRIPS.classic) problems.push("the swirl isn't the portal trip a new game starts with, or the copy of it is back");
     world = "monster"; area = "Town"; tab = ""; render(); enterBuilding("mportal");
     if (area !== "Portal" || !$("portalpad").querySelector(".ptgate") || !$("areas").textContent.includes(mwName())) problems.push("the Dark Portal doesn't open as a building in the Monster Dimension");
-    for (const t of Object.keys(AREAS.Portal.tabs)) { tab = t; render(); if (!$("options").querySelector("[data-ptgo]") || !$("options").querySelector("[data-pttry]")) problems.push(`the Dark Portal's ${t} tab has no way through`); }
+    for (const t of Object.keys(AREAS.Portal.tabs)) { tab = t; render(); if (!$("options").querySelector(t === "The trip" ? "[data-pttry]" : "[data-ptgo]")) problems.push(`the Dark Portal's ${t} tab has no button`); }
     tab = "The portal"; render(); for (const v in MW_PORTALS) { $("options").querySelector(`[data-pt="portal:${v}"]`).click(); if (M.portal !== v || !$("portalpad").innerHTML.includes(MW_PORTALS[v].c[0])) problems.push(`the Dark Portal's colour ${v} doesn't show`); }
     tab = "The trip"; render(); for (const k of ["trip", "tripsound", "tripspeed"]) for (const v in MW_PORTAL_LOOKS[k][1]) { $("portaltrip")?.remove(); $("options").querySelector(`[data-pt="${k}:${v}"]`).click(); if (M[k] !== v) problems.push(`the Dark Portal's ${k} ${v} can't be chosen`); if (k === "trip" && (!$("portaltrip")?.classList.contains("pt-" + v) || /undefined|NaN/.test($("portaltrip").innerHTML))) problems.push(`the portal trip ${v} doesn't play`); }
     // Nothing flashes: whatever the speed, nothing in a trip repeats faster than 0.3 s, and what spins or zooms takes 2 s or more.
@@ -900,7 +900,11 @@ if (location.search.includes("check")) (async () => {
     for (const k in FO_ROWS) for (const v in FO_ROWS[k][1]) { put({ [k]: v }); drawFortress(); if (/undefined|NaN/.test($("fortpad").innerHTML + MONSTER_BUILDING_ART.fortress())) problems.push(`fortress ${k} ${v} isn't drawn properly`); }
     put({}); if (run() !== "lost" || foGame.stopped || foBeaten()) problems.push("a fortress with no defences isn't beaten"); for (let i = 0; i < 100; i++) foStep(.05); if (!$("focard").querySelector("[data-foat]:disabled")) problems.push("nobody runs off with the prize, or a button on the card works at once");
     put({ weapon: "cannon" }); foStart(); foAdd("walk", 1); for (let i = 0; i < 12; i++) if (!foFire()) problems.push("the towers run out of shots");
-    put({}); save.fortress.beaten.siege = 4; save.fortress.at.siege = 3; render(); $("options").querySelector("[data-fogo]").click(); if (foGame || [...$("focard").querySelectorAll("[data-foat]")].map(b => b.dataset.foat).join() !== "3,5,1") problems.push("the fortress doesn't ask which attack"); else { $("focard").querySelector('[data-foat="1"]').click(); if (foGame?.n !== 1 || foAt() !== 1 || foBeaten() !== 4) problems.push("starting the attacks again doesn't work, or loses the record"); } foStop(); save.fortress.beaten.siege = 0;
+    put({}); save.fortress.beaten.siege = 4; save.fortress.at.siege = 3; render(); $("options").querySelector("[data-fogo]").click(); if (foGame || [...$("focard").querySelectorAll("[data-foat]")].map(b => b.dataset.foat).join() !== "3,5,1") problems.push("the fortress doesn't ask which attack"); else { $("focard").querySelector('[data-foat="1"]').click(); if (foGame?.n !== 1 || foAt() !== 1 || foBeaten() !== 4) problems.push("starting the attacks again doesn't work, or loses the record"); } foStop(); 
+    // Starting again from 1 goes on to 2, whatever the record is; the card after an attack offers no jump to the furthest.
+    save.fortress.beaten.siege = 6; save.fortress.at.siege = 7; foStart(1); foEnd("won"); { const B = [...$("focard").querySelectorAll("[data-foat]")].map(b => b.dataset.foat).join(); if (foAt() !== 2 || B !== "2,1" || foBeaten() !== 6) problems.push(`after starting again and winning attack 1, the next is ${B}`); }
+    { const go = $("focard").querySelector("[data-foat]"), tap = setInterval(() => dispatchEvent(new Event("pointerdown")), 60); await new Promise(r => setTimeout(r, 1700)); clearInterval(tap); if (go.disabled) problems.push("tapping keeps the next attack locked for too long"); }
+    foStop(); save.fortress.beaten.siege = 0; save.fortress.at.siege = 1;
     for (const kind in FO_FOES) { put({ weapon: "cannon" }); foStart(); const m = foAdd(kind, 3); if (/undefined|NaN/.test(m.el.innerHTML)) problems.push(`${kind} isn't drawn properly`); for (let i = 0; i < FO_FOES[kind].hp; i++) foHurt(m, 1, "fofling", ["Ow"]); if (m.out === undefined) problems.push(`${kind} can't be stopped`); }
     for (const keep in FO_KEEP) { put({ keep }); foStart(); foAdd("walk", 1); if (foDoom()) problems.push("the doom power doesn't need filling"); foGame.doom = 1; if (!foDoom() || foGame.stopped !== 1) problems.push(`the ${keep} doom power does nothing`); }
     for (const k of ["moat", "pit", "trap", "drop", "guard", "weapon"]) for (const v in FO_ROWS[k][1]) if (v !== "none") { put({ [k]: v }); run(k === "weapon"); if (!foGame.stopped) problems.push(`fortress ${k} ${v} stops nobody`); }
@@ -984,6 +988,7 @@ if (location.search.includes("check")) (async () => {
     world = "town"; area = "Town"; render(); enterBuilding("toys");
     if (AREAS.Toys.tabs["Travel to the North Pole"]) problems.push("the Toy Shop's North Pole tab shows with no quest on");
     toCastle(); $("options").querySelector('[data-vow="jolly"]').click();
+    drawTown(); if ($("townmap").querySelector("[data-b=portal]")) problems.push("the Dark Portal shows during the Jolly Man quest");
     if (quest?.q !== "jolly" || questBuildings().length) problems.push("vowing to find the Jolly Man should put nothing new on the map");
     world = "town"; area = "Town"; render(); enterBuilding("toys"); tab = "Travel to the North Pole"; render();
     const go = $("options").querySelector("[data-polego]"); if (!go) problems.push("the Toy Shop has no Travel to the North Pole tab on the quest");
@@ -1119,6 +1124,17 @@ if (location.search.includes("check")) (async () => {
     tab = "Suit"; render(); if (fight) problems.push("leaving the arena doesn't end the fight");
   } catch (e) { problems.push(`battle: ${e.message}`); }
   stopBattle();
+  // Whatever somebody's wearing, every choice in the tower looks different on its button, and picking one shows on the stage.
+  try {
+    const keep = { ...save.pick }; area = "Wizard"; tab = "Magic look";
+    for (const extra of ["none", "mask", "visor", "sunglasses"]) for (const helm of SLOTS.helm[0]) {
+      Object.assign(save.pick, { extra, helm, hair: "none", eyes: "black_large" });
+      for (const k of ["skin", "eyes", "mouth", "hairc"]) { const vs = valuesIn("Wizard", k), pics = new Set(vs.map(v => personThumb(k, v).replace(/p\d+/g, ""))); if (pics.size !== vs.length) problems.push(`the tower's choices of ${k} look the same with ${extra} and ${helm}`); }
+      pick("eyes", "star"); if (save.pick.extra !== "none" || save.pick.helm !== "none") problems.push("something still hides the magic eyes");
+    }
+    pick("hairc", "rainbow"); if (save.pick.hair === "none") problems.push("rainbow hair doesn't show on somebody bald");
+    Object.assign(save.pick, keep);
+  } catch (e) { problems.push(`tower looks: ${e.message}`); }
   // Every spell casts without an error (in the tower, with its own timers stopped afterwards).
   area = "Wizard"; tab = "Spells"; render();
   for (const s of [...SPELLS, ...POWERS]) try { castSpell(s.id); flashScan(`the ${s.name} spell`); if (s.swap) $("rig").innerHTML = s.swap(); } catch (e) { problems.push(`spell ${s.id}: ${e.message}`); }

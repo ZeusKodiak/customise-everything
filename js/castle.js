@@ -23,9 +23,7 @@ const QUEST_BUILDINGS = [
 ];
 const QUEST_SIZE = { camp: [210, 250], lair: [210, 300], portal: [150, 310] };   // half the width, and the height
 const questBuilding = () => quest ? QUEST_BUILDINGS.find(b => b.quest === quest.q) : null;
-const questBuildings = () => [questBuilding()].filter(Boolean);
-// The Dark Portal stays in Boggy Marsh for good (a feature building, portal.js); it only glows while its quest is on.
-const mapQuestBuildings = () => [...new Set([...questBuildings(), QUEST_BUILDINGS.find(b => b.id === "portal")])];
+const questBuildings = () => [questBuilding()].filter(Boolean);   // the Dark Portal too: it's only there while a quest needs it
 const QUEST_ART = {
   camp: () => { const tent = (x, s, c) => `<g transform="translate(${x} 0) scale(${s})"><path d="M-84,0 L0,-150 L84,0Z" fill="${c}" ${ol()}/><path d="M-24,0 L0,-96 L24,0Z" fill="#241a2e"/><path d="M0,-150 L-10,-176 M0,-150 L12,-174" stroke="#5e3b20" stroke-width="7" stroke-linecap="round"/><path d="M-58,-30 l22,-8 M36,-70 l18,14" stroke="#2a2550" stroke-width="4"/><rect x="36" y="-44" width="24" height="22" fill="#c9a06a" ${ol("#5e3b20", 3)} transform="rotate(12 48 -33)"/></g>`;
     return `${[-196, -160, 160, 196].map((x, i) => `<path d="M${x - 11},0 V${-88 - i % 2 * 14} l11,-20 l11,20 V0Z" fill="#7a5134" ${ol("#3f2614", 4)}/>`).join("")}${tent(-92, 1.05, "#8a6a3a")}${tent(96, .95, "#6b7a3a")}${tent(0, 1.35, "#9c4a36")}

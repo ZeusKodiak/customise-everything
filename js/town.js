@@ -220,15 +220,15 @@ function townArt() {
       return [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld${b.soon ? " soon" : ""}${townEdit && townSel === b.id ? " picked" : ""}${quest?.q === "jolly" && b.id === "toys" ? " qglow" : ""}" data-b="${b.id}">
       <ellipse cx="0" cy="4" rx="${w + 40}" ry="26" fill="#0002"/>${BUILDING_ART[b.id]()}${extraArt(b.id)}${b.soon ? soonArt(150) : ""}
       <rect x="${-w - 30}" y="${top - 20}" width="${2 * w + 60}" height="${-top + 90}" fill="transparent"/></g></g>`]; }),
-    ...mapQuestBuildings().map(b => { const [w, h] = QUEST_SIZE[b.id];   // the quest's own building, while the quest is on, and the Dark Portal always (castle.js)
-      return [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld${questBuildings().includes(b) ? " qbld" : ""}" data-b="${b.id}"><ellipse cx="0" cy="4" rx="${w + 30}" ry="28" fill="#0003"/>${QUEST_ART[b.id]()}<rect x="${-w - 20}" y="${-h - 20}" width="${2 * w + 40}" height="${h + 100}" fill="transparent"/></g></g>`]; }),
+    ...questBuildings().map(b => { const [w, h] = QUEST_SIZE[b.id];   // the quest's own building, while the quest is on (castle.js)
+      return [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld qbld" data-b="${b.id}"><ellipse cx="0" cy="4" rx="${w + 30}" ry="28" fill="#0003"/>${QUEST_ART[b.id]()}<rect x="${-w - 20}" y="${-h - 20}" width="${2 * w + 40}" height="${h + 100}" fill="transparent"/></g></g>`]; }),
     ...DECOR.map(d => [d.y, decorArt(d)]),
     ...(F.lamps === "none" ? [] : L.lamps.map(([x, y]) => [y, lampArt(x, y, F.lamps)])),
     ...(F.woods === "mushrooms" || F.woods === "all" ? L.glow.map(g => [g[1], shroom(g)]) : []),
     ...SECRETS.map(s => [s.z || s.y, secretArt(s)]),
     [SQUARE[1] + 40, squareMiddle(F.square, T)],
   ].sort((a, b) => a[0] - b[0]).map(x => x[1]).join("");
-  const labels = [...BUILDINGS, ...mapQuestBuildings()].map(b => `<g transform="translate(${b.x} ${b.y})" pointer-events="none">${label(b)}</g>`).join("");
+  const labels = [...BUILDINGS, ...questBuildings()].map(b => `<g transform="translate(${b.x} ${b.y})" pointer-events="none">${label(b)}</g>`).join("");
   return `<svg viewBox="0 0 ${TOWN_W} ${TOWN_H}" width="${TOWN_W}" height="${TOWN_H}" style="display:block">
     <rect width="${TOWN_W}" height="${TOWN_H}" fill="${T.ground}"/>
     ${Array.from({ length: 300 }, (_, i) => `<ellipse cx="${(i * 557) % TOWN_W}" cy="${(i * 331) % TOWN_H}" rx="${90 + (i * 37) % 120}" ry="${50 + (i * 23) % 60}" fill="${T.blot}" opacity=".5"/>`).join("")}

@@ -28,13 +28,13 @@ function drawPortal() {
     ${reeds}<path d="M0,420 Q140,404 280,414 Q420,426 560,410" stroke="#cfd8ea" stroke-width="26" opacity=".12" fill="none"/>
     <g transform="translate(470 430)">${ptSign("To " + (town ? ptWhere() : "the town"))}</g></svg>`;
 }
-const ptButtons = () => `<p class="ptip"><button class="big go" data-ptgo>🌀 Travel through to ${esc(ptWhere())}</button> <button class="big" data-pttry>▶ Try it</button></p>`;
+const ptButtons = () => `<p class="ptip"><button class="big go" data-ptgo>🌀 Travel through to ${esc(ptWhere())}</button></p>`;
 const ptRow = k => { const [title, list] = MW_PORTAL_LOOKS[k], M = save.monsterWorld;
   return `<h3>${title}</h3><div class="strow">` + Object.entries(list).map(([v, o]) => `<button class="tbtn tbig${M[k] === v ? " on" : ""}" data-pt="${k}:${v}"><span class="tpic"${k === "portal" ? ` style="background:conic-gradient(${o.c[0]}, #1b0d33, ${o.c[1]}, #1b0d33, ${o.c[0]})"` : ""}>${o.icon || ""}</span>${o.name}</button>`).join("") + `</div>`; };
 function portalPanel(part) {
   if (part === "go") return ptButtons() + `<p class="ptip">This is the Dark Portal. Step through, and you come out on the other side, ${ptThere() ? `in ${esc(mwName(true))}` : "back in the town"}. It's the same portal from both sides: what you choose here is what you get either way.</p><p class="ptip">Choose its colours on <b>The portal</b>, and what going through is like on <b>The trip</b>.</p>`;
   if (part === "col") return ptButtons() + ptRow("portal");
-  return ptButtons() + ptRow("trip") + ptRow("tripsound") + ptRow("tripspeed");
+  return ptRow("trip") + ptRow("tripsound") + ptRow("tripspeed") + `<p class="ptip pttry"><button class="big go" data-pttry>▶ Try the trip</button> You'll see and hear it, but stay here.</p>`;
 }
 function portalClick(e) {
   const t = e.target.closest("[data-ptgo], [data-pttry], [data-pt]"); if (!t) return;

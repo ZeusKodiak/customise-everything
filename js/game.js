@@ -128,7 +128,7 @@ const PAINT = ["wall", "floor"];
 const chosen = k => PAINT.includes(k) ? here()[k] : save.pick[k];
 function pick(k, v) {
   if (k === "scalec") save.pick.chest = "dragon";   // a colour of dragon scales puts the armour on
-  if (area !== "Castle") armourOff(save.pick, k);   // new clothes come out from under the armour (armour.js)
+  if (area !== "Castle") hairFor(armourOff(save.pick, k), k);   // new clothes come out from under the armour (armour.js)
   if (FURN_SLOTS.includes(k)) addFurniture(v); else if (PAINT.includes(k)) here()[k] = v; else save.pick[k] = k === "alextra" ? alExtraToggle(save.pick[k], v) : v;   // alien extras: several at once (alien.js)
   store(); render();
 }

@@ -9,8 +9,15 @@ const SCALES = { red: ["#c63a2c", "#f0b64a"], orange: ["#e0742a", "#ffe0a0"], go
 // Which armour hides a piece of clothing. Choosing clothes in another building takes that armour off, so you can see
 // what you picked (game.js's pick and Surprise me!), and the option buttons leave it off too (personThumb).
 const ARMOUR_COVERS = { shirt: "chest", shirtc: "chest", sleeves: "chest", belt: "chest", legs: "greaves", pantsc: "greaves", shoes: "greaves", shoesc: "greaves",
-  hat: "helm", hair: "helm", hairc: "helm", eyes: "helm", brows: "helm", nose: "helm", mouth: "helm", extra: "helm", held: "cshield" };
-const armourOff = (p, k) => { if (ARMOUR_COVERS[k]) p[ARMOUR_COVERS[k]] = "none"; return p; };
+  skin: "helm", hat: "helm", hair: "helm", hairc: "helm", eyes: "helm", brows: "helm", nose: "helm", mouth: "helm", extra: "helm", held: "cshield" };
+const EYES_HIDDEN = ["mask", "visor", "sunglasses"];   // Extras that cover the eyes: they come off too, or every choice of eyes would look the same
+const armourOff = (p, k) => {
+  if (ARMOUR_COVERS[k]) p[ARMOUR_COVERS[k]] = "none";
+  if (k === "eyes" && EYES_HIDDEN.includes(p.extra)) p.extra = "none";
+  return p;
+};
+// Somebody bald who picks a colour of hair in the Wizard's Tower gets some hair, or nothing would change.
+const hairFor = (p, k) => { if (k === "hairc" && area === "Wizard" && p.hair === "none") p.hair = "crop"; return p; };
 const wears = (p, k) => p[k] && p[k] !== "none";
 
 // What personArt puts on, and when: legs (over the shoes), body (over the shirt), arms, hand (a glove, drawn for the

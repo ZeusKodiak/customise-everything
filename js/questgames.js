@@ -3,7 +3,7 @@
 // Controls: the hero follows the mouse or a finger; arrow keys or WASD; or a controller's stick (pad.js hands it over
 // while a game is on). In the camp a click or tap, Space or A swings the weapon.
 // To add a game: an entry in QGAMES {title, bg, start, hit, step, hud, ready} and its area (options.js, castle.js).
-const QG_W = 860, QG_H = 480, QG_WAIT = 1300;   // QG_WAIT: ms before an end card's buttons work, so a click meant for the game doesn't press them
+const QG_W = 860, QG_H = 480, QG_WAIT = 650;   // QG_WAIT: ms before an end card's buttons work, so a click meant for the game doesn't press them
 let qg = null;   // the game being played: {g, hero: {x, y, hit, swing, face}, t, things, over, overAt, raf, last, padLock, …}
 const qgIn = { ptr: null, keys: {}, pad: null };
 const qgOn = () => area === "Goblins" || area === "Lair";

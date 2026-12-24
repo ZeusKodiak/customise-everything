@@ -255,7 +255,7 @@ const PART_VIEW = {
 };
 // A small picture for an option button: the person with that choice, showing just the part it changes.
 function personThumb(k, v) {
-  const p = armourOff({ ...save.pick }, k); p[k] = v;
+  const p = hairFor(armourOff({ ...save.pick }, k), k); p[k] = v;
   if (k === "scalec") { p.chest = "dragon"; p.weapon = p.cshield = "none"; }
   if (k === "metalc" || k === "trimc") if (!wears(p, "helm")) p.helm = "knight";   // a colour of armour shows on a helmet
   // The colour buttons show the colour on something from the tab they are in: a backpack in the shop's Dress-up, a

@@ -187,7 +187,7 @@ function whTip() {
 function whCard() {
   const G = wh, [three, two] = G.T[2], stars = G.thrown <= three ? 3 : G.thrown <= two ? 2 : 1;
   $("whcard").innerHTML = `<div class="focard"><b>💥 You're through!</b><strong>${"⭐".repeat(stars)}<s>${"⭐".repeat(3 - stars)}</s></strong><span>On the other side is ${WH_BEYOND[save.wall.beyond][1]}! It took ${G.thrown} ${G.thrown === 1 ? "throw" : "throws"}.${G.record ? G.was ? ` 🏆 A new record! It was ${G.was}.` : " 🏆 That's the record to beat!" : ` 🏆 Your record is ${G.was}.`}</span><button class="big go" data-whgo>💥 Smash it again</button></div>`;
-  whenQuiet($("whcard"), G, 700);
+  whenQuiet($("whcard"), G);
 }
 
 // --- Mouse, finger and keys (a controller is in pad.js) ---------------------------------------------------------------

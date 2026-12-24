@@ -2026,6 +2026,9 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 @keyframes grbowr { 45%, 60% { transform: translateY(14px) rotate(-40deg) scaleY(.8); } }
 .grho #grsanta, .grho #grhand { animation: grho .3s ease-in-out 6; transform-origin: 280px 330px; } @keyframes grho { 50% { transform: scale(1.04, .97) translateY(3px); } }
 #grsay, #ewsay, #rdsay { position: absolute; left: 0; right: 0; top: 18px; text-align: center; pointer-events: none; z-index: 700; padding: 0 60px; }
+/* While somebody's talking, the building's name makes room (it's beside the stage too). */
+#stage:has(#grsay:not(:empty), #toysay:not(:empty), #ewsay:not(:empty), #rdsay:not(:empty)) #nametag { visibility: hidden; }
+.pttry { margin-top: 14px; } .pttry .big { margin-right: 8px; }
 #grsay span, #rdsay span { display: inline-block; background: #fff; color: #2a1a1a; font-weight: 800; font-size: 18px; padding: 8px 16px; border-radius: 16px; border: 3px solid #2a1a1a; animation: toypop .3s ease-out; }
 /* The Workshop's game */
 #ewpress { position: absolute; left: 210px; top: 136px; width: 140px; pointer-events: none; z-index: 3; }
@@ -2066,7 +2069,8 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 .rdglow { animation: grglow 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 .rdrain { animation: rdrain 2s linear infinite; } @keyframes rdrain { to { filter: hue-rotate(360deg); } }
 .rp-none #rdrig { animation: tdfly 3s ease-in-out; }   /* no power yet: it just flies, like every reindeer */
-.rp-zoom #rdrig { animation: rdzoom 3s ease-in-out; } @keyframes rdzoom { 20% { transform: translateX(700px) skewX(-20deg); filter: blur(4px); } 21% { transform: translateX(-700px) skewX(-20deg); } 45%, 100% { transform: none; filter: none; } 60% { transform: translateX(700px) skewX(-20deg); filter: blur(4px); } 61% { transform: translateX(-700px); } 85% { transform: none; filter: none; } }
+/* Super speed: it crouches, races off, and comes round twice at a speed you can follow. No blur: that made slower computers stutter. */
+.rp-zoom #rdrig { animation: rdzoom 5s linear; will-change: transform; } @keyframes rdzoom { 0%, 100% { transform: none; } 8% { transform: translateX(-26px) skewX(6deg); } 26% { transform: translateX(620px) skewX(-14deg); } 26.1% { transform: translateX(-620px) skewX(-14deg); } 52% { transform: translateX(620px) skewX(-14deg); } 52.1% { transform: translateX(-620px) skewX(-14deg); } 80% { transform: translateX(18px) skewX(-8deg); } 88% { transform: translateX(-6px) skewX(4deg); } }
 .rp-glow::after { content: ""; position: absolute; inset: 0; background: #000a; z-index: 3; animation: rddark 3s ease-in-out both; pointer-events: none; } .rp-glow #rdrig { z-index: 5; } .rp-glow .rdglow { animation-duration: .3s; }
 @keyframes rddark { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
 .rp-invisible #rdrig { animation: tdvanish 3s ease-in-out; }

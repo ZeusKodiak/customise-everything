@@ -97,7 +97,7 @@ function rdShow() {
   if (D.power === "sing" || D.power === "dance") fx.innerHTML = Array.from({ length: 8 }, (_, i) => `<i class="toynote" style="left:${56 + (i % 4) * 4}%;top:52%;animation-delay:${i * .3}s">${i % 2 ? "🎵" : "🎶"}</i>`).join("");
   if (D.power === "freeze") fx.innerHTML = `<div class="rdclock">⏸️</div>`;
   tune(P.tune, .18, D.power === "sing" ? "triangle" : "square", .05);
-  rdTimers.push(setTimeout(rdStop, 3200));
+  rdTimers.push(setTimeout(rdStop, D.power === "zoom" ? 5200 : 3200));
 }
 // The panels.
 const rdTop = () => `<div class="bkownhead"><button class="ownname" data-rdname>✏️ ${esc(rdNow().name)}</button><button class="big" data-rdroll title="Make up a name">🎲</button><button class="big go" data-rdshow>✨ Show off!</button></div>`;

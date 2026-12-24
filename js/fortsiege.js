@@ -257,23 +257,24 @@ function foTip() {
   return L.weapon === "none" ? "Your towers had nothing to fire. Choose a weapon on the Towers tab." : no ? { trap: "You haven't got a trap yet.", pit: "You haven't dug a pit yet.", moat: "You haven't got a moat yet.", drop: "You aren't dropping anything off the wall yet.", guard: "Nobody's guarding the gate yet." }[no] + " Add one and try again!"
     : ["Aim a little in front of them: a shot takes a moment to land.", "Get the battering rams before they reach the gate.", "Wait for a group to bunch up, then fire in the middle.", "Try a different weapon. They all work differently.", "Save your doom power for when the gate's crowded."][(foGame.n + foGame.stopped) % 5];
 }
-// Which attack next? The one you're on, the furthest you've got to, or number 1 again. (`go`: what to call the first.)
-function foChoices(go) {
+// Which attack next? The one you're on, or number 1 again; before an attack (`ask`) also the furthest you've got to, never on
+// the card after one, where it's too easy to jump there by mistake. (`go`: what to call the first.)
+function foChoices(go, ask) {
   const at = foAt(), top = foBeaten() + 1, b = (n, text, cls = "") => `<button class="big${cls}" data-foat="${n}">${text}</button>`;
-  return `<div class="foask">${b(at, go, " go")}${top > at ? b(top, `⏩ Furthest: number ${top}`) : ""}${at > 1 ? b(1, "↺ Start again from 1") : ""}</div>`;
+  return `<div class="foask">${b(at, go, " go")}${ask && top > at ? b(top, `⏩ Furthest: number ${top}`) : ""}${at > 1 ? b(1, "↺ Start again from 1") : ""}</div>`;
 }
 // ⚔️ Let them attack!: straight in the first time, otherwise it asks.
 function foAsk() {
   if (foAt() === 1 && !foBeaten()) return foStart(1);
-  foStop(); drawFortress(); $("focard").innerHTML = `<div class="focard"><b>⚔️ Which attack?</b><span>You're on attack number ${foAt()}.</span>${foChoices(`⚔️ Attack number ${foAt()}`)}</div>`; if (padSet.on && padShown) padShow($("focard").querySelector("button"));
+  foStop(); drawFortress(); $("focard").innerHTML = `<div class="focard"><b>⚔️ Which attack?</b><span>You're on attack number ${foAt()}.</span>${foChoices(`⚔️ Attack number ${foAt()}`, true)}</div>`; if (padSet.on && padShown) padShow($("focard").querySelector("button"));
 }
-// The buttons on a card at the end of a game do nothing until it's been up for a moment and all the tapping has stopped, so
+// The buttons on a card at the end of a game do nothing until it's been up for a moment and the tapping has paused, so
 // the last shots of a game can't press one. (wallsmash.js too.)
 let quietAt = 0;
 for (const k of ["pointerdown", "keydown"]) addEventListener(k, () => quietAt = performance.now(), true);
-function whenQuiet(card, G, wait = 1600) {
+function whenQuiet(card, G, wait = 500, most = 1300) {   // never locked longer than `most`, however much somebody taps
   const B = [...card.querySelectorAll("button")], up = performance.now(); B.forEach(b => b.disabled = true);
-  const look = () => { if (!B[0].isConnected) return; const now = performance.now(); if (now - up > wait && now - Math.max(quietAt, G.padAt || 0) > 900) { B.forEach(b => b.disabled = false); } else setTimeout(look, 120); }; look();
+  const look = () => { if (!B[0].isConnected) return; const now = performance.now(); if (now - up > most || now - up > wait && now - Math.max(quietAt, G.padAt || 0) > 300) { B.forEach(b => b.disabled = false); } else setTimeout(look, 60); }; look();
 }
 function foCard() {
   const G = foGame, won = G.over === "won", stars = G.gate >= 85 ? 3 : G.gate >= 45 ? 2 : 1, mid = FO_PRIZE[save.fort.prize][1]; G.card = true;

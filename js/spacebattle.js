@@ -12,7 +12,7 @@ const SB_HP = 120, SB_SHIELDS = 3, SB_SAFE = 1.3;        // the beast's health, 
 let sb = null;   // the battle: {t, ship: {x, y, hit}, hp, shields, shots, foes, next, cool, over, hurt, raf, last}
 const sbIn = { keys: {}, ptr: null, pad: null, fire: false };
 const sbOn = () => area === "Beast" && tab === "Space Battle";
-const SB_WAIT = 1500;   // ms before Battle again / Try again can be pressed
+const SB_WAIT = 700;   // ms before Battle again / Try again can be pressed
 const sbLive = () => !!(sb && !sb.over);
 
 // What each weapon's shot looks like, flying right.

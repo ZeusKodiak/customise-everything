@@ -4,7 +4,7 @@
 // everything either side made, counts and records keep the best, and for the rest this device wins (the online one if
 // there's no base to tell which is newer).
 const MERGE_FEWEST = /^(smash|maze)\.best\./;   // records where the smallest is the best
-const MERGE_MOST = /^(castle|bakery\.n|fortress\.(beaten|at)|battle\.wins|workshop\.best|library\.done)\.|^(workshop\.best|beast\.wins|rocket\.trips|cinema\.shows|moon\.(landings|rocks)|blackhole\.trips|powersWon)$/;
+const MERGE_MOST = /^(castle|bakery\.n|fortress\.beaten|battle\.wins|workshop\.best|library\.done)\.|^(workshop\.best|beast\.wins|rocket\.trips|cinema\.shows|moon\.(landings|rocks)|blackhole\.trips|powersWon)$/;
 const MERGE_ALL = /(^|\.)(found|seen|done)$/;   // plain lists of what's been found
 const MERGE_WHOLE = /(^|\.)(pick|look)$/;       // a look is one thing: never half of each
 const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
