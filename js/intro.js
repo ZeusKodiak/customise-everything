@@ -36,7 +36,7 @@ function startIntro() {
     if (step) return;
     step = 1; clearTimeout(timer);
     // 2. The title screen: the name, a parade of the game's characters, and Play.
-    const p = save.pick, pet = (pet, pcolour = "natural") => `<div class="star a">${animalArt(pet, pcolour).replace('width="200" height="200"', 'width="150" height="150"')}</div>`;
+    const p = titleLook(), pet = (pet, pcolour = "natural") => `<div class="star a">${animalArt(pet, pcolour).replace('width="200" height="200"', 'width="150" height="150"')}</div>`;
     box.innerHTML = `<div class="screen title"><div class="tbox">
       <img src="logo.svg" alt="" class="tlogo">
       <h1>Customise <span>Everything!</span></h1>

@@ -231,6 +231,17 @@ const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots:
   : { list: save.people, ed: "editing", slots: PERSON, word: "person", many: "people", key: "pid" };
 const lookOf = (p, slots) => Object.fromEntries(slots.map(k => [k, p[k]]));
 const isDefault = K => K.own ? Object.keys(K.start).every(k => K.own[k] === K.start[k]) : K.slots.every(k => save.pick[k] === DEFAULT[k]);
+// Who the title screen shows: whoever is being made; but if that's still a blank new one (Save goes straight on to
+// one), the last saved one worked on (save.star, by list; else the first). The same for the troll beside them.
+function titleLook() {
+  const look = { ...save.pick };
+  for (const [list, ed, slots] of [["people", "editing", PERSON], ["monsters", "editingMonster", MONSTER]]) {
+    const L = save[list], one = L.find(x => x.id === save.star?.[list]) || L[0];
+    if (one && save[ed] < 0 && slots.every(k => save.pick[k] === DEFAULT[k])) for (const k of slots) if (SLOTS[k][0].includes(one.pick[k])) look[k] = one.pick[k];
+  }
+  return look;
+}
+const starred = K => { const one = K.list[save[K.ed]]; if (one && (K.word === "person" || K.word === "troll")) (save.star ||= {})[K.word === "person" ? "people" : "monsters"] = one.id; };
 const lookNow = K => K.own ? lookOf(K.own, Object.keys(K.start)) : lookOf(save.pick, K.slots);
 const freshLook = K => K.own ? Object.assign(K.own, K.start) : K.slots.forEach(k => save.pick[k] = DEFAULT[k]);
 $("saveBtn").onclick = () => {
@@ -249,6 +260,7 @@ $("nameBox").onclose = () => {
   const one = { name, pick: lookNow(K), id: save[K.ed] >= 0 ? K.list[save[K.ed]].id : Date.now() };
   if (save[K.ed] >= 0) K.list[save[K.ed]] = one;
   else { K.list.push(one); save[K.ed] = K.list.length - 1; }
+  starred(K);
   toast(`💾 Saved ${name}! Here's a new ${K.word} to make.`, 2400);
   // Then straight on to a new one, so the saved one isn't changed by accident. Tap their card to change them again.
   freshLook(K);
@@ -274,7 +286,7 @@ $("gallery").onclick = async e => {
     if (save[K.ed] === i) save[K.ed] = -1; else if (save[K.ed] > i) save[K.ed]--;
   } else if (card) {
     const i = +card.dataset.i;
-    save[K.ed] = i;
+    save[K.ed] = i; starred(K);
     if (K.own) { for (const k in K.start) K.own[k] = K.list[i].pick[k] ?? K.start[k]; if (K.word === "beast") beastAway(); store(); return render(); }   // hatches again
     tab = "";
     if (K.word === "person" && !PERSON_AREAS.includes(area) && area !== "Hypno") area = "People";   // the academy just picks who

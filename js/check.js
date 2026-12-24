@@ -1170,6 +1170,12 @@ if (location.search.includes("check")) (async () => {
       for (const k of ["skin", "eyes", "mouth", "hairc"]) { const vs = valuesIn("Wizard", k), pics = new Set(vs.map(v => personThumb(k, v).replace(/p\d+/g, ""))); if (pics.size !== vs.length) problems.push(`the tower's choices of ${k} look the same with ${extra} and ${helm}`); }
       pick("eyes", "star"); if (save.pick.extra !== "none" || save.pick.helm !== "none") problems.push("something still hides the magic eyes");
     }
+    { // The title screen never shows a blank new person when somebody is saved: Save goes straight on to a new one.
+      const was = JSON.stringify([save.pick, save.people, save.editing, save.star]), fresh = lookOf(DEFAULT, PERSON); save.people = [{ id: 71, name: "A", pick: { ...fresh, hat: "wizard" } }, { id: 72, name: "B", pick: { ...fresh, hat: "bunny" } }]; save.editing = -1; Object.assign(save.pick, fresh); save.star = {};
+      const a = titleLook().hat; save.star = { people: 72 }; const b = titleLook().hat; save.pick.hat = "halo"; const d = titleLook().hat;
+      if (a !== "wizard" || b !== "bunny" || d !== "halo") problems.push(`the title screen shows the wrong person (${a}, ${b}, ${d})`);
+      [save.pick, save.people, save.editing, save.star] = JSON.parse(was);
+    }
     // Whichever everyday look somebody has, it has a lit button of its own in the tower and at the HQ, and it's there to go back to.
     for (const [a, t, k] of [["Wizard", "Magic look", "eyes"], ["Wizard", "Magic look", "skin"], ["Wizard", "Magic look", "mouth"], ["Wizard", "Magic look", "hairc"], ["Hero", "Suit", "shirt"], ["Hero", "Gear", "shoes"]]) for (const v of valuesIn("People", k)) {
       area = a; tab = t; save.pick[k] = v; save.pick.helm = "none"; const L = valuesIn(a, k); if (!L.includes(v)) { problems.push(`${a} has no button for the ${k} ${v}`); continue; }
