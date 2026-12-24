@@ -28,8 +28,8 @@ const SLOTS = {
   helm:    [["none", "knight", "great", "barbute", "horned", "kinghelm", "coif"], null],
   chest:   [["none", "plate", "mail", "crusader", "leather", "royal", "dragon"], null],
   greaves: [["none", "plate", "mail", "leather"], null],
-  weapon:  [["none", "sword", "greatsword", "axe", "mace", "hammer", "spear", "flail", "bow", "smasher", "shadow", "candy"], null],
-  cshield: [["none", "heater", "round", "kite", "tower", "eye"], null],
+  weapon:  [["none", "sword", "greatsword", "axe", "mace", "hammer", "spear", "flail", "bow", "smasher", "shadow", "candy", "slayer"], null],
+  cshield: [["none", "heater", "round", "kite", "tower"], null],
   metalc:  [Object.keys(METAL), null],
   trimc:   [Object.keys(TRIM), null],
   scalec:  [Object.keys(SCALES), null],
@@ -202,7 +202,7 @@ const PERSON_AREAS = ["People", "Wizard", "Hero", "Castle"];
 const PERSON = [...new Set([...PERSON_AREAS.flatMap(slotsOf), "scene"])], PETSLOTS = slotsOf("Pets"), MONSTER = slotsOf("Trolls"), FOODSLOTS = slotsOf("Food"), CRITSLOTS = slotsOf("Lab"), ALIENSLOTS = slotsOf("Aliens"), DROIDSLOTS = slotsOf("Droids"), FLAGSLOTS = slotsOf("Hall");
 // The special choices of the Wizard's Tower (MAGIC) and Superhero HQ (HERO): shown in their own building and not in
 // the People Shop. Those buildings also show each slot's first, everyday choice ("none", or the ordinary skin), so it
-// can be taken off again.
+// can be taken off again. Where that isn't "none" (eyes, skin, a shirt…) it's the player's own everyday one (plainOf).
 const MAGIC = { skin: ["alien", "ice", "violet", "gold"], eyes: ["cat", "star", "heart", "robot"], mouth: ["fangs"], hairc: ["rainbow"],
   hat: ["wizard", "halo", "horns", "antennae", "bunny", "cat"], back: ["angel", "bat", "butterfly", "dragon"],
   tail: SLOTS.tail[0].filter(v => v !== "none"), held: ["wand"] };
@@ -210,10 +210,16 @@ const HERO = { shirt: ["armour", "superhero"], belt: ["utility"], extra: ["mask"
 const KNIGHT = Object.fromEntries(slotsOf("Castle").map(k => [k, SLOTS[k][0].slice(1)]));
 const SPECIAL = { Wizard: MAGIC, Hero: HERO, Castle: KNIGHT };
 // What the first time through each quest wins: a slot and its value, shown in the Castle only once it's won.
-const QUEST_PRIZES = { goblins: ["weapon", "smasher", "Goblin Smasher"], lair: ["chest", "dragon", "Dragon Scale armour"], portal: ["weapon", "shadow", "Shadow Sword"], jolly: ["weapon", "candy", "Candy Cane Sword"], rampage: ["cshield", "eye", "Monster Eye Shield"] };
+const QUEST_PRIZES = { goblins: ["weapon", "smasher", "Goblin Smasher"], lair: ["chest", "dragon", "Dragon Scale armour"], portal: ["weapon", "shadow", "Shadow Sword"], jolly: ["weapon", "candy", "Candy Cane Sword"], rampage: ["weapon", "slayer", "Magic Slayer"] };
 const notWon = (k, v) => Object.entries(QUEST_PRIZES).some(([q, [slot, val]]) => slot === k && val === v && !save.castle?.done?.[q]);
+// The everyday choice somebody has for slot k: what they're wearing or, under something special, the last one they had
+// (save.plain, by person; kept by keepPlain, called before a choice changes).
+const isSpecial = (k, v) => Object.values(SPECIAL).some(L => (L[k] || []).includes(v));
+const plainWho = () => save.people[save.editing]?.id ?? "new";
+const keepPlain = k => { if (SLOTS[k] && SLOTS[k][0][0] !== "none" && (MAGIC[k] || HERO[k]) && !isSpecial(k, save.pick[k])) ((save.plain ||= {})[plainWho()] ||= {})[k] = save.pick[k]; };
+const plainOf = k => { const all = SLOTS[k][0], now = save.pick[k], was = save.plain?.[plainWho()]?.[k] ?? save.plain?.new?.[k]; return all[0] === "none" ? "none" : all.includes(now) && !isSpecial(k, now) ? now : all.includes(was) ? was : all[0]; };
 // The choices of slot k shown in area a.
-const valuesIn = (a, k) => SPECIAL[a] && SPECIAL[a][k] ? SLOTS[k][0].filter((v, i) => (SPECIAL[a][k].includes(v) || i === 0) && !(a === "Castle" && notWon(k, v)))
+const valuesIn = (a, k) => SPECIAL[a] && SPECIAL[a][k] ? (a === "Castle" ? SLOTS[k][0] : [plainOf(k), ...SLOTS[k][0].filter(v => SPECIAL[a][k].includes(v))]).filter((v, i) => (SPECIAL[a][k].includes(v) || i === 0) && !(a === "Castle" && notWon(k, v)))
   : SPECIAL[a] ? SLOTS[k][0] : SLOTS[k][0].filter(v => !Object.values(SPECIAL).some(L => (L[k] || []).includes(v)));
 
 // Everything is open from the start. (The challenges that used to unlock things are kept in parked/, for later.)

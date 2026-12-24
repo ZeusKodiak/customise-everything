@@ -127,6 +127,7 @@ function showNext() {
 const PAINT = ["wall", "floor"];
 const chosen = k => PAINT.includes(k) ? here()[k] : save.pick[k];
 function pick(k, v) {
+  keepPlain(k);   // their everyday eyes, shirt… to go back to (options.js)
   if (k === "scalec") save.pick.chest = "dragon";   // a colour of dragon scales puts the armour on
   if (area !== "Castle") hairFor(armourOff(save.pick, k), k);   // new clothes come out from under the armour (armour.js)
   if (FURN_SLOTS.includes(k)) addFurniture(v); else if (PAINT.includes(k)) here()[k] = v; else save.pick[k] = k === "alextra" ? alExtraToggle(save.pick[k], v) : v;   // alien extras: several at once (alien.js)
@@ -342,7 +343,7 @@ $("who").textContent = (profile.test ? "🧪 " : "👤 ") + profile.name;
 $("who").onclick = () => location.replace(location.pathname + "?intro=title");
 $("surprise").onclick = () => {
   // A random look from what this building offers (the People Shop never picks magic, the tower only picks magic).
-  const any = k => { if (area !== "Castle") armourOff(save.pick, k); const vs = valuesIn(area, k); save.pick[k] = vs[Math.floor(Math.random() * vs.length)]; };
+  const any = k => { keepPlain(k); if (area !== "Castle") armourOff(save.pick, k); const vs = valuesIn(area, k); save.pick[k] = vs[Math.floor(Math.random() * vs.length)]; };
   if (area === "Library") return librarySurprise();
   if (area === "Bakery") return bakerySurprise();
   if (area === "Toys") return toySurprise();

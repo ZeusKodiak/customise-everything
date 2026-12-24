@@ -795,7 +795,7 @@ if (location.search.includes("check")) (async () => {
       if (qg.over !== "win" || !quest.explored || !save.castle.rampBest) problems.push(`the rampaging monster can't be beaten (${qg.over})`); else if (qg.t < 25 || qg.t > 150) problems.push(`beating the monster takes ${qg.t.toFixed(0)} seconds`);
       for (const st of ["warn-stomp", "warn-charge", "warn-spit", "charge", "dizzy", "roar", "tired"]) if (!seen.has(st)) problems.push(`the monster never does its ${st}`);
       flashScan("the monster fight");
-      toCastle(); area = "Town"; render(); if ($("ramp")) problems.push("the monster follows you out of its own map"); toCastle(); $("options").querySelector("[data-qdone]").click(); if ($("askBox")?.open) $("askBox").close(); if (!valuesIn("Castle", "cshield").includes("eye")) problems.push("stopping the rampage doesn't win the Monster Eye Shield");
+      toCastle(); area = "Town"; render(); if ($("ramp")) problems.push("the monster follows you out of its own map"); toCastle(); $("options").querySelector("[data-qdone]").click(); if ($("askBox")?.open) $("askBox").close(); if (!valuesIn("Castle", "weapon").includes("slayer")) problems.push("stopping the rampage doesn't win the Magic Slayer");
       save.gribblies = had; }
     quest = null; world = "town"; area = "Town"; tab = ""; render();
     // The Library: all seven books open at every chapter, and your place is kept.
@@ -1169,7 +1169,12 @@ if (location.search.includes("check")) (async () => {
       for (const k of ["skin", "eyes", "mouth", "hairc"]) { const vs = valuesIn("Wizard", k), pics = new Set(vs.map(v => personThumb(k, v).replace(/p\d+/g, ""))); if (pics.size !== vs.length) problems.push(`the tower's choices of ${k} look the same with ${extra} and ${helm}`); }
       pick("eyes", "star"); if (save.pick.extra !== "none" || save.pick.helm !== "none") problems.push("something still hides the magic eyes");
     }
-    pick("hairc", "rainbow"); if (save.pick.hair === "none") problems.push("rainbow hair doesn't show on somebody bald");
+    // Whichever everyday look somebody has, it has a lit button of its own in the tower and at the HQ, and it's there to go back to.
+    for (const [a, t, k] of [["Wizard", "Magic look", "eyes"], ["Wizard", "Magic look", "skin"], ["Wizard", "Magic look", "mouth"], ["Wizard", "Magic look", "hairc"], ["Hero", "Suit", "shirt"], ["Hero", "Gear", "shoes"]]) for (const v of valuesIn("People", k)) {
+      area = a; tab = t; save.pick[k] = v; save.pick.helm = "none"; const L = valuesIn(a, k); if (!L.includes(v)) { problems.push(`${a} has no button for the ${k} ${v}`); continue; }
+      pick(k, L.at(-1)); if (!valuesIn(a, k).includes(v)) problems.push(`after magic, ${a} can't go back to the ${k} ${v}`); pick(k, v);
+    }
+    area = "Wizard"; tab = "Magic look"; save.pick.hair = "none"; pick("hairc", "rainbow"); if (save.pick.hair === "none") problems.push("rainbow hair doesn't show on somebody bald");
     Object.assign(save.pick, keep);
   } catch (e) { problems.push(`tower looks: ${e.message}`); }
   // Every spell casts without an error (in the tower, with its own timers stopped afterwards).

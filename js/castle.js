@@ -5,6 +5,8 @@
 // save.castle: done {quest: times completed}, gold (the treasury), and the mini-games' bests.
 // To add a quest: a line in QUESTS, its building in QUEST_BUILDINGS with art in QUEST_ART (below), and a prize in
 // options.js's QUEST_PRIZES. Its place calls questExplored(id) when it has been explored.
+// For an hour the Monster Rampage's prize was a shield: anybody who has it gets the Magic Slayer instead.
+for (const p of [save.pick, ...save.people.map(x => x.pick)]) if (p.cshield === "eye") { p.cshield = "none"; p.weapon = "slayer"; }
 save.castle = { done: {}, gold: 0, lairBest: 0, goblinBest: 0, rampBest: 0, ...save.castle };
 const QUESTS = {
   goblins: { name: "Stop the Goblin Bandits", icon: "👺", vow: "stop the Goblin Bandits", place: "Bandit Camp", says: "Goblins are robbing travellers in Misty Woods! Find their camp and beat every last one." },
