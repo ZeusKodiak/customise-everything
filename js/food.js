@@ -2,11 +2,18 @@
 // and in the Feed tab give it to a saved person, pet or troll, who eats it bite by bite.
 // Foods are drawn in SVG here, in a 200 x 200 drawing space; the picture shows the part from (14, 18) to (186, 190), with the plate's bottom at y = 188.
 save.foods = save.foods || [];
+// Ice creams used to be a food here. Any that were saved now belong to the Ice Cream Parlour (icecream.js), with their names.
+const FOOD_ICE = { natural: "strawberry", pink: "strawberry", chocolate: "choc", vanilla: "vanilla", mint: "mint", blue: "bubblegum", lemon: "lemon", purple: "blueberry", rainbow: "rainbow" };
+if (save.foods.some(f => f.pick.food === "icecream")) {
+  save.icecreams = save.icecreams || [];
+  for (const f of save.foods.filter(f => f.pick.food === "icecream")) if (!save.icecreams.some(i => i.id === f.id)) { const s = FOOD_ICE[f.pick.fcolour] || "strawberry"; save.icecreams.push({ id: f.id, name: f.name, pick: { count: "2", s1: s === "strawberry" ? "vanilla" : s, s2: s } }); }
+  save.foods = save.foods.filter(f => f.pick.food !== "icecream"); save.editingFood = -1;
+}
 if (save.editingFood == null || !save.foods[save.editingFood]) save.editingFood = -1;
 for (const f of save.foods) for (const k of FOODSLOTS) if (!SLOTS[k][0].includes(f.pick[k])) f.pick[k] = DEFAULT[k];
 save.feed = save.feed || null;   // who is picked in the Feed tab: "pid:…", "petid:…", "monid:…", "alienid:…" or "droidid:…"
 
-const FOOD_NAME = { cake: "Cake", cupcake: "Cupcake", icecream: "Ice cream", doughnut: "Doughnut", pizza: "Pizza", burger: "Burger",
+const FOOD_NAME = { cake: "Cake", cupcake: "Cupcake", doughnut: "Doughnut", pizza: "Pizza", burger: "Burger",
   hotdog: "Hot dog", pancakes: "Pancakes", fruit: "Fruit bowl" };
 const FCOL = { pink: ["#ff8fb8", "Pink"], chocolate: ["#7a4a2a", "Chocolate"], vanilla: ["#f8ebc6", "Vanilla"], mint: ["#9be8c4", "Mint"],
   blue: ["#7ec8f2", "Blue"], lemon: ["#ffe266", "Lemon"], purple: ["#b892f0", "Purple"], rainbow: ["#ff6b8a", "Rainbow"] };
@@ -29,11 +36,6 @@ const FOODS = {
     return `<path d="M58,110 l12,58 h60 l12,-58Z" fill="#7ec8f2" ${L()}/><path d="M76,110 l4,58 M92,110 l2,58 M108,110 l-2,58 M124,110 l-4,58" stroke="#5aa8d8" stroke-width="4"/>
       <ellipse cx="100" cy="106" rx="50" ry="16" fill="${ic}" ${L()}/><ellipse cx="100" cy="88" rx="38" ry="16" fill="${ic}" ${L()}/>
       <ellipse cx="100" cy="70" rx="24" ry="13" fill="${ic}" ${L()}/><path d="M100,58 q8,-14 -2,-20" fill="none" ${L()}/>`; } },
-  icecream: { top: [[82, 62], [104, 50], [122, 64], [88, 96], [112, 96], [100, 74]], draw: c => {
-    const a = c || "#ffb3c7", b = c ? shade(c, 1.12) : "#f8ebc6";
-    return `<path d="M70,104 l30,72 l30,-72Z" fill="#e8b46a" ${L()}/><path d="M80,112 l36,22 M76,124 l32,30 M92,104 l26,18 M120,112 l-38,26 M124,124 l-30,36" stroke="#b98238" stroke-width="3"/>
-      <circle cx="100" cy="94" r="30" fill="${b}" ${L()}/><circle cx="100" cy="62" r="27" fill="${a}" ${L()}/>
-      <path d="M72,100 q6,10 12,0 q6,10 12,0 q6,10 12,0 q6,10 12,0" fill="${b}" ${L("#2a2550", 3)}/>`; } },
   doughnut: { top: [[60, 122], [76, 106], [100, 101], [124, 106], [140, 122], [68, 138], [132, 138], [100, 144]], draw: c => { const g = c || "#ff8fb8";
     // The glaze covers the top of the ring and drips a little way down its sides; the hole shows the plate.
     const edge = x => 130 + 16 * Math.sqrt(Math.max(0, 1 - ((x - 100) / 56) ** 2)), w = 112 / 8, deep = [6, 11, 5, 9, 12, 6, 10, 7];
@@ -87,7 +89,7 @@ function foodArt(p, size = "100%") {
   const F = FOODS[p.food] || FOODS.cake, id = "fg" + (++foodSvgN);
   const c = p.fcolour === "rainbow" ? `url(#${id})` : FCOL[p.fcolour]?.[0] || null;
   const grad = p.fcolour === "rainbow" ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${RAINBOW.map((r, i) => `<stop offset="${i / (RAINBOW.length - 1)}" stop-color="${r}"/>`).join("")}</linearGradient></defs>` : "";
-  const plate = p.food === "icecream" ? `<path d="M80,170 h40 l-6,16 h-28Z" fill="#c9d3e6" ${L()}/>` : `<ellipse cx="100" cy="174" rx="84" ry="14" fill="#fff" ${L()}/><ellipse cx="100" cy="172" rx="60" ry="8" fill="#e8eef8"/>`;
+  const plate = `<ellipse cx="100" cy="174" rx="84" ry="14" fill="#fff" ${L()}/><ellipse cx="100" cy="172" rx="60" ry="8" fill="#e8eef8"/>`;
   return `<svg viewBox="14 18 172 172" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${grad}${plate}<g transform="translate(0 ${F.dy || 0})">${F.draw(c)}${p.ftop !== "none" && TOPS[p.ftop] ? `<g class="ftop">${TOPS[p.ftop](F.top)}</g>` : ""}</g></svg>`;
 }
 // The option buttons show the food on the stage with that one choice changed.
@@ -157,15 +159,18 @@ function stopEating() { eatTimers.forEach(clearTimeout); eatTimers = []; eating 
 const soon = (ms, f) => eatTimers.push(setTimeout(f, ms));
 
 // The Feed tab: pick who to feed, then feed them.
-function feedPanel() {
-  const E = eaterOf(), on = (k, id) => E.k === k && E.one.id === id ? " on" : "";
+// Cards of everybody who can be fed (the Ice Cream Parlour uses these too).
+function eaterCards(E) {
+  const on = (k, id) => E.k === k && E.one.id === id ? " on" : "";
   const cards = (list, k, word) => list.map(s => `<button class="card${on(k, s.id)}" data-eat="${k}:${s.id}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div></button>`).join("");
   const part = (title, list, k, word) => list.length ? `<h3>${title}</h3><div class="gallery">${cards(list, k, word)}</div>` : "";
-  const any = anyoneMade();
-  return `<div class="brow"><button class="big go" data-feed>😋 Feed ${esc(E.one.name)}!</button></div>` +
-    (any ? `<p class="ptip">Who's hungry? Tap someone, then feed them the ${esc(foodWord(save.pick))}.</p>` : `<div class="empty">Save some people, pets or trolls first, and you can feed them here. Until then you can feed the person you're making.</div>`) +
-    part("People", save.people, "pid", "person") + part("Pets", save.pets, "petid", "pet") + part("Trolls", save.monsters, "monid", "troll") +
+  return part("People", save.people, "pid", "person") + part("Pets", save.pets, "petid", "pet") + part("Trolls", save.monsters, "monid", "troll") +
     part("Aliens", EAT_KINDS.alienid(), "alienid", "alien") + part("Droids", EAT_KINDS.droidid(), "droidid", "droid") + part("Old people", EAT_KINDS.oldid(), "oldid", "resident");
+}
+function feedPanel() {
+  const E = eaterOf(), any = anyoneMade();
+  return `<div class="brow"><button class="big go" data-feed>😋 Feed ${esc(E.one.name)}!</button></div>` +
+    (any ? `<p class="ptip">Who's hungry? Tap someone, then feed them the ${esc(foodWord(save.pick))}.</p>` : `<div class="empty">Save some people, pets or trolls first, and you can feed them here. Until then you can feed the person you're making.</div>`) + eaterCards(E);
 }
 function foodClick(e) {
   const t = e.target.closest("[data-eat],[data-feed]"); if (!t) return false;

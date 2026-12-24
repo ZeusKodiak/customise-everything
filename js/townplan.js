@@ -51,7 +51,6 @@ const DECOR = [
   { id: "mill", kind: "windmill", x: 3720, y: 1200 },
   { id: "o1", kind: "office", x: 5000, y: 1450, seed: 1 }, { id: "o2", kind: "office", x: 5680, y: 1450, seed: 2 },
   { id: "o3", kind: "office", x: 6060, y: 1450, seed: 3 },
-  { id: "icecream", kind: "icecream", x: 3640, y: 3640 },
   { id: "lighthouse", kind: "lighthouse", x: 4120, y: 3480 },
   { id: "hut", kind: "hut", x: 470, y: 1560 },
   { id: "playground", kind: "playground", x: 2200, y: 3720 },
@@ -64,7 +63,7 @@ const DECOR = [
   { id: "s-maple", kind: "sign", x: 1600, y: 3040, text: "Maple Lane", dir: -1 },
 ];
 const DECOR_SIZE = { townhall: [190, 360], cafe: [125, 250], house: [130, 300],
-  barn: [165, 280], windmill: [130, 400], office: [95, 560], cinema: [155, 290], icecream: [95, 230], lighthouse: [80, 460], hut: [120, 260],
+  barn: [165, 280], windmill: [130, 400], office: [95, 560], cinema: [155, 290], lighthouse: [80, 460], hut: [120, 260],
   playground: [200, 220], stones: [180, 120], sign: [80, 150] };
 const DECOR_SAYS = {
   townhall: ["The mayor is out to lunch.", "The town clock says it's playtime."],
@@ -74,7 +73,6 @@ const DECOR_SAYS = {
   windmill: ["Whoosh! The sails go round and round."],
   office: ["Busy, busy, busy. 💼", "Someone's waving from the top floor! 👋"],
   cinema: ["Now showing: Revenge of the Trolls 🍿", "Now showing: The Wizard Who Sneezed 🎬"],
-  icecream: ["One scoop or two? 🍦", "Today's special: bubblegum and pickle!"],
   lighthouse: ["Its light keeps the boats safe at night. 🚢"],
   hut: ["Hmm… it smells of potions in here. 🧪", "Something in the cauldron goes BLOOP."],
   playground: ["Wheee! 🛝"], stones: ["The old stones hum with magic. ✨"], sign: ["This way!"],
@@ -481,9 +479,6 @@ const DECOR_ART = {
     <rect x="-120" y="-180" width="70" height="100" fill="#fff4e0" ${ol(undefined, 3)}/><text x="-112" y="-118" font-size="40">👹</text>
     <rect x="50" y="-180" width="70" height="100" fill="#fff4e0" ${ol(undefined, 3)}/><text x="58" y="-118" font-size="40">🧙</text>
     ${doorArt(70, 110, "#e04848")}<path d="M0,-110 v110" stroke="#2a2550" stroke-width="3"/>`,
-  icecream: () => `<rect x="-80" y="-130" width="160" height="130" fill="#fff" ${ol()}/>${Array.from({ length: 5 }, (_, i) => `<path d="M${-86 + i * 34.4},-130 h34.4 v20 a17.2,12 0 0,1 -34.4,0Z" fill="${i % 2 ? "#fff" : "#ff7ab8"}" ${ol(undefined, 2)}/>`).join("")}
-    <rect x="-64" y="-96" width="128" height="50" fill="#cfeefa" ${ol(undefined, 3)}/><rect x="-80" y="-40" width="160" height="40" fill="#ff9ac0" ${ol(undefined, 3)}/>
-    <path d="M-22,-136 L0,-176 L22,-136Z" fill="#e8b46a" ${ol(undefined, 3)}/><circle cx="0" cy="-190" r="26" fill="#fff6dc" ${ol(undefined, 3)}/><circle cx="-6" cy="-214" r="20" fill="#ff9ac0" ${ol(undefined, 3)}/><circle cx="2" cy="-228" r="6" fill="#e04848"/>`,
   // A tapering white tower on rocks, with red bands, a balcony with railings, the lamp room and a red dome.
   // At night its beam sweeps slowly round (beamArt, drawn with the night's lights).
   lighthouse: () => {
@@ -533,7 +528,7 @@ const DECOR_ART = {
 };
 // Where each everyday building's windows light up at night.
 const DECOR_LIGHT = { townhall: [[0, -120]], cafe: [[0, -110]], house: [[0, -120]],
-  cinema: [[0, -230]], icecream: [[0, -70]], lighthouse: [[0, -347]], hut: [[-50, -90]], office: [[0, -240]], barn: [], windmill: [[0, -180]], playground: [], stones: [[0, -60]], sign: [] };
+  cinema: [[0, -230]], lighthouse: [[0, -347]], hut: [[-50, -90]], office: [[0, -240]], barn: [], windmill: [[0, -180]], playground: [], stones: [[0, -60]], sign: [] };
 function decorArt(d) {
   return `<g transform="translate(${d.x} ${d.y})"><g class="dec" data-d="${d.id}">${d.kind === "sign" || d.kind === "stones" || d.kind === "playground" ? "" : `<ellipse cx="0" cy="4" rx="${DECOR_SIZE[d.kind][0]}" ry="20" fill="#0002"/>`}${DECOR_ART[d.kind](d.seed, d)}</g></g>`;
 }

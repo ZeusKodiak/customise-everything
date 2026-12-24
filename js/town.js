@@ -23,6 +23,7 @@ const BUILDINGS = [
   { id: "library", name: "Library", icon: "📚", area: "Library", x: 3850, y: 2750 },         // Market Street (library.js)
   { id: "bakery", name: "Bakery", icon: "🥐", area: "Bakery", x: 1950, y: 2050 },             // High Street (bakery.js)
   { id: "oldies", name: "Old People's Home", icon: "🧓", area: "Oldies", x: 2480, y: 3350 },     // Maple Lane, by the park (oldies.js)
+  { id: "ices", name: "Ice Cream Parlour", icon: "🍦", area: "Ices", x: 3640, y: 3640 },       // on the beach (icecream.js)
   { id: "toys", name: "Toy Shop", icon: "🧸", area: "Toys", x: 2700, y: 2750 },              // Market Street (toyshop.js)
   { id: "rocket", name: "Rocket Ship", icon: "🚀", area: "Rocket", x: 5870, y: 860 },         // up on the hills above Downtown, at the end of Launch Road
 ];

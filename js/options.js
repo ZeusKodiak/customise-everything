@@ -55,7 +55,7 @@ const SLOTS = {
   pcolour: [PCOLOURS, null],
   psize:   [Object.keys(PSIZES), null],
   // The Supermarket's food (food.js draws it): what it is, its colour or flavour ("natural" is its own), toppings, size.
-  food:    [["cake", "cupcake", "icecream", "doughnut", "pizza", "burger", "hotdog", "pancakes", "fruit"], null],
+  food:    [["cake", "cupcake", "doughnut", "pizza", "burger", "hotdog", "pancakes", "fruit"], null],
   fcolour: [["natural", "pink", "chocolate", "vanilla", "mint", "blue", "lemon", "purple", "rainbow"], null],
   ftop:    [["none", "sprinkles", "cherries", "strawberries", "chocchips", "sweets", "candles", "stars", "cream"], null],
   fsize:   [["normal", "small", "big"], null],
@@ -131,6 +131,8 @@ const AREAS = {
   // The Bakery (bakery.js): recipes from the Bakery Takery board game.
   // The Old People's Home (oldies.js, oldninja.js).
   Oldies: { tabs: { Body: "odbody", Face: "odface", Hair: "odhair", Clothes: "odclothes", "Walking aids": "odaids", "Ninja class": "odninja" } },
+  // The Ice Cream Parlour (icecream.js).
+  Ices: { tabs: { Scoops: "icscoops", "Cones and tubs": "icbase", Sauces: "icsauce", Toppings: "ictops", "Eat it!": "iceat" } },
   // The Toy Shop (toyshop.js). While the Jolly Man quest is on it has one more tab (northpole.js's poleTabs).
   Toys: { get tabs() { return { "Make a toy": "toymake", Colours: "toycol", Face: "toyface", Extras: "toyext", "What it does": "toydoes", "My toys": "toyshelf", ...(poleOn() ? { "Travel to the North Pole": "pole" } : {}) }; } },
   // The North Pole (northpole.js): Santa's Grotto (grotto.js), the Elves' Workshop (elfwork.js), the Reindeer Barn (reindeer.js).

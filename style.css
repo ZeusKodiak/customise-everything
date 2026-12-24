@@ -512,20 +512,20 @@ html body.atparty:not(.atfort) #saveBtn, html body.atparty:not(.atfort) #newBtn,
 #market #dish svg { display: block; mask-composite: intersect; -webkit-mask-composite: source-in; }   /* each bite cuts a piece out */
 #market .flame { transform-origin: 50% 100%; transform-box: fill-box; animation: f-flame .4s ease-in-out infinite alternate; }
 @keyframes f-flame { 0% { transform: scale(.85, 1); } 100% { transform: scale(1.1, 1.1); } }
-#market .eater { position: absolute; }
-#market .eater::before { content: ""; position: absolute; left: 25%; right: 25%; bottom: 2%; height: 18px; border-radius: 50%; background: #0003; }
-#market .chewer { position: absolute; inset: 0; transform-origin: 50% 96%; }
-#market .chewer.chew { animation: f-chew .4s ease-in-out; }
-#market .chewer.happy { animation: f-happy .45s ease-in-out 3; }
+:is(#market, #icpad) .eater { position: absolute; }
+:is(#market, #icpad) .eater::before { content: ""; position: absolute; left: 25%; right: 25%; bottom: 2%; height: 18px; border-radius: 50%; background: #0003; }
+:is(#market, #icpad) .chewer { position: absolute; inset: 0; transform-origin: 50% 96%; }
+:is(#market, #icpad) .chewer.chew { animation: f-chew .4s ease-in-out; }
+:is(#market, #icpad) .chewer.happy { animation: f-happy .45s ease-in-out 3; }
 @keyframes f-chew { 0%, 100% { transform: none; } 30% { transform: scale(1.04, .95); } 60% { transform: scale(.97, 1.04); } }
 @keyframes f-happy { 0%, 100% { transform: none; } 50% { transform: translateY(-26px); } }
 #eatfx { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
-#eatfx i, #eatfx b { position: absolute; }
-#eatfx .crumb { width: 8px; height: 6px; border-radius: 3px; background: #c98a3c; animation: f-crumb .8s ease-in both; }
+:is(#eatfx, #icfx) :is(i, b) { position: absolute; }
+:is(#eatfx, #icfx) .crumb { width: 8px; height: 6px; border-radius: 3px; background: #c98a3c; animation: f-crumb .8s ease-in both; }
 @keyframes f-crumb { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(calc((var(--x, 0) * 1px)), 140px) rotate(160deg); opacity: 0; } }
-#eatfx .nom { font-size: 30px; font-weight: 900; color: #ffd54a; -webkit-text-stroke: 3px #2a1840; paint-order: stroke; text-shadow: 3px 3px 0 #e0485a; animation: fx-comic .9s cubic-bezier(.3, 1.6, .5, 1) both; white-space: nowrap; }
-#eatfx .nom.big { font-size: 44px; color: #2ee6c5; animation-duration: 1.8s; }
-#eatfx .heart { font-size: 26px; animation: f-heart 1.6s ease-out both; }
+:is(#eatfx, #icfx) .nom { font-size: 30px; font-weight: 900; color: #ffd54a; -webkit-text-stroke: 3px #2a1840; paint-order: stroke; text-shadow: 3px 3px 0 #e0485a; animation: fx-comic .9s cubic-bezier(.3, 1.6, .5, 1) both; white-space: nowrap; }
+:is(#eatfx, #icfx) .nom.big { font-size: 44px; color: #2ee6c5; animation-duration: 1.8s; }
+:is(#eatfx, #icfx) .heart { font-size: 26px; animation: f-heart 1.6s ease-out both; }
 @keyframes f-heart { 0% { transform: translateY(0) scale(.4); opacity: 0; } 20% { opacity: 1; transform: translateY(-20px) scale(1); } 100% { transform: translateY(-150px) scale(1.1); opacity: 0; } }
 .card .pic.foodpic svg { position: absolute; left: 4%; top: 8%; width: 92%; height: 92%; }
 
@@ -2183,3 +2183,17 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 .nj-splits { animation: njsplits var(--nj) ease-in-out both; } @keyframes njsplits { 0%, 100% { transform: none; } 16% { transform: translateY(-9%); } 42%, 72% { transform: translateY(17%) scale(1.1, .96); } } .nj-splits .oleg, .nj-splits .pleg { animation: njsplit var(--nj) ease-in-out both; } @keyframes njsplit { 0%, 16%, 94%, 100% { transform: none; } 42%, 72% { transform: rotate(78deg); } } .nj-splits .oarm, .nj-splits .parm { animation: njout var(--nj) ease-in-out both; }
 .nj-wheel { animation: njwheel var(--nj) ease-in-out both; } @keyframes njwheel { 0%, 100% { transform: none; } 12% { transform: translateX(-10%); } 40% { transform: translate(6%, -9%) rotate(180deg); } 68% { transform: translateX(14%) rotate(360deg); } 69% { transform: translateX(14%); } } .nj-wheel .oarm, .nj-wheel .parm { animation: njover2 var(--nj) ease-in-out both; } @keyframes njover2 { 0%, 80%, 100% { transform: none; } 14%, 66% { transform: rotate(128deg); } } .nj-wheel .oleg, .nj-wheel .pleg { animation: njwide var(--nj) ease-in-out both; }
 .nj-flop { animation: njflop var(--nj) ease-in-out both; } @keyframes njflop { 0%, 100% { transform: none; } 18% { transform: rotate(-9deg); } 34% { transform: rotate(10deg); } 58%, 82% { transform: translateY(26%) rotate(86deg); } 66% { transform: translateY(23%) rotate(80deg); } }
+
+/* The Ice Cream Parlour (icecream.js). .icdo-<name>: what a flavour does to whoever's eating. Colours change gently, and nothing flashes. */
+#icpad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; } .icemode #icpad { display: block; }
+.icemode #rig, .icemode #mrig, .icemode #shadow, .icemode #mshadow { display: none !important; } .icemode #nametag { z-index: 3; pointer-events: none; }
+#icpad > svg:first-child { position: absolute; left: 0; top: 0; } #iccone { position: absolute; z-index: 2; } #iccone svg { display: block; width: 100%; height: 100%; overflow: visible; } #iccone [data-icscoop] { cursor: pointer; }
+#iccone.icup { transition: transform .35s ease-in-out; } #icfx { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.opts:has(> .opt > .icthumb) { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); } .icthumb svg { width: 100%; height: 100%; } .icnum { font: 400 44px/1 Bangers, sans-serif; color: #fff; } .icpick i { display: inline-block; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff8; vertical-align: middle; margin-right: 8px; }
+.icpic svg { width: 100%; height: 100%; } .icspark { animation: icspark .9s ease-in-out infinite alternate; } @keyframes icspark { from { transform: scale(.75) rotate(0); } to { transform: scale(1.1) rotate(40deg); } }
+.eater[class*="icdo-"] { transform-origin: 50% 96%; animation: 1.1s ease-in-out both; } .eater.icdo-brrr, .eater.icdo-freeze { animation-name: icfreeze; } @keyframes icfreeze { 0%, 100% { transform: none; filter: none; } 20%, 80% { filter: sepia(.6) hue-rotate(165deg) saturate(1.8); } 30%, 50%, 70% { transform: translateX(-5px); } 40%, 60% { transform: translateX(5px); } }
+.eater.icdo-hot { animation-name: ichot; } @keyframes ichot { 0%, 100% { transform: none; filter: none; } 40% { transform: translateY(-34px) scale(.96, 1.05); filter: sepia(.6) hue-rotate(-40deg) saturate(2.6); } 70% { transform: translateY(0) scale(1.05, .95); filter: sepia(.4) hue-rotate(-40deg) saturate(2); } }
+.eater.icdo-float { animation-name: icfloat; } @keyframes icfloat { 0%, 100% { transform: none; } 50% { transform: translateY(-60px) rotate(14deg); } } .eater.icdo-green { animation-name: icgreen; } @keyframes icgreen { 0%, 100% { filter: none; } 30%, 75% { filter: sepia(.7) hue-rotate(55deg) saturate(2.4); } }
+.eater.icdo-ghost { animation-name: icghost; } @keyframes icghost { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .4; transform: translateY(-20px); } } .eater.icdo-sour { animation-name: icsour; } @keyframes icsour { 0%, 100% { transform: none; } 30%, 65% { transform: scale(.72, 1.06); } 48% { transform: scale(.8, .94); } }
+.eater.icdo-bubble { animation-name: icbubble; } @keyframes icbubble { 0%, 100% { transform: none; } 60% { transform: scale(1.18, 1.05); } 72% { transform: scale(.96); } } .eater.icdo-zap { animation-name: iczap; } @keyframes iczap { 0%, 100% { transform: none; } 15%, 45%, 75% { transform: rotate(-4deg); } 30%, 60% { transform: rotate(4deg); } }
+.eater.icdo-pong { animation-name: icpong; } @keyframes icpong { 0%, 100% { transform: none; } 35%, 70% { transform: rotate(-13deg) translateX(-12px); } } .eater.icdo-trump { animation-name: ictrump; } @keyframes ictrump { 0%, 100% { transform: none; } 25% { transform: scale(1.05, .92); } 45% { transform: translateY(-44px); } 70% { transform: scale(1.04, .95); } } .eater.icdo-stars { animation-name: icstars; } @keyframes icstars { 0%, 100% { transform: none; } 50% { transform: translateY(-16px) rotate(6deg); } }
