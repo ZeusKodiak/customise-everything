@@ -29,7 +29,7 @@ const SLOTS = {
   chest:   [["none", "plate", "mail", "crusader", "leather", "royal", "dragon"], null],
   greaves: [["none", "plate", "mail", "leather"], null],
   weapon:  [["none", "sword", "greatsword", "axe", "mace", "hammer", "spear", "flail", "bow", "smasher", "shadow", "candy"], null],
-  cshield: [["none", "heater", "round", "kite", "tower"], null],
+  cshield: [["none", "heater", "round", "kite", "tower", "eye"], null],
   metalc:  [Object.keys(METAL), null],
   trimc:   [Object.keys(TRIM), null],
   scalec:  [Object.keys(SCALES), null],
@@ -125,6 +125,7 @@ const AREAS = {
   // Where quests lead (questgames.js): only on the map during their quest.
   Goblins: { tabs: { "Bandit Camp": "goblins" } },
   Lair: { tabs: { "Dragon's Lair": "lair" } },
+  Rampage: { tabs: { "Monster Rampage": "rampage" } },
   // The Library (library.js): books to read.
   Library: { tabs: { Bookshelf: "books", "Adventure book": "lbadv", Decorate: "lbdeco" } },
   // The Bakery (bakery.js): recipes from the Bakery Takery board game.
@@ -209,7 +210,7 @@ const HERO = { shirt: ["armour", "superhero"], belt: ["utility"], extra: ["mask"
 const KNIGHT = Object.fromEntries(slotsOf("Castle").map(k => [k, SLOTS[k][0].slice(1)]));
 const SPECIAL = { Wizard: MAGIC, Hero: HERO, Castle: KNIGHT };
 // What the first time through each quest wins: a slot and its value, shown in the Castle only once it's won.
-const QUEST_PRIZES = { goblins: ["weapon", "smasher", "Goblin Smasher"], lair: ["chest", "dragon", "Dragon Scale armour"], portal: ["weapon", "shadow", "Shadow Sword"], jolly: ["weapon", "candy", "Candy Cane Sword"] };
+const QUEST_PRIZES = { goblins: ["weapon", "smasher", "Goblin Smasher"], lair: ["chest", "dragon", "Dragon Scale armour"], portal: ["weapon", "shadow", "Shadow Sword"], jolly: ["weapon", "candy", "Candy Cane Sword"], rampage: ["cshield", "eye", "Monster Eye Shield"] };
 const notWon = (k, v) => Object.entries(QUEST_PRIZES).some(([q, [slot, val]]) => slot === k && val === v && !save.castle?.done?.[q]);
 // The choices of slot k shown in area a.
 const valuesIn = (a, k) => SPECIAL[a] && SPECIAL[a][k] ? SLOTS[k][0].filter((v, i) => (SPECIAL[a][k].includes(v) || i === 0) && !(a === "Castle" && notWon(k, v)))

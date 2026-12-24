@@ -1,12 +1,12 @@
 // The quests' mini-games, on the wide stage (860 × 480): the Bandit Camp (area Goblins) and the Dragon's Lair (area
-// Lair). They share one engine: the hero who vowed the quest walks about and everything else is the game's own step.
+// Lair). The Monster Rampage (area Rampage) is a third, in rampage.js. They share one engine: the hero who vowed the quest walks about and everything else is the game's own step.
 // Controls: the hero follows the mouse or a finger; arrow keys or WASD; or a controller's stick (pad.js hands it over
 // while a game is on). In the camp a click or tap, Space or A swings the weapon.
 // To add a game: an entry in QGAMES {title, bg, start, hit, step, hud, ready} and its area (options.js, castle.js).
 const QG_W = 860, QG_H = 480, QG_WAIT = 650;   // QG_WAIT: ms before an end card's buttons work, so a click meant for the game doesn't press them
 let qg = null;   // the game being played: {g, hero: {x, y, hit, swing, face}, t, things, over, overAt, raf, last, padLock, …}
 const qgIn = { ptr: null, keys: {}, pad: null };
-const qgOn = () => area === "Goblins" || area === "Lair";
+const qgOn = () => area in QGAMES;
 const qgLive = () => !!(qg && !qg.over);
 const qgHero = () => quest?.pick || (save.people[save.editing] || save.people[0])?.pick || save.pick;
 const qgHeroName = () => quest?.name || (save.people[save.editing] || save.people[0])?.name || "Your hero";
@@ -79,7 +79,7 @@ function qgPop(x, y, text, cls = "") {
 function qgReplay(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 function qgEnd(over, title, line, again) {
   qg.over = over; qg.overAt = performance.now(); qg.padLock = true; qgIn.ptr = null;
-  if (!(area === "Lair" && !qg.gold)) questExplored(QGAMES[area].quest);   // stealing nothing at all doesn't count
+  if (!(area === "Lair" && !qg.gold) && !qg.nope) questExplored(QGAMES[area].quest);   // stealing nothing at all doesn't count, nor does the monster getting away (rampage.js)
   const back = `<button class="big" data-qgcastle>🏰 To the Castle</button>`;
   $("qgmsg").innerHTML = qgCard(title, line, again, back);
   const B = $("qgmsg").querySelectorAll("button"); B.forEach(b => b.disabled = true); setTimeout(() => B.forEach(b => b.disabled = false), QG_WAIT);
@@ -273,7 +273,7 @@ const QGAMES = {
     },
     hit: () => {}, hud: S => `<span>${Array.from({ length: LAIR_HEARTS }, (_, i) => `<i class="${i < S.hearts ? "" : "off"}">❤️</i>`).join("")}</span><span>💰 ${S.gold}</span><span>🏆 ${Math.max(S.gold, save.castle.lairBest)}</span>` },
 };
-const questGamePanel = a => `<div class="brow"><button class="big go" data-qggo>⚔️ Start!</button><button class="big" data-qgcastle>🏰 To the Castle</button></div>` + (a === "Goblins"
+const questGamePanel = a => `<div class="brow"><button class="big go" data-qggo>⚔️ Start!</button><button class="big" data-qgcastle>🏰 To the Castle</button></div>` + (a === "Rampage" ? rampPanel() : a === "Goblins"
   ? `<p class="ptip">Goblins everywhere! Beat all ${GOB_ALL}, and their chief.</p><ul class="sbhow"><li>🖱️ Move the mouse and your hero follows. Click a goblin to bash it.</li><li>👆 On a tablet, tap the goblins.</li><li>⌨️ Arrow keys to run, Space to swing.</li><li>🎮 Stick to run, A to swing.</li></ul><p class="ptip">⏱️ Fastest win: <b>${save.castle.goblinBest ? save.castle.goblinBest + " seconds" : "none yet"}</b></p>`
   : `<p class="ptip">Run over treasure to pinch it. When the ground glows red, the dragon is about to breathe there: move!</p><ul class="sbhow"><li>🖱️ Move the mouse and your hero follows.</li><li>👆 On a tablet, hold your finger where you want to go.</li><li>⌨️ Arrow keys, or 🎮 the stick.</li></ul><p class="ptip">🏆 High score: <b>${save.castle.lairBest || "none yet"}</b>. You have ${LAIR_HEARTS} hearts.</p>`);
 function questGameClick(e) { if (e.target.closest("[data-qggo]:not([disabled])")) qgStart(); else if (e.target.closest("[data-qgcastle]:not([disabled])")) toCastle(); }

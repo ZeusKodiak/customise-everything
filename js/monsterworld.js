@@ -87,7 +87,7 @@ const segDist = (x, y, [ax, ay], [bx, by]) => { const l = (bx - ax) ** 2 + (by -
 function monsterWorldArt() {
   const { ground, bits } = mwLand(), G = mwLook("land");
   // Your newest monsters from the Pit, out for a walk.
-  const roam = save.monsterWorld.loose === "out" ? save.gribblies.slice(-MW_ROAM.length) : [];
+  const roam = save.monsterWorld.loose === "out" ? rampLoose() ? save.gribblies.slice(0, -1).slice(-MW_ROAM.length) : save.gribblies.slice(-MW_ROAM.length) : [];   // (not the one on the rampage: rampage.js)
   const standing = [...bits, ...Object.entries(MW_BEASTS).map(([id, b]) => [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="sdecor" data-sp="${id}"><ellipse cx="0" cy="0" rx="150" ry="26" fill="#000" opacity="${b.move === "mwfloat" ? .28 : .4}"/><g class="${b.move}">${b.art()}</g></g></g>`]),
     ...roam.map((g, i) => { const [x, y] = MW_ROAM[i]; return [y, `<g transform="translate(${x} ${y})"><g class="sdecor" data-sp="roam${i}"><ellipse cx="0" cy="0" rx="220" ry="30" fill="#000" opacity=".4"/><g class="mwstomp" style="animation-duration:${2.2 + i * .3}s">${gribNest({ ...GRIB_START, ...g.pick }, -252, -459, 504, 468)}</g></g></g>`]; }),
     ...MONSTER_BUILDINGS.map(b => [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld" data-b="${b.id}">${b.id === "mportal" ? `<ellipse cx="0" cy="4" rx="190" ry="32" fill="${mwLook("portal").c[0]}" opacity=".25"/>` : ""}${MONSTER_BUILDING_ART[b.id]()}<rect x="${b.id === "mportal" ? -180 : -260}" y="${-(b.tall || 330)}" width="${b.id === "mportal" ? 360 : 520}" height="${(b.tall || 330) + 90}" fill="transparent"/></g></g>`])].sort((a, b) => a[0] - b[0]).map(x => x[1]).join("");
@@ -99,25 +99,26 @@ function monsterWorldArt() {
   // A stone with the place's name on it, by the portal.
   const name = mwName(), fs = Math.min(30, 560 / name.length), hw = Math.max(120, name.length * fs * .31 + 34);
   const stone = `<g transform="translate(2500 1990)" pointer-events="none"><path d="M${-hw},26 L${-hw + 12},-32 L${-hw * .4},-40 L${hw * .5},-34 L${hw - 10},-40 L${hw},24Z" fill="#3a3450" ${mwo()}/><path d="M${-hw + 20},-24 L${-hw * .4},-31 M${hw - 34},14 L${hw - 10},16" stroke="#6a6290" stroke-width="4" stroke-linecap="round"/><text x="0" y="${(fs * .35 - 5).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="900" fill="${mwLook("portal").c[0]}">${esc(name)}</text></g>`;
-  return `<svg viewBox="0 0 ${MW_W} ${MW_H}" width="${MW_W}" height="${MW_H}" style="display:block">${ground}${sky}${eyes}${standing}${stone}${MONSTER_BUILDINGS.map(label).join("")}</svg>`;
+  return `<svg viewBox="0 0 ${MW_W} ${MW_H}" width="${MW_W}" height="${MW_H}" style="display:block">${ground}${rampPrints()}${sky}${eyes}${standing}${stone}${MONSTER_BUILDINGS.map(label).join("")}</svg>`;
 }
 // Like drawTown, for the Monster Dimension: keep redraws without moving the map.
 function drawMonsterWorld(keep) {
   const el = $("townmap"), z = +document.documentElement.style.zoom || 1, sl = el.scrollLeft, st = el.scrollTop;
   el.style.height = Math.max(300, innerHeight / z - document.querySelector("header").offsetHeight) + "px";
   $("town").style.setProperty("--mwground", mwLook("land").ground);
-  el.innerHTML = monsterWorldArt();
+  el.innerHTML = monsterWorldArt(); rampMap();
   $("town").classList.add("inspace", "inmonster"); $("town").classList.remove("popopen", "inpole"); $("town").classList.toggle("editing", townEdit);
   $("mwweather").className = "mww-" + save.monsterWorld.weather;
   $("townEditBtn").textContent = "🎨 Customise " + mwName(true);
   $("townpanel").innerHTML = townEdit ? monsterWorldPanel() : "";   // monstercustom.js
-  document.querySelector(".townhint").textContent = mwName() + "! Tap a building to go in.";
+  document.querySelector(".townhint").textContent = rampLoose() ? "A monster is loose! Follow the footprints and tap it." : mwName() + "! Tap a building to go in.";
   if (keep) { el.scrollLeft = sl; el.scrollTop = st; return; }
   const b = MONSTER_BUILDINGS.find(b => b.id === lastMonster);
   el.scrollLeft = b.x - el.clientWidth / 2; el.scrollTop = b.y - (b.area ? 150 : 50) - el.clientHeight / 2;
 }
 const MW_ROAM_SAYS = ["is looking for its dinner. Walk quietly.", "has just remembered it left the oven on.", "says ROOOAAAR! (That means hello.)", "wants a cuddle. Run."];
 function monsterTap(id) {
+  if (id === "ramp") return rampFight();
   const z = mwZones().find(z => z.id === id), el = $("townmap").querySelector(`[data-sp="${id}"]`);
   const mine = id.startsWith("roam") && save.gribblies.slice(-MW_ROAM.length)[+id.slice(4)];
   remark(mine ? `👾 ${mine.name} ${MW_ROAM_SAYS[+id.slice(4)]}` : z ? z.says : MW_BEASTS[id].says, 2600);
@@ -128,8 +129,8 @@ let portalTimer = 0;
 function throughPortal(there) {
   if (portalTimer) return;
   const go = () => {
-    portalTimer = 0; world = there ? "monster" : "town"; townEdit = false; lastMonster = "mportal"; if (!there) lastBuilding = "portal"; area = "Town"; tab = ""; render(); scrollTo(0, 0);
-    if (there) { toast(`🌀 You've entered ${mwName(true)}…`, 3000); questExplored("portal"); }
+    portalTimer = 0; world = there ? "monster" : "town"; townEdit = false; lastMonster = "mportal"; rampFrom = performance.now(); if (!there) lastBuilding = "portal"; area = "Town"; tab = ""; render(); scrollTo(0, 0);
+    if (there) { toast(rampLoose() ? `💥 ${rampMonster().name} is on the rampage! Find it and tap it!` : `🌀 You've entered ${mwName(true)}…`, 3600); questExplored("portal"); }
   };
   if (location.search.includes("check")) return go();
   portalTimer = portalTrip(go);

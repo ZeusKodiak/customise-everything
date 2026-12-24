@@ -2094,3 +2094,31 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 .ewdemo #ewbtns { opacity: .45; pointer-events: none; }
 .ewslide { animation: ewslide var(--ewdur, 8s) linear infinite; } @keyframes ewslide { from { transform: translateX(-60px); } to { transform: translateX(620px); } }
 .toyflamex { transform-origin: 100% 50%; animation-name: toyflamex; } @keyframes toyflamex { to { transform: scaleX(.6); } }   /* a booster's flame, pointing backwards */
+
+/* Monster Rampage! (rampage.js): the monster on the map, and the fight. */
+#ramp { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; cursor: pointer; z-index: 2; }
+#ramp .rpstomp { position: absolute; left: -210px; top: -372px; width: 420px; height: 390px; transform-origin: 50% 96%; animation: rpstomp .9s ease-in-out infinite alternate; }
+@keyframes rpstomp { from { transform: rotate(-5deg); } 50% { transform: translateY(-16px); } to { transform: rotate(5deg); } }
+#ramp .rpshade { position: absolute; left: -170px; top: -20px; width: 340px; height: 44px; border-radius: 50%; background: #0007; }
+#ramp .rpname { position: absolute; left: 0; top: 34px; transform: translateX(-50%); white-space: nowrap; padding: 6px 18px; border-radius: 20px; background: #7a1a1eee; border: 2px solid #ffb02a; color: #fff; font-weight: 800; font-size: 22px; }
+#ramp .rproar { position: absolute; left: 0; top: -424px; transform: translateX(-50%); font: 900 40px "Segoe UI", sans-serif; color: #ffe34a; -webkit-text-stroke: 8px #14081c; paint-order: stroke fill; animation: rproar 4s ease-in-out infinite; }
+@keyframes rproar { 0%, 45%, 100% { opacity: 0; transform: translateX(-50%) scale(.6); } 58%, 85% { opacity: 1; transform: translateX(-50%) scale(1); } }
+.qlocked { opacity: .65; }
+.rmmon { will-change: transform; } .rmj { position: absolute; left: 0; top: 0; }
+.rmbody { position: absolute; left: -160px; top: -282px; width: 320px; height: 298px; transform-origin: 50% 96%; animation: rmbob 1.1s ease-in-out infinite alternate; }
+@keyframes rmbob { from { transform: rotate(-2deg); } to { transform: rotate(2deg) scaleY(1.02); } }
+.rmmon.warn .rmbody { animation: rmcrouch .5s ease-out both; } @keyframes rmcrouch { to { transform: scale(1.08, .86); } }
+.rmmon.charge .rmbody { animation: rmrun .16s linear infinite alternate; } @keyframes rmrun { from { transform: rotate(-6deg); } to { transform: rotate(6deg) translateY(-10px); } }
+.rmmon.roar .rmbody { animation: rmroar 1.2s ease-out both; } @keyframes rmroar { 30%, 70% { transform: scale(1.18); } 100% { transform: none; } }
+.rmmon.dizzy .rmbody { animation: rmdizzy 1s ease-in-out infinite alternate; } @keyframes rmdizzy { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.rmmon.tired .rmbody { animation: rmtired 1.6s ease-in both; } @keyframes rmtired { to { transform: rotate(-4deg) scale(1.08, .74); } }
+.rmj.rmhurt .rmbody { translate: 0 0; animation-play-state: paused; } .rmj.rmhurt { animation: rmhurt .14s ease-out; } @keyframes rmhurt { 40% { transform: scale(1.05, .95); } }
+.rmstars, .rmzz { display: none; position: absolute; left: -90px; top: -300px; width: 180px; height: 40px; font-size: 30px; } .rmstars { transform: scaleY(.36); } .rmmon.dizzy .rmstars, .rmmon.tired .rmzz { display: block; } .rmzz { font-size: 54px; text-align: right; animation: rmzz 1.6s ease-in-out infinite alternate; } @keyframes rmzz { to { transform: translateY(-22px); } }
+.rmstars i { position: absolute; left: 75px; top: 0; font-style: normal; animation: rmorbit 1.4s linear infinite; } .rmstars i:nth-child(2) { animation-delay: -.35s; } .rmstars i:nth-child(3) { animation-delay: -.7s; } .rmstars i:nth-child(4) { animation-delay: -1.05s; }
+@keyframes rmorbit { from { transform: rotate(0) translateX(84px) rotate(0) scaleY(2.7); } to { transform: rotate(360deg) translateX(84px) rotate(-360deg) scaleY(2.7); } }
+.rmmark { position: absolute; border-radius: 50%; border: 4px solid #ff5a4a; background: #ff3a2a33; overflow: hidden; box-sizing: border-box; } .rmmark i { position: absolute; inset: 0; border-radius: 50%; background: #ff3a2a99; animation: rmfill var(--w) linear both; } @keyframes rmfill { from { transform: scale(0); } }
+.rmmark.lane, .rmmark.lane i { border-radius: 14px; } .rmmark.lane { border-left: 0; border-right: 0; } .rmmark.on { border-color: var(--c); background: var(--c); opacity: .75; } .rmmark.on i { display: none; }
+.rmblob i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #14081c; box-sizing: border-box; } .rmblob b { position: absolute; left: -22px; top: -26px; font-size: 40px; }
+.rmheart { font-size: 38px; line-height: 0; } .rmheart::first-line { line-height: 1; }
+#questpad.rmshake { animation: rmshake .35s linear; } @keyframes rmshake { 20% { transform: translate(5px, 7px); } 45% { transform: translate(-5px, -5px); } 70% { transform: translate(3px, 3px); } }
+#qghud .rmbar { position: relative; width: 230px; text-align: center; overflow: hidden; } .rmbar em { position: absolute; left: 0; top: 0; bottom: 0; background: #3fae5a; transition: width .15s; } .rmbar em.t1 { background: #d98a1e; } .rmbar em.t2 { background: #c8372c; } .rmbar b { position: relative; }

@@ -780,6 +780,23 @@ if (location.search.includes("check")) (async () => {
     qgStart(); for (let i = 0; i < 4000 && !qg.over; i++) { const o = qg.things[0]; if (i < 200 && o) { qg.hero.x = o.x; qg.hero.y = o.y; } qgStep(.03); }
     if (!qg.over || !qg.gold || save.castle.lairBest !== qg.gold || !quest.explored) problems.push("stolen treasure isn't counted as the high score");
     toCastle(); if (qg) problems.push("leaving doesn't stop a quest's game");
+    // Monster Rampage!: locked until the Dark Portal is done; the newest monster is out of its pit and on the map; the fight can be won and lost.
+    { const had = save.gribblies, done = save.castle.done.portal; quest = null; save.castle.done.portal = 0; render(); if ($("options").querySelector('[data-vow="rampage"]')) problems.push("Monster Rampage can be picked before the Dark Portal is explored"); vowQuest("rampage"); if (quest) problems.push("a locked quest can be vowed");
+      save.castle.done.portal = done || 1; save.gribblies = [{ id: 901, name: "Zog", pick: { ...GRIB_START, col: "slime" in GBCOL ? "slime" : GRIB_START.col } }]; save.monsterWorld.loose = "out"; render(); $("options").querySelector('[data-vow="rampage"]').click();
+      if (questBuilding()?.id !== "portal") problems.push("Monster Rampage doesn't open the Dark Portal");
+      enterBuilding("portal"); $("options").querySelector("[data-ptgo]").click();
+      if (!$("ramp") || $("ramp").querySelector(".rpname").textContent !== "💥 Zog is loose!" || $("townmap").querySelector("[data-sp=roam0]") || !$("townmap").innerHTML.includes("GONE OUT")) problems.push("the monster isn't loose on the map, or it's in two places at once");
+      spaceTap("ramp"); if (area !== "Rampage") problems.push("tapping the monster doesn't start the fight");
+      $("areas").querySelector("[data-town]").click(); if (world !== "monster" || area !== "Town" || !$("ramp")) problems.push("leaving the fight doesn't go back to the monster's map"); spaceTap("ramp");
+      for (const breath in GBBREATH) { save.gribblies[0].pick.breath = breath; qgStart(); qg.temper = 2; qg.turn = 0; qg.t = 99; qg.hero.hit = 98; for (let i = 0; i < 120 && qg && !qg.over; i++) qgStep(.03); if (/undefined|NaN/.test($("questpad").innerHTML)) problems.push(`the rampaging monster's ${breath} isn't drawn properly`); }
+      qgStart(); for (let i = 0; i < 9000 && !qg.over; i++) { const k = qg.marks[0]; if (k) { qg.hero.x = k.x; qg.hero.y = k.y; } else if (qg.mon.st === "charge") qg.hero.y = qg.mon.y; qgStep(.03); }
+      if (qg.over !== "out" || quest.explored) problems.push(`standing on every red patch should lose the fight, without finishing the quest (${qg.over})`);
+      const seen = new Set(); qgStart(); for (let i = 0; i < 9000 && !qg.over; i++) { qg.hero.hit = qg.t; seen.add(qg.mon.st); qgStep(.03); if (i % 7 === 0) qg.G.hit({ x: qg.mon.x, y: qg.mon.y - 120 }); }
+      if (qg.over !== "win" || !quest.explored || !save.castle.rampBest) problems.push(`the rampaging monster can't be beaten (${qg.over})`); else if (qg.t < 25 || qg.t > 150) problems.push(`beating the monster takes ${qg.t.toFixed(0)} seconds`);
+      for (const st of ["warn-stomp", "warn-charge", "warn-spit", "charge", "dizzy", "roar", "tired"]) if (!seen.has(st)) problems.push(`the monster never does its ${st}`);
+      flashScan("the monster fight");
+      toCastle(); area = "Town"; render(); if ($("ramp")) problems.push("the monster follows you out of its own map"); toCastle(); $("options").querySelector("[data-qdone]").click(); if ($("askBox")?.open) $("askBox").close(); if (!valuesIn("Castle", "cshield").includes("eye")) problems.push("stopping the rampage doesn't win the Monster Eye Shield");
+      save.gribblies = had; }
     quest = null; world = "town"; area = "Town"; tab = ""; render();
     // The Library: all seven books open at every chapter, and your place is kept.
     enterBuilding("library"); if (area !== "Library" || BOOKS.length !== 7 || $("options").querySelectorAll("[data-read]:not([data-read=adv])").length !== 7) problems.push("the Library doesn't show its seven books");

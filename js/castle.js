@@ -5,13 +5,16 @@
 // save.castle: done {quest: times completed}, gold (the treasury), and the mini-games' bests.
 // To add a quest: a line in QUESTS, its building in QUEST_BUILDINGS with art in QUEST_ART (below), and a prize in
 // options.js's QUEST_PRIZES. Its place calls questExplored(id) when it has been explored.
-save.castle = { done: {}, gold: 0, lairBest: 0, goblinBest: 0, ...save.castle };
+save.castle = { done: {}, gold: 0, lairBest: 0, goblinBest: 0, rampBest: 0, ...save.castle };
 const QUESTS = {
   goblins: { name: "Stop the Goblin Bandits", icon: "👺", vow: "stop the Goblin Bandits", place: "Bandit Camp", says: "Goblins are robbing travellers in Misty Woods! Find their camp and beat every last one." },
   lair: { name: "Steal the Dragon's Treasure", icon: "🐉", vow: "steal the Dragon's treasure", place: "Dragon's Lair", says: "A dragon sleeps on a mountain of gold in the hills. Pinch what you can, and dodge the flames!" },
   portal: { name: "Explore the Dark Portal", icon: "🌀", vow: "explore the Dark Portal", place: "Dark Portal", get says() { return "A strange gate has opened in Boggy Marsh. Step through, and see " + (save.monsterWorld.name ? `${mwName(true)} on the other side…` : "what lies on the other side…"); } },
 };
 QUESTS.jolly = { name: "Rumours of a Jolly Man", icon: "🎅", vow: "find the Jolly Man", place: "Toy Shop", hint: "Something strange is going on at the Toy Shop. Go and look!", says: "Sleigh bells at midnight. Sooty footprints. Toys in the Toy Shop that nobody made… Find out who's behind it!" };   // no building: the Toy Shop gets a tab (northpole.js)
+QUESTS.rampage = { name: "Monster Rampage!", icon: "💥", vow: "stop the monster's rampage", place: "Dark Portal", needs: "portal", hint: "Go through the Dark Portal and find the monster!", get says() { return `${rampMonster().name} has broken out of the Monster Pit! It's stamping all over ${mwName(true)}. Somebody has to stop it!`; } };   // rampage.js
+// A quest that needs another one done first can't be picked until then.
+const questLocked = id => QUESTS[id].needs && !save.castle.done[QUESTS[id].needs];
 const QUEST_GOLD = 100;
 let quest = null;   // {q: which quest, name and pick: who vowed it, id: their saved id, explored}
 
@@ -19,10 +22,10 @@ let quest = null;   // {q: which quest, name and pick: who vowed it, id: their s
 const QUEST_BUILDINGS = [
   { id: "camp", quest: "goblins", name: "Bandit Camp", icon: "👺", area: "Goblins", x: 1260, y: 660 },        // Misty Woods
   { id: "lair", quest: "lair", name: "Dragon's Lair", icon: "🐉", area: "Lair", x: 5060, y: 800 },            // the hills
-  { id: "portal", quest: "portal", name: "Dark Portal", icon: "🌀", area: "Portal", x: 5960, y: 3290 },           // Boggy Marsh; leads to the Monster Dimension (monsterworld.js)
+  { id: "portal", quest: "portal", also: "rampage", name: "Dark Portal", icon: "🌀", area: "Portal", x: 5960, y: 3290 },           // Boggy Marsh; leads to the Monster Dimension (monsterworld.js)
 ];
 const QUEST_SIZE = { camp: [210, 250], lair: [210, 300], portal: [150, 310] };   // half the width, and the height
-const questBuilding = () => quest ? QUEST_BUILDINGS.find(b => b.quest === quest.q) : null;
+const questBuilding = () => quest ? QUEST_BUILDINGS.find(b => b.quest === quest.q || b.also === quest.q) : null;
 const questBuildings = () => [questBuilding()].filter(Boolean);   // the Dark Portal too: it's only there while a quest needs it
 const QUEST_ART = {
   camp: () => { const tent = (x, s, c) => `<g transform="translate(${x} 0) scale(${s})"><path d="M-84,0 L0,-150 L84,0Z" fill="${c}" ${ol()}/><path d="M-24,0 L0,-96 L24,0Z" fill="#241a2e"/><path d="M0,-150 L-10,-176 M0,-150 L12,-174" stroke="#5e3b20" stroke-width="7" stroke-linecap="round"/><path d="M-58,-30 l22,-8 M36,-70 l18,14" stroke="#2a2550" stroke-width="4"/><rect x="36" y="-44" width="24" height="22" fill="#c9a06a" ${ol("#5e3b20", 3)} transform="rotate(12 48 -33)"/></g>`;
@@ -95,12 +98,14 @@ function questPanel() {
       ? `<span>You've done it! Claim your reward.</span><button class="big go" data-qdone>🏆 Complete Quest!</button>`
       : `<span>${Q.hint ? Q.hint.replace("!", ",") + " then come back here." : `The ${Q.place} has appeared somewhere in the town. Go and find it, then come back here.`}</span>`) + `</div>`;
   return now + `<div class="quests">` + Object.entries(QUESTS).map(([id, q]) => { const prize = QUEST_PRIZES[id], n = C.done[id] || 0, on = quest?.q === id;
-    return `<div class="qcard${on ? " on" : ""}"><div class="qicon">${q.icon}</div><div class="qtext"><h3>${q.name}</h3><p>${q.says}</p>
+    if (questLocked(id)) return `<div class="qcard qlocked"><div class="qicon">🔒</div><div class="qtext"><h3>${q.name}</h3><p>Finish “${QUESTS[q.needs].name}” first, and somebody will need your help…</p></div></div>`;
+    return `<div class="qcard${on ? " on" : ""}"><div class="qicon">${q.icon}</div><div class="qtext"><h3>${q.name}</h3><p>${esc(q.says)}</p>
       <p class="qprize">${n ? `✅ Completed ${n === 1 ? "once" : n === 2 ? "twice" : n + " times"}. Reward: ${QUEST_GOLD} gold` : `🎁 Reward: the ${prize[2]} and ${QUEST_GOLD} gold`}</p></div>
       <button class="big${on ? "" : " go"}" data-vow="${id}"${on ? " disabled" : ""}>${on ? "On this quest" : "⚔️ I vow to do it!"}</button></div>`; }).join("") +
     `</div><p class="ptip">💰 Castle treasury: <b>${C.gold} gold</b> · Quests completed: <b>${total}</b>${quest ? " · Choosing another quest swaps to it." : ""}</p>`;
 }
 function vowQuest(id) {
+  if (questLocked(id)) return;
   quest = { q: id, id: save.people[save.editing]?.id ?? null, name: heroNow(), pick: lookOf(save.pick, PERSON), explored: false };
   render();
   castleSay(`I, ${quest.name}, vow to ${QUESTS[id].vow}!`);
@@ -127,7 +132,7 @@ function completeQuest() {
   tune([[523, 1], [523, .5], [523, .5], [698, 1.5], [659, .5], [698, .5], [880, 3]], .16, "square", .05);
   if (!first) return toast(`💰 ${QUEST_GOLD} gold for the treasury!`, 3000);
   return ask(`🏆 Quest complete!\n\n${name} wins the ${prize} and ${QUEST_GOLD} gold.`, "Put it on!", "Keep it for later").then(yes => {
-    if (!yes) return toast(`🎁 The ${prize} is in the ${slot === "weapon" ? "Weapons" : "Armour"} tab.`, 3000);
+    if (!yes) return toast(`🎁 The ${prize} is in the ${["weapon", "cshield"].includes(slot) ? "Weapons" : "Armour"} tab.`, 3000);
     // Onto the hero: the saved one too, so they still have it next time.
     const i = save.people.findIndex(p => p.id === id);
     if (i >= 0) { save.people[i].pick[slot] = val; if (save.editing !== i) { save.editing = i; Object.assign(save.pick, save.people[i].pick); } }

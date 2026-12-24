@@ -3,7 +3,7 @@
 // Whatever only one side changed is kept from that side. Where both changed the same thing: lists of made things keep
 // everything either side made, counts and records keep the best, and for the rest this device wins (the online one if
 // there's no base to tell which is newer).
-const MERGE_FEWEST = /^(smash|maze)\.best\./;   // records where the smallest is the best
+const MERGE_FEWEST = /^((smash|maze)\.best\.|castle\.(goblinBest|rampBest)$)/;   // records where the smallest is the best (0 is no record yet)
 const MERGE_MOST = /^(castle|bakery\.n|fortress\.beaten|battle\.wins|workshop\.best|library\.done)\.|^(workshop\.best|beast\.wins|rocket\.trips|cinema\.shows|moon\.(landings|rocks)|blackhole\.trips|powersWon)$/;
 const MERGE_ALL = /(^|\.)(found|seen|done)$/;   // plain lists of what's been found
 const MERGE_WHOLE = /(^|\.)(pick|look)$/;       // a look is one thing: never half of each
@@ -25,7 +25,7 @@ function mergeSaves(mine, theirs, base) {
     if (known && sameData(b, o)) return a;
     if (a === undefined || b === undefined) return a === undefined ? b : a;
     if (typeof a === "number" && typeof b === "number") {
-      if (MERGE_FEWEST.test(path)) return Math.min(a, b);
+      if (MERGE_FEWEST.test(path)) return a && b ? Math.min(a, b) : a || b;
       if (MERGE_MOST.test(path)) return Math.max(a, b);
     }
     if (Array.isArray(a) && Array.isArray(b)) {
