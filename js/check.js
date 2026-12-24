@@ -1166,6 +1166,11 @@ if (location.search.includes("check")) (async () => {
   // Armour: helmets cover the ears, weapons and shields are in front of everything, and dragon scales come in every colour.
   { const ear = '<circle cx="194" cy="226" r="22"', all = { ...DEFAULT, helm: "knight", weapon: "hammer", cshield: "kite", chest: "plate" }, art = personArt(all), at = art.indexOf('class="pfront"');
     if (!personArt(DEFAULT).includes(ear)) problems.push("the ears have gone");
+    for (const p of [DEFAULT, all]) for (const k of DRESS_PLACES) if (personArt(p).split(`<!--@${k}-->`).length !== 2) problems.push(`personArt has no one place for ${k}`);
+    { const bare = { colour: "none", helmet: "none", pack: "none" }, shows = (what, art, plain) => { if (art.length < plain.length + 60) problems.push(`${what} doesn't show on a person`); };
+      for (const k in WED_FIT) for (const v in WED_FIT[k]) if (v !== "none") shows(`the wedding ${v}`, wedArt(DEFAULT, { [k]: v }), personArt({ ...DEFAULT, hairfit: v }));
+      for (const k in SUIT) for (const v in SUIT[k]) if (v !== "none") shows(`the spacesuit's ${k} ${v}`, suitArt(DEFAULT, { ...bare, [k]: v }), personArt({ ...DEFAULT, hairfit: k === "helmet" ? "space" : "" }));
+      shows("the baker's hat", bakerArt(DEFAULT), personArt({ ...DEFAULT, hairfit: "chef" })); }
     { const a = personArt({ ...DEFAULT, legs: "skirt", shoes: "wellies" }); if (a.indexOf("M216,494 L384,494") < a.indexOf("M228,690 L230,588")) problems.push("tall boots are drawn over a skirt"); }
     if (personArt({ ...DEFAULT, hair: "mohawk", hat: "crown" }).includes(HAIR.mohawk.front)) problems.push("a mohawk pokes through the crown");
     for (const t in TOYS) if (/undefined|NaN/.test(["wings", "spikes"].map(back => toyArt({ ...TOY_START, toy: t, back })).join(""))) problems.push(`the ${t}'s wings or spikes aren't drawn properly`);

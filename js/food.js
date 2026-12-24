@@ -17,8 +17,6 @@ const FOOD_NAME = { cake: "Cake", cupcake: "Cupcake", doughnut: "Doughnut", pizz
   hotdog: "Hot dog", pancakes: "Pancakes", fruit: "Fruit bowl" };
 const FCOL = { pink: ["#ff8fb8", "Pink"], chocolate: ["#7a4a2a", "Chocolate"], vanilla: ["#f8ebc6", "Vanilla"], mint: ["#9be8c4", "Mint"],
   blue: ["#7ec8f2", "Blue"], lemon: ["#ffe266", "Lemon"], purple: ["#b892f0", "Purple"], rainbow: ["#ff6b8a", "Rainbow"] };
-const TOP_NAME = { none: "None", sprinkles: "Sprinkles", cherries: "Cherries", strawberries: "Strawberries", chocchips: "Choc chips",
-  sweets: "Sweets", candles: "Candles", stars: "Stars", cream: "Cream" };
 const FSIZE_K = { small: .72, normal: 1, big: 1.35 };
 const L = (c = "#2a2550", w = 3.5) => `stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 let foodSvgN = 0;   // each drawing gets its own gradient id

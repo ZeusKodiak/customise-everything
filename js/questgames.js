@@ -9,7 +9,6 @@ const qgIn = { ptr: null, keys: {}, pad: null };
 const qgOn = () => area in QGAMES;
 const qgLive = () => !!(qg && !qg.over);
 const qgHero = () => quest?.pick || (save.people[save.editing] || save.people[0])?.pick || save.pick;
-const qgHeroName = () => quest?.name || (save.people[save.editing] || save.people[0])?.name || "Your hero";
 const qgTune = (...a) => tune(...a);
 
 function drawQuestGame() {

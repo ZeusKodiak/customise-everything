@@ -77,9 +77,8 @@ function rocketArt(L, opts = {}, viewBox = "0 0 240 480") {
   </svg>`;
 }
 
-// --- Spacesuits. People get a suit, helmet and backpack laid into personArt's drawing (as wedArt does, wedding.js):
-// the backpack after <defs>, the suit before the arms, sleeves before the hands, gloves after them, and the
-// collar and helmet at the very end. Pets and trolls get a glass bubble round them.
+// --- Spacesuits. People get a suit, helmet and backpack put onto personArt's drawing by person.js's
+// dressUp, as wedding clothes are. Pets and trolls get a glass bubble round them.
 const SUIT = {
   colour: { none: "Own clothes", white: "White", orange: "Orange", blue: "Blue", silver: "Silver", pink: "Pink", gold: "Gold", green: "Green", black: "Black" },
   helmet: { none: "No helmet", bubble: "Bubble", visor: "Gold visor", retro: "Retro" },
@@ -98,8 +97,6 @@ function suitArt(pick, fit = {}, viewBox) {
   if (on) q.legs = "long";   // a skirt would stick out of it
   if (on) q.chest = q.greaves = q.weapon = q.cshield = "none";   // a spacesuit goes on instead of armour
   if (on || q.hat === "none" && fit.helmet && fit.helmet !== "none") q.helm = "none";
-  let s = personArt(q, viewBox);
-  const put = (at, add, before = true) => { const i = s.indexOf(at); if (i >= 0 && add) s = s.slice(0, before ? i : i + at.length) + add + s.slice(before ? i : i + at.length); };
   const c = SUIT_COL[fit.colour] || SUIT_COL.white, d = shade(c, .72), sl = `stroke="${d}" stroke-width="3" stroke-linejoin="round"`, metal = `fill="#dfe3ea" stroke="#7d8694" stroke-width="3"`;
   const pack = {
     tanks: both(`<rect x="150" y="300" width="60" height="190" rx="28" fill="#c9ced8" stroke="#7d8694" stroke-width="3"/><rect x="162" y="286" width="36" height="22" rx="6" fill="#ff8a3c" stroke="#7d8694" stroke-width="3"/><path d="M180,300 Q200,300 210,330" stroke="#7d8694" stroke-width="6" fill="none"/><rect x="158" y="360" width="44" height="10" fill="#ff8a3c"/>`),
@@ -128,12 +125,7 @@ function suitArt(pick, fit = {}, viewBox) {
       <path d="M212,186 A96,86 0 0 1 280,128" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" opacity=".7"/>
       <rect x="270" y="48" width="60" height="16" rx="8" fill="#3f7be0"/>` + collar,
   }[fit.helmet] || "";
-  put("</defs>", pack, false);
-  put('<path d="M224,364 L198,492"', suit);
-  put('<circle cx="197" cy="500" r="25"', sleeves);
-  put('<rect x="280" y="296" width="40" height="56"', gloves);
-  put('<g class="pfront">', helmet);
-  return s;
+  return dressUp(personArt(q, viewBox), { behind: pack, clothes: suit, sleeves, gloves, hat: helmet });
 }
 // A pet's or troll's picture (any html holding its one <svg>) inside a space bubble.
 function bubbleUp(k, pick, fit, html) {

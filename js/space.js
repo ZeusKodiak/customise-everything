@@ -25,7 +25,6 @@ const SPACE_ZONES = [
   { id: "dark", name: "The Deep Dark", icon: "🕳️", x: 5650, y: 3550, rx: 1050, ry: 900, c: "#7a3cff", sign: [4850, 2900], says: "🕳️ The Deep Dark: hardly any stars, and the Black Hole in the middle. Spooky!" },
 ];
 const inZone = (z, x, y, pad = 0) => ((x - z.x) / (z.rx + pad)) ** 2 + ((y - z.y) / (z.ry + pad)) ** 2 < 1;
-const zoneOf = (x, y) => SPACE_ZONES.find(z => inZone(z, x, y));
 let lastSpace = null;   // the space building you came out of
 const srnd = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 

@@ -22,7 +22,6 @@ const POLE_SAYS = {
   post: "📮 The letters to Santa come in here. Millions of them.",
 };
 const poleO = (w = 4, c = "#26304a") => `stroke="${c}" stroke-width="${w}" stroke-linejoin="round"`;
-const poleSnowRoof = (d, w = 5) => `<path d="${d}" fill="#fff" ${poleO(w)}/>`;
 // A snowy pine with its foot at (x, y).
 const polePine = (x, y, s, lit) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-9" y="-30" width="18" height="34" fill="#6a4a30" ${poleO(3)}/>${[0, 1, 2].map(i => `<path d="M${-74 + i * 16},${-24 - i * 62} L0,${-120 - i * 62} L${74 - i * 16},${-24 - i * 62}Z" fill="#2e7a4a" ${poleO(4)}/><path d="M${-40 + i * 8},${-62 - i * 62} L0,${-120 - i * 62} L${40 - i * 8},${-62 - i * 62} ${[0, 1, 2, 3].map(() => `q${-(10 - i * 2)},12 ${-(20 - i * 4)},0`).join(" ")}Z" fill="#fff"/>`).join("")}${lit ? [[-30, -60, "#ff4f4f"], [24, -84, "#ffd54a"], [-12, -130, "#4fc3ff"], [20, -170, "#ff4f4f"], [-34, -40, "#ffd54a"]].map(([a, b, c], i) => `<circle cx="${a}" cy="${b}" r="8" fill="${c}" class="xlit" style="animation-delay:${i * .3}s"/>`).join("") : ""}</g>`;
 

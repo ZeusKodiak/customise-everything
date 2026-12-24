@@ -83,7 +83,6 @@ const GR_ROWS = { wall: ["Walls", GR_WALL], pillar: ["Pillars", GR_PILLAR], lant
 const GR_START = { wall: "red", pillar: "lacquer", lantern: "red", window: "snow", carpet: "red", deco: "reindeer", robe: "red", hat: "classic", beard: "classic", held: "sceptre", throne: "gold" };
 save.grotto = { court: [], ...save.grotto }; save.grotto.look = { ...GR_START, ...save.grotto.look };
 for (const k in GR_ROWS) if (!GR_ROWS[k][1][save.grotto.look[k]]) save.grotto.look[k] = GR_START[k];
-const grLook = k => GR_ROWS[k][1][save.grotto.look[k]];
 // Where the courtiers kneel: feet [x, y], left side first.
 const GR_SPOTS = [[125, 472], [52, 458], [94, 424], [435, 472], [508, 458], [466, 424]];
 

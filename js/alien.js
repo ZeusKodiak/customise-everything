@@ -27,7 +27,6 @@ const ALBODY = {
   jelly:  { d: "M95,374 C95,190 305,190 305,374 Q279,392 253,374 Q227,392 200,374 Q173,392 147,374 Q121,392 95,374 Z", top: 235, face: 292, arm: [100, 335] },
 };
 const AO = "#2a2550";
-const alMirror = s => s + `<g transform="translate(400 0) scale(-1 1)">${s}</g>`;
 const alEye = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${ol(AO, 4)}/><circle cx="${x}" cy="${y + r * .12}" r="${r * .52}" fill="#1d1b26"/>
   <circle cx="${x - r * .2}" cy="${y - r * .12}" r="${r * .19}" fill="#fff"/>`;
 const mouthY = (B, p) => B.face + (p.aleyes === "stalks" ? 14 : 54);
@@ -52,25 +51,25 @@ const ALMOUTH = {
 const alLine = (d, c, w) => `<path d="${d}" stroke="${AO}" stroke-width="${w + 6}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 const ALANT = {
   none: () => "",
-  bobbles: (t, c, a) => alMirror(alLine(`M180,${t + 12} L160,${t - 58}`, c, 6) + `<circle cx="160" cy="${t - 62}" r="13" fill="${a}" ${ol(AO, 4)}/>`),
+  bobbles: (t, c, a) => both400(alLine(`M180,${t + 12} L160,${t - 58}`, c, 6) + `<circle cx="160" cy="${t - 62}" r="13" fill="${a}" ${ol(AO, 4)}/>`),
   zap: (t, c, a) => alLine(`M200,${t + 10} l-16,-20 l30,-16 l-30,-16 l30,-16`, a, 8),
-  curly: (t, c, a) => alMirror(alLine(`M184,${t + 10} C172,${t - 30} 138,${t - 40} 144,${t - 64} C150,${t - 84} 178,${t - 72} 168,${t - 56}`, c, 6)),
+  curly: (t, c, a) => both400(alLine(`M184,${t + 10} C172,${t - 30} 138,${t - 40} 144,${t - 64} C150,${t - 84} 178,${t - 72} 168,${t - 56}`, c, 6)),
   dish: (t, c, a) => alLine(`M200,${t + 10} L200,${t - 34}`, "#9aa4b4", 6) + `<path d="M164,${t - 48} Q200,${t - 6} 236,${t - 48} Z" fill="#e4e9f1" ${ol(AO, 4)}/>
     <path d="M200,${t - 30} L212,${t - 58}" stroke="${AO}" stroke-width="4"/><circle cx="212" cy="${t - 60}" r="6" fill="${a}" ${ol(AO, 3)}/>`,
-  horns: (t, c, a) => alMirror(`<path d="M168,${t + 24} Q142,${t - 16} 156,${t - 50} Q168,${t - 12} 190,${t + 14} Z" fill="${a}" ${ol(AO, 4)}/>`),
+  horns: (t, c, a) => both400(`<path d="M168,${t + 24} Q142,${t - 16} 156,${t - 50} Q168,${t - 12} 190,${t + 14} Z" fill="${a}" ${ol(AO, 4)}/>`),
   light: (t, c, a) => alLine(`M200,${t + 10} L200,${t - 50}`, c, 6) + `<circle cx="200" cy="${t - 62}" r="24" fill="${a}" opacity=".35" class="rblink"/><circle cx="200" cy="${t - 62}" r="14" fill="${a}" ${ol(AO, 4)}/>
     <circle cx="195" cy="${t - 67}" r="4" fill="#fff" opacity=".8"/>`,
 };
 // Arms, the right one from x (just inside the body) at y; mirrored for the left.
 const ALARMS = {
   none: () => "",
-  noodle: (x, y, c) => alMirror(alLine(`M${x},${y} C${x + 40},${y - 14} ${x + 34},${y + 46} ${x + 70},${y + 38}`, c, 13) +
+  noodle: (x, y, c) => both400(alLine(`M${x},${y} C${x + 40},${y - 14} ${x + 34},${y + 46} ${x + 70},${y + 38}`, c, 13) +
     `<circle cx="${x + 74}" cy="${y + 37}" r="12" fill="${c}" ${ol(AO, 4)}/>`),
-  claws: (x, y, c, a) => alMirror(alLine(`M${x},${y} L${x + 52},${y + 14}`, c, 14) + `<g transform="translate(${x + 54} ${y + 14})">
+  claws: (x, y, c, a) => both400(alLine(`M${x},${y} L${x + 52},${y + 14}`, c, 14) + `<g transform="translate(${x + 54} ${y + 14})">
     <path d="M0,0 q30,-28 46,-6 q-20,-4 -28,10 Z" fill="${a}" ${ol(AO, 4)}/><path d="M0,0 q30,24 44,4 q-20,2 -28,-10 Z" fill="${a}" ${ol(AO, 4)}/></g>`),
-  tentacles: (x, y, c, a) => alMirror(alLine(`M${x},${y} C${x + 42},${y} ${x + 62},${y + 50} ${x + 42},${y + 72} C${x + 28},${y + 86} ${x + 12},${y + 72} ${x + 24},${y + 60}`, c, 13) +
+  tentacles: (x, y, c, a) => both400(alLine(`M${x},${y} C${x + 42},${y} ${x + 62},${y + 50} ${x + 42},${y + 72} C${x + 28},${y + 86} ${x + 12},${y + 72} ${x + 24},${y + 60}`, c, 13) +
     [[22, 4], [42, 16], [50, 40], [44, 62]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="3.5" fill="${a}"/>`).join("")),
-  robot: (x, y) => alMirror(alLine(`M${x},${y} L${x + 40},${y + 8} L${x + 58},${y + 48}`, "#aab3c2", 11) + `<circle cx="${x + 40}" cy="${y + 8}" r="9" fill="#7d8798" ${ol(AO, 3)}/>
+  robot: (x, y) => both400(alLine(`M${x},${y} L${x + 40},${y + 8} L${x + 58},${y + 48}`, "#aab3c2", 11) + `<circle cx="${x + 40}" cy="${y + 8}" r="9" fill="#7d8798" ${ol(AO, 3)}/>
     <path d="M${x + 48},${y + 70} L${x + 52},${y + 52} L${x + 66},${y + 52} L${x + 70},${y + 70}" stroke="${AO}" stroke-width="5" fill="none" stroke-linecap="round"/>`),
 };
 // Legs, from under the body (y = 380) to the ground (y = 450). Hovering has no legs: a glowing disc instead.
@@ -83,7 +82,7 @@ const ALLEGS = {
     ${[150, 180, 220, 250].map((x, i) => `<circle cx="${x}" cy="${403 + (i % 3 ? 3 : 0)}" r="5" fill="${a}" class="rblink" style="animation-delay:${i * .2}s"/>`).join("")}`,
   wheel: (c, a) => `<path d="M200,370 L200,412" stroke="#9aa4b4" stroke-width="12"/><circle cx="200" cy="420" r="29" fill="#3a3550" ${ol(AO, 4)}/>
     <circle cx="200" cy="420" r="17" fill="none" stroke="#6d6790" stroke-width="4"/><circle cx="200" cy="420" r="8" fill="${a}" ${ol(AO, 3)}/>`,
-  spider: c => alMirror([0, 1, 2].map(i => alLine(`M${226 + i * 20},370 L${272 + i * 26},${398 - i * 6} L${284 + i * 30},450`, c, 6)).join("")),
+  spider: c => both400([0, 1, 2].map(i => alLine(`M${226 + i * 20},370 L${272 + i * 26},${398 - i * 6} L${284 + i * 30},450`, c, 6)).join("")),
 };
 // Patterns, clipped to the body, in the second colour.
 const ALPATTERN = {
@@ -111,7 +110,7 @@ let alienN = 0;
 function alienArt(p, view = "0 0 400 480") {
   const B = ALBODY[p.albody] || ALBODY.blob, c = ALCOL[p.alcol]?.[0] || ALCOL.green[0], a = ALCOL[p.alcol2]?.[0] || ALCOL.purple[0];
   const id = "al" + (alienN++), m = mouthY(B, p), [ax, ay] = B.arm, t = B.top, X = alExtras(p.alextra);
-  const stalks = p.aleyes === "stalks" ? alMirror(alLine(`M184,${t + 16} L162,${t - 56}`, c, 8)) + alEye(160, t - 62, 20) + alEye(240, t - 62, 20) : "";
+  const stalks = p.aleyes === "stalks" ? both400(alLine(`M184,${t + 16} L162,${t - 56}`, c, 8)) + alEye(160, t - 62, 20) + alEye(240, t - 62, 20) : "";
   const body = `<path d="${B.d}" fill="${c}"/>${B.head ? `<path d="${B.head}" fill="${c}"/>` : ""}`;
   const shine = `<ellipse cx="${200 - 40}" cy="${t + 40}" rx="22" ry="12" fill="#fff" opacity=".35" transform="rotate(-30 160 ${t + 40})"/>`;
   const extraBack = X.includes("cape") ? `<path d="M${200 - ax + 10},${ay - 30} Q200,${ay - 10} ${200 + ax - 10},${ay - 30} L${200 + ax + 50},444 Q200,460 ${200 - ax - 50},444 Z" fill="${a}" ${ol(AO, 4)}/><path d="M${200 - ax + 22},${ay - 24} Q200,${ay - 6} ${200 + ax - 22},${ay - 24} L${200 + ax + 18},446 Q200,454 ${200 - ax - 18},446 Z" fill="${shade(a, .55)}"/>${[-.7, -.25, .25, .7].map(k => `<path d="M${200 + k * (ax - 10)},${ay + 40} L${200 + k * (ax + 24)},444" stroke="${shade(a, .4)}" stroke-width="5" stroke-linecap="round"/>`).join("")}` : "";   // its dark lining shows behind the legs

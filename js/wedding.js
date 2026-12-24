@@ -24,9 +24,9 @@ function partnerOf(key) {
 }
 const couple = () => save.wedding.pick.map(partnerOf).filter(Boolean);
 
-// Wedding clothes, for people only. They are laid onto personArt's drawing (600 × 720 board):
-// the back of the veil just after <defs>, the dress or suit just before the arms (so the arms stay in front),
-// suit sleeves and the flowers just before the hands, and the headwear at the very end.
+// Wedding clothes, for people only, put onto personArt's drawing (600 × 720 board) by person.js's dressUp:
+// the back of the veil behind everything, the dress or suit under the arms, suit sleeves and the flowers under the
+// hands, and the headwear on top.
 const WED_FIT = {
   head: { none: "Own hat", veil: "Veil", tophat: "Top hat", flowers: "Flower crown", tiara: "Tiara" },
   body: { none: "Own clothes", dress: "Wedding dress", suit: "Black suit", whitesuit: "White suit" },
@@ -45,9 +45,7 @@ function wedArt(pick, fit = {}, viewBox) {
   if (fit.head && fit.head !== "none") q.helm = "none";   // wedding clothes go on instead of armour
   if (fit.body && fit.body !== "none") q.chest = q.greaves = "none";
   if (fit.held && fit.held !== "none") q.weapon = q.cshield = "none";
-  let s = personArt(q, viewBox);
   const skin = PC.skin[q.skin] || PC.skin[1];
-  const put = (at, add, before = true) => { const i = s.indexOf(at); if (i >= 0 && add) s = s.slice(0, before ? i : i + at.length) + add + s.slice(before ? i : i + at.length); };
   const suit = (c, trim, tie) => `<rect x="230" y="494" width="140" height="44" rx="14" fill="${c}"/>` + both(`<rect x="232" y="494" width="62" height="156" rx="20" fill="${c}" stroke="${shade(c, .7)}" stroke-width="3"/>`) +
     `<path d="M204,374 Q204,344 236,340 L364,340 Q396,344 396,374 L390,512 L210,512Z" fill="${c}" stroke="${shade(c, .7)}" stroke-width="3"/>
      <path d="M270,341 L330,341 L300,452Z" fill="${trim}"/>` + both(`<path d="M268,341 L300,452 L250,396 L262,380 L250,366Z" fill="${shade(c, .82)}" stroke="${shade(c, .65)}" stroke-width="2"/>`) +
@@ -85,11 +83,8 @@ function wedArt(pick, fit = {}, viewBox) {
       <circle cx="300" cy="112" r="10" fill="#ff5c8a" stroke="#b52c58" stroke-width="2"/><circle cx="278" cy="92" r="5" fill="#7ec8f2"/><circle cx="322" cy="92" r="5" fill="#7ec8f2"/>
       <circle cx="244" cy="116" r="4" fill="#fff"/><circle cx="356" cy="116" r="4" fill="#fff"/>`,
   }[fit.head] || "";
-  if (fit.head === "veil") put("</defs>", `<path d="M204,150 Q176,400 136,640 Q300,668 464,640 Q424,400 396,150Z" fill="#fff" opacity=".6" stroke="#dfe2f0" stroke-width="3"/>`, false);
-  put('<path d="M224,364 L198,492"', body);
-  put('<circle cx="197" cy="500" r="25"', sleeves + held);
-  put('<g class="pfront">', head);
-  return s;
+  const behind = fit.head === "veil" ? `<path d="M204,150 Q176,400 136,640 Q300,668 464,640 Q424,400 396,150Z" fill="#fff" opacity=".6" stroke="#dfe2f0" stroke-width="3"/>` : "";
+  return dressUp(personArt(q, viewBox), { behind, clothes: body, sleeves: sleeves + held, hat: head });
 }
 
 // Pets and trolls can wear a veil and a bow tie. They are laid into the animal's or troll's own <svg>:

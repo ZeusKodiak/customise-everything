@@ -17,7 +17,6 @@ const BGLOW = { orange: ["#ffad42", "Fire orange"], green: ["#6dff8a", "Toxic gr
 const BO = `stroke="#1b1640" stroke-width="6" stroke-linejoin="round"`, BO3 = `stroke="#1b1640" stroke-width="3.5" stroke-linejoin="round"`;
 const BEAST_VIEW = "-110 -40 620 480";
 // Mirror a drawing from the left side to the right (the board is 400 wide).
-const bMirror = s => `${s}<g transform="translate(400 0) scale(-1 1)">${s}</g>`;
 // A thick limb drawn as an outlined stroke (tentacles, bug legs).
 const bLimb = (d, c, w) => `<path d="${d}" stroke="#1b1640" stroke-width="${w + 10}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 
@@ -28,14 +27,14 @@ const BEASTS = {
   dragon: { name: "Dragon", top: 72, eye: 150, mouth: 218, wing: [104, 190],
     d: "M200,70 C292,70 318,150 316,230 C314,330 280,392 200,392 C120,392 86,330 84,230 C82,150 108,70 200,70 Z",
     back: c => `<path d="M286,352 C346,372 384,324 374,262 L398,232 L396,282 C404,340 370,404 276,388 Z" fill="${c}" ${BO}/><path d="M386,236 L412,214 L404,252 Z" fill="${c}" ${BO3}/>
-      ${bMirror(`<path d="M120,356 L114,428 L180,428 L174,368 Z" fill="${c}" ${BO}/><path d="M118,428 l8,-14 l8,14 M140,428 l8,-14 l8,14 M162,428 l8,-14 l8,14" fill="#fff" ${BO3}/>`)}`,
+      ${both400(`<path d="M120,356 L114,428 L180,428 L174,368 Z" fill="${c}" ${BO}/><path d="M118,428 l8,-14 l8,14 M140,428 l8,-14 l8,14 M162,428 l8,-14 l8,14" fill="#fff" ${BO3}/>`)}`,
     belly: (c, c2) => `<ellipse cx="200" cy="292" rx="76" ry="90" fill="${c2}" ${BO3}/><path d="M140,262 Q200,276 260,262 M134,300 Q200,314 266,300 M144,338 Q200,350 256,338" stroke="#1b1640" stroke-width="3" fill="none" opacity=".35"/>`,
-    front: c => bMirror(`<path d="M94,226 C50,248 38,292 52,326 L74,320 C68,292 80,272 106,262 Z" fill="${c}" ${BO}/><path d="M50,324 l-6,16 l14,-6 M62,326 l0,16 l10,-12 M72,322 l8,14 l4,-14" fill="#fff" ${BO3}/>`) },
+    front: c => both400(`<path d="M94,226 C50,248 38,292 52,326 L74,320 C68,292 80,272 106,262 Z" fill="${c}" ${BO}/><path d="M50,324 l-6,16 l14,-6 M62,326 l0,16 l10,-12 M72,322 l8,14 l4,-14" fill="#fff" ${BO3}/>`) },
   blob: { name: "Jelly blob", top: 98, eye: 200, mouth: 290, wing: [76, 220],
     d: "M200,96 C318,96 362,200 362,300 C362,396 308,428 200,428 C92,428 38,396 38,300 C38,200 82,96 200,96 Z",
     back: () => "",
     belly: () => `<ellipse cx="136" cy="170" rx="30" ry="46" fill="#fff" opacity=".28" transform="rotate(28 136 170)"/><circle cx="170" cy="130" r="9" fill="#fff" opacity=".35"/>`,
-    front: c => bMirror(`<path d="M44,296 C10,300 2,336 22,350 C38,358 52,344 50,326 Z" fill="${c}" ${BO}/>`) + [[120, 424, 14], [250, 426, 18], [300, 420, 11]].map(([x, y, r]) =>
+    front: c => both400(`<path d="M44,296 C10,300 2,336 22,350 C38,358 52,344 50,326 Z" fill="${c}" ${BO}/>`) + [[120, 424, 14], [250, 426, 18], [300, 420, 11]].map(([x, y, r]) =>
       `<path d="M${x - r},${y - 6} Q${x - r},${y + r * 1.4} ${x},${y + r * 1.6} Q${x + r},${y + r * 1.4} ${x + r},${y - 6} Z" fill="${c}" ${BO3}/>`).join("") },
   squid: { name: "Space squid", top: 42, eye: 150, mouth: 238, wing: [80, 150],
     d: "M200,40 C318,40 350,140 336,250 C330,292 300,302 200,302 C100,302 70,292 64,250 C50,140 82,40 200,40 Z",
@@ -46,28 +45,28 @@ const BEASTS = {
     front: () => "" },
   rock: { name: "Rock golem", top: 66, eye: 150, mouth: 232, wing: [82, 170],
     d: "M124,64 L276,64 L332,140 L328,330 L268,384 L132,384 L72,330 L68,140 Z",
-    back: c => bMirror(`<path d="M118,366 L176,366 L180,428 L112,428 Z" fill="${c}" ${BO}/>`),
+    back: c => both400(`<path d="M118,366 L176,366 L180,428 L112,428 Z" fill="${c}" ${BO}/>`),
     belly: (c, c2, g) => `<path d="M150,250 L180,290 L160,330 M250,240 L226,286 L250,320 M110,180 L136,200 M290,190 L266,214" stroke="${g}" stroke-width="7" fill="none" stroke-linecap="round"/>
       <path d="M150,250 L180,290 L160,330 M250,240 L226,286 L250,320" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/>`,
-    front: c => bMirror(`<path d="M76,160 L26,244 L42,292 L88,244 Z" fill="${c}" ${BO}/><path d="M-6,300 L16,254 L66,250 L86,296 L62,344 L14,342 Z" fill="${c}" ${BO}/><path d="M18,290 L58,288" stroke="#1b1640" stroke-width="3" opacity=".4"/>`) },
+    front: c => both400(`<path d="M76,160 L26,244 L42,292 L88,244 Z" fill="${c}" ${BO}/><path d="M-6,300 L16,254 L66,250 L86,296 L62,344 L14,342 Z" fill="${c}" ${BO}/><path d="M18,290 L58,288" stroke="#1b1640" stroke-width="3" opacity=".4"/>`) },
   bug: { name: "Mega bug", top: 122, eye: 206, mouth: 290, wing: [82, 210],
     d: "M200,120 C300,120 340,190 340,270 C340,360 280,410 200,410 C120,410 60,360 60,270 C60,190 100,120 200,120 Z",
-    back: c => bMirror([240, 300, 352].map((y, i) => bLimb(`M86,${y} L${26 - i * 4},${y - 34} L${4 + i * 6},${y + 56 - i * 6}`, c, 13)).join("")),
+    back: c => both400([240, 300, 352].map((y, i) => bLimb(`M86,${y} L${26 - i * 4},${y - 34} L${4 + i * 6},${y + 56 - i * 6}`, c, 13)).join("")),
     belly: () => `<path d="M200,124 V408" stroke="#1b1640" stroke-width="4" opacity=".5"/><ellipse cx="140" cy="200" rx="22" ry="40" fill="#fff" opacity=".25" transform="rotate(30 140 200)"/>`,
     front: () => "" },
 };
 
 // The eyes, at (200, eye). g = the glow colour.
 const BEYES = {
-  two: { name: "Two eyes", art: (y, g) => bMirror(`<circle cx="154" cy="${y}" r="34" fill="#fff" ${BO}/><circle cx="162" cy="${y + 4}" r="15" fill="#1b1640"/><circle cx="168" cy="${y - 3}" r="5" fill="#fff"/>`) },
+  two: { name: "Two eyes", art: (y, g) => both400(`<circle cx="154" cy="${y}" r="34" fill="#fff" ${BO}/><circle cx="162" cy="${y + 4}" r="15" fill="#1b1640"/><circle cx="168" cy="${y - 3}" r="5" fill="#fff"/>`) },
   one: { name: "One big eye", art: (y, g) => `<circle cx="200" cy="${y}" r="58" fill="#fff" ${BO}/><circle cx="200" cy="${y + 4}" r="32" fill="${g}" ${BO3}/><ellipse cx="200" cy="${y + 4}" rx="9" ry="24" fill="#1b1640"/><circle cx="214" cy="${y - 10}" r="8" fill="#fff"/>` },
   three: { name: "Three eyes", art: (y, g) => [[134, y + 8, 26], [200, y - 16, 30], [266, y + 8, 26]].map(([x, yy, r]) =>
     `<circle cx="${x}" cy="${yy}" r="${r}" fill="#fff" ${BO}/><circle cx="${x}" cy="${yy + 3}" r="${r * .45}" fill="#1b1640"/><circle cx="${x + 5}" cy="${yy - 3}" r="4" fill="#fff"/>`).join("") },
   many: { name: "Lots of eyes", art: (y, g) => [[146, y - 10, 22], [200, y - 26, 18], [254, y - 10, 22], [176, y + 26, 15], [228, y + 26, 15], [112, y + 26, 11], [288, y + 26, 11]].map(([x, yy, r]) =>
     `<circle cx="${x}" cy="${yy}" r="${r}" fill="#fff" ${BO3}/><circle cx="${x}" cy="${yy + 2}" r="${r * .5}" fill="#1b1640"/>`).join("") },
-  angry: { name: "Angry", art: (y, g) => bMirror(`<path d="M120,${y - 6} Q154,${y - 26} 188,${y + 2} Q154,${y + 36} 120,${y - 6} Z" fill="#fff" ${BO}/><circle cx="164" cy="${y + 4}" r="12" fill="#1b1640"/>
+  angry: { name: "Angry", art: (y, g) => both400(`<path d="M120,${y - 6} Q154,${y - 26} 188,${y + 2} Q154,${y + 36} 120,${y - 6} Z" fill="#fff" ${BO}/><circle cx="164" cy="${y + 4}" r="12" fill="#1b1640"/>
     <path d="M110,${y - 40} L190,${y - 12}" stroke="#1b1640" stroke-width="16" stroke-linecap="round"/>`) },
-  glow: { name: "Glowing", art: (y, g) => bMirror(`<path d="M116,${y} Q154,${y - 32} 190,${y + 4} Q154,${y + 30} 116,${y} Z" fill="${g}" ${BO}/><path d="M134,${y} Q154,${y - 12} 174,${y + 2} Q154,${y + 10} 134,${y} Z" fill="#fff" opacity=".85"/>`) +
+  glow: { name: "Glowing", art: (y, g) => both400(`<path d="M116,${y} Q154,${y - 32} 190,${y + 4} Q154,${y + 30} 116,${y} Z" fill="${g}" ${BO}/><path d="M134,${y} Q154,${y - 12} 174,${y + 2} Q154,${y + 10} 134,${y} Z" fill="#fff" opacity=".85"/>`) +
     `<ellipse cx="200" cy="${y}" rx="100" ry="34" fill="${g}" opacity=".18"/>` },
 };
 // The mouths, at (200, mouth).
@@ -84,10 +83,10 @@ const BMOUTH = {
 // On top of the head, at (200, top); drawn before the body so they grow from behind it.
 const BHORNS = {
   none: { name: "None", art: () => "" },
-  horns: { name: "Horns", art: (t, c2) => bMirror(`<path d="M148,${t + 34} C116,${t} 104,${t - 44} 84,${t - 76} C126,${t - 54} 160,${t - 24} 178,${t + 18} Z" fill="#f3e6c8" ${BO}/>`) },
+  horns: { name: "Horns", art: (t, c2) => both400(`<path d="M148,${t + 34} C116,${t} 104,${t - 44} 84,${t - 76} C126,${t - 54} 160,${t - 24} 178,${t + 18} Z" fill="#f3e6c8" ${BO}/>`) },
   spikes: { name: "Spikes", art: (t, c2) => [[-80, 16, 36], [-40, 2, 46], [0, -4, 56], [40, 2, 46], [80, 16, 36]].map(([dx, dy, h]) =>
     `<path d="M${200 + dx - 22},${t + dy + 30} L${200 + dx},${t + dy - h} L${200 + dx + 22},${t + dy + 30} Z" fill="${c2}" ${BO}/>`).join("") },
-  antennae: { name: "Antennae", art: (t, c2, g) => bMirror(`${bLimb(`M176,${t + 20} Q160,${t - 40} 124,${t - 74}`, c2, 8)}<circle cx="122" cy="${t - 78}" r="17" fill="${g}" ${BO3}/><circle cx="116" cy="${t - 84}" r="5" fill="#fff"/>`) },
+  antennae: { name: "Antennae", art: (t, c2, g) => both400(`${bLimb(`M176,${t + 20} Q160,${t - 40} 124,${t - 74}`, c2, 8)}<circle cx="122" cy="${t - 78}" r="17" fill="${g}" ${BO3}/><circle cx="116" cy="${t - 84}" r="5" fill="#fff"/>`) },
   crystals: { name: "Crystals", art: (t, c2, g) => [[-50, 30, 52, -14], [0, 64, 26, 0], [50, 30, 52, 14]].map(([dx, h, , r]) =>
     `<g transform="rotate(${r} ${200 + dx} ${t + 20})"><path d="M${200 + dx - 18},${t + 30} L${200 + dx - 14},${t - h + 10} L${200 + dx},${t - h - 10} L${200 + dx + 14},${t - h + 10} L${200 + dx + 18},${t + 30} Z" fill="${g}" ${BO}/>
       <path d="M${200 + dx - 6},${t + 10} L${200 + dx - 4},${t - h + 6}" stroke="#fff" stroke-width="5" opacity=".75" stroke-linecap="round"/></g>`).join("") },
@@ -95,13 +94,13 @@ const BHORNS = {
 // Wings, behind everything: drawn for the left shoulder at (x, y) and mirrored.
 const BWINGS = {
   none: { name: "None", art: () => "" },
-  bat: { name: "Bat wings", art: (x, y, c, c2) => bMirror(`<path d="M${x},${y} L${x - 120},${y - 150} Q${x - 118},${y - 96} ${x - 150},${y - 70} Q${x - 120},${y - 40} ${x - 160},${y - 6} Q${x - 110},${y + 10} ${x - 120},${y + 50} Q${x - 70},${y + 30} ${x - 30},${y + 60} Z" fill="${c2}" ${BO}/>
+  bat: { name: "Bat wings", art: (x, y, c, c2) => both400(`<path d="M${x},${y} L${x - 120},${y - 150} Q${x - 118},${y - 96} ${x - 150},${y - 70} Q${x - 120},${y - 40} ${x - 160},${y - 6} Q${x - 110},${y + 10} ${x - 120},${y + 50} Q${x - 70},${y + 30} ${x - 30},${y + 60} Z" fill="${c2}" ${BO}/>
     <path d="M${x},${y} L${x - 150},${y - 70} M${x},${y} L${x - 160},${y - 6} M${x},${y} L${x - 120},${y + 50}" stroke="#1b1640" stroke-width="4" opacity=".5"/>`) },
-  fire: { name: "Fire wings", art: (x, y, c, c2, g) => bMirror(`<path d="M${x},${y + 20} Q${x - 70},${y - 10} ${x - 90},${y - 120} Q${x - 110},${y - 70} ${x - 140},${y - 140} Q${x - 160},${y - 40} ${x - 170},${y - 70} Q${x - 160},${y + 20} ${x - 110},${y + 60} Z" fill="${c2}" ${BO}/>
+  fire: { name: "Fire wings", art: (x, y, c, c2, g) => both400(`<path d="M${x},${y + 20} Q${x - 70},${y - 10} ${x - 90},${y - 120} Q${x - 110},${y - 70} ${x - 140},${y - 140} Q${x - 160},${y - 40} ${x - 170},${y - 70} Q${x - 160},${y + 20} ${x - 110},${y + 60} Z" fill="${c2}" ${BO}/>
     <path d="M${x},${y + 20} Q${x - 60},${y + 6} ${x - 80},${y - 60} Q${x - 100},${y - 20} ${x - 120},${y - 50} Q${x - 120},${y + 20} ${x - 70},${y + 44} Z" fill="${g}" opacity=".75" class="bflick"/>`) },
-  crystal: { name: "Crystal wings", art: (x, y, c, c2, g) => bMirror(`<path d="M${x},${y} L${x - 60},${y - 150} L${x - 80},${y - 60} Z M${x},${y + 10} L${x - 140},${y - 90} L${x - 110},${y + 10} Z M${x},${y + 24} L${x - 150},${y + 30} L${x - 70},${y + 70} Z" fill="${c2}" opacity=".9" ${BO}/>
+  crystal: { name: "Crystal wings", art: (x, y, c, c2, g) => both400(`<path d="M${x},${y} L${x - 60},${y - 150} L${x - 80},${y - 60} Z M${x},${y + 10} L${x - 140},${y - 90} L${x - 110},${y + 10} Z M${x},${y + 24} L${x - 150},${y + 30} L${x - 70},${y + 70} Z" fill="${c2}" opacity=".9" ${BO}/>
     <path d="M${x - 40},${y - 60} L${x - 56},${y - 120} M${x - 70},${y - 30} L${x - 120},${y - 70}" stroke="#fff" stroke-width="4" opacity=".7" stroke-linecap="round"/>`) },
-  fins: { name: "Space fins", art: (x, y, c, c2) => bMirror(`<path d="M${x},${y - 10} Q${x - 130},${y - 110} ${x - 150},${y - 20} Q${x - 110},${y - 30} ${x - 120},${y + 40} Q${x - 70},${y + 10} ${x},${y + 40} Z" fill="${c2}" ${BO}/>
+  fins: { name: "Space fins", art: (x, y, c, c2) => both400(`<path d="M${x},${y - 10} Q${x - 130},${y - 110} ${x - 150},${y - 20} Q${x - 110},${y - 30} ${x - 120},${y + 40} Q${x - 70},${y + 10} ${x},${y + 40} Z" fill="${c2}" ${BO}/>
     <path d="M${x - 20},${y} L${x - 130},${y - 40} M${x - 20},${y + 20} L${x - 100},${y + 30}" stroke="#1b1640" stroke-width="3.5" opacity=".4"/>`) },
 };
 // Patterns, clipped to the body.

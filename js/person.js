@@ -26,8 +26,14 @@ function shade(hex, f = .8) {
 }
 const mirror = s => `<g transform="translate(600 0) scale(-1 1)">${s}</g>`;   // the same thing on the other side
 const both = s => s + mirror(s);
+const both400 = s => s + `<g transform="translate(400 0) scale(-1 1)">${s}</g>`;   // both sides on a 400-wide board (aliens, droids, the Space Beast)
 // An arm or a leg on both sides, each a group of its own so it can turn at the shoulder or hip (oldninja.js; .r is the mirrored one).
 const limb = (cls, s) => `<g class="${cls}">${s}</g>` + mirror(`<g class="${cls} r">${s}</g>`);
+// Somebody drawn by personArt, with more put on them: add is {place: drawing}. personArt marks each place with <!--@place-->:
+// behind (at the back of everything), clothes (over their own, under the arms), sleeves (over the arms, under the hands),
+// gloves (over the hands), hat (on top, but behind a weapon or shield). Wedding clothes, spacesuits and the baker use it.
+const DRESS_PLACES = ["behind", "clothes", "sleeves", "gloves", "hat"];
+const dressUp = (art, add) => { for (const k in add) art = art.replace(`<!--@${k}-->`, () => add[k] || ""); return art; };
 const star = (cx, cy, r, fill, extra = "") => `<polygon points="${Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 5 * i - Math.PI / 2, d = i % 2 ? r * .45 : r;
   return (cx + Math.cos(a) * d).toFixed(1) + "," + (cy + Math.sin(a) * d).toFixed(1); }).join(" ")}" fill="${fill}" ${extra}/>`;
 const heart = (cx, cy, s, fill) => `<path d="M${cx},${cy + s * .9} C${cx - s * 1.4},${cy} ${cx - s},${cy - s} ${cx},${cy - s * .35} C${cx + s},${cy - s} ${cx + s * 1.4},${cy} ${cx},${cy + s * .9}Z" fill="${fill}"/>`;
@@ -81,7 +87,7 @@ function personArt(p, viewBox = "0 0 600 720") {
   const shoe = PC.shoe[p.shoesc] || PC.shoe.black, magic = PC.magic[p.magicc] || PC.magic.red, magicD = shade(magic, .75);
   const out = (c, w = 5) => `stroke="${shade(c, .58)}" stroke-width="${w}" stroke-linejoin="round"`;
   const A = armourArt(p, id);   // armour and weapons (armour.js), each put on at its place below
-  let s = `<defs>${A.defs}<linearGradient id="${id}rb" x1="0" y1="0" x2="1" y2="1">${RAINBOW.map((c, i) => `<stop offset="${i / 5}" stop-color="${c}"/>`).join("")}</linearGradient></defs>`;
+  let s = `<defs>${A.defs}<linearGradient id="${id}rb" x1="0" y1="0" x2="1" y2="1">${RAINBOW.map((c, i) => `<stop offset="${i / 5}" stop-color="${c}"/>`).join("")}</linearGradient></defs><!--@behind-->`;
 
   // Behind everything: wings, cape, jetpack, backpack; then a tail.
   const back = {
@@ -156,7 +162,7 @@ function personArt(p, viewBox = "0 0 600 720") {
   s += A.body;
   // Arms, with sleeves; a thing held in one hand; then the hands on top.
   const sleeveEnd = { long: [198, 478], short: [214, 418] }[p.sleeves];
-  s += limb("parm", `<path d="M224,364 L198,492" stroke="${line}" stroke-width="53" stroke-linecap="round"/><path d="M224,364 L198,492" stroke="${skin}" stroke-width="44" stroke-linecap="round"/>` +
+  s += "<!--@clothes-->" + limb("parm", `<path d="M224,364 L198,492" stroke="${line}" stroke-width="53" stroke-linecap="round"/><path d="M224,364 L198,492" stroke="${skin}" stroke-width="44" stroke-linecap="round"/>` +
     (sleeveEnd ? `<path d="M224,364 L${sleeveEnd.join(",")}" stroke="${shade(p.shirt === "armour" ? "#aeb6c2" : shirt, .58)}" stroke-width="60" stroke-linecap="round"/><path d="M224,364 L${sleeveEnd.join(",")}" stroke="${p.shirt === "armour" ? "#aeb6c2" : shirt}" stroke-width="50" stroke-linecap="round"/><path d="${p.sleeves === "long" ? "M177,472 L222,481" : "M193,414 L237,423"}" stroke="${p.shirt === "armour" ? "#7d8694" : shirtD}" stroke-width="7" stroke-linecap="round"/>` : ""));
   s += A.arms;
   if (!A.shield) s += {   // (Superhero HQ's shield is in `front`, below)
@@ -165,10 +171,9 @@ function personArt(p, viewBox = "0 0 600 720") {
     icecream: `<path d="M378,436 H434 L408,548Z" fill="#e3b26e" stroke="#94652a" stroke-width="5" stroke-linejoin="round"/><path d="M390,446 L418,500 M422,446 L397,496" stroke="#b9853f" stroke-width="4"/><circle cx="406" cy="378" r="23" fill="#fbf3e4" ${out("#fbf3e4")}/><path d="M374,426 a32,32 0 1 1 64,0 q-6,16 -16,4 q-8,16 -17,2 q-8,14 -16,-2 q-10,10 -15,-4Z" fill="${magic}" ${out(magic)}/><path d="M388,412 q4,-10 14,-12" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".6"/><circle cx="406" cy="352" r="9" fill="#e04848" ${out("#e04848", 3)}/>`,
   }[p.held] || "";
   const hand = `<circle cx="197" cy="500" r="25" fill="${skin}" ${out(skin)}/>`;
-  s += limb("parm", hand + A.hand);
+  s += "<!--@sleeves-->" + limb("parm", hand + A.hand);
   // In front of everything, helmets and hats included: a weapon with its hand round it, and a shield with its hand behind.
-  // Always there, so wedding.js and rocket.js can put things on just behind it.
-  const front = `<g class="pfront">${A.weapon ? A.weapon + hand + A.hand : ""}${A.shield || (p.held === "shield" ? `<g transform="translate(-14 16)"><path d="M372,410 Q430,394 488,410 L484,476 Q474,524 430,548 Q386,524 376,476Z" fill="${magic}" ${out(magic)}/>
+  const front = `<!--@hat--><g class="pfront">${A.weapon ? A.weapon + hand + A.hand : ""}${A.shield || (p.held === "shield" ? `<g transform="translate(-14 16)"><path d="M372,410 Q430,394 488,410 L484,476 Q474,524 430,548 Q386,524 376,476Z" fill="${magic}" ${out(magic)}/>
       <path d="M388,422 Q430,410 472,422 L469,474 Q461,512 430,532 Q399,512 391,474Z" fill="none" stroke="#f2c84b" stroke-width="5"/>
       <path d="M440,430 L414,474 L432,474 L420,512 L452,462 L434,462Z" fill="#f2c84b" stroke="#b8891f" stroke-width="3" stroke-linejoin="round"/></g>` : "")}</g>`;
 
@@ -179,7 +184,7 @@ function personArt(p, viewBox = "0 0 600 720") {
   if (room) s += `<clipPath id="${id}hr">${room}</clipPath>`;
   if (H.back) s += cut(`<path d="${H.back}" fill="${hair}" ${out(PC.hair[p.hairc] || "#8a5cd6", H.curls ? 10 : 5)}/>` + (H.curls ? `<path d="${H.back}" fill="${hair}"/>` : ""));
   if (H.ties) s += cut(`<circle cx="196" cy="214" r="10" fill="${magic}"/><circle cx="404" cy="214" r="10" fill="${magic}"/>`);
-  s += `<rect x="280" y="296" width="40" height="56" rx="12" fill="${skinD}"/>`;
+  s += `<!--@gloves--><rect x="280" y="296" width="40" height="56" rx="12" fill="${skinD}"/>`;
   if (H.ears !== false && !helm && p.ears !== false) s += both(`<circle cx="194" cy="226" r="22" fill="${skin}" ${out(skin)}/><circle cx="196" cy="226" r="10" fill="${skinD}"/>`);
   s += `<ellipse cx="300" cy="215" rx="108" ry="112" fill="${skin}" ${out(skin)}/>`;
   if (p.skin === "gold") s += `<ellipse cx="262" cy="160" rx="34" ry="20" fill="#fff" opacity=".35"/>`;

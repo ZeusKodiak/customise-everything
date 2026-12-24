@@ -184,11 +184,9 @@ function ownClick(at, d) {
 
 // The person on the stage as a baker: a tall white hat and an apron, and no armour.
 function bakerArt(pick) {
-  let s = personArt({ ...pick, hat: "none", helm: "none", held: "none", weapon: "none", cshield: "none", chest: "none", hairfit: "chef" });
-  const put = (at, add) => { const i = s.indexOf(at); if (i >= 0) s = s.slice(0, i) + add + s.slice(i); };
-  put('<path d="M224,364 L198,492"', `<path d="M250,346 V390 Q222,400 220,420 V620 Q300,640 380,620 V420 Q378,400 350,390 V346" fill="#fff" stroke="#b9bfcc" stroke-width="4" stroke-linejoin="round"/><path d="M262,346 h76 v40 h-76Z" fill="#fff"/><path d="M300,478 l-20,-18 a13,13 0 0 1 20,-16 a13,13 0 0 1 20,16Z" fill="#ff5d9e"/>`);
-  put('<g class="pfront">', `<path d="M212,140 Q206,88 196,74 Q160,18 222,2 Q246,-46 300,-34 Q354,-46 378,2 Q440,18 404,74 Q394,88 388,140Z" fill="#fff" stroke="#b9bfcc" stroke-width="4" stroke-linejoin="round"/><path d="M250,96 Q244,50 252,26 M300,96 V16 M350,96 Q356,50 348,26" stroke="#d6dae4" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M206,104 Q300,86 394,104 L392,146 Q300,126 208,146Z" fill="#fff" stroke="#b9bfcc" stroke-width="4" stroke-linejoin="round"/>`);
-  return s;
+  return dressUp(personArt({ ...pick, hat: "none", helm: "none", held: "none", weapon: "none", cshield: "none", chest: "none", hairfit: "chef" }), {
+    clothes: `<path d="M250,346 V390 Q222,400 220,420 V620 Q300,640 380,620 V420 Q378,400 350,390 V346" fill="#fff" stroke="#b9bfcc" stroke-width="4" stroke-linejoin="round"/><path d="M262,346 h76 v40 h-76Z" fill="#fff"/><path d="M300,478 l-20,-18 a13,13 0 0 1 20,-16 a13,13 0 0 1 20,16Z" fill="#ff5d9e"/>`,
+    hat: `<path d="M212,140 Q206,88 196,74 Q160,18 222,2 Q246,-46 300,-34 Q354,-46 378,2 Q440,18 404,74 Q394,88 388,140Z" fill="#fff" stroke="#b9bfcc" stroke-width="4" stroke-linejoin="round"/><path d="M250,96 Q244,50 252,26 M300,96 V16 M350,96 Q356,50 348,26" stroke="#d6dae4" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M206,104 Q300,86 394,104 L392,146 Q300,126 208,146Z" fill="#fff" stroke="#b9bfcc" stroke-width="4" stroke-linejoin="round"/>` });
 }
 
 // --- The stage ------------------------------------------------------------------------------------------------------
@@ -230,7 +228,6 @@ function drawBakery() {
 }
 
 // --- The panel ------------------------------------------------------------------------------------------------------
-const bkStar = n => "⭐".repeat(Math.min(n, 5));
 const bkNeed = R => R.first.map(f => { const i = bakeNo(f), ok = baked(i); return `<button class="bkin dish${ok ? " got" : ""}" data-recipe="${i}" title="${f}"><b>${BAKES[i].icon}</b><em>${f}</em>${ok ? "<u>✔</u>" : ""}</button>`; }).join("") +
   R.need.map(k => `<span class="bkin${bk.bowl.includes(k) ? " got" : ""}" style="--h:${ingColour(k)}">${ingArt(k)}<em>${ingName(k)}</em>${bk.bowl.includes(k) ? "<u>✔</u>" : ""}</span>`).join("");
 function bakePanel() {

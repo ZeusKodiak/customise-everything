@@ -19,8 +19,6 @@ const DR_NAME = { box: "Box", dome: "Dome", tv: "Telly", can: "Tin can", bug: "B
   pincers: "Pincers", drills: "Drills", springs: "Springs", blasters: "Blasters", legs: "Legs", tracks: "Tracks", wheel: "Wheel",
   hover: "Hover", jetpack: "Jetpack", tophat: "Top hat", bowtie: "Bow tie", toolbelt: "Tool belt", cape: "Cape" };
 const DO = "#1b1640", DW = `stroke="${DO}" stroke-width="5" stroke-linejoin="round"`, DW3 = `stroke="${DO}" stroke-width="3" stroke-linejoin="round"`;
-const drMirror = s => s + `<g transform="translate(400 0) scale(-1 1)">${s}</g>`;
-const DR_HIP = 360;
 
 // Each body: its outline, the top (where the neck goes), where the arms join (arm: x from the middle, y) and the
 // chest panel's middle (chest y).
@@ -64,7 +62,7 @@ const DRTOP = {
     <g class="drsiren" style="transform-origin:200px ${t - 22}px"><path d="M200,${t - 22} L260,${t - 40} L260,${t - 4} Z" fill="${g}" opacity=".3"/></g>`,
   propeller: (t, w, f, c, g) => `<path d="M200,${t} V${t - 30}" stroke="#7f8a9c" stroke-width="6"/><g class="drprop" style="transform-origin:200px ${t - 32}px"><ellipse cx="200" cy="${t - 32}" rx="54" ry="8" fill="${c}" ${DW3}/></g><circle cx="200" cy="${t - 32}" r="6" fill="${g}" ${DW3}/>`,
   dish: (t, w, f, c, g) => `<path d="M200,${t} V${t - 22}" stroke="#7f8a9c" stroke-width="5"/><path d="M166,${t - 46} A38,30 0 0 0 234,${t - 46} Z" fill="#dfe5ee" ${DW3} transform="rotate(-18 200 ${t - 30})"/><circle cx="196" cy="${t - 46}" r="5" fill="${g}" class="drblink"/>`,
-  bolts: (t, w, f, c, g) => drMirror(`<rect x="${200 + w}" y="${f - 12}" width="16" height="24" rx="3" fill="#9aa3b2" ${DW3}/><circle cx="${200 + w + 22}" cy="${f}" r="8" fill="#9aa3b2" ${DW3}/>
+  bolts: (t, w, f, c, g) => both400(`<rect x="${200 + w}" y="${f - 12}" width="16" height="24" rx="3" fill="#9aa3b2" ${DW3}/><circle cx="${200 + w + 22}" cy="${f}" r="8" fill="#9aa3b2" ${DW3}/>
     <path d="M${200 + w + 34},${f - 18} l8,10 l-8,4 l10,12" stroke="${g}" stroke-width="3" fill="none" class="drblink"/>`),
 };
 // The chest panel at (200, y), lights colour g.
@@ -90,7 +88,7 @@ const DRARMS = {
 };
 // Legs from the hips (y = 360) to the ground (y = 450).
 const DRLEGS = {
-  legs: (c, g) => drMirror(`<rect x="148" y="350" width="30" height="80" rx="6" fill="${shade(c, .82)}" ${DW}/><path d="M148,390 h30" stroke="${DO}" stroke-width="4"/><rect x="134" y="428" width="50" height="22" rx="6" fill="#4a4860" ${DW}/>`),
+  legs: (c, g) => both400(`<rect x="148" y="350" width="30" height="80" rx="6" fill="${shade(c, .82)}" ${DW}/><path d="M148,390 h30" stroke="${DO}" stroke-width="4"/><rect x="134" y="428" width="50" height="22" rx="6" fill="#4a4860" ${DW}/>`),
   // One tank track across the bottom: a rubber belt with treads running round it, and five wheels spaced evenly inside.
   tracks: (c, g) => `<rect x="178" y="350" width="44" height="46" fill="${shade(c, .82)}" ${DW}/><rect x="104" y="392" width="192" height="60" rx="30" fill="#2a2838" ${DW}/>
     <rect x="104" y="392" width="192" height="60" rx="30" fill="none" stroke="#5a5870" stroke-width="6" stroke-dasharray="8 7" class="drtread"/>
@@ -100,7 +98,7 @@ const DRLEGS = {
     <g class="drwheel" style="transform-origin:200px 406px"><circle cx="200" cy="406" r="44" fill="#3a3850" ${DW}/><circle cx="200" cy="406" r="26" fill="#9aa3b2" ${DW3}/><path d="M174,406 H226 M200,380 V432" stroke="${DO}" stroke-width="4"/></g>`,
   hover: (c, g) => `<ellipse cx="200" cy="446" rx="60" ry="10" fill="${g}" opacity=".35" class="drglow"/><path d="M160,350 L148,384 H252 L240,350 Z" fill="${shade(c, .82)}" ${DW}/><ellipse cx="200" cy="388" rx="64" ry="14" fill="#4a4860" ${DW}/>
     <path d="M164,400 L176,436 M200,402 V440 M236,400 L224,436" stroke="${g}" stroke-width="6" stroke-linecap="round" opacity=".7" class="drblink"/>`,
-  springs: (c, g) => drMirror(`<path d="M163,352 ${Array.from({ length: 6 }, (_, i) => `L${i % 2 ? 150 : 176},${362 + i * 11}`).join(" ")} L163,428" stroke="${DO}" stroke-width="10" fill="none" stroke-linejoin="round"/>
+  springs: (c, g) => both400(`<path d="M163,352 ${Array.from({ length: 6 }, (_, i) => `L${i % 2 ? 150 : 176},${362 + i * 11}`).join(" ")} L163,428" stroke="${DO}" stroke-width="10" fill="none" stroke-linejoin="round"/>
     <path d="M163,352 ${Array.from({ length: 6 }, (_, i) => `L${i % 2 ? 150 : 176},${362 + i * 11}`).join(" ")} L163,428" stroke="#c9d1dc" stroke-width="5" fill="none" stroke-linejoin="round"/><rect x="138" y="428" width="50" height="20" rx="8" fill="#4a4860" ${DW}/>`),
 };
 // Extras: some behind the droid (behind: true), the rest in front.
@@ -108,7 +106,7 @@ const DREXTRA = {
   none: { art: () => "" },
   // Two tanks on its back: they stick up past the shoulders and out at the sides, with flames under them.
   jetpack: { behind: true, art: (B, H, c, g) => { const x = 200 - Math.max(B.arm[0] + 6, 70) - 18, y = B.top - 40, e = Math.min(340, B.top + 112);
-    return drMirror(`<rect x="${x}" y="${y}" width="36" height="${e - y}" rx="16" fill="#e85a5a" ${DW}/><path d="M${x + 6},${y + 14} V${e - 10}" stroke="#fff" stroke-width="5" opacity=".45" stroke-linecap="round"/>
+    return both400(`<rect x="${x}" y="${y}" width="36" height="${e - y}" rx="16" fill="#e85a5a" ${DW}/><path d="M${x + 6},${y + 14} V${e - 10}" stroke="#fff" stroke-width="5" opacity=".45" stroke-linecap="round"/>
       <rect x="${x + 2}" y="${y + 30}" width="32" height="10" fill="#9aa3b2" ${DW3}/><path d="M${x + 6},${e} h24 l-4,14 h-16 Z" fill="#4a4860" ${DW3}/>
       <path d="M${x + 8},${e + 14} Q${x + 18},${e + 84} ${x + 28},${e + 14} Z" fill="#ffa040" class="drflame"/><path d="M${x + 12},${e + 14} Q${x + 18},${e + 50} ${x + 24},${e + 14} Z" fill="#fff3a0" class="drflame"/>`); } },
   cape: { behind: true, art: (B, H, c, g) => `<path d="M${200 - B.arm[0] + 10},${B.top + 6} L${200 - B.arm[0] - 30},430 Q200,448 ${200 + B.arm[0] + 30},430 L${200 + B.arm[0] - 10},${B.top + 6} Z" fill="#c03a5a" ${DW}/>` },
@@ -122,7 +120,7 @@ const DREXTRA = {
 function droidArt(p, view = "0 0 400 480") {
   const c = DRCOL[p.drcol]?.[0] || DRCOL.silver[0], g = DRGLOW[p.drglow]?.[0] || DRGLOW.cyan[0];
   const B = DRBODY[p.drbody] || DRBODY.box, H = (DRHEAD[p.drhead] || DRHEAD.box)(B.top - 14), X = DREXTRA[p.drextra] || DREXTRA.none;
-  const arm = DRARMS[p.drarms] || DRARMS.hands, armArt = drMirror(`<circle cx="${200 + B.arm[0]}" cy="${B.arm[1]}" r="14" fill="#7f8a9c" ${DW}/>` + arm(200 + B.arm[0] - 8, B.arm[1] + 4, c, g));
+  const arm = DRARMS[p.drarms] || DRARMS.hands, armArt = both400(`<circle cx="${200 + B.arm[0]}" cy="${B.arm[1]}" r="14" fill="#7f8a9c" ${DW}/>` + arm(200 + B.arm[0] - 8, B.arm[1] + 4, c, g));
   const body = `<path d="${B.d}" fill="${c}" ${DW}/><path d="${B.d}" fill="url(#drshine)" opacity=".6"/>` + [[-1, 1], [1, 1]].map(([sx]) => `<circle cx="${200 + sx * (B.arm[0] - 22)}" cy="${B.top + 14}" r="4" fill="${shade(c, .7)}"/>`).join("");
   const head = `<path d="${H.d}" fill="${c}" ${DW}/><path d="${H.d}" fill="url(#drshine)" opacity=".6"/>` + (H.screen ? `<rect x="${H.screen[0]}" y="${H.screen[1]}" width="${H.screen[2]}" height="${H.screen[3]}" rx="10" fill="#1d2030" ${DW3}/>` : "");
   const drawn = (X.behind ? X.art(B, H, c, g) : "") + (DRLEGS[p.drlegs] || DRLEGS.legs)(c, g) + armArt + body + (DRCHEST[p.drchest] || DRCHEST.dials)(B.chest, g) +
