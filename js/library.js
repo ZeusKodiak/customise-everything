@@ -1,4 +1,4 @@
-// The Library (tabs Bookshelf → books, Adventure book → lbadv (adventure.js), Decorate → lbdeco): the shelves on the stage
+// The Library (tabs Bookshelf → books, Make a comic → cmmake (comic.js), Adventure book → lbadv (adventure.js), Decorate → lbdeco): the shelves on the stage
 // and the Bookshelf tab open a book in the reader, a big open page over the game (#bookbox). Two kinds of book: the
 // King of the Mythical Creature Kingdom series in books.js (BOOKS, by number, made by make-books.js), on a side shelf,
 // and the choose-your-own-adventure book (adventure.js, key "adv"). libBook(b) gives either.
@@ -17,7 +17,7 @@ save.library.look = { wall: "cosy", wood: "oak", rug: "red", light: "candles", t
 for (const k in LIB_LOOK) if (!LIB_LOOK[k][1][save.library.look[k]]) save.library.look[k] = Object.keys(LIB_LOOK[k][1])[0];
 const libLook = k => LIB_LOOK[k][1][save.library.look[k]];
 // A book by its key: a number for the series, "o" + id for one of the player's own.
-const libBook = b => b === "adv" ? ADV_BOOK : typeof b === "string" ? undefined : BOOKS[b];
+const libBook = b => b === "adv" ? ADV_BOOK : typeof b === "string" ? (cmOf(b) ? cmBook(cmOf(b)) : undefined) : BOOKS[b];   // "c" + id: a comic (comic.js)
 const libOwn = b => b === "adv";   // the adventure book, not one of the series
 const libAny = L => { const k = Object.keys(L); return k[Math.random() * k.length | 0]; };
 const BOOK_SIZES = [17, 19, 22, 26, 30];
@@ -37,6 +37,7 @@ const COVER_ART = [
 const titleLines = (t, most) => t.split(" ").reduce((L, w) => { const l = L.at(-1); if (l && (l + " " + w).length <= most) L[L.length - 1] = l + " " + w; else L.push(w); return L; }, []);
 function coverArt(i) {
   if (libOwn(i)) return advCover();
+  if (cmOf(i)) return cmCover(cmOf(i));
   const B = BOOKS[i], h = B.hue, T = titleLines(B.title, 16), fs = 17;
   return `<svg viewBox="0 0 200 280" width="100%" height="100%"><rect x="2" y="2" width="196" height="276" rx="9" fill="${shade(h, .3)}" stroke="${shade(h, .18)}" stroke-width="4"/><rect x="4" y="4" width="15" height="272" rx="5" fill="#000" opacity=".3"/><rect x="27" y="11" width="162" height="258" rx="5" fill="none" stroke="${h}" stroke-width="2.5" opacity=".8"/>
     <g transform="translate(8 -12)">${COVER_ART[i] ? COVER_ART[i](h) : ""}</g><text y="220" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="${fs}" fill="#fff">${T.map((l, n) => `<tspan x="108" dy="${n ? fs + 1 : 0}">${esc(l)}</tspan>`).join("")}</text><text x="108" y="30" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="14" fill="${h}">Book ${i + 1}</text></svg>`;
@@ -90,20 +91,21 @@ const LIB_THING = {
     <g class="lbhand lbhour"><circle cx="0" cy="-149" r="22" fill="none"/><path d="M0,-149 L-7,-158" stroke="#1b1848" stroke-width="3" stroke-linecap="round"/></g><g class="lbhand"><circle cx="0" cy="-149" r="22" fill="none"/><path d="M0,-149 V-165" stroke="#1b1848" stroke-width="2" stroke-linecap="round"/></g><circle cx="0" cy="-149" r="2.5" fill="#a87a12"/>`,
 };
 function drawLibrary() {
+  if (tab === "Make a comic") return drawComicDesk();   // comic.js
   const at = bookOf(), L = save.library, W = libLook("wall"), Wd = libLook("wood"), R = libLook("rug"), B = libBook(at);
   const spines = (y, h, seed, x0, x1) => { let x = x0, s = ""; for (let i = 0; x < x1; i++) { const w = 13 + srnd(i + seed) * 15, t = h * (.68 + srnd(i + seed + 40) * .3);
     s += `<rect x="${x.toFixed(1)}" y="${(y - t).toFixed(1)}" width="${w.toFixed(1)}" height="${t.toFixed(1)}" rx="2" fill="${["#7a2f3a", "#2f5a7a", "#3a6a46", "#8a6a2f", "#5a3f7a", "#4a4a5a"][Math.floor(srnd(i + seed + 80) * 6)]}" stroke="#1c1220" stroke-width="2"/><path d="M${x.toFixed(1)},${(y - t + 11).toFixed(1)} h${w.toFixed(1)}" stroke="#f2c230" stroke-width="2" opacity=".6"/>`; x += w + 1.5; } return s; };
   const rug = !R[2] ? "" : `${R[2] === "rainbow" ? `<defs><linearGradient id="lbrug"><stop offset="0" stop-color="#e04848"/><stop offset=".25" stop-color="#ffd54a"/><stop offset=".5" stop-color="#3fae5a"/><stop offset=".75" stop-color="#3f7be0"/><stop offset="1" stop-color="#8a4fd6"/></linearGradient></defs>` : ""}<ellipse cx="280" cy="460" rx="172" ry="34" fill="${R[2] === "rainbow" ? "url(#lbrug)" : R[2]}" stroke="#1c1220" stroke-width="2"/><ellipse cx="280" cy="460" rx="150" ry="26" fill="none" stroke="${R[3]}" stroke-width="4"/>`;
   const floor = `<rect y="404" width="560" height="76" fill="#4e3220"/>${[420, 440, 462].map(y => `<path d="M0,${y} H560" stroke="#36220f" stroke-width="2"/>`).join("")}${[[90, 404, 420], [310, 404, 420], [200, 420, 440], [470, 420, 440], [60, 440, 462], [380, 440, 462], [240, 462, 480], [520, 462, 480]].map(([x, a, b]) => `<path d="M${x},${a} V${b}" stroke="#36220f" stroke-width="2"/>`).join("")}<rect y="396" width="560" height="10" fill="${Wd[2]}" stroke="${Wd[3]}" stroke-width="2"/>`;
     $("stage").style.background = W[2];
-  $("nametag").textContent = B.adv ? `🕯️ ${B.title}` : `📚 Book ${at + 1}: ${B.title}`;
+  $("nametag").textContent = B.adv ? `🕯️ ${B.title}` : B.comic ? `💥 ${B.title}` : `📚 Book ${at + 1}: ${B.title}`;
   $("librarypad").innerHTML = `<svg viewBox="0 0 560 480" width="560" height="480"><rect width="560" height="480" fill="${W[2]}"/>${[132, 268].map((y, i) => `<rect x="6" y="${y - 104}" width="548" height="104" fill="${Wd[3]}"/>${i ? spines(y, 52, 61, 270, 292) : spines(y, 84, 11, 14, 528)}<rect x="0" y="${y}" width="560" height="15" fill="${Wd[2]}" stroke="${Wd[3]}" stroke-width="3"/>`).join("")}
     <path d="M268,164 v104 M292,164 v104" stroke="${Wd[2]}" stroke-width="6"/>
-    <rect y="283" width="560" height="197" fill="${W[3]}"/>${[[120, "Mythical Creature Kingdom"], [440, "Choose your own adventure"]].map(([x, t]) => `<rect x="${x - 96}" y="286" width="192" height="16" rx="3" fill="#a87a12" stroke="#4a3208" stroke-width="1.5"/><text x="${x}" y="298" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" font-weight="700" fill="#2a1a04">${t}</text>`).join("")}
+    <rect y="283" width="560" height="197" fill="${W[3]}"/>${[[120, "Mythical Creature Kingdom"], [440, "Adventures and comics"]].map(([x, t]) => `<rect x="${x - 96}" y="286" width="192" height="16" rx="3" fill="#a87a12" stroke="#4a3208" stroke-width="1.5"/><text x="${x}" y="298" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" font-weight="700" fill="#2a1a04">${t}</text>`).join("")}
     ${floor}${rug}<path d="M196,440 L180,480 H380 L364,440Z" fill="${Wd[2]}" stroke="${Wd[3]}" stroke-width="4"/><path d="M190,432 H370 V448 H190Z" fill="${shade(Wd[2], 1.15)}" stroke="${Wd[3]}" stroke-width="4"/>
     <g transform="translate(456 468) scale(${LIB_THING_SIZE[L.look.thing] || 1})">${LIB_THING[L.look.thing]()}</g>${LIB_LIGHT[L.look.light]()}</svg>
     <div class="shelf kotm">${BOOKS.map((Bk, i) => `<button class="spine${i === at ? " on" : ""}" data-book="${i}" style="--h:${Bk.hue}" title="${esc(Bk.title)}"><b>${i + 1}</b><span>${L.done[i] ? "⭐" : "👑"}</span></button>`).join("")}</div>
-    <div class="shelf mine"><button class="spine adv${at === "adv" ? " on" : ""}" data-book="adv" title="${esc(ADV_TITLE)}"><span>🕯️</span><i>${esc(ADV_TITLE)}</i></button><span class="advshelf">🏁 ${advFound()} of ${ADV_ENDS.length}<br>endings found</span></div>
+    <div class="shelf mine"><button class="spine adv${at === "adv" ? " on" : ""}" data-book="adv" title="${esc(ADV_TITLE)}"><span>🕯️</span><i>${esc(ADV_TITLE)}</i></button><span class="advshelf">🏁 ${advFound()} of ${ADV_ENDS.length}<br>endings found</span>${save.comics.slice(-2).map(C => `<button class="spine cm${at === "c" + C.id ? " on" : ""}" data-book="c${C.id}" style="--h:${C.hue}" title="${esc(C.name)}"><i>${esc(C.name)}</i></button>`).join("")}</div>
     <button class="onstand" data-read="${at}" title="Read it">${coverArt(at)}</button>`;
 }
 const chapterNo = (b, c) => { if (libOwn(b)) return c + 1; const C = BOOKS[b].chapters; return C[c].next || C[c].name === "Long ago…" ? 0 : c + (C[0].name === "Long ago…" ? 0 : 1); };
@@ -111,12 +113,13 @@ const libCard = (b, B, on, extra = "") => { const L = save.library, at = L.at[b]
   return `<div class="bkmine"><button class="bookcard${on ? " on" : ""}" data-read="${b}" style="--h:${B.hue}"><span class="bcover">${coverArt(b)}</span><span class="bname">${esc(B.tag)}</span><span class="bat">${B.adv ? (L.adv.path.length > 1 ? `🔖 Carry on from page ${ADV[L.adv.at].n}` : "Start reading") : L.done[b] ? "⭐ Finished" : at ? `🔖 Part ${at + 1} of ${B.chapters.length}` : "Start reading"}</span></button>${extra}</div>`; };
 function booksPanel() {
   const at = bookOf();
-  return `<h3>Choose your own adventure</h3><p class="ptip">You decide what happens! ${advFound()} of ${ADV_ENDS.length} endings found.</p><div class="books">${libCard("adv", ADV_BOOK, at === "adv")}</div>` +
+  return `<h3>My comics</h3>${save.comics.length ? `<div class="books">${[...save.comics].reverse().map(C => cmCard(C, at === "c" + C.id) + "</div>").join("")}</div>` : `<p class="ptip">The ones you make on the Make a comic tab go here.</p>`}<h3>Choose your own adventure</h3><p class="ptip">You decide what happens! ${advFound()} of ${ADV_ENDS.length} endings found.</p><div class="books">${libCard("adv", ADV_BOOK, at === "adv")}</div>` +
     `<h3>The King of the Mythical Creature Kingdom</h3><p class="ptip">Seven books of monsters, dragons and one very brave girl called Lily.</p><div class="books">${BOOKS.map((B, i) => libCard(i, B, i === at)).join("")}</div>`;
 }
 const libDecoPanel = () => `<p class="ptip">Make the Library your own.</p>` + Object.entries(LIB_LOOK).map(([k, [title, list]]) => `<h3>${title}</h3><div class="strow">` +
   Object.entries(list).map(([v, o]) => `<button class="tbtn tbig${save.library.look[k] === v ? " on" : ""}" data-lbl="${k}:${v}"><span class="tpic"${o[2] && o[2] !== "rainbow" ? ` style="background:${o[2]}"` : ""}>${o[1]}</span>${o[0]}</button>`).join("") + `</div>`).join("");
 function libraryClick(e) {
+  if (comicClick(e)) return;
   const r = e.target.closest("[data-read]"), b = e.target.closest("[data-book]"), t = e.target.closest("button"), d = t?.dataset || {}, key = v => /^\d+$/.test(v) ? +v : v;
   if (r) openBook(key(r.dataset.read));
   else if (b) { save.library.book = key(b.dataset.book); store(); render(); }
@@ -127,9 +130,10 @@ function libraryClick(e) {
 $("librarypad").addEventListener("click", libraryClick);
 // The dice: a new look on Decorate, otherwise another book on the stand.
 function librarySurprise() {
+  if (tab === "Make a comic") return cmSurprise();
   const L = save.library;
   if (tab === "Decorate") { for (const k in LIB_LOOK) L.look[k] = libAny(LIB_LOOK[k][1]); store(); return render(); }
-  const all = [...BOOKS.keys(), "adv"]; let i; do i = all[Math.random() * all.length | 0]; while (i === bookOf() && all.length > 1); L.book = i; store(); render();
+  const all = [...BOOKS.keys(), "adv", ...save.comics.map(C => "c" + C.id)]; let i; do i = all[Math.random() * all.length | 0]; while (i === bookOf() && all.length > 1); L.book = i; store(); render();
 }
 
 // --- The reader -----------------------------------------------------------------------------------------------------
@@ -160,6 +164,7 @@ function bookDialog() {
 }
 function openBook(b, c = save.library.done[b] ? 0 : save.library.at[b] || 0) {
   if (b === "adv") return advOpen();
+  if (cmOf(b)) return comicOpen(b);
   save.library.book = b; reading = { b, c: Math.min(c, libBook(b).chapters.length - 1) };
   const d = bookDialog();
   const B = libBook(b); d.style.setProperty("--h", B.hue); d.classList.remove("contents");
@@ -182,6 +187,7 @@ function showPage(c) {
 }
 function turnPage(step) {   // in the adventure book, back is Back and on goes on only where there's one way to go
   if (!reading) return;
+  if (cmOf(reading.b)) return comicTurn(step);
   if (reading.b === "adv") { const P = ADV[save.library.adv.at]; if (step < 0) advBack(); else if (P.go?.length === 1) advGo(P.go[0][1]); return; }
   const c = reading.c + step;
   if (c >= libBook(reading.b).chapters.length) return $("bookbox").close();
