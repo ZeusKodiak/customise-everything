@@ -115,7 +115,7 @@ const MARKET_ART = (() => {
 const MARKET_BG = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" width="560" height="480">${MARKET_ART}</svg>`)}') center / cover no-repeat`;
 
 // Who can be fed: saved people, pets and trolls (with nobody saved, the person being made in the shops).
-const EAT_KINDS = { pid: () => save.people, petid: () => save.pets, monid: () => save.monsters, alienid: () => save.aliens || [], droidid: () => save.droids || [] };
+const EAT_KINDS = { pid: () => save.people, petid: () => save.pets, monid: () => save.monsters, alienid: () => save.aliens || [], droidid: () => save.droids || [], oldid: () => save.oldies || [] };
 function eaterOf(key = save.feed) {
   const [k, id] = (key || "").split(":"), one = EAT_KINDS[k]?.().find(s => s.id === +id);
   if (one) return { k, one };
@@ -165,7 +165,7 @@ function feedPanel() {
   return `<div class="brow"><button class="big go" data-feed>😋 Feed ${esc(E.one.name)}!</button></div>` +
     (any ? `<p class="ptip">Who's hungry? Tap someone, then feed them the ${esc(foodWord(save.pick))}.</p>` : `<div class="empty">Save some people, pets or trolls first, and you can feed them here. Until then you can feed the person you're making.</div>`) +
     part("People", save.people, "pid", "person") + part("Pets", save.pets, "petid", "pet") + part("Trolls", save.monsters, "monid", "troll") +
-    part("Aliens", EAT_KINDS.alienid(), "alienid", "alien") + part("Droids", EAT_KINDS.droidid(), "droidid", "droid");
+    part("Aliens", EAT_KINDS.alienid(), "alienid", "alien") + part("Droids", EAT_KINDS.droidid(), "droidid", "droid") + part("Old people", EAT_KINDS.oldid(), "oldid", "resident");
 }
 function foodClick(e) {
   const t = e.target.closest("[data-eat],[data-feed]"); if (!t) return false;
@@ -192,7 +192,7 @@ function feedNow() {
   });
   soon(700 + n * 480, () => {
     dish.style.transition = "none"; dish.style.opacity = "0";
-    const word = E.k === "monid" ? "BURP!" : E.k === "petid" ? "YUM YUM!" : E.k === "alienid" ? "ZORPTASTIC!" : E.k === "droidid" ? "BEEP! TASTY!" : "DELICIOUS!";
+    const word = E.k === "monid" ? "BURP!" : E.k === "petid" ? "YUM YUM!" : E.k === "alienid" ? "ZORPTASTIC!" : E.k === "droidid" ? "BEEP! TASTY!" : E.k === "oldid" ? "JUST LIKE MOTHER MADE!" : "DELICIOUS!";
     eatFx(`<b class="nom big" style="left:${mx - 20}px;top:${my - 190}px">${word}</b>` + bits(8, j => `<i class="heart" style="left:${mx + 40 + rnd(j + 3) * 90}px;top:${my - 30}px;animation-delay:${j * .1}s">💖</i>`), 1800);
     const happy = $("market").querySelector(".chewer"); if (happy) { happy.classList.remove("chew"); void happy.offsetWidth; happy.classList.add("happy"); }
     toast(`😋 ${E.one.name} ate the ${foodWord(save.pick)}!`, 2200);

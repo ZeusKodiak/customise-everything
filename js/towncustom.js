@@ -60,7 +60,7 @@ const BSHAPE = { people: [140, -226, 0, -226], pets: [140, -226, 0, -226], house
   wizard: [60, -300, 0, -460], hero: [130, -280, 0, -344], party: [160, -120, 0, -310], market: [180, -200, 0, -252], lab: [170, -232, 0, -328], hypno: [170, -218, 0, -322], chapel: [136, -200, 0, -440],
   rocket: [150, -92, -134, -580], cinema: [150, -210, 0, -290], hall: [190, -230, 0, -410],
   castle: [270, -150, 0, -420], library: [145, -230, 0, -292],
-  bakery: [152, -190, 0, -378], toys: [145, -220, 0, -290] };
+  bakery: [152, -190, 0, -378], toys: [145, -220, 0, -290], oldies: [160, -180, 0, -290] };
 
 function extraArt(id) {
   const ex = save.town.b[id]?.extra, [w, top, px, py] = BSHAPE[id];

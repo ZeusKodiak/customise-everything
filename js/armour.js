@@ -32,7 +32,7 @@ function armourArt(p, id) {
   const defs = p.chest === "mail" || p.greaves === "mail" || p.helm === "coif" || p.chest === "crusader" ? rings : "";
   const TORSO = "M202,374 Q202,342 236,338 L364,338 Q398,342 398,374 L392,512 L208,512Z";
 
-  const legs = !wears(p, "greaves") ? "" : both({
+  const legs = !wears(p, "greaves") ? "" : limb("pleg", {
     plate: `<path d="M230,512 H296 V572 Q263,584 230,572Z" fill="${M}" ${o()}/><path d="M232,598 H294 L292,664 H236Z" fill="${M}" ${o()}/><path d="M263,600 V662" stroke="${L}" stroke-width="5"/>
       <ellipse cx="263" cy="586" rx="35" ry="20" fill="${L}" ${o()}/><circle cx="263" cy="586" r="7" fill="${T}"/><path d="M300,690 L300,668 Q298,650 264,650 Q228,652 220,676 L220,690Z" fill="${M}" ${o()}/><path d="M236,668 Q262,656 290,666 M228,680 H298" stroke="${D}" stroke-width="3" fill="none"/>`,
     mail: `<path d="M230,506 H296 V652 H230Z" fill="${mail}" ${o()}/><path d="M300,690 L300,668 Q298,650 264,650 Q228,652 220,676 L220,690Z" fill="${M}" ${o()}/>`,
@@ -56,7 +56,7 @@ function armourArt(p, id) {
 
   const arm = (c, e = "198,480", line = D) => `<path d="M224,364 L${e}" stroke="${line}" stroke-width="60" stroke-linecap="round"/><path d="M224,364 L${e}" stroke="${c}" stroke-width="53" stroke-linecap="round"/>`;
   const pad = (c, edge) => `<path d="M178,384 Q170,330 222,326 Q262,326 262,362 Q232,400 178,384Z" fill="${c}" ${o(c)}/><path d="M180,376 Q226,388 258,356" stroke="${edge}" stroke-width="8" fill="none"/>`;
-  const arms = !wears(p, "chest") ? "" : both({
+  const arms = !wears(p, "chest") ? "" : limb("parm", {
     mail: arm(mail, "206,444"), crusader: arm(mail), leather: pad(LE, LED) + `<path d="M207,446 L199,484" stroke="${LE}" stroke-width="56"/>`,
     plate: arm(M) + `<ellipse cx="211" cy="424" rx="31" ry="18" fill="${L}" ${o()} transform="rotate(12 211 424)"/>` + pad(M, T),
     royal: arm(M) + `<ellipse cx="211" cy="424" rx="31" ry="18" fill="#f2c84b" ${o("#f2c84b")} transform="rotate(12 211 424)"/>` + pad(T, "#f2c84b"),

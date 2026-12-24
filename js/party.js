@@ -30,7 +30,7 @@ const PFX_ART = {
 const partyOn = id => save.party.fx.includes(id);
 
 // Who can come: the saved people, pets and trolls. A guest whose saved one has been removed just isn't drawn.
-const GUEST_KINDS = [["pid", () => save.people], ["petid", () => save.pets], ["monid", () => save.monsters], ["alienid", () => save.aliens || []], ["droidid", () => save.droids || []]];
+const GUEST_KINDS = [["pid", () => save.people], ["petid", () => save.pets], ["monid", () => save.monsters], ["alienid", () => save.aliens || []], ["droidid", () => save.droids || []], ["oldid", () => save.oldies || []]];
 const guestKey = g => GUEST_KINDS.find(([k]) => g[k]);
 const guestOf = g => { const K = guestKey(g); return K && K[1]().find(s => s.id === g[K[0]]); };
 // How big a guest is drawn: a person's board scale at that depth (pets and trolls follow the stage's proportions).
@@ -47,7 +47,7 @@ function guestHTML(g, i) {
   if (g.pid) return box(600 * k, 720 * k, 300 * k, 690 * k,
     `<div style="position:absolute;left:0;top:0;width:600px;height:720px;transform:scale(${k});transform-origin:0 0">${personArt(s.pick)}</div>`,
     `left:${180 * k}px;top:${40 * k}px;width:${240 * k}px;height:${660 * k}px`);
-  if (g.alienid || g.droidid) { const m = k * 1.3;   // aliens and droids from space (droid.js's folkInner)
+  if (g.alienid || g.droidid || g.oldid) { const m = k * 1.3;   // aliens and droids from space (droid.js's folkInner)
     return box(400 * m, 480 * m, 200 * m, FOLK_FEET * m, folkInner(g, m), `left:${100 * m}px;top:${110 * m}px;width:${200 * m}px;height:${340 * m}px`); }
   if (g.monid) { const m = k * 1.05 * PSIZES[s.pick.msize];
     return box(400 * m, 720 * m, 200 * m, 690 * m,
@@ -82,7 +82,7 @@ function partyGuests() {
     part("Pets", save.pets, "petid", "pet", "Save a pet in the Pet Shop first.") +
     part("Trolls", save.monsters, "monid", "troll", "Save a troll in the Troll Hole first.") +
     // Aliens and droids only once some have been made in space.
-    ((save.aliens || []).length ? part("Aliens", save.aliens, "alienid", "alien") : "") + ((save.droids || []).length ? part("Droids", save.droids, "droidid", "droid") : "");
+    ((save.aliens || []).length ? part("Aliens", save.aliens, "alienid", "alien") : "") + ((save.droids || []).length ? part("Droids", save.droids, "droidid", "droid") : "") + ((save.oldies || []).length ? part("Old people", save.oldies, "oldid", "resident") : "");
 }
 function partyEffects() {
   return `<h3>Tap to switch on and off</h3><div class="spells">` + PARTY_FX.map(f =>

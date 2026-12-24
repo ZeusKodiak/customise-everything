@@ -15,7 +15,7 @@ function tidyAlbum() {
 tidyAlbum();
 
 const WED_KINDS = { pid: ["person", () => save.people], petid: ["pet", () => save.pets], monid: ["troll", () => save.monsters],
-  alienid: ["alien", () => save.aliens || []], droidid: ["droid", () => save.droids || []] };
+  alienid: ["alien", () => save.aliens || []], droidid: ["droid", () => save.droids || []], oldid: ["resident", () => save.oldies || []] };
 const SUIT_KINDS = ["pid", "petid", "monid"];   // who the Rocket Ship, the moon and the Black Hole take (the dice there)
 const anyoneMade = () => Object.values(WED_KINDS).reduce((n, [, list]) => n + list().length, 0);   // how many characters are saved
 function partnerOf(key) {
@@ -217,7 +217,7 @@ function couplePanel() {
   if (any < 2) return `<div class="empty">Save at least two people, pets or trolls first, then come back and marry them!</div>`;
   return `<div class="brow"><button class="big go${C.length < 2 ? " off" : ""}" data-marry>💒 ${C.length < 2 ? "Get married!" : `Marry ${esc(C[0].one.name)} and ${esc(C[1].one.name)}!`}</button></div>` +
     `<p class="ptip">Who's getting married? Tap two of them. Anyone can marry anyone, even a troll!</p>` +
-    part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid") + part("Aliens", "alienid") + part("Droids", "droidid");
+    part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid") + part("Aliens", "alienid") + part("Droids", "droidid") + part("Old people", "oldid");
 }
 const albumPic = s => s.k === "pid" ? `<div class="pic" style="background:${BACKDROPS.People}"><div>${wedArt(s.pick, s.fit)}</div></div>` : dressed(s.k, s.pick, s.fit || {}, cardPic(WED_KINDS[s.k][0], s.pick));
 // The Outfits tab: for each of the couple, a row of buttons per part, each showing them in it.

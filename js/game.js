@@ -16,6 +16,7 @@ function draw() {
   $("stage").classList.toggle("librarymode", area === "Library"); $("stage").classList.toggle("cmmode", area === "Library" && tab === "Make a comic");
   $("stage").classList.toggle("bakerymode", area === "Bakery");
   $("stage").classList.toggle("toymode", area === "Toys");
+  $("stage").classList.toggle("oldmode", area === "Oldies");
   $("stage").classList.toggle("grottomode", area === "Grotto");
   $("stage").classList.toggle("ewmode", area === "Workshop");
   $("stage").classList.toggle("barnmode", area === "Barn");
@@ -46,12 +47,13 @@ function draw() {
   foRest();        // and any attack on the Doom Fortress
   sbStop();        // and any space battle
   bkStop();        // and anything in the Bakery's oven
+  odStop();        // and anything going on at the Old People's Home
   toyStop();       // and any toy being played with
   grStop(); rdStop();   // and any bowing to Santa, or a reindeer showing off
   if (area !== "Workshop") ewStop(true);   // and a shift in the Elves' Workshop, once you leave it
   qgStop();        // and any quest game
   lbStop();        // and any run through the Shadow Labyrinth
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Toys" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Portal" || area === "Home");   // no Save, New or gallery: picking a card would leave for the People Shop
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Toys" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Portal" || area === "Home" || odNinja());   // no Save, New or gallery: picking a card would leave for the People Shop
   document.body.classList.toggle("atquest", qgOn());
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
@@ -65,6 +67,7 @@ function draw() {
   if (area === "Library") return drawLibrary();
   if (area === "Bakery") return drawBakery();
   if (area === "Toys") return drawToyShop();
+  if (area === "Oldies") return drawOldies();
   if (area === "Grotto") return drawGrotto();
   if (area === "Workshop") return drawWorkshop();
   if (area === "Barn") return drawBarn();
@@ -201,9 +204,10 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   sship: () => shipPanel(), shull: () => shipPaintPanel("hull"), strim: () => shipPaintPanel("trim"), sglow: () => shipPaintPanel("glow"), sdecal: () => shipPaintPanel("decal"), sweapon: () => shipWeaponPanel(),
   bbody: () => beastPanel(["body"]), bface: () => beastPanel(["eyes", "mouth"]), bhorns: () => beastPanel(["horns", "wings"]), bpattern: () => beastPanel(["pattern"]),
   bcolour: () => beastPanel(["skin", "second", "glow"]), battack: () => beastPanel(["attack"]), sbattle: () => sbPanel(),
+  odbody: () => odPanel(["body", "skin", "lines"]), odface: () => odPanel(["eyes", "specs", "brows", "nose", "mouth", "fuzz"]), odhair: () => odPanel(["hair", "hairc", "hat"]), odclothes: () => odPanel(["top", "topc", "topc2", "legs", "legc", "feet", "feetc"]), odaids: () => odPanel(["aid", "aidc", "hold"]), odninja: () => ninjaPanel(),
   rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel(), suits: () => suitsPanel() };
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
-const cardPic = (word, p) => word === "flag" ? `<div class="pic petpic flagpic">${flagArt(p)}</div>` : word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
+const cardPic = (word, p) => word === "resident" ? `<div class="pic petpic oldpic">${odArt(p, "20 30 360 430")}</div>` : word === "flag" ? `<div class="pic petpic flagpic">${flagArt(p)}</div>` : word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
   : word === "troll" ? `<div class="pic petpic">${monsterMini(p)}</div>`
   : word === "ship" ? `<div class="pic petpic shippic">${shipArt({ ...SHIP_START, ...p }, "0 0 440 240", false)}</div>`
   : word === "monster" ? `<div class="pic petpic gribpic">${gribArt({ ...GRIB_START, ...p })}</div>`
@@ -224,6 +228,7 @@ const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots:
   // Ships and beasts keep their look in save.shipyard and save.beast instead of save.pick (`own`, with `start` the new look).
   : area === "Shipyard" ? { list: save.ships, ed: "editingShip", own: save.shipyard, start: SHIP_START, word: "ship", many: "ships", key: "shipid" }
   : area === "Beast" ? { list: save.beasts, ed: "editingBeast", own: save.beast, start: BEAST_START, word: "beast", many: "beasts", key: "beastid" }
+  : area === "Oldies" ? { list: save.oldies, ed: "editingOldie", own: save.oldie, start: OD_START, word: "resident", many: "residents", key: "oldid" }
   : area === "Pit" ? { list: save.gribblies, ed: "editingGribbly", own: save.gribbly, start: GRIB_START, word: "monster", many: "monsters", key: "gribid" }
   : area === "Monolith" ? { list: save.relics, ed: "editingRelic", own: save.relic, start: MO_START, word: "artefact", many: "artefacts", key: "relicid" }
   : area === "Horror" ? { list: save.walls, ed: "editingWall", own: save.wall, start: WH_START, word: "wall", many: "walls", key: "wallid" }
@@ -309,6 +314,7 @@ $("options").onclick = e => {
   if (area === "Library") return libraryClick(e);
   if (area === "Bakery") return bakeryClick(e);
   if (area === "Toys") return toyClick(e);
+  if (area === "Oldies") return oldiesClick(e);
   if (area === "Grotto") return grottoClick(e);
   if (area === "Workshop") return workshopClick(e);
   if (area === "Barn") return barnClick(e);
@@ -359,6 +365,7 @@ $("surprise").onclick = () => {
   if (area === "Library") return librarySurprise();
   if (area === "Bakery") return bakerySurprise();
   if (area === "Toys") return toySurprise();
+  if (area === "Oldies") return oldiesSurprise();
   if (area === "Grotto") return grottoSurprise();
   if (area === "Workshop") return workshopSurprise();
   if (area === "Barn") return barnSurprise();

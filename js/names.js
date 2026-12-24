@@ -76,13 +76,17 @@ const NAME_BEAST_B = ["zilla", "gor", "thrax", "mungus", "nok", "fang", "doom", 
 // The Monster Pit's monsters: "Gnashgor the Dreadful".
 const NAME_GRIB_A = ["Gnashgor", "Zargoth", "Morbulon", "Skullgrim", "Vorgrath", "Dreadmaw", "Grolmax", "Slobberfang", "Krag", "Ulgoth", "Nox", "Grizzlegut", "Throg", "Malgrax", "Boggoth", "Scab"];
 const NAME_GRIB_B = ["Devourer", "Dreadful", "Many", "Hungry", "Infinite", "Smelly", "Terrible", "Endless", "Unspeakable", "Drooling", "Very Cross", "Undefeated", "Horrid", "World Eater"];
+// The Old People's Home: "Grandma Doris".
+const NAME_OLD_A = ["Grandma", "Grandad", "Nana", "Old", "Auntie", "Uncle", "Great-Gran", "Sergeant", "Professor", "Madame"];
+const NAME_OLD_B = ["Doris", "Stan", "Mabel", "Wilf", "Edna", "Norman", "Ethel", "Reg", "Gladys", "Bert", "Agnes", "Cyril", "Dot", "Harold", "Winnie", "Sid", "Pearl", "Ernie", "Ivy", "Alf", "Maud", "Percy"];
 function randomName(word = "person") {
-  const taken = new Set([...save.people, ...save.pets, ...save.monsters, ...(save.foods || []), ...(save.critters || []), ...(save.aliens || []), ...(save.droids || []), ...(save.flags || []), ...(save.ships || []), ...(save.beasts || []), ...(save.gribblies || []), ...(save.relics || []), ...(save.forts || []), ...(save.walls || [])].map(pp => pp.name.toLowerCase()));
+  const taken = new Set([...save.people, ...save.pets, ...save.monsters, ...(save.foods || []), ...(save.critters || []), ...(save.aliens || []), ...(save.droids || []), ...(save.flags || []), ...(save.ships || []), ...(save.beasts || []), ...(save.gribblies || []), ...(save.relics || []), ...(save.oldies || []), ...(save.forts || []), ...(save.walls || [])].map(pp => pp.name.toLowerCase()));
   for (let tries = 0; tries < 50; tries++) {
     const r = Math.random();
     const name = word === "ship" ? fromBag("ship", () => NAME_SHIP_A.flatMap(a => NAME_SHIP_B.map(b => a + " " + b)))
       : word === "beast" ? fromBag("beast", () => NAME_BEAST_A.flatMap(a => NAME_BEAST_B.map(b => a + b)))
       : word === "monster" ? fromBag("gribbly", () => NAME_GRIB_A.flatMap(a => NAME_GRIB_B.map(b => a + " the " + b)))
+      : word === "resident" ? fromBag("resident", () => NAME_OLD_A.flatMap(a => NAME_OLD_B.map(b => a + " " + b)))
       : word === "wall" ? fromBag("wall", () => WH_NAME_A.flatMap(a => WH_NAME_B.map(b => a + " " + b)))
       : word === "fortress" ? fromBag("fortress", () => FO_NAME_A.flatMap(a => FO_NAME_B.map(b => a + " " + b)))
       : word === "artefact" ? MO_KINDS[save.relic.kind].name + " of " + fromBag("artefact", () => [...MO_OF])
@@ -93,7 +97,7 @@ function randomName(word = "person") {
       : word === "food" ? fromBag("food", () => NAME_YUM.flatMap(a => NAME_MUNCH.map(b => a + " " + b)))
       : word === "pet" && r < .5 ? fromBag("pet", () => [...NAME_PET])
       : r < (word === "pet" ? .75 : word === "troll" ? .3 : .6) ? fromBag("first", () => [...NAME_FIRST]) : fromBag("titled", titled);
-    if (name.length <= (["monster", "artefact", "fortress", "wall"].includes(word) ? NAME_MAX : 14) && !taken.has(name.toLowerCase())) return name;   // made-up names stay short, though a typed one can be longer
+    if (name.length <= (["monster", "resident", "artefact", "fortress", "wall"].includes(word) ? NAME_MAX : 14) && !taken.has(name.toLowerCase())) return name;   // made-up names stay short, though a typed one can be longer
   }
   return fromBag("first", () => [...NAME_FIRST]);
 }

@@ -161,7 +161,7 @@ function grCourtPanel() {
   const cards = (list, k, word) => list.map(s => { const key = `${k}:${s.id}`, n = chosen.indexOf(key); return `<button class="card${n >= 0 ? " on" : ""}" data-grwho="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div>${n >= 0 ? `<span class="wnum">${n + 1}</span>` : ""}</button>`; }).join("");
   const part = (title, k) => { const [word, list] = WED_KINDS[k]; return list().length ? `<h3>${title}</h3><div class="gallery">${cards(list(), k, word)}</div>` : ""; };
   return grTop() + `<p class="ptip">Who kneels before Santa? Tap up to ${GR_MAX}. Tap one again to send them home.</p>` +
-    (anyoneMade() ? part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid") + part("Aliens", "alienid") + part("Droids", "droidid") : `<div class="empty">Save somebody first, and they can come and bow to Santa!</div>`);
+    (anyoneMade() ? part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid") + part("Aliens", "alienid") + part("Droids", "droidid") + part("Old people", "oldid") : `<div class="empty">Save somebody first, and they can come and bow to Santa!</div>`);
 }
 function grottoClick(e) {
   const t = e.target.closest("button"); if (!t) return;

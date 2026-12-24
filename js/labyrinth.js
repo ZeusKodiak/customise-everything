@@ -325,7 +325,7 @@ function lbWhoPanel() {
   const part = (title, k) => { const [word, list] = WED_KINDS[k]; return list().length ? `<h3>${title}</h3><div class="gallery">${list().map(s => { const key = `${k}:${s.id}`; return `<button class="card${save.maze.who === key ? " on" : ""}" data-lbwho="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div></button>`; }).join("")}</div>` : ""; };
   const B = save.maze.best, times = Object.keys(LB_SIZES).filter(k => B[k]).map(k => `${LB_SIZES[k].name}: <b>${B[k]} seconds</b>`);
   return lbGo() + `<p class="ptip">Find everything, then grab the treasure in the middle. Doppelgangers will turn into you and try to tag you. Pick up the ✨ Crystal of Light to chase them instead!</p>` +
-    (anyoneMade() ? `<h3>Who's going in?</h3>` + part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid") + part("Aliens", "alienid") + part("Droids", "droidid") : `<div class="empty">Save somebody first and they can go in!</div>`) +
+    (anyoneMade() ? `<h3>Who's going in?</h3>` + part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid") + part("Aliens", "alienid") + part("Droids", "droidid") + part("Old people", "oldid") : `<div class="empty">Save somebody first and they can go in!</div>`) +
     `<h3>How to play</h3><ul class="sbhow"><li>🖱️ Point the mouse where you want to go.</li><li>👆 On a tablet, hold your finger where you want to go.</li><li>⌨️ Arrow keys, or 🎮 the stick.</li></ul>` + (times.length ? `<p class="ptip">⏱️ Fastest. ${times.join(", ")}.</p>` : "");
 }
 // A tap on the panel, or on the stage's own buttons.

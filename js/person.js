@@ -26,6 +26,8 @@ function shade(hex, f = .8) {
 }
 const mirror = s => `<g transform="translate(600 0) scale(-1 1)">${s}</g>`;   // the same thing on the other side
 const both = s => s + mirror(s);
+// An arm or a leg on both sides, each a group of its own so it can turn at the shoulder or hip (oldninja.js; .r is the mirrored one).
+const limb = (cls, s) => `<g class="${cls}">${s}</g>` + mirror(`<g class="${cls} r">${s}</g>`);
 const star = (cx, cy, r, fill, extra = "") => `<polygon points="${Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 5 * i - Math.PI / 2, d = i % 2 ? r * .45 : r;
   return (cx + Math.cos(a) * d).toFixed(1) + "," + (cy + Math.sin(a) * d).toFixed(1); }).join(" ")}" fill="${fill}" ${extra}/>`;
 const heart = (cx, cy, s, fill) => `<path d="M${cx},${cy + s * .9} C${cx - s * 1.4},${cy} ${cx - s},${cy - s} ${cx},${cy - s * .35} C${cx + s},${cy - s} ${cx + s * 1.4},${cy} ${cx},${cy + s * .9}Z" fill="${fill}"/>`;
@@ -112,11 +114,11 @@ function personArt(p, viewBox = "0 0 600 720") {
   }[p.tail] || "";
 
   // Legs and trousers (or a skirt), then shoes.
-  s += both(`<rect x="234" y="496" width="58" height="172" rx="24" fill="${skin}" ${out(skin)}/>`);
+  s += limb("pleg", `<rect x="234" y="496" width="58" height="172" rx="24" fill="${skin}" ${out(skin)}/>`);
   if (p.legs === "skirt") s += `<path d="M216,494 L384,494 L412,604 Q300,624 188,604Z" fill="${pants}" ${out(pants)}/><path d="M250,500 L236,606 M300,500 L300,616 M350,500 L364,606" stroke="${pantsD}" stroke-width="3" opacity=".6"/>`;
   else {
     const h = { long: 172, short: 96, shorter: 52 }[p.legs] || 172;
-    s += both(`<rect x="232" y="494" width="62" height="${h}" rx="22" fill="${pants}" ${out(pants)}/>`) + `<rect x="230" y="494" width="140" height="50" rx="16" fill="${pants}"/>`;
+    s += limb("pleg", `<rect x="232" y="494" width="62" height="${h}" rx="22" fill="${pants}" ${out(pants)}/>`) + `<rect x="230" y="494" width="140" height="50" rx="16" fill="${pants}"/>`;
   }
   const foot = {
     trainers: `<path d="M226,690 L226,668 Q228,650 260,650 Q294,652 302,676 L302,690Z" fill="${shoe}" ${out(shoe)}/><rect x="226" y="680" width="76" height="10" rx="4" fill="#f4f4f0"/><path d="M246,664 L280,660" stroke="#f4f4f0" stroke-width="5" stroke-linecap="round"/>`,
@@ -127,7 +129,7 @@ function personArt(p, viewBox = "0 0 600 720") {
       <path d="M228,690 L230,620 L294,620 L294,664 Q304,670 304,690Z" fill="#b8c0cc" stroke="#7d8694" stroke-width="3"/><rect x="230" y="636" width="64" height="12" fill="${shoe}"/>`,
   }[p.shoes] || "";
   const leftFoot = `<g transform="translate(526 0) scale(-1 1)">${foot}</g>`;   // each shoe is drawn toe-right: flip it so the toes point outwards
-  s += leftFoot + mirror(leftFoot) + A.legs;
+  s += limb("pleg", leftFoot) + A.legs;
 
   // Body: the top, its pattern, a belt, and things worn over it.
   const top = "M204,374 Q204,344 236,340 L364,340 Q396,344 396,374 L390,508 L210,508Z";
@@ -151,7 +153,7 @@ function personArt(p, viewBox = "0 0 600 720") {
   s += A.body;
   // Arms, with sleeves; a thing held in one hand; then the hands on top.
   const sleeveEnd = { long: [198, 478], short: [214, 418] }[p.sleeves];
-  s += both(`<path d="M224,364 L198,492" stroke="${line}" stroke-width="50" stroke-linecap="round"/><path d="M224,364 L198,492" stroke="${skin}" stroke-width="44" stroke-linecap="round"/>` +
+  s += limb("parm", `<path d="M224,364 L198,492" stroke="${line}" stroke-width="50" stroke-linecap="round"/><path d="M224,364 L198,492" stroke="${skin}" stroke-width="44" stroke-linecap="round"/>` +
     (sleeveEnd ? `<path d="M224,364 L${sleeveEnd.join(",")}" stroke="${shade(shirt, .7)}" stroke-width="56" stroke-linecap="round"/><path d="M224,364 L${sleeveEnd.join(",")}" stroke="${p.shirt === "armour" ? "#aeb6c2" : shirt}" stroke-width="50" stroke-linecap="round"/>` : ""));
   s += A.arms;
   if (!A.shield) s += {   // (Superhero HQ's shield is in `front`, below)
@@ -160,7 +162,7 @@ function personArt(p, viewBox = "0 0 600 720") {
     icecream: `<path d="M384,492 L426,492 L405,566Z" fill="#e3b26e" stroke="#b9853f" stroke-width="3"/><circle cx="405" cy="476" r="24" fill="${magic}"/><circle cx="405" cy="446" r="19" fill="#fbf3e4"/><circle cx="405" cy="424" r="6" fill="#e04848"/>`,
   }[p.held] || "";
   const hand = `<circle cx="197" cy="500" r="25" fill="${skin}" ${out(skin)}/>`;
-  s += both(hand) + both(A.hand);
+  s += limb("parm", hand + A.hand);
   // In front of everything, helmets and hats included: a weapon with its hand round it, and a shield with its hand behind.
   // Always there, so wedding.js and rocket.js can put things on just behind it.
   const front = `<g class="pfront">${A.weapon ? A.weapon + hand + A.hand : ""}${A.shield || (p.held === "shield" ? `<g transform="translate(-14 16)"><path d="M372,410 Q430,394 488,410 L484,476 Q474,524 430,548 Q386,524 376,476Z" fill="${magic}" ${out(magic)}/>

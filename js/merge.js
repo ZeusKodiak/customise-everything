@@ -4,7 +4,7 @@
 // everything either side made, counts and records keep the best, and for the rest this device wins (the online one if
 // there's no base to tell which is newer).
 const MERGE_FEWEST = /^((smash|maze)\.best\.|castle\.(goblinBest|rampBest)$)/;   // records where the smallest is the best (0 is no record yet)
-const MERGE_MOST = /^(castle|bakery\.n|fortress\.beaten|battle\.wins|workshop\.best|library\.done)\.|^(workshop\.best|beast\.wins|rocket\.trips|cinema\.shows|moon\.(landings|rocks)|blackhole\.trips|powersWon)$/;
+const MERGE_MOST = /^(castle|ninja\.best|bakery\.n|fortress\.beaten|battle\.wins|workshop\.best|library\.done)\.|^(workshop\.best|beast\.wins|rocket\.trips|cinema\.shows|moon\.(landings|rocks)|blackhole\.trips|powersWon)$/;
 const MERGE_ALL = /(^|\.)(found|seen|done)$/;   // plain lists of what's been found
 const MERGE_WHOLE = /(^|\.)(pick|look|cast)$/;  // a look is one thing: never half of each
 const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
@@ -15,7 +15,7 @@ const sameData = (a, b) => {
   return ka.length === kb.length && ka.every(k => k in b && sameData(a[k], b[k]));
 };
 const EDITING = { editing: "people", editingPet: "pets", editingMonster: "monsters", editingCritter: "critters", editingAlien: "aliens", editingDroid: "droids",
-  editingFlag: "flags", editingFood: "foods", editingShip: "ships", editingBeast: "beasts", editingGribbly: "gribblies", editingRelic: "relics", editingWall: "walls", editingFort: "forts" };
+  editingFlag: "flags", editingFood: "foods", editingShip: "ships", editingBeast: "beasts", editingGribbly: "gribblies", editingOldie: "oldies", editingRelic: "relics", editingWall: "walls", editingFort: "forts" };
 
 function mergeSaves(mine, theirs, base) {
   const known = base !== undefined && base !== null;

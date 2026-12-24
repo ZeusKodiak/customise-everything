@@ -129,6 +129,8 @@ const AREAS = {
   // The Library (library.js): books to read.
   Library: { tabs: { Bookshelf: "books", "Adventure book": "lbadv", "Make a comic": "cmmake", Decorate: "lbdeco" } },
   // The Bakery (bakery.js): recipes from the Bakery Takery board game.
+  // The Old People's Home (oldies.js, oldninja.js).
+  Oldies: { tabs: { Body: "odbody", Face: "odface", Hair: "odhair", Clothes: "odclothes", "Walking aids": "odaids", "Ninja class": "odninja" } },
   // The Toy Shop (toyshop.js). While the Jolly Man quest is on it has one more tab (northpole.js's poleTabs).
   Toys: { get tabs() { return { "Make a toy": "toymake", Colours: "toycol", Face: "toyface", Extras: "toyext", "What it does": "toydoes", "My toys": "toyshelf", ...(poleOn() ? { "Travel to the North Pole": "pole" } : {}) }; } },
   // The North Pole (northpole.js): Santa's Grotto (grotto.js), the Elves' Workshop (elfwork.js), the Reindeer Barn (reindeer.js).

@@ -34,6 +34,7 @@ const CM_KINDS = {
   gribblies: ["👾", "Monsters from the Pit", p => gribArt({ ...GRIB_START, ...p }).replace("<svg ", '<svg overflow="visible" '), [-72, -128, 144, 134], 120],
   critters: ["🦎", "Creatures", p => critterArt(p), [-50, -84, 100, 90], 78],
   beasts: ["🐉", "Beasts", p => beastArt(p), [-80, -118, 160, 124], 112],
+  oldies: ["🧓", "Old people", p => odArt(p), [-46, -104, 92, 110], 86],
   aliens: ["👽", "Aliens", p => alienArt(p), [-46, -104, 92, 110], 92],
   droids: ["🤖", "Droids", p => droidArt(p), [-46, -104, 92, 110], 92],
 };

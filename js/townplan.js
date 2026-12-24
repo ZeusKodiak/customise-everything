@@ -45,7 +45,7 @@ const HILLS = [[5100, 700, 520, 300], [5800, 560, 640, 360], [6250, 900, 380, 26
 const DECOR = [
   { id: "cafe", kind: "cafe", x: 3980, y: 2050 },
   { id: "h1", kind: "house", x: 800, y: 3350, seed: 1 }, { id: "h2", kind: "house", x: 1220, y: 3350, seed: 2 },
-  { id: "h3", kind: "house", x: 2100, y: 3350, seed: 3 }, { id: "h4", kind: "house", x: 2500, y: 3350, seed: 4 },
+  { id: "h3", kind: "house", x: 2100, y: 3350, seed: 3 },
   { id: "h5", kind: "house", x: 760, y: 3950, seed: 5 }, { id: "h6", kind: "house", x: 1170, y: 3950, seed: 6 },
   { id: "barn", kind: "barn", x: 3150, y: 1200 },
   { id: "mill", kind: "windmill", x: 3720, y: 1200 },

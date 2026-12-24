@@ -209,7 +209,7 @@ function starsPanel() {
   const part = (title, k) => { const [word, list] = WED_KINDS[k]; return list().length ? `<h3>${title}</h3><div class="gallery">${cards(list(), k, word)}</div>` : ""; };
   if (!anyoneMade()) return watchButton() + `<div class="empty">Save some people, pets or trolls first, and they can star in your movies!</div>`;
   return watchButton() + `<p class="ptip">Who's in your movie? Tap the star (★), then a sidekick if you like.${save.cinema.shows ? ` Movies watched so far: ${save.cinema.shows}.` : ""}</p>` +
-    part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid") + part("Aliens", "alienid") + part("Droids", "droidid");
+    part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid") + part("Aliens", "alienid") + part("Droids", "droidid") + part("Old people", "oldid");
 }
 function cinemaClick(e) {
   const g = e.target.closest("[data-genre]"), s = e.target.closest("[data-story]"), st = e.target.closest("[data-star]"), w = e.target.closest("[data-watch]");

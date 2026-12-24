@@ -21,7 +21,7 @@ let roomSel = null, roomDrag = null;   // the piece picked (shows the turn and r
 let dropDoor = null;   // the room whose doorway a visitor is being dragged over (it glows; letting go there sends them through)
 const here = () => save.home[save.homeRoom];
 const petById = id => save.pets.find(pp => pp.id === id), monById = id => save.monsters.find(pp => pp.id === id);
-const real = it => it.f ? FSIZE[it.f] : it.petid ? petById(it.petid) : it.monid ? monById(it.monid) : it.alienid || it.droidid ? folkOf(it) : save.people.some(pp => pp.id === it.pid);
+const real = it => it.f ? FSIZE[it.f] : it.petid ? petById(it.petid) : it.monid ? monById(it.monid) : it.alienid || it.droidid || it.oldid ? folkOf(it) : save.people.some(pp => pp.id === it.pid);
 const roomItems = (room = here()) => room.items.filter(real);
 // Can this piece be turned? Furniture and animals can; people and the monster are drawn facing the front.
 const turns = it => (it.f && !MOUNT.includes(it.f)) || !!it.petid;
@@ -40,7 +40,7 @@ const liftOf = (it, items) => { if (MOUNT.includes(it.f)) return HANG * RS; cons
 function itemBox(it, items = roomItems()) {
   const [X, floorY] = toScreen(it.u, it.v), Y = floorY - (it.f ? liftOf(it, items) : 0);
   if (it.pid) return { X, Y, floorY, x: X - 300 * PERSON_SCALE, y: Y - 690 * PERSON_SCALE, w: 600 * PERSON_SCALE, h: 720 * PERSON_SCALE };
-  if (it.alienid || it.droidid) { const s = PERSON_SCALE * 1.3; return { X, Y, floorY, x: X - 200 * s, y: Y - FOLK_FEET * s, w: 400 * s, h: 480 * s, z: s }; }   // droid.js
+  if (it.alienid || it.droidid || it.oldid) { const s = PERSON_SCALE * 1.3; return { X, Y, floorY, x: X - 200 * s, y: Y - FOLK_FEET * s, w: 400 * s, h: 480 * s, z: s }; }   // droid.js
   if (it.monid) { const s = PSIZES[monById(it.monid).pick.msize] * PET_SCALE; return { X, Y, floorY, x: X - 200 * s, y: Y - 690 * s, w: 400 * s, h: 720 * s, z: s }; }
   if (it.petid) {
     const [w, h, fx, fy] = PETBOX, z = 2 * PSIZES[petById(it.petid).pick.psize] * PET_SCALE;   // bigger than on the stage, so a small pet can still be seen and grabbed
@@ -168,7 +168,7 @@ function roomHTML(r) {
       html += `<div class="it${on} ${petClass(p)}" data-i="${i}" style="${pos}">${animalFit(p, petFlip(it.d || 0))}</div>`;
     } else if (it.monid) {
       html += `<div class="it${on}" data-i="${i}" style="${pos}"><div style="position:absolute;left:0;top:0;width:400px;height:720px;transform:scale(${b.z});transform-origin:0 0">${monsterArt(monById(it.monid).pick)}</div></div>`;
-    } else if (it.alienid || it.droidid) {
+    } else if (it.alienid || it.droidid || it.oldid) {
       html += `<div class="it${on}" data-i="${i}" style="${pos}">${folkInner(it, b.z)}</div>`;
     } else html += `<img class="it${on}" data-i="${i}" src="${FA}${it.f}_${DIRS[it.d]}.png" style="${pos}" alt="" draggable="false">`;
   }
@@ -253,7 +253,7 @@ function invite(key, id, msg, extra = {}) {
 const addPerson = pid => invite("pid", pid, "They're already in this room!");
 const addPet = petid => invite("petid", petid, "That pet is already in this room!", { d: 0 });
 const addMonster = monid => invite("monid", monid, "That troll is already in this room!");
-const addFolk = (key, id) => invite(key, id, key === "alienid" ? "That alien is already in this room!" : "That droid is already in this room!");
+const addFolk = (key, id) => invite(key, id, key === "alienid" ? "That alien is already in this room!" : key === "oldid" ? "They're already in this room, having a nice sit down!" : "That droid is already in this room!");
 // The Visitors tab: saved people, pets and monsters, to bring into this room.
 function peoplePanel() {
   const room = ROOMS[save.homeRoom].name.toLowerCase(), inRoom = (k, id) => here().items.some(it => it[k] === id) ? " on" : "";
@@ -264,7 +264,7 @@ function peoplePanel() {
     `<h3>Bring your pets into the ${room}</h3>` + (pets ? `<div class="gallery">${pets}</div>` : `<div class="empty">Save a pet in the Pet Shop, then bring it in here.</div>`) +
     `<h3>Bring your trolls into the ${room}</h3>` + (monsters ? `<div class="gallery">${monsters}</div>` : `<div class="empty">Save a troll in the Troll Hole, then bring it in here.</div>`) +
     // Aliens and droids only once some have been made in space (droid.js).
-    [["alienid", save.aliens, "alien", "aliens"], ["droidid", save.droids, "droid", "droids"]].map(([key, list, word, many]) => (list || []).length ? `<h3>Bring your ${many} into the ${room}</h3><div class="gallery">` +
+    [["alienid", save.aliens, "alien", "aliens"], ["droidid", save.droids, "droid", "droids"], ["oldid", save.oldies, "resident", "old people"]].map(([key, list, word, many]) => (list || []).length ? `<h3>Bring your ${many} into the ${room}</h3><div class="gallery">` +
       list.map(pp => `<button class="card${inRoom(key, pp.id)}" data-folk="${key}:${pp.id}">${cardPic(word, pp.pick)}<div class="nm">${esc(pp.name)}</div></button>`).join("") + `</div>` : "").join("");
 }
 
