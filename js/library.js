@@ -1,4 +1,4 @@
-// The Library (tabs Bookshelf → books, Make a comic → cmmake (comic.js), Adventure book → lbadv (adventure.js), Decorate → lbdeco): the shelves on the stage
+// The Library (tabs Bookshelf → books, Adventure book → lbadv (adventure.js), Make a comic → cmmake (comic.js), Decorate → lbdeco): the shelves on the stage
 // and the Bookshelf tab open a book in the reader, a big open page over the game (#bookbox). Two kinds of book: the
 // King of the Mythical Creature Kingdom series in books.js (BOOKS, by number, made by make-books.js), on a side shelf,
 // and the choose-your-own-adventure book (adventure.js, key "adv"). libBook(b) gives either.

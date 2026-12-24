@@ -13,8 +13,9 @@ const QUESTS = {
   lair: { name: "Steal the Dragon's Treasure", icon: "🐉", vow: "steal the Dragon's treasure", place: "Dragon's Lair", says: "A dragon sleeps on a mountain of gold in the hills. Pinch what you can, and dodge the flames!" },
   portal: { name: "Explore the Dark Portal", icon: "🌀", vow: "explore the Dark Portal", place: "Dark Portal", get says() { return "A strange gate has opened in Boggy Marsh. Step through, and see " + (save.monsterWorld.name ? `${mwName(true)} on the other side…` : "what lies on the other side…"); } },
 };
-QUESTS.jolly = { name: "Rumours of a Jolly Man", icon: "🎅", vow: "find the Jolly Man", place: "Toy Shop", hint: "Something strange is going on at the Toy Shop. Go and look!", says: "Sleigh bells at midnight. Sooty footprints. Toys in the Toy Shop that nobody made… Find out who's behind it!" };   // no building: the Toy Shop gets a tab (northpole.js)
 QUESTS.rampage = { name: "Monster Rampage!", icon: "💥", vow: "stop the monster's rampage", place: "Dark Portal", needs: "portal", hint: "Go through the Dark Portal and find the monster!", get says() { return `${rampMonster().name} has broken out of the Monster Pit! It's stamping all over ${mwName(true)}. Somebody has to stop it!`; } };   // rampage.js
+// Christmas's quest stays last in the Castle's list: put new quests above it.
+QUESTS.jolly = { name: "Rumours of a Jolly Man", icon: "🎅", vow: "find the Jolly Man", place: "Toy Shop", hint: "Something strange is going on at the Toy Shop. Go and look!", says: "Sleigh bells at midnight. Sooty footprints. Toys in the Toy Shop that nobody made… Find out who's behind it!" };   // no building: the Toy Shop gets a tab (northpole.js)
 // A quest that needs another one done first can't be picked until then.
 const questLocked = id => QUESTS[id].needs && !save.castle.done[QUESTS[id].needs];
 const QUEST_GOLD = 100;

@@ -147,6 +147,9 @@ function cmCover(C) {
 }
 
 // --- Making one -----------------------------------------------------------------------------------------------------
+// The page being tried out: shown big on the stage, not in the comic until Add is pressed. Only while adding pages.
+let cmTry = null;
+const cmTrying = C => C && cmTry && cmView === "add" ? cmTry : null, cmSpot = C => cmAt || C.pages.length;   // where it would go: after the page you're on, or at the end
 const cmNow = () => save.comics.find(c => c.id === save.library.comic) || save.comics.at(-1);
 const cmBook = C => ({ title: C.name, tag: C.name, hue: C.hue, comic: C, chapters: C.pages });
 const cmOf = b => typeof b === "string" && b[0] === "c" ? save.comics.find(c => "c" + c.id === b) : undefined;
@@ -154,7 +157,7 @@ const cmRnd = L => L[Math.random() * L.length | 0];
 const cmTitle = () => { const h = cmWho(cmNow()?.cast.H, "H").name; return cmRnd([() => `${h} and the ${cmRnd(["Custard", "Haunted", "Giggling", "Golden", "Exploding", "Invisible", "Upside-Down", "Cheesy"])} ${cmRnd(["Volcano", "Pants", "Castle", "Robot", "Moon", "Sandwich", "Dragon", "Egg"])}`, () => `The Amazing ${h}`, () => `${h} Saves the Day`, () => `The ${cmRnd(["Curse", "Secret", "Revenge", "Return"])} of the ${cmRnd(["Soggy Sock", "Purple Goo", "Giant Biscuit", "Ghostly Goose", "Midnight Moose"])}`])().slice(0, 40); };
 function cmNew(pages = []) {
   const id = Math.max(Date.now(), ...save.comics.map(c => c.id + 1)), cast = {}; for (const r in CM_ROLES) { const W = cmWho(null, r); cast[r] = W.ref.endsWith(":0") ? null : W.ref; }
-  const C = { id, name: "", cast, hue: CM_HUES[save.comics.length % CM_HUES.length], pages }; save.comics.push(C); save.library.comic = id; C.name = cmTitle(); cmAt = 0; return C;
+  const C = { id, name: "", cast, hue: CM_HUES[save.comics.length % CM_HUES.length], pages }; save.comics.push(C); save.library.comic = id; C.name = cmTitle(); cmAt = 0; cmTry = null; return C;
 }
 // A whole story by the dice: a start, something from the groups in between, and an end.
 function cmSurprise() {
@@ -173,8 +176,8 @@ function comicPanel() {
   return `<div class="cmhead"><b>${esc(C.name)}</b><button class="tbtn" data-cm="name" title="Change the title">✏️ Title</button><button class="big go" data-cm="read"${C.pages.length ? "" : " disabled"}>📖 Read it</button></div>
     <div class="cmviews">${Object.entries(views).map(([k, t]) => `<button class="tbtn${cmView === k ? " on" : ""}" data-cm="view:${k}">${t}</button>`).join("")}</div>${{ add: cmAddView, words: cmWordView, cast: cmCastView, mine: cmMineView }[cmView](C)}`;
 }
-const cmAddView = C => `<p class="ptip">${C.pages.length >= CM_MOST ? `That's ${CM_MOST} pages, which is as long as a comic can be.` : `What happens next? Tap a page to put it ${cmAt && cmAt < C.pages.length ? "after the one you're looking at" : "in your comic"}.`}</p><div class="cmbeats">${Object.entries(CM_BEATS).map(([k, [icon, name]]) => `<button class="tbtn${cmBeat === k ? " on" : ""}" data-cm="beat:${k}">${icon} ${name}</button>`).join("")}</div>
-  <div class="cmpick">${CM_BEATS[cmBeat][2].map(([k, name]) => `<button data-cm="add:${k}"${C.pages.length >= CM_MOST ? " disabled" : ""}>${cmDraw(C, { k })}<span>${name}</span></button>`).join("")}</div>`;
+const cmAddView = C => `<p class="ptip">${C.pages.length >= CM_MOST ? `That's ${CM_MOST} pages, which is as long as a comic can be.` : `What happens next? Tap a page to see it big, then press ➕ Add if you like it.`}</p><div class="cmbeats">${Object.entries(CM_BEATS).map(([k, [icon, name]]) => `<button class="tbtn${cmBeat === k ? " on" : ""}" data-cm="beat:${k}">${icon} ${name}</button>`).join("")}</div>
+  <div class="cmpick">${CM_BEATS[cmBeat][2].map(([k, name]) => `<button data-cm="try:${k}"${cmTry === k ? ' class="on"' : ""}>${cmDraw(C, { k })}<span>${name}</span></button>`).join("")}</div>`;
 function cmWordView(C) {
   const p = C.pages[cmAt - 1];
   if (!p) return `<p class="ptip">This is the cover. ${C.pages.length ? "Turn to a page with ▶ to change its words." : "Add a page first, then you can change its words."}</p>`;
@@ -195,21 +198,25 @@ const cmMineView = C => `<p class="ptip"><button class="big go" data-cm="new">�
 function drawComicDesk() {
   const C = cmNow(); if (C) cmAt = Math.min(cmAt, C.pages.length);
   $("stage").style.background = "#6b4226"; $("nametag").textContent = "";
-  const p = C?.pages[cmAt - 1], n = C?.pages.length || 0;
+  const t = cmTrying(C), p = t ? { k: t } : C?.pages[cmAt - 1], n = C?.pages.length || 0;
   $("librarypad").innerHTML = `<svg viewBox="0 0 560 480" width="560" height="480" class="cmdesk"><rect width="560" height="480" fill="#7a4c2c"/>${[70, 166, 250, 342, 424].map((y, i) => `<path d="M0,${y} H560" stroke="#5c3820" stroke-width="3"/><path d="M${60 + i * 90},${y + 26} q60,-12 130,2" stroke="#6a4226" stroke-width="3" fill="none"/>`).join("")}</svg>
-    <div class="cmsheet${p ? "" : " cover"}">${p ? cmDraw(C, p, true) : C ? cmCover(C) : `<svg viewBox="0 0 200 280"><rect x="2" y="2" width="196" height="276" rx="6" fill="#fff" stroke="#16122e" stroke-width="5"/><text x="100" y="130" text-anchor="middle" font-family="Bangers, sans-serif" font-size="30" fill="#b9b2d6">YOUR COMIC</text><text x="100" y="164" text-anchor="middle" font-family="Bangers, sans-serif" font-size="30" fill="#b9b2d6">GOES HERE</text></svg>`}</div>
-    ${C ? `<div class="cmturn"><button data-cm="go:-1"${cmAt ? "" : " disabled"} title="Back a page">◀</button><b>${cmAt ? `Page ${cmAt} of ${n}` : "The cover"}</b><button data-cm="go:1"${cmAt < n ? "" : " disabled"} title="On a page">▶</button>${p ? `<i></i><button data-cm="move:-1"${cmAt > 1 ? "" : " disabled"} title="Move this page earlier">⏪</button><button data-cm="move:1"${cmAt < n ? "" : " disabled"} title="Move this page later">⏩</button><button data-cm="out" title="Take this page out">🗑️</button>` : ""}</div>` : ""}`;
+    <div class="cmsheet${t ? " trying" : p ? "" : " cover"}">${p ? cmDraw(C, p, !t) : C ? cmCover(C) : `<svg viewBox="0 0 200 280"><rect x="2" y="2" width="196" height="276" rx="6" fill="#fff" stroke="#16122e" stroke-width="5"/><text x="100" y="130" text-anchor="middle" font-family="Bangers, sans-serif" font-size="30" fill="#b9b2d6">YOUR COMIC</text><text x="100" y="164" text-anchor="middle" font-family="Bangers, sans-serif" font-size="30" fill="#b9b2d6">GOES HERE</text></svg>`}</div>
+    ${t ? `<div class="cmturn"><button data-cm="flip:-1" title="The one before">◀</button><button class="cmadd" data-cm="add:${t}"${n >= CM_MOST ? " disabled" : ""}>➕ Add as page ${cmSpot(C) + 1}</button><button data-cm="flip:1" title="The next one">▶</button><i></i><button data-cm="untry" title="Back to your comic">✕</button></div>` : C ? `<div class="cmturn"><button data-cm="go:-1"${cmAt ? "" : " disabled"} title="Back a page">◀</button><b>${cmAt ? `Page ${cmAt} of ${n}` : "The cover"}</b><button data-cm="go:1"${cmAt < n ? "" : " disabled"} title="On a page">▶</button>${p ? `<i></i><button data-cm="move:-1"${cmAt > 1 ? "" : " disabled"} title="Move this page earlier">⏪</button><button data-cm="move:1"${cmAt < n ? "" : " disabled"} title="Move this page later">⏩</button><button data-cm="out" title="Take this page out">🗑️</button>` : ""}</div>` : ""}`;
 }
+// On a phone the stage is above the pages: bring it back into view, or the page you tapped would be out of sight.
+const showStage = () => { if ($("stage").getBoundingClientRect().top < 0) $("stage").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
 function comicClick(e) {
   const el = e.target.closest("[data-cm]"); if (!el || el.disabled) return false;
   const i = el.dataset.cm.indexOf(":"), a = i < 0 ? el.dataset.cm : el.dataset.cm.slice(0, i), v = i < 0 ? "" : el.dataset.cm.slice(i + 1), C = cmNow(), p = C?.pages[cmAt - 1], done = () => { store(); render(); return true; };
   if (a === "new") { cmNew(); cmView = "add"; cmBeat = "start"; return done(); }
   if (a === "dice") { cmSurprise(); return true; }
   if (!C) return true;
-  if (a === "view") cmView = v; else if (a === "beat") cmBeat = v; else if (a === "role") cmRole = v;
+  if (!["try", "flip"].includes(a)) cmTry = null;
+  if (a === "try") { cmTry = v; showStage(); } else if (a === "flip") { const L = CM_BEATS[cmBeat][2].map(x => x[0]); cmTry = L[(L.indexOf(cmTry) + +v + L.length) % L.length]; }
+  else if (a === "view") cmView = v; else if (a === "beat") cmBeat = v; else if (a === "role") cmRole = v;
   else if (a === "go") cmAt += +v;
   else if (a === "read") { openBook("c" + C.id); return true; }
-  else if (a === "add") { if (C.pages.length >= CM_MOST) return true; const at = cmAt || C.pages.length; C.pages.splice(at, 0, { k: v }); cmAt = at + 1; tune([[523, .6], [784, 1]], .07, "triangle", .06); }
+  else if (a === "add") { if (C.pages.length >= CM_MOST) return true; const at = cmSpot(C); C.pages.splice(at, 0, { k: v }); cmAt = at + 1; tune([[523, .6], [784, 1]], .07, "triangle", .06); }
   else if (a === "move" && p) { const to = cmAt - 1 + +v; C.pages.splice(cmAt - 1, 1); C.pages.splice(to, 0, p); cmAt = to + 1; }
   else if (a === "out" && p) { C.pages.splice(cmAt - 1, 1); cmAt = Math.min(cmAt, C.pages.length); }
   else if (a === "hue") C.hue = v;
