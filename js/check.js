@@ -1040,7 +1040,7 @@ if (location.search.includes("check")) (async () => {
     enterBuilding("toys"); if (area !== "Toys" || !$("toyrig")?.querySelector("svg")) problems.push("the Toy Shop doesn't open with a toy on the counter");
     for (const t of Object.keys(AREAS.Toys.tabs)) { tab = t; render(); if (!$("options").querySelector("button")) problems.push(`the Toy Shop's ${t} tab is empty`); }
     for (const toy in TOYS) for (const k in TOY_ROWS) if (k !== "toy") for (const v in TOY_ROWS[k][1]) { const a = toyArt({ ...TOY_START, toy, [k]: v, b: k === "a" ? "gold" : TOY_START.b }); if (/undefined|NaN/.test(a)) problems.push(`the ${TOYS[toy].name} with ${k} ${v} isn't drawn properly`); }
-    for (const toy in TOYS) { const T = TOYS[toy]; if (!T.key || !T.pack || !T.cape || !T.spikes || !T.tent || !T.box) problems.push(`the ${T.name} doesn't say where its extras go`); }
+    for (const toy in TOYS) { const T = TOYS[toy]; if (!T.key || !T.pack || !T.cape || !(T.side ? T.ridge && T.wing : T.spikes) || !T.tent || !T.box) problems.push(`the ${T.name} doesn't say where its extras go`); }
     if (/M200,88 V64/.test(toyArt({ ...TOY_START, toy: "robot", top: "crown" })) || !/V64/.test(toyArt({ ...TOY_START, toy: "robot", top: "none" }))) problems.push("the robot's aerial pokes through what's on its head");
     if (toyDoes("walk", "car").name !== "Drives" || toyDoes("walk", "teddy").name !== "Walks") problems.push("a car walks instead of driving");
     if (!(TOYS.car.mouth[0] > TOYS.car.mid[0] && TOYS.car.pack[0] < TOYS.car.mid[0])) problems.push("the car doesn't face the way it drives off");
@@ -1165,7 +1165,11 @@ if (location.search.includes("check")) (async () => {
   } catch (e) { problems.push(`bakery: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // Armour: helmets cover the ears, weapons and shields are in front of everything, and dragon scales come in every colour.
   { const ear = '<circle cx="194" cy="226" r="22"', all = { ...DEFAULT, helm: "knight", weapon: "hammer", cshield: "kite", chest: "plate" }, art = personArt(all), at = art.indexOf('class="pfront"');
-    if (!personArt(DEFAULT).includes(ear)) problems.push("the ears have gone"); for (const v of SLOTS.helm[0].slice(1)) if (personArt({ ...DEFAULT, helm: v }).includes(ear)) problems.push(`ears stick out of the ${v} helmet`);
+    if (!personArt(DEFAULT).includes(ear)) problems.push("the ears have gone");
+    { const a = personArt({ ...DEFAULT, legs: "skirt", shoes: "wellies" }); if (a.indexOf("M216,494 L384,494") < a.indexOf("M228,690 L230,588")) problems.push("tall boots are drawn over a skirt"); }
+    if (personArt({ ...DEFAULT, hair: "mohawk", hat: "crown" }).includes(HAIR.mohawk.front)) problems.push("a mohawk pokes through the crown");
+    for (const t in TOYS) if (/undefined|NaN/.test(["wings", "spikes"].map(back => toyArt({ ...TOY_START, toy: t, back })).join(""))) problems.push(`the ${t}'s wings or spikes aren't drawn properly`);
+    if (!toyArt({ ...TOY_START, a: "black" }).includes("toyrim") || toyArt({ ...TOY_START, a: "yellow" }).includes("toyrim")) problems.push("a dark toy's eyes need a pale edge, and a pale toy's don't"); for (const v of SLOTS.helm[0].slice(1)) if (personArt({ ...DEFAULT, helm: v }).includes(ear)) problems.push(`ears stick out of the ${v} helmet`);
     if (at < art.lastIndexOf(armourArt(all, "x").head.slice(0, 60)) || at < 0) problems.push("weapons and shields aren't in front of the helmet");
     if (new Set(SLOTS.scalec[0].map(v => personArt({ ...DEFAULT, chest: "dragon", scalec: v }).replace(/p\d+/g, ""))).size !== SLOTS.scalec[0].length) problems.push("the dragon scales' colours don't show"); }
   // Hats, helmets and space helmets cut away the hair they cover; crowns and ears don't.

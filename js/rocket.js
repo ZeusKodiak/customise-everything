@@ -95,6 +95,7 @@ function suitArt(pick, fit = {}, viewBox) {
   if (fit.pack && fit.pack !== "none") q.back = "none";
   if (fit.helmet && fit.helmet !== "none") q.hairfit = "space";
   if (fit.helmet === "visor") q.ears = false;   // a closed helmet covers them
+  if (on) q.legs = "long";   // a skirt would stick out of it
   if (on) q.chest = q.greaves = q.weapon = q.cshield = "none";   // a spacesuit goes on instead of armour
   if (on || q.hat === "none" && fit.helmet && fit.helmet !== "none") q.helm = "none";
   let s = personArt(q, viewBox);

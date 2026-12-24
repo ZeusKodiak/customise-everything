@@ -114,7 +114,7 @@ function alienArt(p, view = "0 0 400 480") {
   const stalks = p.aleyes === "stalks" ? alMirror(alLine(`M184,${t + 16} L162,${t - 56}`, c, 8)) + alEye(160, t - 62, 20) + alEye(240, t - 62, 20) : "";
   const body = `<path d="${B.d}" fill="${c}"/>${B.head ? `<path d="${B.head}" fill="${c}"/>` : ""}`;
   const shine = `<ellipse cx="${200 - 40}" cy="${t + 40}" rx="22" ry="12" fill="#fff" opacity=".35" transform="rotate(-30 160 ${t + 40})"/>`;
-  const extraBack = X.includes("cape") ? `<path d="M${200 - ax + 10},${ay - 30} Q200,${ay - 10} ${200 + ax - 10},${ay - 30} L${200 + ax + 50},448 Q200,462 ${200 - ax - 50},448 Z" fill="${a}" ${ol(AO, 4)}/>` : "";
+  const extraBack = X.includes("cape") ? `<path d="M${200 - ax + 10},${ay - 30} Q200,${ay - 10} ${200 + ax - 10},${ay - 30} L${200 + ax + 50},444 Q200,460 ${200 - ax - 50},444 Z" fill="${a}" ${ol(AO, 4)}/><path d="M${200 - ax + 22},${ay - 24} Q200,${ay - 6} ${200 + ax - 22},${ay - 24} L${200 + ax + 18},446 Q200,454 ${200 - ax - 18},446 Z" fill="${shade(a, .55)}"/>${[-.7, -.25, .25, .7].map(k => `<path d="M${200 + k * (ax - 10)},${ay + 40} L${200 + k * (ax + 24)},444" stroke="${shade(a, .4)}" stroke-width="5" stroke-linecap="round"/>`).join("")}` : "";   // its dark lining shows behind the legs
   const EXF = {
     raygun: `<g transform="translate(${200 + ax + 52} ${ay + 26}) rotate(-12)"><rect x="-6" y="0" width="16" height="30" rx="5" fill="#7d8798" ${ol(AO, 3)}/>
       <rect x="-16" y="-18" width="62" height="22" rx="11" fill="#e4e9f1" ${ol(AO, 4)}/><rect x="44" y="-14" width="12" height="14" rx="4" fill="${a}" ${ol(AO, 3)}/>

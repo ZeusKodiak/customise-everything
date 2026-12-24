@@ -67,7 +67,7 @@ const CHEAD = {
      <path d="M${x + 54},${y - 20} q52,-8 66,8 q4,14 -10,16 q-32,4 -56,-4Z" fill="#6a5a4a" ${CL()}/><path d="M${x + 70},${y - 12} q20,-2 34,4" fill="none" stroke="#8a7a68" stroke-width="3"/>
      <circle cx="${x + 104}" cy="${y - 13}" r="2" fill="#1a1530"/>${eye(x + 38, y - 24, 7)}` },
   angler: { top: [18, -50], draw: (x, y, c1, c2) => `<path d="M${x + 36},${y - 46} Q${x + 70},${y - 96} ${x + 108},${y - 70}" fill="none" ${CL(4)}/><circle cx="${x + 110}" cy="${y - 68}" r="20" fill="${c2}" opacity=".35"/><circle cx="${x + 110}" cy="${y - 68}" r="10" fill="#fffbd0" ${CL(3)}/>
-     <path d="M${x - 8},${y - 40} Q${x + 70},${y - 64} ${x + 98},${y - 6} L${x + 90},${y + 26} Q${x + 40},${y + 46} ${x - 8},${y + 30}Z" fill="${c1}" ${CL()}/>
+     <path d="M${x - 8},${y - 40} Q${x + 70},${y - 64} ${x + 98},${y - 6} L${x + 90},${y + 26} Q${x + 40},${y + 46} ${x - 8},${y + 30} Q${x - 40},${y - 4} ${x - 8},${y - 40}Z" fill="${c1}" ${CL()}/>
      <path d="M${x + 30},${y + 4} Q${x + 70},${y - 8} ${x + 96},${y - 2} L${x + 88},${y + 22} Q${x + 50},${y + 34} ${x + 30},${y + 18}Z" fill="#2a1630" ${CL(3)}/>
      ${[42, 54, 66, 78].map(t => `<path d="M${x + t},${y + 1 - (t - 42) * .15} l5,10 l5,-11Z" fill="#fff"/>`).join("")}${[46, 60, 74].map(t => `<path d="M${x + t},${y + 26 - (t - 46) * .1} l5,-9 l5,8Z" fill="#fff"/>`).join("")}
      ${eye(x + 52, y - 24, 10)}` },
@@ -75,11 +75,11 @@ const CHEAD = {
      <circle cx="${x + 26}" cy="${y - 26}" r="44" fill="${c1}" ${CL()}/><circle cx="${x + 10}" cy="${y - 30}" r="18" fill="${c2}" opacity=".7"/><circle cx="${x + 42}" cy="${y - 30}" r="18" fill="${c2}" opacity=".7"/>
      ${[10, 42].map(ex => `<circle cx="${x + ex}" cy="${y - 30}" r="12" fill="#ffb02e" ${CL(3)}/><circle cx="${x + ex + 2}" cy="${y - 30}" r="6" fill="#1a1530"/><circle cx="${x + ex + 4}" cy="${y - 33}" r="2" fill="#fff"/>`).join("")}
      <path d="M${x + 20},${y - 16} l12,0 l-6,14Z" fill="#ff9a3c" ${CL(3)}/>` },
-  chameleon: { top: [26, -64], draw: (x, y, c1, c2) => `<path d="M${x - 12},${y - 28} L${x + 26},${y - 64} L${x + 60},${y - 30} Q${x + 92},${y - 22} ${x + 88},${y + 4} Q${x + 50},${y + 26} ${x - 8},${y + 22}Z" fill="${c1}" ${CL()}/>
+  chameleon: { top: [26, -64], draw: (x, y, c1, c2) => `<path d="M${x - 12},${y - 28} L${x + 26},${y - 64} L${x + 60},${y - 30} Q${x + 92},${y - 22} ${x + 88},${y + 4} Q${x + 50},${y + 26} ${x - 8},${y + 22} Q${x - 36},${y - 2} ${x - 12},${y - 28}Z" fill="${c1}" ${CL()}/>
      <path d="M${x + 4},${y - 34} L${x + 26},${y - 56} L${x + 44},${y - 36}" fill="none" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>
      <circle cx="${x + 50}" cy="${y - 16}" r="16" fill="${c1}" ${CL()}/><circle cx="${x + 50}" cy="${y - 16}" r="10" fill="${c2}" ${CL(2.5)}/><circle cx="${x + 54}" cy="${y - 16}" r="4" fill="#1a1530"/>
      <path d="M${x + 44},${y + 10} L${x + 88},${y + 2}" ${CL(3)}/>` },
-  shark: { top: [34, -46], draw: (x, y, c1) => `<path d="M${x - 12},${y - 36} Q${x + 62},${y - 52} ${x + 114},${y - 6} Q${x + 84},${y + 28} ${x - 12},${y + 30}Z" fill="${c1}" ${CL()}/>
+  shark: { top: [34, -46], draw: (x, y, c1) => `<path d="M${x - 12},${y - 36} Q${x + 62},${y - 52} ${x + 114},${y - 6} Q${x + 84},${y + 28} ${x - 12},${y + 30} Q${x - 42},${y - 2} ${x - 12},${y - 36}Z" fill="${c1}" ${CL()}/>
      <path d="M${x},${y + 14} Q${x + 60},${y + 26} ${x + 100},${y + 4} Q${x + 80},${y + 26} ${x},${y + 28}Z" fill="#fff" opacity=".8"/>
      <path d="M${x + 50},${y + 4} Q${x + 80},${y + 2} ${x + 102},${y - 2} Q${x + 84},${y + 18} ${x + 52},${y + 18}Z" fill="#2a1630" ${CL(3)}/>
      ${[56, 66, 76, 86].map(t => `<path d="M${x + t},${y + 3 - (t - 56) * .12} l4,8 l4,-8Z" fill="#fff"/>`).join("")}
@@ -156,8 +156,7 @@ const CWINGS = {
     `<path d="M${x},${y} l-40,-60 M${x},${y} l-70,-34" ${CL(2)} opacity=".35"/>`,
   feather: (x, y, c1) => `<path d="M${x + 10},${y + 12} Q${x - 10},${y - 92} ${x - 50},${y - 100} Q${x - 52},${y - 80} ${x - 70},${y - 74} Q${x - 70},${y - 52} ${x - 90},${y - 46} Q${x - 84},${y - 20} ${x - 104},${y - 12} Q${x - 60},${y + 20} ${x + 10},${y + 12}Z" fill="#fff" ${CL()}/>
     <path d="M${x - 2},${y - 40} Q${x - 30},${y - 30} ${x - 60},${y - 30} M${x + 2},${y - 10} Q${x - 40},${y - 4} ${x - 74},${y - 2}" fill="none" stroke="${c1}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`,
-  rainbow: (x, y) => ["#e04848", "#ff9a3c", "#ffd54a", "#6cc04a", "#4a90e2", "#9b6bdf"].map((c, i) => `<path d="M${x + 8},${y + 4} L${f1(x - 100 + i * 14)},${f1(y - 70 + i * 10)} A${110 - i * 14},${110 - i * 14} 0 0 1 ${f1(x - 30 + i * 6)},${f1(y - 104 + i * 16)}Z" fill="${c}"/>`).join("") +
-    `<path d="M${x + 8},${y + 4} L${x - 100},${y - 70} A110,110 0 0 1 ${x - 30},${y - 104}Z" fill="none" ${CL()}/>`,
+  rainbow: (x, y) => ["#9b6bdf", "#4a90e2", "#6cc04a", "#ffd54a", "#ff9a3c", "#e04848"].map((c, i) => `<path d="M0,8 C-20,-24 -21,-${72 + i * 6} 0,-${92 + i * 6} C21,-${72 + i * 6} 20,-24 0,8Z" fill="${c}" ${CL()} transform="translate(${x + 4} ${y + 10}) rotate(${-84 + i * 14})"/>`).join(""),   // a fan of feathers, one of each colour
   jetpack: (x, y) => `<rect x="${x - 34}" y="${y - 30}" width="44" height="56" rx="12" fill="#9aa3b5" ${CL()}/><rect x="${x - 26}" y="${y - 22}" width="12" height="18" rx="4" fill="#e04858" ${CL(2.5)}/>
     <path d="M${x - 30},${y + 26} h14 l-3,12 h-8Z M${x - 10},${y + 26} h14 l-3,12 h-8Z" fill="#5a6078" ${CL(3)}/>
     <path class="flame" d="M${x - 28},${y + 38} Q${x - 23},${y + 74} ${x - 18},${y + 38}Z M${x - 8},${y + 38} Q${x - 3},${y + 74} ${x + 2},${y + 38}Z" fill="#ffb02e"/>`,
@@ -176,11 +175,11 @@ function critterArt(p, view = "0 0 400 360") {
     `<g${p.clegs === "hover" ? ' class="hovering"' : ""}>` + legs(B.hips, x => legTop(B, x), c1, c2) +
     (p.ctail !== "peacock" ? tail(tx, ty, c1, c2) : "") +
     `<path d="${B.d}" fill="${c1}"/><g clip-path="url(#${id})">${B.inner(c2)}${(CPATTERN[p.cpattern] || CPATTERN.plain)(c2)}</g><path d="${B.d}" fill="none" ${CL()}/>` +
-    (p.cwings === "jetpack" ? wings(bx - 20, by + 16, c1, c2) : "") + H.draw(nx, ny, c1, c2) + (CTOP[p.ctop] || CTOP.none)(tp[0], tp[1], c2) + `</g></svg>`;
+    (p.cwings === "jetpack" ? `<g clip-path="url(#${id})"><path d="M${bx - 48},${by - 30} Q${bx - 60},${by + 60} ${bx - 44},${by + 160} M${bx - 16},${by - 30} Q${bx - 4},${by + 60} ${bx - 18},${by + 160}" stroke="#2a2550" stroke-width="15" fill="none"/><path d="M${bx - 48},${by - 30} Q${bx - 60},${by + 60} ${bx - 44},${by + 160} M${bx - 16},${by - 30} Q${bx - 4},${by + 60} ${bx - 18},${by + 160}" stroke="#7a5236" stroke-width="8" fill="none"/></g>` + wings(bx - 20, by + 16, c1, c2) : "") + H.draw(nx, ny, c1, c2) + (CTOP[p.ctop] || CTOP.none)(tp[0], tp[1], c2) + `</g></svg>`;
 }
 // How far each head and topper reaches from where it's drawn (measured), for framing their buttons.
-const HEAD_BOX = { axolotl: [-47, -61, 92, 30], platypus: [-6, -46, 121, 26], angler: [-8, -88, 130, 37], owl: [-18, -80, 70, 18],
-  chameleon: [-12, -64, 88, 23], shark: [-12, -40, 114, 30], eyeball: [-12, -74, 84, 22], alien: [-6, -80, 78, 20] };
+const HEAD_BOX = { axolotl: [-47, -61, 92, 30], platypus: [-6, -46, 121, 26], angler: [-26, -88, 130, 37], owl: [-18, -80, 70, 18],
+  chameleon: [-24, -64, 88, 23], shark: [-28, -40, 114, 30], eyeball: [-12, -74, 84, 22], alien: [-6, -80, 78, 20] };
 const TOP_BOX = { none: [0, 0, 0, 0], narwhal: [-8, -72, 40, 6], antlers: [-36, -64, 36, 4], antennae: [-38, -50, 38, 4], fin: [-28, -41, 26, 10],
   crystals: [-33, -34, 34, 8], propeller: [-30, -32, 30, 8] };
 // The option buttons: the creature with that one choice changed, and the part's name underneath.

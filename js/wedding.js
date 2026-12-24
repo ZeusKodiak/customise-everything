@@ -41,6 +41,7 @@ function wedArt(pick, fit = {}, viewBox) {
   if (fit.head === "tophat") q.hairfit = "tophat";
   if (fit.held && fit.held !== "none") q.held = "none";
   if (fit.body === "dress") q.sleeves = "none";
+  if (fit.body && fit.body !== "none") q.legs = "long";   // no skirt sticking out from under it
   if (fit.head && fit.head !== "none") q.helm = "none";   // wedding clothes go on instead of armour
   if (fit.body && fit.body !== "none") q.chest = q.greaves = "none";
   if (fit.held && fit.held !== "none") q.weapon = q.cshield = "none";

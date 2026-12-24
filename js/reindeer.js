@@ -28,7 +28,7 @@ const RD_EXTRA = {   // [behind, in front]
   saddle: { name: "Saddle", icon: "🐴", art: () => ["", `<path d="M150,124 Q190,104 236,124 L232,170 Q190,182 154,170Z" fill="#c42a2a" ${rdO(3)}/><path d="M150,124 Q140,108 152,100 M236,124 Q248,108 238,98" stroke="#7a3a1a" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M154,170 Q190,182 232,170" stroke="#e8b931" stroke-width="5" fill="none"/>`] },
   wings: { name: "Wings", icon: "🪽", art: () => [`<g class="toyflap" style="transform-origin:190px 130px"><path d="M190,130 q-30,-110 -130,-120 q20,30 20,50 q-30,0 -40,20 q30,10 40,24 q-20,14 -16,30 q60,-20 126,-4Z" fill="#fff" ${rdO(3)}/></g>`, ""] },
   boots: { name: "Rocket boots", icon: "🚀", art: () => ["", [130, 155, 225, 250].map(x => `<rect x="${x - 13}" y="270" width="26" height="26" rx="5" fill="#8a8fa0" ${rdO(3)}/><path d="M${x - 8},296 q8,26 16,0Z" fill="#ff9a3c" class="toyflame"/>`).join("")] },
-  tophat: { name: "Top hat", icon: "🎩", art: () => ["", `<g transform="translate(300 52) rotate(-10)"><rect x="-30" y="-6" width="60" height="10" rx="4" fill="#1a1410"/><rect x="-20" y="-50" width="40" height="46" fill="#1a1410"/><rect x="-20" y="-16" width="40" height="8" fill="#c42a2a"/></g>`] },
+  tophat: { name: "Top hat", icon: "🎩", art: () => ["", `<g transform="translate(306 56) rotate(8)"><rect x="-20" y="-50" width="40" height="46" rx="3" fill="#2e2836" ${rdO(3)}/><rect x="-32" y="-7" width="64" height="11" rx="5" fill="#2e2836" ${rdO(3)}/><rect x="-20" y="-16" width="40" height="8" fill="#c42a2a"/></g>`] },
   lights: { name: "Fairy lights", icon: "💡", art: () => ["", `<path d="M110,150 Q150,190 200,150 Q240,120 270,150" stroke="#2f6a3a" stroke-width="3" fill="none"/>${[[120, 162], [146, 176], [176, 168], [204, 150], [232, 136], [258, 142]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="7" fill="${["#e04848", "#ffd54a", "#4fc3ff", "#3fae5a"][i % 4]}" class="xlit" style="animation-delay:${i * .25}s"/>`).join("")}`] },
   bowtie: { name: "Bow tie", icon: "🎀", art: () => ["", `<path d="M268,150 l-20,-12 v24Z M268,150 l20,-12 v24Z" fill="#e04848" ${rdO(3)}/><circle cx="268" cy="150" r="6" fill="#a01a14"/>`] },
 };
@@ -57,19 +57,24 @@ save.reindeer = { sel: 0, deer: [], ...save.reindeer };
 if (!save.reindeer.pow0) { save.reindeer.deer.forEach((D, i) => { if (D && D.power === RD_POW_WAS[i] && i < 8) D.power = "none"; }); save.reindeer.pow0 = 1; }
 for (let i = 0; i < 9; i++) { const D = save.reindeer.deer[i] = { ...rdStart(i), ...save.reindeer.deer[i] }; for (const k in RD_ROWS) if (!RD_ROWS[k][1][D[k]]) D[k] = rdStart(i)[k]; }
 const rdNow = () => save.reindeer.deer[save.reindeer.sel];
-// The reindeer.
+// The reindeer. Its body, neck, head and near legs are one shape: every outline first, then every colour over the joins.
+// In a top hat the antlers lean back behind it.
 function rdArt(D) {
-  const c = RD_COAT[D.coat][1], belly = shade(c, 1.3), dark = shade(c, .72), N = RD_NOSE[D.nose], H = RD_HARNESS[D.harness], [behind, front] = RD_EXTRA[D.extra].art(), A = RD_ANTLERS[D.antlers].art();
-  const leg = (x, back) => `<path d="M${x},190 Q${x - 4},240 ${x + 2},288" stroke="#2a1a14" stroke-width="24" fill="none" stroke-linecap="round"/><path d="M${x},190 Q${x - 4},240 ${x + 2},288" stroke="${back ? dark : c}" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M${x - 10},286 h24 l2,14 h-28Z" fill="#2a1a14"/>`;
+  const c = RD_COAT[D.coat][1], belly = shade(c, 1.3), dark = shade(c, .72), N = RD_NOSE[D.nose], H = RD_HARNESS[D.harness], [behind, front] = RD_EXTRA[D.extra].art(), A = RD_ANTLERS[D.antlers].art(), hat = D.extra === "tophat";
+  const legD = x => `M${x},190 Q${x - 4},240 ${x + 2},288`, hoof = x => `<path d="M${x - 10},286 h24 l2,14 h-28Z" fill="#2a1a14"/>`, line = (d, w, col) => `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+  const far = x => line(legD(x), 24, "#2a1a14") + line(legD(x), 16, dark) + hoof(x);
   const spots = D.coat === "spotty" ? [[150, 150], [190, 138], [220, 160], [170, 180], [124, 172], [208, 128]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="7" fill="#fff" opacity=".85"/>`).join("") : "";
-  return `<svg viewBox="0 0 400 320" width="100%" height="100%" overflow="visible">${behind}<g transform="translate(296 58) scale(-.8 .8)" opacity=".85">${A}</g>${leg(155, 1)}${leg(250, 1)}
-    <path d="M102,150 q-26,-14 -18,-34 q16,6 22,22" fill="#fff" ${rdO(3)}/><ellipse cx="190" cy="160" rx="96" ry="50" fill="${c}" ${rdO()}/><path d="M110,178 Q190,214 270,178 Q190,200 110,178Z" fill="${belly}"/>${spots}
-    ${leg(130, 0)}${leg(225, 0)}<path d="M244,150 Q262,96 286,72 L318,90 Q292,120 280,170Z" fill="${c}" ${rdO()}/>
-    <g transform="translate(304 56)">${A}</g><path d="M284,64 q-24,-14 -32,-4 q12,14 30,12Z" fill="${c}" ${rdO(3)}/>
-    <path d="M280,66 Q300,52 322,64 Q352,80 352,96 Q350,110 330,110 Q300,112 284,96Z" fill="${c}" ${rdO()}/><path d="M318,96 Q334,104 350,98" stroke="${dark}" stroke-width="3" fill="none"/>
+  const NECK = "M226,132 Q262,108 280,66 L320,92 Q300,124 282,172 Q250,196 226,180Z", HEAD = "M280,66 Q300,52 322,64 Q352,80 352,96 Q350,110 330,110 Q306,112 288,98Z", edge = `fill="#2a1a14" stroke="#2a1a14" stroke-width="8" stroke-linejoin="round"`;
+  return `<svg viewBox="0 0 400 320" width="100%" height="100%" overflow="visible">${behind}<g transform="translate(${hat ? "284 66) rotate(-52" : "296 58"}) scale(-.8 .8)" opacity=".85">${A}</g>${far(155)}${far(250)}
+    <path d="M102,150 q-26,-14 -18,-34 q16,6 22,22" fill="#fff" ${rdO(3)}/>
+    <ellipse cx="190" cy="160" rx="96" ry="50" ${edge}/><path d="${NECK}" ${edge}/><path d="${HEAD}" ${edge}/>${line(legD(130), 24, "#2a1a14")}${line(legD(225), 24, "#2a1a14")}
+    <g transform="translate(${hat ? "288 66) rotate(-38" : "304 58"})">${A}</g><path d="M284,68 q-24,-16 -34,-4 q12,16 32,12Z" fill="${c}" ${rdO(3)}/>
+    <ellipse cx="190" cy="160" rx="96" ry="50" fill="${c}"/><path d="${NECK}" fill="${c}"/><path d="${HEAD}" fill="${c}"/><path d="M110,178 Q190,214 270,178 Q190,200 110,178Z" fill="${belly}"/>${spots}
+    ${line(legD(130), 16, c)}${line(legD(225), 16, c)}${hoof(130)}${hoof(225)}${line("M117,196 Q116,180 126,170 M212,196 Q211,182 220,172", 3, dark)}
+    <path d="M318,96 Q334,104 350,98" stroke="${dark}" stroke-width="3" fill="none"/>
     <circle cx="308" cy="76" r="6" fill="#1a1410"/><circle cx="306" cy="74" r="2" fill="#fff"/><path d="M300,68 q8,-6 14,0" stroke="#1a1410" stroke-width="2.5" fill="none"/>
     ${N.glow ? `<circle cx="352" cy="92" r="22" fill="${N.c}" opacity=".35" class="rdglow ${N.cls || ""}"/>` : ""}<circle cx="352" cy="92" r="${N.disco ? 11 : 10}" fill="${N.c}" ${rdO(3)} class="${N.cls || ""}"/>${N.disco ? `<path d="M344,88 h16 M342,94 h20 M352,82 v20" stroke="#8a8fa0" stroke-width="1.5"/><circle cx="348" cy="88" r="2.5" fill="#fff" class="grtwinkle"/>` : `<circle cx="348" cy="88" r="3" fill="#fff" opacity=".6"/>`}
-    ${H.c ? `<path d="M254,112 Q262,150 252,198" stroke="${H.c[0]}" stroke-width="12" fill="none"/><path d="M104,150 Q180,130 254,150" stroke="${H.c[0]}" stroke-width="10" fill="none"/>${[[254, 140], [254, 166], [252, 190]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${H.c[1]}" ${rdO(2)}/>`).join("")}` : ""}${front}</svg>`;
+    ${H.c ? `<path d="M254,112 Q262,150 252,192" stroke="${H.c[0]}" stroke-width="12" fill="none"/><path d="M98,150 Q180,130 254,150" stroke="${H.c[0]}" stroke-width="10" fill="none"/>${[[254, 140], [254, 166], [252, 190]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${H.c[1]}" ${rdO(2)}/>`).join("")}` : ""}${front}</svg>`;
 }
 // The barn: stalls with every reindeer's name along the back, hay, lanterns; the chosen one in front.
 function drawBarn() {
