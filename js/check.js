@@ -269,6 +269,25 @@ if (location.search.includes("check")) (async () => {
     rocketSurprise(); if (!save.rocket.crew.length) problems.push("the dice don't pick a crew");
     Object.assign(save, keep);
   } catch (e) { problems.push(`rocket ship: ${e.message}`); }
+  // The map signs: every map has one, clear of everything, and it opens the whole map with every building and where you are.
+  try {
+    const was = [world, area, tab, quest, townEdit]; townEdit = false; quest = { q: "goblins", id: 0, name: "Test", pick: DEFAULT };
+    for (const w in MAP_SIGNS) {
+      const M = MAP_SIGNS[w], [x, y] = M.at, [W, H] = M.size(); world = w; area = "Town"; tab = ""; render();
+      if ($("townmap").querySelectorAll('[data-sp="mapsign"]').length !== 1) { problems.push(`no map sign on the ${w} map`); continue; }
+      if (Math.abs(x / W - .5) > .1 || Math.abs(y / H - .5) > .2) problems.push(`the ${w} map's sign isn't near the middle`);
+      if (w === "town" && (SPOTS.some(s => Math.abs(s[0] - x) < 160 && Math.abs(s[1] - y + 100) < 200) || townLayout().lamps.some(l => Math.abs(l[0] - x) < 100 && Math.abs(l[1] - y) < 60) || townLayout().trees.some(t => Math.abs(t[0] - x) < 120 && t[1] > y && t[1] < y + 110))) problems.push("something is in the way of the town's map sign");
+      spaceTap("mapsign"); const d = $("mapbox"), all = M.all();
+      if (!d?.open || !d.querySelector(".mbhere")?.textContent.includes("You are here")) { problems.push(`the ${w} map's sign doesn't open the map`); continue; }
+      if (all.some(b => d.querySelectorAll(`[data-mapgo="${b.id}"]`).length !== 2) || w === "town" && !d.querySelector('[data-mapgo="camp"]')) problems.push(`a building is missing from the whole ${w} map`);
+      if (/undefined|NaN/.test(d.innerHTML)) problems.push(`the whole ${w} map isn't drawn properly`);
+      const B = [...d.querySelectorAll(".mbname, .mbhere")].map(e => e.getBoundingClientRect()).filter(r => r.width);
+      if (B.some((a, i) => B.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))) problems.push(`names cover each other on the whole ${w} map`);
+      d.querySelector("[data-mapgo]").click(); if (d.open || area !== "Town") problems.push(`tapping a place on the whole ${w} map doesn't go back to the map`);
+      openMap(); d.querySelector("[data-padclose]").click(); if (d.open) problems.push(`the whole ${w} map doesn't close`);
+    }
+    [world, area, tab, quest, townEdit] = was; render();
+  } catch (e) { problems.push(`map signs: ${e.message}`); $("mapbox")?.close(); }
   // Space: the trip lands on the space map, the Alien Spaceship makes aliens, and the rocket flies home.
   try {
     const keep = { pick: { ...save.pick }, aliens: save.aliens, editingAlien: save.editingAlien };
@@ -761,7 +780,7 @@ if (location.search.includes("check")) (async () => {
     if (world !== "monster" || !$("townmap").querySelector('[data-b="mportal"]')) problems.push("the Dark Portal doesn't lead to the Monster Dimension");
     if ($("townmap").querySelectorAll("[data-b]").length !== MONSTER_BUILDINGS.length) problems.push("the Monster Dimension should show the Dark Portal, the Monster Pit and the Shadow Labyrinth");
     if (/undefined|NaN/.test($("townmap").innerHTML)) problems.push("the Monster Dimension isn't drawn properly");
-    for (const el of $("townmap").querySelectorAll("[data-sp]")) spaceTap(el.dataset.sp);
+    for (const el of $("townmap").querySelectorAll("[data-sp]")) spaceTap(el.dataset.sp); $("mapbox")?.close();
     enterBuilding("mportal"); $("options").querySelector("[data-ptgo]").click(); if (world !== "town" || $("town").classList.contains("inmonster")) problems.push("the Dark Portal doesn't lead back to the town");
     enterBuilding("castle"); tab = "Quests"; render();
     const done = $("options").querySelector("[data-qdone]"); if (!done) problems.push("there's no Complete Quest button after exploring");
@@ -1076,7 +1095,7 @@ if (location.search.includes("check")) (async () => {
     if (/undefined|NaN/.test($("townmap").innerHTML)) problems.push("the North Pole isn't drawn properly");
     if ($("townmap").querySelectorAll("[data-b]").length !== POLE_BUILDINGS.length) problems.push("the North Pole should show its three buildings and the way home");
     if (POLE_BUILDINGS.some(b => b.area && document.querySelector(".townhint").textContent.includes(b.name))) problems.push("the North Pole's message names a building");
-    for (const el of $("townmap").querySelectorAll("[data-sp]")) spaceTap(el.dataset.sp);
+    for (const el of $("townmap").querySelectorAll("[data-sp]")) spaceTap(el.dataset.sp); $("mapbox")?.close();
     for (const b of POLE_BUILDINGS.filter(b => b.area)) { world = "pole"; area = "Town"; render(); enterBuilding(b.id); if (area !== b.area) problems.push(`tapping the ${b.name} doesn't go in`); for (const t of Object.keys(AREAS[b.area].tabs)) { tab = t; render(); }
       if (!$("areas").querySelector("[data-town]")?.textContent.includes("North Pole")) problems.push(`the ${b.name}'s way out doesn't say North Pole`);
       $("areas").querySelector("[data-town]").click(); if (world !== "pole" || area !== "Town") problems.push(`leaving the ${b.name} doesn't go back to the North Pole`); }

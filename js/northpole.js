@@ -30,7 +30,7 @@ let POLE_STILL = null;
 function poleLand() {
   if (POLE_STILL) return POLE_STILL;
   const r = (i, n) => srnd(i * 5.3 + n * 37 + 7000), bits = [];
-  const clear = (x, y) => !POLE_BUILDINGS.some(b => Math.abs(b.x - x) < (b.id === "poledoor" ? 200 : 420) && y > b.y - (b.tall || 300) - 80 && y < b.y + 280) && Math.abs(x - 1800) > 140 && !(y > 1100 && y < 2200 && Math.abs(x - 1800) < 230) && !inEllipse(x, y, [2900, 820, 360, 150], 1.2) && Math.hypot(x - 1520, y - 1470) > 240 && !(Math.abs(x - 1210) < 260 && y > 840 && y < 1060);   // the pole, and the bear
+  const clear = (x, y) => !nearMapSign("pole", x, y) && !POLE_BUILDINGS.some(b => Math.abs(b.x - x) < (b.id === "poledoor" ? 200 : 420) && y > b.y - (b.tall || 300) - 80 && y < b.y + 280) && Math.abs(x - 1800) > 140 && !(y > 1100 && y < 2200 && Math.abs(x - 1800) < 230) && !inEllipse(x, y, [2900, 820, 360, 150], 1.2) && Math.hypot(x - 1520, y - 1470) > 240 && !(Math.abs(x - 1210) < 260 && y > 840 && y < 1060);   // the pole, and the bear
   for (let gy = 0, i = 0; gy < POLE_H / 120; gy++) for (let gx = 0; gx < POLE_W / 120; gx++, i++) {
     const x = Math.round(gx * 120 + r(i, 1) * 90), y = Math.round(gy * 120 + r(i, 2) * 80 + 420), k = r(i, 3);
     if (y > POLE_H - 20 || x < 40 || x > POLE_W - 40 || !clear(x, y)) continue;
@@ -61,9 +61,9 @@ const POLE_BUILDING_ART = {
 };
 function poleArt() {
   const { ground, bits } = poleLand();
-  const standing = [...bits, ...POLE_BUILDINGS.map(b => [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld" data-b="${b.id}">${POLE_BUILDING_ART[b.id]()}<rect x="${b.area ? -300 : -140}" y="${-(b.tall || 200)}" width="${b.area ? 600 : 280}" height="${(b.tall || 200) + 90}" fill="transparent"/></g></g>`])].sort((a, b) => a[0] - b[0]).map(s => s[1]).join("");
-  const label = b => `<g transform="translate(${b.x} ${b.y + b.ly})" pointer-events="none"><rect x="${-b.name.length * 7.5 - 26}" y="-22" width="${b.name.length * 15 + 52}" height="40" rx="20" fill="#1b1848" opacity=".92"/><text x="0" y="6" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${b.icon} ${b.name}</text></g>`;
-  return `<svg viewBox="0 0 ${POLE_W} ${POLE_H}" width="${POLE_W}" height="${POLE_H}" style="display:block">${ground}${standing}${POLE_BUILDINGS.map(label).join("")}</svg>`;
+  const standing = [...bits, mapSign("pole"), ...POLE_BUILDINGS.map(b => [b.y, `<g transform="translate(${b.x} ${b.y})"><g class="bld" data-b="${b.id}">${POLE_BUILDING_ART[b.id]()}<rect x="${b.area ? -300 : -140}" y="${-(b.tall || 200)}" width="${b.area ? 600 : 280}" height="${(b.tall || 200) + 90}" fill="transparent"/></g></g>`])].sort((a, b) => a[0] - b[0]).map(s => s[1]).join("");
+  const label = b => `<g transform="translate(${b.x} ${b.y + b.ly})" pointer-events="none" class="maplab"><rect x="${-b.name.length * 7.5 - 26}" y="-22" width="${b.name.length * 15 + 52}" height="40" rx="20" fill="#1b1848" opacity=".92"/><text x="0" y="6" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${b.icon} ${b.name}</text></g>`;
+  return `<svg id="worldart" viewBox="0 0 ${POLE_W} ${POLE_H}" width="${POLE_W}" height="${POLE_H}" style="display:block">${ground}${standing}${POLE_BUILDINGS.map(label).join("")}</svg>`;
 }
 // Like drawTown, for the North Pole. Its message never names the buildings.
 function drawPole(keep) {

@@ -2200,3 +2200,26 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 
 /* A pale edge round dark eyes and mouths on dark toys (toyshop.js's toyRim). */
 .toyrim * { stroke: #fff3dc; stroke-width: 10px; stroke-linejoin: round; stroke-linecap: round; }
+
+/* The map signs' whole map (mapsign.js). */
+#mapbox { width: fit-content; max-width: none; max-height: none; padding: 12px; border: 3px solid #4a3fa0; background: #17123f; color: #fff; overflow: hidden; }
+#mapbox .mbtop { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+#mapbox .mbtop h2 { margin: 0; font-size: 24px; } #mapbox .mbtop span { opacity: .8; font-weight: 600; } #mapbox .mbtop .big { margin: 0 0 0 auto; flex: none; }
+.mbmap { position: relative; border-radius: 12px; overflow: hidden; margin: 0 auto; }
+.mbmap .mbart, .mbmap .mblines { position: absolute; inset: 0; width: 100%; height: 100%; } .mblines { pointer-events: none; }
+.mblines path { stroke: #1b1848; stroke-width: 2.5; } .mblines circle { fill: #ffd54a; stroke: #1b1848; stroke-width: 2; }
+.mbname { position: absolute; transform: translate(-50%, -50%); padding: .25em .6em; border: 1.5px solid #ffffff55; border-radius: 99px; background: #1b1848ee; color: #fff; font: 800 var(--mbf) / 1.25 inherit; font-family: inherit; white-space: nowrap; cursor: pointer; }
+.mbname:hover { background: #4a3fd0; }
+.mbbody { display: grid; gap: 10px; } #mapbox.side .mbbody { grid-template-columns: auto auto; }
+.mbkey { display: none; } #mapbox.small .mbkey { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; overflow-y: auto; align-content: start; } #mapbox.side .mbkey { grid-template-columns: 1fr; }
+.mbkey button { display: flex; align-items: center; gap: .4em; padding: .4em .5em; border: 1px solid #ffffff33; border-radius: 10px; background: #2a2470; color: #fff; font: inherit; font-weight: 700; font-size: var(--mbf); text-align: left; }
+.mbkey i { flex: none; min-width: 1.5em; border-radius: 99px; background: #ffd54a; color: #1b1848; font-style: normal; text-align: center; }
+#mapbox.small :is(.mbname, .mbtop span) { display: none; } #mapbox.small .mblines circle { stroke-width: 1.5; } .mblines text { font-size: 12px; font-weight: 900; fill: #1b1848; }
+.maplab { opacity: var(--maplab, 1); } .mbart { --maplab: 0; }
+.mbhere { position: absolute; transform: translate(-50%, -100%); display: grid; justify-items: center; pointer-events: none; }
+.mbhere b { padding: .2em .6em; border-radius: 8px; background: #ff4058; color: #fff; font-size: calc(var(--mbf) * 1.1); white-space: nowrap; border: 2px solid #fff; }
+.mbhere svg { width: calc(var(--mbf) * 2.4); animation: mbhop 1.4s ease-in-out infinite; transform-origin: 50% 100%; } @keyframes mbhop { 50% { transform: translateY(-5px); } }
+#townmap.still * { animation-play-state: paused !important; }
+#townmap .mapfound { transform-box: fill-box; transform-origin: 50% 100%; animation: boing .7s ease-in-out .7s 2; }
+/* On a phone the pin is smaller and the buildings' numbers lie on top of it, so it hides none of them. */
+#mapbox.small .mblines { z-index: 1; } #mapbox.small .mbhere b { font-size: calc(var(--mbf) * .85); padding: 0 .5em; border-width: 1px; } #mapbox.small .mbhere svg { width: calc(var(--mbf) * 1.7); display: block; }

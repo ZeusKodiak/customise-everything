@@ -229,9 +229,10 @@ function townArt() {
     ...(F.woods === "mushrooms" || F.woods === "all" ? L.glow.map(g => [g[1], shroom(g)]) : []),
     ...SECRETS.map(s => [s.z || s.y, secretArt(s)]),
     [SQUARE[1] + 40, squareMiddle(F.square, T)],
+    mapSign("town"),   // mapsign.js, as on every map
   ].sort((a, b) => a[0] - b[0]).map(x => x[1]).join("");
-  const labels = [...BUILDINGS, ...questBuildings()].map(b => `<g transform="translate(${b.x} ${b.y})" pointer-events="none">${label(b)}</g>`).join("");
-  return `<svg viewBox="0 0 ${TOWN_W} ${TOWN_H}" width="${TOWN_W}" height="${TOWN_H}" style="display:block">
+  const labels = [...BUILDINGS, ...questBuildings()].map(b => `<g transform="translate(${b.x} ${b.y})" pointer-events="none" class="maplab">${label(b)}</g>`).join("");
+  return `<svg id="worldart" viewBox="0 0 ${TOWN_W} ${TOWN_H}" width="${TOWN_W}" height="${TOWN_H}" style="display:block">
     <rect width="${TOWN_W}" height="${TOWN_H}" fill="${T.ground}"/>
     ${Array.from({ length: 300 }, (_, i) => `<ellipse cx="${(i * 557) % TOWN_W}" cy="${(i * 331) % TOWN_H}" rx="${90 + (i * 37) % 120}" ry="${50 + (i * 23) % 60}" fill="${T.blot}" opacity=".5"/>`).join("")}
     ${groundArt(T)}

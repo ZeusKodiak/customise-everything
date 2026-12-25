@@ -42,7 +42,7 @@ const SPACE_SAYS = {
   zag: "🩷 Planet Zag spins round so fast it's dizzy.", tiny: "🔵 The tiniest planet in space. Only room for one!",
   wib: "🟠 Planet Wib has volcanoes that burp out bubbles.", glim: "🟣 Planet Glim glows in the dark.",
 };
-function spaceTap(id) { if (world === "monster") return monsterTap(id); if (world === "pole") return poleTap(id); remark(SPACE_SAYS[id] || SPACE_ZONES.find(z => "z-" + z.id === id)?.says || "✨ Space is big!", 2600); }
+function spaceTap(id) { if (id === "mapsign") return openMap(); if (world === "monster") return monsterTap(id); if (world === "pole") return poleTap(id); remark(SPACE_SAYS[id] || SPACE_ZONES.find(z => "z-" + z.id === id)?.says || "✨ Space is big!", 2600); }
 
 const OL = `stroke="#1b1640" stroke-width="5"`;
 // A round planet: its own colours, extra markings kept inside it, and shading on the dark side.
@@ -168,7 +168,7 @@ const ZONE_BITS = {
 const zonesArt = () => SPACE_ZONES.map((z, i) => `<radialGradient id="zw${i}"><stop offset="0" stop-color="${z.c}" stop-opacity=".22"/><stop offset=".7" stop-color="${z.c}" stop-opacity=".1"/><stop offset="1" stop-color="${z.c}" stop-opacity="0"/></radialGradient>
   <ellipse cx="${z.x}" cy="${z.y}" rx="${z.rx * 1.12}" ry="${z.ry * 1.12}" fill="url(#zw${i})"/>`).join("") + SPACE_ZONES.map(z => ZONE_BITS[z.id](z)).join("");
 function spaceArt() {
-  const label = b => `<g transform="translate(${b.x} ${b.y + b.ly})" pointer-events="none"><rect x="${-b.name.length * 7.5 - 26}" y="-22" width="${b.name.length * 15 + 52}" height="40" rx="20" fill="#1b1848" opacity=".88"/>
+  const label = b => `<g transform="translate(${b.x} ${b.y + b.ly})" pointer-events="none" class="maplab"><rect x="${-b.name.length * 7.5 - 26}" y="-22" width="${b.name.length * 15 + 52}" height="40" rx="20" fill="#1b1848" opacity=".88"/>
     <text x="0" y="6" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${b.icon} ${b.name}</text></g>`;
   const dark = SPACE_ZONES.find(z => z.id === "dark");
   const stars = Array.from({ length: 2000 }, (_, i) => { const x = srnd(i) * SPACE_W, y = srnd(i + 3000) * SPACE_H, r = .8 + srnd(i + 6000) * 2.4;
@@ -179,11 +179,11 @@ function spaceArt() {
   const decor = Object.keys(SPACE_ART).map(id => `<g class="sdecor" data-sp="${id}">${SPACE_ART[id]()}</g>`).join("");
   const blds = SPACE_BUILDINGS.map(b => `<g transform="translate(${b.x} ${b.y})"><g class="bld" data-b="${b.id}">${SPACE_BUILDING_ART[b.id]()}
     <rect x="-300" y="-340" width="600" height="${b.id === "saucer" ? 560 : 480}" fill="transparent"/></g></g>`).join("");
-  return `<svg viewBox="0 0 ${SPACE_W} ${SPACE_H}" width="${SPACE_W}" height="${SPACE_H}" style="display:block">
+  return `<svg id="worldart" viewBox="0 0 ${SPACE_W} ${SPACE_H}" width="${SPACE_W}" height="${SPACE_H}" style="display:block">
     <defs><linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140c3a"/><stop offset=".5" stop-color="#0a0824"/><stop offset="1" stop-color="#1c0f3e"/></linearGradient>
       <radialGradient id="pshade" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs>
     <radialGradient id="zdark"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset=".75" stop-color="#05020f" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-    <rect width="${SPACE_W}" height="${SPACE_H}" fill="url(#sbg)"/>${zonesArt()}${stars}${shoots}${decor}${blds}
+    <rect width="${SPACE_W}" height="${SPACE_H}" fill="url(#sbg)"/>${zonesArt()}${stars}${shoots}${decor}${blds}${mapSign("space")[1]}
     ${SPACE_BUILDINGS.map(label).join("")}</svg>`;
 }
 // Like drawTown, for space: keep redraws without moving the map.
