@@ -160,9 +160,9 @@ const MO_ROOM = `<svg viewBox="0 0 560 480" width="560" height="480"><radialGrad
 const MO_STAND = `<svg viewBox="0 0 560 480" width="560" height="480"><ellipse cx="280" cy="452" rx="130" ry="20" fill="#000" opacity=".4"/><path d="M196,458 L214,404 H346 L364,458Z" fill="#4a4266" ${moo()}/><ellipse cx="280" cy="402" rx="82" ry="17" fill="#6a6290" ${moo()}/><ellipse cx="280" cy="399" rx="60" ry="9" fill="#c9a8ff" class="moaura"/><path d="M280,420 l12,14 l-12,14 l-12,-14Z" fill="#2ee6c5" ${moo(4)}/></svg>`;
 const moWho = () => save.people.find(p => p.id === save.monolith.who);
 // Somebody wearing or holding it.
-function moWorn(p) {
-  const K = MO_KINDS[save.relic.kind], look = { ...p.pick, held: "none", weapon: "none", cshield: "none", ...(save.relic.kind === "crown" ? { hat: "none", helm: "none" } : {}) }, skin = PC.skin[look.skin] || PC.skin[1];
-  return `${personArt(look)}<svg viewBox="0 0 600 720"><g transform="${moShape(save.relic).on || K.on}">${moInner(save.relic, tab === "Crystals" ? moSel : -1, false, K.hand === 197 ? .62 : 1)}</g>${K.hand ? `<circle cx="${K.hand}" cy="500" r="25" fill="${skin}" stroke="${shade(skin, .7)}" stroke-width="3"/>` : ""}</svg>`;
+function moWorn(p, R = save.relic) {   // R: which artefact (kingfight.js's is another)
+  const K = MO_KINDS[R.kind], look = { ...p.pick, held: "none", weapon: "none", cshield: "none", ...(R.kind === "crown" ? { hat: "none", helm: "none" } : {}) }, skin = PC.skin[look.skin] || PC.skin[1];
+  return `${personArt(look)}<svg viewBox="0 0 600 720"><g transform="${moShape(R).on || K.on}">${moInner(R, R === save.relic && tab === "Crystals" ? moSel : -1, false, K.hand === 197 ? .62 : 1)}</g>${K.hand ? `<circle cx="${K.hand}" cy="500" r="25" fill="${skin}" stroke="${shade(skin, .7)}" stroke-width="3"/>` : ""}</svg>`;
 }
 function drawMonolith() {
   const who = moWho(), n = moSlots(save.relic).length, left = n - moGems(save.relic).length; moSel = Math.min(moSel, n - 1);

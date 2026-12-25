@@ -3,7 +3,7 @@
 // Whatever only one side changed is kept from that side. Where both changed the same thing: lists of made things keep
 // everything either side made, counts and records keep the best, and for the rest this device wins (the online one if
 // there's no base to tell which is newer).
-const MERGE_FEWEST = /^((smash|maze)\.best\.|castle\.(goblinBest|rampBest)$)/;   // records where the smallest is the best (0 is no record yet)
+const MERGE_FEWEST = /^((smash|maze|kingfight)\.best\.|castle\.(goblinBest|rampBest)$)/;   // records where the smallest is the best (0 is no record yet)
 const MERGE_MOST = /^(castle|ninja\.best|bakery\.n|fortress\.beaten|battle\.wins|workshop\.best|library\.done)\.|^(workshop\.best|beast\.wins|rocket\.trips|cinema\.shows|moon\.(landings|rocks)|blackhole\.trips|powersWon)$/;
 const MERGE_ALL = /(^|\.)(found|seen|done)$/;   // plain lists of what's been found
 const MERGE_WHOLE = /(^|\.)(pick|look|cast)$/;  // a look is one thing: never half of each
@@ -15,7 +15,7 @@ const sameData = (a, b) => {
   return ka.length === kb.length && ka.every(k => k in b && sameData(a[k], b[k]));
 };
 const EDITING = { editing: "people", editingPet: "pets", editingMonster: "monsters", editingCritter: "critters", editingAlien: "aliens", editingDroid: "droids",
-  editingFlag: "flags", editingFood: "foods", editingShip: "ships", editingBeast: "beasts", editingGribbly: "gribblies", editingOldie: "oldies", editingIce: "icecreams", editingRelic: "relics", editingWall: "walls", editingFort: "forts", editingToy: "toys", editingRecord: "records" };
+  editingFlag: "flags", editingFood: "foods", editingShip: "ships", editingBeast: "beasts", editingGribbly: "gribblies", editingOldie: "oldies", editingIce: "icecreams", editingRelic: "relics", editingWall: "walls", editingFort: "forts", editingToy: "toys", editingRecord: "records", editingKing: "kings" };
 
 function mergeSaves(mine, theirs, base) {
   const known = base !== undefined && base !== null;

@@ -170,6 +170,8 @@ const AREAS = {
   Pit: { tabs: { Body: "gbody", Heads: "gheads", Legs: "glegs", "Back & tail": "gback", Colours: "gcolour", Breath: "gbreath" } },
   // The Doom Fortress (fortress.js), in the Monster Dimension: build it, defend it, then let them attack.
   Fortress: { tabs: { Fortress: "fokeep", Details: "fodetail", "Moat & traps": "fodig", Towers: "foarm", "Attack!": "fowar" } },
+  // The Obsidian Throne (throne.js, kingfight.js), in the Monster Dimension: the King of the Monsters, and the battle with him.
+  Throne: { tabs: { Body: "kgbody", Face: "kgface", "Throne room": "kghall", Powers: "kgpow", "Name and title": "kgname", "Battle!": "kfbattle" } },
   // The Wall of Horror (horrorwall.js), in the Monster Dimension: make it horrible, then smash it down.
   Horror: { tabs: { Wall: "whwalls", Face: "whfaces", "Nasty bits": "whbits", "Out here": "whout", "Smash!": "whsmash" } },
   // The Crown Monolith (monolith.js), in the Monster Dimension: make a crown or another artefact and fill it with crystals.

@@ -33,6 +33,7 @@ function draw() {
   $("stage").classList.toggle("monomode", area === "Monolith");
   $("stage").classList.toggle("fortmode", area === "Fortress");
   $("stage").classList.toggle("wallmode", area === "Horror");
+  $("stage").classList.toggle("kingmode", area === "Throne");
   $("stage").classList.toggle("mazemode", lbOn());
   $("stage").classList.toggle("sbmode", area === "Beast" && tab === "Space Battle");
   if (!feeding() && eating) stopEating();
@@ -46,6 +47,7 @@ function draw() {
   pitStop();       // and any roaring in the Monster Pit
   moStop();        // and any power let loose in the Crown Monolith
   whRest();        // and any smashing of the Wall of Horror
+  kfRest();        // and any battle with the King of the Monsters
   foRest();        // and any attack on the Doom Fortress
   sbStop();        // and any space battle
   bkStop();        // and anything in the Bakery's oven
@@ -61,8 +63,8 @@ function draw() {
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
-  document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn() || lbOn() || area === "Fortress" || area === "Horror");
-  document.body.classList.toggle("atfort", area === "Fortress" || area === "Horror");   // wide, but with Save, New and the gallery
+  document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn() || lbOn() || area === "Fortress" || area === "Horror" || area === "Throne");
+  document.body.classList.toggle("atfort", area === "Fortress" || area === "Horror" || area === "Throne");   // wide, but with Save, New and the gallery
   fit();   // the wide stage needs a different zoom on a small screen (index.html)
   if (area !== "Party") partyMusic(false);
   recRest();       // a record stops when you leave it (records.js)
@@ -99,6 +101,7 @@ function draw() {
   if (area === "Monolith") return drawMonolith();
   if (area === "Fortress") return drawFortress();
   if (area === "Horror") return drawHorror();
+  if (area === "Throne") return drawThrone();
   if (inRoom) { $("stage").style.background = ""; $("nametag").textContent = ROOMS[save.homeRoom].icon + " " + ROOMS[save.homeRoom].name; drawRoom(); return; }
   // Each building has its own background: a plain shop, the tower room; the others still show the person's scene.
   $("stage").style.background = BACKDROPS[area] || SCENES[p.scene];
@@ -175,7 +178,7 @@ function render() {
   }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
-  if (area === "Town") { stopMovie(); partyMusic(false); recStop(); bhStop(); toyStop(); ewStop(true); beastAway(); luAway(); bkStop(); lbStop(); foStop(); whStop(); return drawTown(); }
+  if (area === "Town") { stopMovie(); partyMusic(false); recStop(); bhStop(); toyStop(); ewStop(true); beastAway(); luAway(); bkStop(); lbStop(); foStop(); whStop(); kfStop(); return drawTown(); }
   $("areas").innerHTML = townNav();
   const TABS = AREAS[area].tabs, K = kind();
   if (area === "Home" && !TABS[tab]) tab = ROOMS[save.homeRoom].name;   // back into the room you were last in
@@ -201,6 +204,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
   quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), rampage: () => questGamePanel("Rampage"), books: () => booksPanel(), lbadv: () => advPanel(), cmmake: () => comicPanel(), ptgo: () => portalPanel("go"), ptcol: () => portalPanel("col"), pttrip: () => portalPanel("trip"), lbdeco: () => libDecoPanel(), toymake: () => toyRowsPanel(TOY_TABS["Make a toy"]), toycol: () => toyRowsPanel(TOY_TABS.Colours), toyface: () => toyRowsPanel(TOY_TABS.Face), toyext: () => toyRowsPanel(TOY_TABS.Extras), toydoes: () => toyRowsPanel(TOY_TABS["What it does"]), pole: () => polePanel(), grpalace: () => grPanel(["wall", "pillar", "lantern", "window", "carpet", "deco"]), grregal: () => grPanel(["robe", "hat", "beard", "held", "throne"]), grcourt: () => grCourtPanel(), ewplay: () => ewPlayPanel(), ewset: () => ewSetPanel(), rdpick: () => rdPickPanel(), rdlook: () => rdPanel(["coat", "antlers", "nose", "harness", "extra"]), rdpow: () => rdPanel(["power"]), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(), bkown: () => ownPanel(), bkshow: () => bkShowPanel(),
   mokind: () => moPanel(["kind", "shape", "metal"]), mogems: () => moGemPanel(), molook: () => moPanel(["mark", "extra", "aura"]), mopow: () => moPowPanel(), mowear: () => moWearPanel(),
+  kgbody: () => kgPanel(["form", "col", "cloak", "arms", "chest"]), kgface: () => kgPanel(["eyes", "eye", "glow", "mouth", "crown"]), kghall: () => kgPanel(["throne", "hall", "around"]), kgpow: () => kgPowPanel(), kgname: () => kgNamePanel(), kfbattle: () => kfPanel(),
   whwalls: () => whPanel(["mat", "top", "deco"]), whfaces: () => whPanel(["eyes", "eye", "mouth", "glow"]), whbits: () => whPanel(["arms", "crawl", "voice"]), whout: () => whPanel(["canyon", "sky", "beyond"]), whsmash: () => whSmashPanel(),
   fokeep: () => foPanel(["keep", "wall", "roof", "roofc"]), fodetail: () => foPanel(["gate", "glow", "top", "deco", "sky"]), fodig: () => foPanel(["moat", "pit", "trap"]), foarm: () => foPanel(["towers", "weapon", "drop", "guard"]), fowar: () => foWarPanel(),
   gbody: () => gribPanel(["body", "skin", "belly"]), gheads: () => gribPanel(["heads", "head", "eyes", "horns"]), glegs: () => gribPanel(["legn", "legs"]), gback: () => gribPanel(["back", "tail"]), gcolour: () => gribPanel(["col", "col2", "glow"]), gbreath: () => gribPanel(["breath"]),
@@ -220,6 +224,7 @@ const cardPic = (word, p) => word === "record" ? `<div class="pic petpic icpic">
   : word === "ship" ? `<div class="pic petpic shippic">${shipArt({ ...SHIP_START, ...p }, "0 0 440 240", false)}</div>`
   : word === "monster" ? `<div class="pic petpic gribpic">${gribArt({ ...GRIB_START, ...p })}</div>`
   : word === "artefact" ? `<div class="pic petpic gribpic">${moArt({ ...MO_START, ...p })}</div>`
+  : word === "king" ? `<div class="pic petpic gribpic">${kingArt({ ...KG_START, ...p }, KG_CARD)}</div>`
   : word === "wall" ? `<div class="pic petpic gribpic">${horrorArt({ ...WH_START, ...p })}</div>`
   : word === "fortress" ? `<div class="pic petpic gribpic">${fortArt({ ...FO_START, ...p })}</div>`
   : word === "beast" ? `<div class="pic petpic beastpic">${beastArt({ ...BEAST_START, ...p })}</div>`
@@ -242,6 +247,7 @@ const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots:
   : area === "Oldies" ? { list: save.oldies, ed: "editingOldie", own: save.oldie, start: OD_START, word: "resident", many: "residents", key: "oldid" }
   : area === "Pit" ? { list: save.gribblies, ed: "editingGribbly", own: save.gribbly, start: GRIB_START, word: "monster", many: "monsters", key: "gribid" }
   : area === "Monolith" ? { list: save.relics, ed: "editingRelic", own: save.relic, start: MO_START, word: "artefact", many: "artefacts", key: "relicid" }
+  : area === "Throne" ? { list: save.kings, ed: "editingKing", own: save.king, start: KG_START, word: "king", many: "kings", key: "kingid" }
   : area === "Horror" ? { list: save.walls, ed: "editingWall", own: save.wall, start: WH_START, word: "wall", many: "walls", key: "wallid" }
   : area === "Fortress" ? { list: save.forts, ed: "editingFort", own: save.fort, start: FO_START, word: "fortress", many: "fortresses", key: "fortid" }
   : { list: save.people, ed: "editing", slots: PERSON, word: "person", many: "people", key: "pid" };
@@ -264,7 +270,7 @@ $("saveBtn").onclick = () => {
   const K = kind();
   if (save[K.ed] < 0 && K.list.length >= 40) return toast(`That's a lot of ${K.many}! Remove one to make room.`, 3000);
   $("nameTitle").textContent = K.word === "person" ? "What's their name?" : `What's your ${K.word} called?`;
-  $("nameIn").value = save[K.ed] >= 0 ? K.list[save[K.ed]].name : "";
+  $("nameIn").value = save[K.ed] >= 0 ? K.list[save[K.ed]].name : K.word === "king" ? save.king.kname : "";   // he may have been named already
   $("nameBox").returnValue = "";
   $("nameBox").showModal();
   $("nameIn").focus();
@@ -344,6 +350,7 @@ $("options").onclick = e => {
   if (area === "Monolith") return moClick(e);
   if (area === "Fortress") return fortClick(e);
   if (area === "Horror") return wallClick(e);
+  if (area === "Throne") return kingClick(e);
   if (lbOn()) return labyrinthClick(e);
   if (b) pick(b.dataset.k, b.dataset.v);
   else if (spell) castSpell(spell.dataset.spell);
@@ -397,6 +404,7 @@ $("surprise").onclick = () => {
   if (area === "Monolith") return moSurprise();
   if (area === "Fortress") return fortSurprise();
   if (area === "Horror") return wallSurprise();
+  if (area === "Throne") return kingSurprise();
   if (lbOn()) return labyrinthSurprise();
   if (area === "Party") partySurprise();
   else if (inBattle()) battleSurprise();

@@ -251,6 +251,18 @@ function padTick(gp) {
     if (!busy && go && !go.disabled) { wh.padLock = false; padShow(go); }
     padWas = held; return;
   }
+  // The King of the Monsters (kingfight.js): the stick or D-pad runs, A held fires, LB and RB change artefact, anything else is its power.
+  if (padSet.on && area === "Throne" && kfLive()) {
+    kfIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, fire: !!held.a };
+    const now1 = k => held[k] && !padWas[k]; if (now1("lb") || now1("lt")) kfWield(kf.arm - 1); if (now1("rb") || now1("rt")) kfWield(kf.arm + 1); if (["x", "y", "b", "up"].some(now1)) kfPower();
+    padWas = held; return;
+  }
+  kfIn.pad = null;
+  if (padSet.on && area === "Throne" && kf?.padLock) {
+    const go = $("kfcard")?.querySelector(".go, [data-kfmono]"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2; if (busy) kf.padAt = now;
+    if (!busy && go && !go.disabled) { kf.padLock = false; padShow(go); }
+    padWas = held; return;
+  }
   // An attack on the Doom Fortress (fortsiege.js): the stick or D-pad aims (and is helped: foAssist), A fires, LB and RB jump to
   // another attacker, and any other button is the doom power. Then it waits.
   if (padSet.on && area === "Fortress" && foLive()) {
