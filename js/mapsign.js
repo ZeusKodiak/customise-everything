@@ -1,7 +1,9 @@
 // The map signs: a notice board in the middle of every map. A tap on one opens the whole map in one picture, with every
 // building named and a "You are here" pin at the sign; a tap on a name goes and looks at that place.
-const MAP_SIGNS = {   // each map: its size, where its sign stands, its name and its buildings (functions, as they change)
-  town: { size: () => [TOWN_W, TOWN_H], at: [2830, 2330], name: () => "The town", all: () => [...BUILDINGS, ...questBuildings()] },
+const MAP_SIGNS = {   // each map: its size, where its sign stands, its name and its buildings (functions, as they change).
+  // The town's sign stands beside the square, clear of whatever is chosen for the middle of it; on the whole map names keep off
+  // that too (`keep`: middle x, y, width, height), so "You are here" goes to the `left` of its pin.
+  town: { size: () => [TOWN_W, TOWN_H], at: [2700, 2420], left: true, keep: [3000, 2010, 370, 420], name: () => "The town", all: () => [...BUILDINGS, ...questBuildings()] },
   space: { size: () => [SPACE_W, SPACE_H], at: [3200, 2230], name: () => "Space", all: () => SPACE_BUILDINGS },
   monster: { size: () => [MW_W, MW_H], at: [2790, 1950], name: () => mwName(), all: () => MONSTER_BUILDINGS },
   pole: { size: () => [POLE_W, POLE_H], at: [2000, 1590], name: () => "The North Pole", all: () => POLE_BUILDINGS },
@@ -44,7 +46,7 @@ function openMap() {
   d.innerHTML = `<div class="mbtop"><h2>🗺️ ${esc(M.name())}</h2><span>Tap a place to go and look at it</span><button class="big" data-padclose>✕ Close</button></div>
     <div class="mbbody"><div class="mbmap"><svg class="mbart" viewBox="0 0 ${W} ${H}"><use href="#worldart"/></svg><svg class="mblines"></svg>
       ${M.all().map(b => `<button class="mbname" data-mapgo="${b.id}">${b.icon} ${b.name}</button>`).join("")}
-      <div class="mbhere"><b>You are here</b><svg viewBox="-24 -66 48 70">${mapPin()}</svg></div></div>
+      <div class="mbhere${M.left ? " left" : ""}"><b>You are here</b><svg viewBox="-24 -66 48 70">${mapPin()}</svg></div></div>
       <div class="mbkey">${M.all().map((b, i) => `<button data-mapgo="${b.id}"><i>${i + 1}</i>${b.icon} ${b.name}</button>`).join("")}</div></div>`;
   if (!d.open) d.showModal();
   mapFit();
@@ -63,13 +65,16 @@ function mapFit() {
   if (small) return L.innerHTML = M.all().map((b, i) => `<g transform="translate(${b.x * k} ${b.y * k}) scale(${1 / z})"><circle r="9"/><text y="4" text-anchor="middle">${i + 1}</text></g>`).join("");
   const P = [...box.querySelectorAll(".mbname")].map(el => { const b = M.all().find(b => b.id === el.dataset.mapgo), nw = el.offsetWidth, nh = el.offsetHeight;
     return { el, w: nw, h: nh, bx: b.x * k, by: b.y * k, x: b.x * k, y: b.y * k + nh / 2 + 3 }; });
-  const pin = { x: hx * k, y: hy * k - here.offsetHeight / 2, w: here.offsetWidth, h: here.offsetHeight, still: 1 }, all = [...P, pin], gap = 3;
+  const at = box.getBoundingClientRect(), f = at.width / box.offsetWidth, still = [...here.children].map(e => e.getBoundingClientRect()).map(r => ({ x: (r.left + r.width / 2 - at.left) / f, y: (r.top + r.height / 2 - at.top) / f, w: r.width / f, h: r.height / f, still: 1 }));
+  if (M.keep) still.push({ x: M.keep[0] * k, y: M.keep[1] * k, w: M.keep[2] * k, h: M.keep[3] * k, still: 1 });
+  const all = [...P, ...still], gap = 3;
   const inside = p => { p.x = Math.max(p.w / 2 + 2, Math.min(w - p.w / 2 - 2, p.x)); p.y = Math.max(p.h / 2 + 2, Math.min(h - p.h / 2 - 2, p.y)); };
   P.forEach(inside);
   for (let n = 0; n < 400; n++) {
     let moved = false;
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
       const a = all[i], b = all[j], ox = (a.w + b.w) / 2 + gap - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 + gap - Math.abs(a.y - b.y);
+      if (a.still) continue;
       if (ox <= .01 || oy <= .01) continue;
       moved = true;
       const way = ox < oy ? "x" : "y", s = (a[way] - b[way] || i - j) < 0 ? -1 : 1, by = Math.min(ox, oy);

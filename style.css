@@ -2223,3 +2223,7 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 #townmap .mapfound { transform-box: fill-box; transform-origin: 50% 100%; animation: boing .7s ease-in-out .7s 2; }
 /* On a phone the pin is smaller and the buildings' numbers lie on top of it, so it hides none of them. */
 #mapbox.small .mblines { z-index: 1; } #mapbox.small .mbhere b { font-size: calc(var(--mbf) * .85); padding: 0 .5em; border-width: 1px; } #mapbox.small .mbhere svg { width: calc(var(--mbf) * 1.7); display: block; }
+.mbhere.left { grid-template-columns: auto; } .mbhere.left b { position: absolute; right: calc(100% + 2px); bottom: 4px; }
+/* The whole map keeps the secrets secret. */
+.secret { visibility: var(--secrets, visible); } .mbart { --secrets: hidden; }
+#mapbox.small .mbhere.left b { bottom: calc(var(--mbf) * -.4); }

@@ -281,11 +281,16 @@ if (location.search.includes("check")) (async () => {
       if (!d?.open || !d.querySelector(".mbhere")?.textContent.includes("You are here")) { problems.push(`the ${w} map's sign doesn't open the map`); continue; }
       if (all.some(b => d.querySelectorAll(`[data-mapgo="${b.id}"]`).length !== 2) || w === "town" && !d.querySelector('[data-mapgo="camp"]')) problems.push(`a building is missing from the whole ${w} map`);
       if (/undefined|NaN/.test(d.innerHTML)) problems.push(`the whole ${w} map isn't drawn properly`);
-      const B = [...d.querySelectorAll(".mbname, .mbhere")].map(e => e.getBoundingClientRect()).filter(r => r.width);
+      if (w === "town" && getComputedStyle(d.querySelector(".mbart")).getPropertyValue("--secrets").trim() !== "hidden") problems.push("the whole town map gives the secrets away");
+      const B = [...d.querySelectorAll(".mbname, .mbhere > *")].map(e => e.getBoundingClientRect()).filter(r => r.width);
       if (B.some((a, i) => B.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))) problems.push(`names cover each other on the whole ${w} map`);
       d.querySelector("[data-mapgo]").click(); if (d.open || area !== "Town") problems.push(`tapping a place on the whole ${w} map doesn't go back to the map`);
       openMap(); d.querySelector("[data-padclose]").click(); if (d.open) problems.push(`the whole ${w} map doesn't close`);
     }
+    // Whatever is put in the middle of the square, in any season, the town's sign stands clear of it.
+    { const f = save.town.f, season = save.town.season, right = MAP_SIGNS.town.at[0] + 104, svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); document.body.append(svg);
+      for (const s in SEASONS) for (const k in SQUARE_STYLES) { svg.innerHTML = `<g>${squareMiddle(k, SEASONS[s])}</g>`; const b = svg.firstChild.getBBox(); if (b.x < right) problems.push(`the map sign is in the way of the square's ${SQUARE_STYLES[k].name} (${s}, ${Math.round(right - b.x)} too far)`); }
+      svg.remove(); Object.assign(save.town, { f, season }); }
     [world, area, tab, quest, townEdit] = was; render();
   } catch (e) { problems.push(`map signs: ${e.message}`); $("mapbox")?.close(); }
   // Space: the trip lands on the space map, the Alien Spaceship makes aliens, and the rocket flies home.
