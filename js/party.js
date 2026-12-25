@@ -86,7 +86,7 @@ function partyGuests() {
 }
 function partyEffects() {
   return `<h3>Tap to switch on and off</h3><div class="spells">` + PARTY_FX.map(f =>
-    `<button class="spell${partyOn(f.id) ? " on" : ""}" data-pfx="${f.id}"><span>${f.icon}</span>${f.name}</button>`).join("") + `</div>`;
+    `<button class="spell${partyOn(f.id) ? " on" : ""}" data-pfx="${f.id}"><span>${f.icon}</span>${f.name}</button>`).join("") + `</div>` + recPartyRow();
 }
 // A new guest goes where there's most room, a little in front of or behind the others.
 function partySpot() {
@@ -99,9 +99,10 @@ function partySpot() {
   return { x: best, y: PARTY_TOP + 40 + (others.length % 3) * 35 };
 }
 function partyClick(e) {
-  const sc = e.target.closest("[data-pscene]"), gu = e.target.closest("[data-guest]"), fx = e.target.closest("[data-pfx]");
+  const sc = e.target.closest("[data-pscene]"), gu = e.target.closest("[data-guest]"), fx = e.target.closest("[data-pfx]"), re = e.target.closest("[data-precord]");
   const P = save.party;
   if (sc) P.scene = sc.dataset.pscene;
+  else if (re) { P.record = +re.dataset.precord; if (!partyOn("music")) P.fx = [...P.fx, "music"]; }
   else if (gu) {
     const [k, id] = gu.dataset.guest.split(":"), i = P.guests.findIndex(g => g[k] === +id);
     if (i >= 0) { if (P.guests[i] === partySel) partySel = null; P.guests.splice(i, 1); }
@@ -144,7 +145,9 @@ $("stage").addEventListener("pointerup", () => { if (partyDrag) { partyDrag = nu
 // Party music: a bouncy little tune made by the browser, round and round while Music is on and you're at the party.
 let musicTimer = null, musicAC = null;
 function partyMusic(on) {
-  if (!on) { clearInterval(musicTimer); musicTimer = null; return; }
+  const own = on && save.records.find(r => r.id === save.party.record);   // one of your own records (records.js)
+  if (!own && rec?.party) recStop();
+  if (!on || own) { clearInterval(musicTimer); musicTimer = null; if (own && rec?.party !== own.id) recPlay(() => own.pick, own.id); return; }
   if (musicTimer || location.search.includes("check")) return;
   try { musicAC = musicAC || new AudioContext(); } catch (e) { return; }
   const ac = musicAC, beat = .25, bass = [131, 131, 175, 196], tune = [523, 659, 784, 659, 698, 880, 784, 659, 587, 698, 880, 698, 784, 659, 523, 587];

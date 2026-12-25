@@ -18,6 +18,7 @@ function draw() {
   $("stage").classList.toggle("toymode", area === "Toys");
   $("stage").classList.toggle("oldmode", area === "Oldies");
   $("stage").classList.toggle("icemode", area === "Ices");
+  $("stage").classList.toggle("recmode", area === "Records");
   $("stage").classList.toggle("grottomode", area === "Grotto");
   $("stage").classList.toggle("ewmode", area === "Workshop");
   $("stage").classList.toggle("barnmode", area === "Barn");
@@ -64,6 +65,7 @@ function draw() {
   document.body.classList.toggle("atfort", area === "Fortress" || area === "Horror");   // wide, but with Save, New and the gallery
   fit();   // the wide stage needs a different zoom on a small screen (index.html)
   if (area !== "Party") partyMusic(false);
+  recRest();       // a record stops when you leave it (records.js)
   if (!inBattle() && fight) stopBattle();   // leaving the arena ends the fight
   castleStage();   // the Castle's gold, and the quest's hero (castle.js)
   if (area === "Library") return drawLibrary();
@@ -71,6 +73,7 @@ function draw() {
   if (area === "Toys") return drawToyShop();
   if (area === "Oldies") return drawOldies();
   if (area === "Ices") return drawIces();
+  if (area === "Records") return drawRecords();
   if (area === "Grotto") return drawGrotto();
   if (area === "Workshop") return drawWorkshop();
   if (area === "Barn") return drawBarn();
@@ -172,7 +175,7 @@ function render() {
   }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
-  if (area === "Town") { stopMovie(); bhStop(); toyStop(); ewStop(true); beastAway(); luAway(); bkStop(); lbStop(); foStop(); whStop(); return drawTown(); }
+  if (area === "Town") { stopMovie(); partyMusic(false); recStop(); bhStop(); toyStop(); ewStop(true); beastAway(); luAway(); bkStop(); lbStop(); foStop(); whStop(); return drawTown(); }
   $("areas").innerHTML = townNav();
   const TABS = AREAS[area].tabs, K = kind();
   if (area === "Home" && !TABS[tab]) tab = ROOMS[save.homeRoom].name;   // back into the room you were last in
@@ -207,11 +210,12 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   sship: () => shipPanel(), shull: () => shipPaintPanel("hull"), strim: () => shipPaintPanel("trim"), sglow: () => shipPaintPanel("glow"), sdecal: () => shipPaintPanel("decal"), sweapon: () => shipWeaponPanel(),
   bbody: () => beastPanel(["body"]), bface: () => beastPanel(["eyes", "mouth"]), bhorns: () => beastPanel(["horns", "wings"]), bpattern: () => beastPanel(["pattern"]),
   bcolour: () => beastPanel(["skin", "second", "glow"]), battack: () => beastPanel(["attack"]), sbattle: () => sbPanel(),
+ recstyle: () => recPanel(["style", "mood", "tempo"]), recins: () => recPanel(["lead", "back", "bass", "drums", "beat"]), rectune: () => recTunePanel(), recfx: () => recPanel(["fx", "extra"]), reccover: () => recPanel(["art", "pic", "a", "b", "disc"]), reclisten: () => recListenPanel(),
   icscoops: () => icScoops(), icbase: () => icPanel(["base"]), icsauce: () => icPanel(["sauce", "much"]), ictops: () => icPanel(["bits", "top", "stick", "face"]), iceat: () => icEatPanel(),
   odbody: () => odPanel(["body", "skin", "lines"]), odface: () => odPanel(["eyes", "specs", "brows", "nose", "mouth", "fuzz"]), odhair: () => odPanel(["hair", "hairc", "hat"]), odclothes: () => odPanel(["top", "topc", "topc2", "legs", "legc", "feet", "feetc"]), odaids: () => odPanel(["aid", "aidc", "hold"]), odninja: () => ninjaPanel(),
   rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel(), suits: () => suitsPanel() };
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
-const cardPic = (word, p) => word === "toy" ? `<div class="pic petpic icpic">${toyArt({ ...TOY_START, ...p })}</div>` : word === "ice cream" ? `<div class="pic petpic icpic">${icArt(p)}</div>` : word === "resident" ? `<div class="pic petpic oldpic">${odArt(p, "20 30 360 430")}</div>` : word === "flag" ? `<div class="pic petpic flagpic">${flagArt(p)}</div>` : word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
+const cardPic = (word, p) => word === "record" ? `<div class="pic petpic icpic">${recCover({ ...REC_START, ...p }, false)}</div>` : word === "toy" ? `<div class="pic petpic icpic">${toyArt({ ...TOY_START, ...p })}</div>` : word === "ice cream" ? `<div class="pic petpic icpic">${icArt(p)}</div>` : word === "resident" ? `<div class="pic petpic oldpic">${odArt(p, "20 30 360 430")}</div>` : word === "flag" ? `<div class="pic petpic flagpic">${flagArt(p)}</div>` : word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
   : word === "troll" ? `<div class="pic petpic">${monsterMini(p)}</div>`
   : word === "ship" ? `<div class="pic petpic shippic">${shipArt({ ...SHIP_START, ...p }, "0 0 440 240", false)}</div>`
   : word === "monster" ? `<div class="pic petpic gribpic">${gribArt({ ...GRIB_START, ...p })}</div>`
@@ -233,6 +237,7 @@ const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots:
   : area === "Shipyard" ? { list: save.ships, ed: "editingShip", own: save.shipyard, start: SHIP_START, word: "ship", many: "ships", key: "shipid" }
   : area === "Beast" ? { list: save.beasts, ed: "editingBeast", own: save.beast, start: BEAST_START, word: "beast", many: "beasts", key: "beastid" }
   : area === "Toys" ? { list: save.toys, ed: "editingToy", own: save.toy, start: TOY_START, word: "toy", many: "toys", key: "toyid" }
+  : area === "Records" ? { list: save.records, ed: "editingRecord", own: save.record, start: REC_START, word: "record", many: "records", key: "recid" }
   : area === "Ices" ? { list: save.icecreams, ed: "editingIce", own: save.icecream, start: IC_START, word: "ice cream", many: "ice creams", key: "iceid" }
   : area === "Oldies" ? { list: save.oldies, ed: "editingOldie", own: save.oldie, start: OD_START, word: "resident", many: "residents", key: "oldid" }
   : area === "Pit" ? { list: save.gribblies, ed: "editingGribbly", own: save.gribbly, start: GRIB_START, word: "monster", many: "monsters", key: "gribid" }
@@ -322,6 +327,7 @@ $("options").onclick = e => {
   if (area === "Toys") return toyClick(e);
   if (area === "Oldies") return oldiesClick(e);
   if (area === "Ices") return icesClick(e);
+  if (area === "Records") return recClick(e);
   if (area === "Grotto") return grottoClick(e);
   if (area === "Workshop") return workshopClick(e);
   if (area === "Barn") return barnClick(e);
@@ -374,6 +380,7 @@ $("surprise").onclick = () => {
   if (area === "Toys") return toySurprise();
   if (area === "Oldies") return oldiesSurprise();
   if (area === "Ices") return icesSurprise();
+  if (area === "Records") return recSurprise();
   if (area === "Grotto") return grottoSurprise();
   if (area === "Workshop") return workshopSurprise();
   if (area === "Barn") return barnSurprise();

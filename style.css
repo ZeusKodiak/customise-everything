@@ -512,11 +512,11 @@ html body.atparty:not(.atfort) #saveBtn, html body.atparty:not(.atfort) #newBtn,
 #market #dish svg { display: block; mask-composite: intersect; -webkit-mask-composite: source-in; }   /* each bite cuts a piece out */
 #market .flame { transform-origin: 50% 100%; transform-box: fill-box; animation: f-flame .4s ease-in-out infinite alternate; }
 @keyframes f-flame { 0% { transform: scale(.85, 1); } 100% { transform: scale(1.1, 1.1); } }
-:is(#market, #icpad) .eater { position: absolute; }
-:is(#market, #icpad) .eater::before { content: ""; position: absolute; left: 25%; right: 25%; bottom: 2%; height: 18px; border-radius: 50%; background: #0003; }
-:is(#market, #icpad) .chewer { position: absolute; inset: 0; transform-origin: 50% 96%; }
-:is(#market, #icpad) .chewer.chew { animation: f-chew .4s ease-in-out; }
-:is(#market, #icpad) .chewer.happy { animation: f-happy .45s ease-in-out 3; }
+:is(#market, #icpad, #recpad) .eater { position: absolute; }
+:is(#market, #icpad, #recpad) .eater::before { content: ""; position: absolute; left: 25%; right: 25%; bottom: 2%; height: 18px; border-radius: 50%; background: #0003; }
+:is(#market, #icpad, #recpad) .chewer { position: absolute; inset: 0; transform-origin: 50% 96%; }
+:is(#market, #icpad, #recpad) .chewer.chew { animation: f-chew .4s ease-in-out; }
+:is(#market, #icpad, #recpad) .chewer.happy { animation: f-happy .45s ease-in-out 3; }
 @keyframes f-chew { 0%, 100% { transform: none; } 30% { transform: scale(1.04, .95); } 60% { transform: scale(.97, 1.04); } }
 @keyframes f-happy { 0%, 100% { transform: none; } 50% { transform: translateY(-26px); } }
 #eatfx { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
@@ -2233,3 +2233,23 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 .njbtns button { position: relative; } .njbtns kbd { position: absolute; right: -5px; top: -11px; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 5px; border-radius: 12px; border: 2px solid #1b1640; background: #ffd23f; color: #1b1640; font: 800 13px/20px system-ui, sans-serif; text-align: center; }
 /* With a controller: whatever is highlighted scrolls well clear of the edges, and there's room under the last row. */
 .padfocus { scroll-margin: calc(var(--hh, 71px) + 40px) 0 110px; } #gallery .padfocus { scroll-margin: 12px; } #panel { padding-bottom: 70px; }
+
+/* ---- The Record Store (records.js) ---- */
+#recpad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; } .recmode #recpad { display: block; } #recpad > svg:first-child { position: absolute; left: 0; top: 0; }
+.recmode #rig, .recmode #mrig, .recmode #shadow, .recmode #mshadow { display: none !important; } .recmode #nametag { z-index: 3; pointer-events: none; }
+.reccover { display: block; width: 100%; height: 100%; } .recwall { position: absolute; top: 66px; width: 58px; height: 58px; padding: 0; border: 0; background: none; cursor: pointer; box-shadow: 0 3px 6px #0007; transition: transform .15s; } .recwall:hover { transform: translateY(-4px) scale(1.08); }
+.recdeck { position: absolute; left: 276px; top: 204px; width: 270px; height: 190px; } .recspin.on { animation: recspin 2.6s linear infinite; } @keyframes recspin { to { transform: rotate(360deg); } }
+.recarm { transform-origin: 222px 44px; transform: rotate(-24deg); transition: transform .35s; } .recarm.on { transform: none; }
+.recbig { position: absolute; left: -16px; top: 150px; width: 290px; height: 194px; overflow: visible; } .recbigc { position: absolute; left: 14px; top: 154px; width: 186px; height: 186px; filter: drop-shadow(0 6px 8px #0007); }
+.recnotes i { position: absolute; top: 200px; font: normal 34px/1 system-ui, sans-serif; text-shadow: 0 2px 3px #0006; opacity: 0; animation: recnote 3.5s ease-out infinite; pointer-events: none; } @keyframes recnote { 0% { opacity: 0; transform: translate(0, 30px); } 20% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(18px, -150px) rotate(16deg); } }
+.recfan.dance .chewer { animation: var(--b) ease-in-out var(--at) infinite alternate; } .recfan.dance .eater { animation: calc(var(--b) * 4) ease-in-out var(--at) infinite alternate; }
+.recfan.rd-bounce .chewer { animation-name: rdbounce; } @keyframes rdbounce { from { transform: scale(1.04, .95); } to { transform: translateY(-16px) scale(.98, 1.03); } }
+.recfan.rd-bang .chewer { animation-name: rdbang; } @keyframes rdbang { from { transform: rotate(-7deg); } to { transform: rotate(9deg) scale(1.03, .94); } }
+.recfan.rd-sway .chewer { animation-name: rdsway; } @keyframes rdsway { from { transform: skewX(5deg) rotate(-4deg); } to { transform: skewX(-5deg) rotate(4deg); } }
+.recfan.rd-point .chewer { animation-name: rdpoint; } @keyframes rdpoint { from { transform: translateX(-14px) rotate(-6deg); } to { transform: translate(14px, -10px) rotate(6deg); } }
+.recfan.rd-robot .chewer { animation-name: rdrobot; animation-timing-function: steps(2, jump-none) !important; } @keyframes rdrobot { from { transform: translateX(-10px) rotate(-5deg); } to { transform: translateX(10px) rotate(5deg); } }
+.recfan.rd-waltz .eater { animation-name: rdwaltz; } @keyframes rdwaltz { from { transform: translateX(-26px); } to { transform: translateX(30px); } } .recfan.rd-waltz .chewer { animation-name: rdsway; }
+.recfan.rd-float .chewer { animation-name: rdfloat; animation-duration: calc(var(--b) * 2) !important; } @keyframes rdfloat { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-20px) rotate(3deg); } }
+.recgrid { display: grid; grid-template-columns: repeat(16, minmax(26px, 1fr)); gap: 4px; max-width: 720px; margin: 8px 0 14px; padding: 6px 4px 8px; overflow-x: auto; }
+.recn { height: 32px; padding: 0; border-radius: 7px; border: 2px solid color-mix(in srgb, var(--c) 45%, #0000); background: color-mix(in srgb, var(--c) 14%, var(--panel)); cursor: pointer; } .recn.bt { margin-left: 5px; } .recn:hover { border-color: var(--c); } .recn.on { background: var(--c); border-color: #fff; } .recn.at { border-color: #fff9; } .recn.on.at { box-shadow: 0 0 0 3px #fff; }
+.tpic.recpic { width: 56px; height: 52px; border: 0; overflow: hidden; } .tpic.recpic svg { width: 52px; height: 52px; }

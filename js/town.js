@@ -25,6 +25,7 @@ const BUILDINGS = [
   { id: "oldies", name: "Old People's Home", icon: "🧓", area: "Oldies", x: 2480, y: 3350 },     // Maple Lane, by the park (oldies.js)
   { id: "ices", name: "Ice Cream Parlour", icon: "🍦", area: "Ices", x: 3640, y: 3640 },       // on the beach (icecream.js)
   { id: "toys", name: "Toy Shop", icon: "🧸", area: "Toys", x: 2700, y: 2750 },              // Market Street (toyshop.js)
+  { id: "records", name: "Record Store", icon: "🎸", area: "Records", x: 1960, y: 2750 },     // Market Street (records.js)
   { id: "rocket", name: "Rocket Ship", icon: "🚀", area: "Rocket", x: 5870, y: 860 },         // up on the hills above Downtown, at the end of Launch Road
 ];
 const buildingOf = a => a === "Rampage" ? RAMP_PLACE : a === "Portal" ? allBuildings().find(b => b.id === (world === "monster" ? "mportal" : "portal")) : allBuildings().find(b => b.area === a);   // the Dark Portal has a building on each side   // space.js has the space map's
