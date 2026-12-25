@@ -251,6 +251,18 @@ function padTick(gp) {
     if (!busy && go && !go.disabled) { wh.padLock = false; padShow(go); }
     padWas = held; return;
   }
+  // A lesson at the School (schoolquiz.js): A, B, X and Y are the answers, LB shows how, RB reads it out, Select leaves. A for the next one.
+  if (padSet.on && sqLive()) {
+    const now1 = k => held[k] && !padWas[k], i = ["a", "b", "x", "y"].findIndex(now1);
+    if (now1("lb")) sqHint(); else if (now1("rb")) sqRead(); else if (now1("back")) { sqStop(); render(); }
+    else if (sq.phase === "right" || sq.phase === "told") { if (now1("a") || now1("start")) sqNext(); } else if (i >= 0) sqPick(i);
+    padWas = held; return;
+  }
+  if (padSet.on && area === "School" && sq?.padLock) {
+    const go = $("sqbox")?.querySelector("[data-sqgo]"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2; if (busy) sq.padAt = now;
+    if (!busy && go && !go.disabled) { sq.padLock = false; padShow(go); }
+    padWas = held; return;
+  }
   // The King of the Monsters (kingfight.js): the stick or D-pad runs, each artefact fires with its own button held (KF_PAD), LT or RT is the power.
   if (padSet.on && area === "Throne" && kfLive()) {
     kfIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, fire: false };

@@ -133,6 +133,8 @@ const AREAS = {
   Oldies: { tabs: { Body: "odbody", Face: "odface", Hair: "odhair", Clothes: "odclothes", "Walking aids": "odaids", "Ninja class": "odninja" } },
   // The Ice Cream Parlour (icecream.js).
   Ices: { tabs: { Scoops: "icscoops", "Cones and tubs": "icbase", Sauces: "icsauce", Toppings: "ictops", "Eat it!": "iceat" } },
+  // The School (school.js, schoolquiz.js).
+  School: { tabs: { Room: "sclooks", "Desks and things": "scthings", "Teacher and class": "scclass", Maths: "scmaths", English: "scenglish", Science: "scscience" } },
   // The Record Store (records.js).
   Records: { tabs: { Style: "recstyle", Instruments: "recins", "Write the tune": "rectune", "Special effects": "recfx", Cover: "reccover", Listen: "reclisten" } },
   // The Toy Shop (toyshop.js). While the Jolly Man quest is on it has one more tab (northpole.js's poleTabs).
