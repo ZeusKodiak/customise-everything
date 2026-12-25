@@ -251,10 +251,11 @@ function padTick(gp) {
     if (!busy && go && !go.disabled) { wh.padLock = false; padShow(go); }
     padWas = held; return;
   }
-  // The King of the Monsters (kingfight.js): the stick or D-pad runs, A held fires, LB and RB change artefact, anything else is its power.
+  // The King of the Monsters (kingfight.js): the stick or D-pad runs, each artefact fires with its own button held (KF_PAD), LT or RT is the power.
   if (padSet.on && area === "Throne" && kfLive()) {
-    kfIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, fire: !!held.a };
-    const now1 = k => held[k] && !padWas[k]; if (now1("lb") || now1("lt")) kfWield(kf.arm - 1); if (now1("rb") || now1("rt")) kfWield(kf.arm + 1); if (["x", "y", "b", "up"].some(now1)) kfPower();
+    kfIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, fire: false };
+    const now1 = k => held[k] && !padWas[k], B = KF_PAD.slice(0, kf.arms.length); let i = B.findIndex(now1); if (i < 0 && !held[B[kf.arm]]) i = B.findIndex(k => held[k]);   // the newest pressed, else one still held
+    if (i >= 0 && i !== kf.arm) kfWield(i, true); kfIn.pad.fire = !!held[B[kf.arm]]; if (["lt", "rt"].some(now1)) kfPower();
     padWas = held; return;
   }
   kfIn.pad = null;

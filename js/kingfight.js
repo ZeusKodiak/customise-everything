@@ -16,6 +16,8 @@ const kfLive = () => !!kf && !kf.over && !kf.demo, kfKey = () => JSON.stringify(
 const kfGoText = () => kfLive() ? "🏳️ Run away" : "⚔️ Battle him!";
 const kfButtons = () => document.querySelectorAll("#options [data-kfgo]").forEach(b => { b.textContent = kfGoText(); b.classList.toggle("fofire", kfLive()); });
 const kfHero = () => save.people.find(p => p.id === save.kingfight.hero) || save.people.at(-1) || { name: "You", pick: lookOf(DEFAULT, PERSON) };
+// Each thing you take has its own controller button, in this order: hold it to fire that one (pad.js). LT or RT is the power.
+const KF_PAD = ["a", "x", "y", "b", "rb", "lb"], kfKbd = i => padSet.on ? `<kbd class="kfpad">${padName(KF_PAD[i])}</kbd>` : "";
 // What you take: up to five artefacts with some magic in them (the ones chosen, or the newest), then the spoon.
 const kfMagic = () => save.relics.filter(r => moPowerOf(r.pick));
 function kfArms() {
@@ -41,7 +43,7 @@ function kfDemo(p) { if (kfLive()) return; kfStop(); kf = kfNew({ demo: true, ph
 function kfWield(i, quiet) {
   const G = kf, n = G.arms.length; G.arm = (i + n) % n; const A = G.arms[G.arm], p = kfHero(), bare = { ...p, pick: { ...p.pick, held: "none", weapon: "none", cshield: "none" } };
   $("kfhero").innerHTML = `<div class="kfman">${foBox(A.spoon ? `${personArt(bare.pick)}<svg viewBox="0 0 600 720"><g transform="translate(180 470) rotate(-24) scale(2.6)">${kfSpoon()}</g></svg>` : moWorn(p, A.L), 600, 720, .155, 690)}</div>`;
-  $("kftray").innerHTML = G.arms.map((a, j) => `<button data-kfarm="${j}" class="${j === G.arm ? "on" : ""}" title="${esc(a.name)}">${a.spoon ? `<svg viewBox="-60 -60 120 120">${kfSpoon()}</svg>` : moArt({ ...a.L, aura: "none" })}<em>${a.els.map(e => MO_EL[e][1]).join("")}</em><kbd>${j + 1}</kbd></button>`).join("") + `<button class="kfpow" data-kfpow><b></b><span></span></button>`;
+  $("kftray").innerHTML = G.arms.map((a, j) => `<button data-kfarm="${j}" class="${j === G.arm ? "on" : ""}" title="${esc(a.name)}">${a.spoon ? `<svg viewBox="-60 -60 120 120">${kfSpoon()}</svg>` : moArt({ ...a.L, aura: "none" })}<em>${a.els.map(e => MO_EL[e][1]).join("")}</em><kbd>${j + 1}</kbd>${kfKbd(j)}</button>`).join("") + `<button class="kfpow" data-kfpow><b></b><span></span>${padSet.on ? `<kbd class="kfpad">${padName("rt")}</kbd>` : ""}</button>`;
   if (!quiet) kfPop(G.hero.x, 320, A.spoon ? "A spoon?!" : A.els.map(e => MO_EL[e][1]).join(" ")); G.hud = "";
 }
 // The next time round: more orbs, and he speaks.
@@ -153,7 +155,7 @@ function kfDraw() {
   const m = $("kfhero").firstChild; m.parentNode.style.transform = `translate(${H.x.toFixed(1)}px, ${(H.y - (H.go ? Math.abs(Math.sin(G.t * 13)) * 7 : 0)).toFixed(1)}px) rotate(${H.go ? H.dir * 5 : 0}deg)`; m.classList.toggle("kfsafe", G.t < H.safe);
   const A = G.arms[G.arm], P = $("kftray").querySelector(".kfpow"), full = A.charge >= KF_FULL, hud = JSON.stringify([G.hearts, G.phase, Math.max(0, G.hp), G.mode, A.charge, G.arm]); if (hud === G.hud) return; G.hud = hud;
   $("kfhud").innerHTML = `<span class="kfhearts">${"❤️".repeat(Math.max(0, G.hearts))}${"🖤".repeat(G.T[2] - Math.max(0, G.hearts))}</span><span class="kfking"><b>${esc(kgName())}</b><i>${esc(kgTitle())}</i><em>${[0, 1, 2].map(i => `<s><u style="width:${i < G.phase ? 0 : i > G.phase ? 100 : Math.max(0, G.hp) / G.T[4] * 100}%"></u></s>`).join("")}</em></span>`;
-  P.classList.toggle("full", full); P.firstChild.style.width = A.spoon ? 0 : A.charge / KF_FULL * 100 + "%"; P.lastChild.textContent = A.spoon ? "🥄 No magic" : `${MO_POWERS[A.pow][0]} ${MO_POWERS[A.pow][1]}`;
+  P.classList.toggle("full", full); P.firstChild.style.width = A.spoon ? 0 : A.charge / KF_FULL * 100 + "%"; P.querySelector("span").textContent = A.spoon ? "🥄 No magic" : `${MO_POWERS[A.pow][0]} ${MO_POWERS[A.pow][1]}`;
 }
 
 // --- How it ends ---------------------------------------------------------------------------------------------------------------
@@ -190,9 +192,9 @@ function kfPanel() {
   const S = save.kingfight, M = kfMagic(), arms = kfArms(), hero = kfHero();
   return kgGo() + (M.length ? `<p class="ptip">Only magic from the Crown Monolith can hurt him. Break the shadow orbs, then hit his heart.</p>` : `<div class="empty">Nothing ordinary can hurt him. Only a magical artefact from the Crown Monolith has a chance. Make one, fill it with crystals and save it. Until then, all you have is a wooden spoon.<div class="brow">${kfMono}</div></div>`) +
     `<h3>How awake is he?</h3><div class="opts sopts">${Object.entries(KF_LEVEL).map(([v, T]) => `<button class="opt sopt${S.level === v ? " on" : ""}" data-kflevel="${v}"><span class="pthumb sthumb gbthumb"><span class="fotough">${T[1]}</span></span><span class="scenename">${T[0]}${S.best[v] ? ` 🏆 ${S.best[v]}s` : ""}</span></button>`).join("")}</div>` +
-    (M.length ? `<h3>Which artefacts will you take? (up to 5)</h3><div class="gallery">${M.slice().reverse().map(r => `<button class="card${arms.some(a => a.id === r.id) ? " on" : ""}" data-kfbring="${r.id}">${cardPic("artefact", r.pick)}<div class="nm">${esc(r.name)}<br>${[...new Set(moGems({ ...MO_START, ...r.pick }))].map(e => MO_EL[e][1]).join("")}</div></button>`).join("")}</div><div class="brow">${kfMono}</div>` : "") +
+    (M.length ? `<h3>Which artefacts will you take? You're taking ${arms.length - 1}${M.length > 5 ? " (5 at most)" : ""}</h3><div class="kfbring">${M.slice().reverse().map(r => { const i = arms.findIndex(a => a.id === r.id), on = i >= 0, P = MO_POWERS[moPowerOf(r.pick)]; return `<button class="${on ? "on" : ""}" data-kfbring="${r.id}" aria-pressed="${on}"><span class="kfpic">${moArt({ ...MO_START, ...r.pick, aura: "none" })}</span><span class="kfinfo"><b>${esc(r.name)}</b><span>${[...new Set(moGems({ ...MO_START, ...r.pick }))].map(e => MO_EL[e][1]).join(" ")}</span><span>${P[0]} ${P[1]}</span><em>${on ? "✓ Taking it" : "Leaving it here"}</em></span>${on ? kfKbd(i) : ""}</button>`; }).join("")}</div><div class="brow">${kfMono}</div>` : "") +
     (save.people.length ? `<h3>Who's brave enough?</h3><div class="gallery">${save.people.map(p => `<button class="card${hero.id === p.id ? " on" : ""}" data-kfwho="${p.id}">${cardPic("person", p.pick)}<div class="nm">${esc(p.name)}</div></button>`).join("")}</div>` : "") +
-    `<h3>How to play</h3><ul class="sbhow"><li>🖱️ Move the mouse to run and hold the button to fire. 👆 On a tablet, hold and drag. ⌨️ Arrow keys run, space fires, up is your artefact's power, Q and E change artefact. 🎮 The stick runs, A fires, X, Y or B is the power, LB and RB change artefact.</li><li>Each orb shows the element it's weak to. An artefact with that crystal breaks it in one go.</li><li>The floor shows where trouble is coming. Get out of the way!</li><li>When his shadow falls, hit his heart before he hides again. Three times and he's beaten.</li></ul>`;
+    `<h3>How to play</h3><ul class="sbhow"><li>🖱️ Move the mouse to run and hold the button to fire. 👆 On a tablet, hold and drag. ⌨️ Arrow keys run, space fires, up is your artefact's power, Q and E change artefact. 🎮 The stick runs. Each artefact has its own button, shown on it: hold it to fire that one. LT or RT is its power.</li><li>Each orb shows the element it's weak to. An artefact with that crystal breaks it in one go.</li><li>The floor shows where trouble is coming. Get out of the way!</li><li>When his shadow falls, hit his heart before he hides again. Three times and he's beaten.</li></ul>`;
 }
 // Taps on the stage and in the panel; true if it was for the battle.
 function kfClick(d) {
@@ -201,7 +203,7 @@ function kfClick(d) {
   else if (d.kfarm) { if (kfLive()) kfWield(+d.kfarm); } else if ("kfpow" in d) kfPower();
   else if ("kfmono" in d) { kfStop(); area = "Monolith"; tab = Object.keys(AREAS.Monolith.tabs)[0]; lastMonster = "monolith"; render(); scrollTo(0, 0); }
   else if (d.kflevel) { S.level = d.kflevel; store(); render(); } else if (d.kfwho) { S.hero = +d.kfwho; store(); render(); }
-  else if (d.kfbring) { const id = +d.kfbring, now = kfArms().map(a => a.id).filter(Boolean); S.bring = now.includes(id) ? now.filter(x => x !== id) : [...now, id].slice(-5); store(); render(); }
+  else if (d.kfbring) { const id = +d.kfbring, now = kfArms().map(a => a.id).filter(Boolean); if (now.length === 1 && now[0] === id) toast("You'll need at least one!", 2200); else { if (!now.includes(id) && now.length >= 5) toast(`You can take five, so ${save.relics.find(r => r.id === now[0]).name} stays here.`, 3000); S.bring = now.includes(id) ? now.filter(x => x !== id) : [...now, id].slice(-5); store(); render(); } }
   else return false;
   return true;
 }
