@@ -29,7 +29,7 @@ const kfPop = (x, y, text, cls = "") => { const p = document.createElement("b");
 function kfStop() { if (!kf) return; cancelAnimationFrame(kf.raf); kf = null; kfIn.keys = {}; kfIn.pad = null; kfIn.x = null; kfIn.down = false; $("kingpad").classList.remove("kflive", "kfopen", "kfwon", "kfdemo"); if ($("kfart")) $("kfart").innerHTML = ""; }
 const kfRest = () => { if (kf && (!kfLive() || area !== "Throne" || kf.key !== kfKey())) kfStop(); };   // game.js's draw: a change of tab doesn't stop it, a change of king does
 const kfLoop = now => { const G = kf; if (!G) return; kfStep(Math.min(.05, G.last ? (now - G.last) / 1000 : 0)); G.last = now; if (kf === G) G.raf = requestAnimationFrame(kfLoop); };
-const kfNew = more => ({ key: kfKey(), T: KF_LEVEL[save.kingfight.level], t: 0, last: 0, raf: 0, shots: [], haz: [], later: [], orbs: [], hero: { x: 430, y: KF_FLOOR, safe: 0, dir: 1 }, muddle: 0, dark: 0, ...more });
+const kfNew = more => ({ key: kfKey(), T: KF_LEVEL[save.kingfight.level], t: 0, last: 0, raf: 0, shots: [], haz: [], later: [], orbs: [], hero: { x: 430, y: KF_FLOOR, safe: 0, dir: 1 }, muddle: 0, dark: 0, trance: 0, ...more });
 
 function kfStart() {
   kfStop(); drawThrone(); document.activeElement?.blur?.(); const T = KF_LEVEL[save.kingfight.level];
@@ -64,6 +64,8 @@ const kfMark = (x, r, q, c = "#ff5ad0") => `<ellipse cx="${x.toFixed(0)}" cy="${
 const kfCol = () => { const c = KG_COL[save.king.col][0]; return [shade(c, 1.35), shade(c, 1.9), FO_GLOW[save.king.glow][0]]; };
 const kfHaz = (G, warn, live, o) => G.haz.push({ t: G.t, warn: warn / G.T[6], live, ...o });
 const kfBlob = (G, x, wait = 0, star = true) => { x = kfIn2(x); kfHaz(G, 1.15 + wait, .22, { wait, hit: () => kfNear(G, x, 38), draw: (q, on) => { const w = 1.15, s = on ? 1 : Math.max(0, (q * (w + wait) - wait) / w); if (s <= 0) return ""; const y = on ? KF_FLOOR - 14 : -60 + Math.max(0, s - .4) / .6 * (KF_FLOOR + 40), [, , g] = kfCol(); return kfMark(x, 38, s, star ? "#ffae3a" : "#c07aff") + (s > .4 ? `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})">${star ? `<path d="M-14,-20 L0,-96 L14,-20Z" fill="#ffae3a" opacity=".7"/><path d="M-24,-4 L-12,-24 L14,-22 L25,0 L10,22 L-16,20Z" fill="#6a4a5a" ${foo(5)}/><circle cx="-4" cy="-4" r="6" fill="#ffcf4a"/>` : `<circle r="24" fill="#1a1030" ${foo(5)}/><circle r="24" fill="none" stroke="${g}" stroke-width="4" opacity=".8"/><circle cx="-7" cy="-4" r="4" fill="${g}"/><circle cx="7" cy="-4" r="4" fill="${g}"/>`}</g>` : ""); } }); };
+// Two arms, winding out to 84.
+const KF_SPIRAL = [0, Math.PI].map(b => Array.from({ length: 40 }, (_, i) => `${i ? "L" : "M"}${(Math.cos(b + i * .24) * i * 2.15).toFixed(1)},${(Math.sin(b + i * .24) * i * 2.15).toFixed(1)}`).join("")).join("");
 const KF_DO = {
   tentacle(G) { const xs = [G.hero.x, ...Array.from({ length: 1 + G.phase }, () => kfAny(60, 800))]; for (const x of xs) kfHaz(G, 1.1, 1, { hit: (_, q) => q < .85 && kfNear(G, x, 36), draw: (q, on) => { if (!on) return kfMark(x, 36, q); const h = Math.sin(Math.min(1, q * 1.15) * Math.PI) ** .5 * 210, s = Math.sin(q * 9) * 26, [c, l] = kfCol(), p = `M${x.toFixed(0)},${KF_FLOOR + 12} Q${(x - s).toFixed(0)},${(KF_FLOOR - h * .5).toFixed(0)} ${(x + s).toFixed(0)},${(KF_FLOOR - h).toFixed(0)}`; return kfMark(x, 36, 1) + kgLimb(p, 40, c) + `<path d="${p}" stroke="${l}" stroke-width="11" stroke-dasharray="1 22" stroke-linecap="round" fill="none"/>`; } }); },
   stare(G) { const s = G.hero.x < 430 ? 1 : -1, x0 = s > 0 ? 10 : 850, far = 530, at = q => x0 + s * far * q; kfHaz(G, 1.3, 1.8, { hit: (_, q) => kfNear(G, at(q), 32), draw: (q, on) => { const g = kfCol()[2]; if (!on) return `<rect x="${s > 0 ? 0 : 860 - far}" y="${KF_FLOOR - 6}" width="${far}" height="22" fill="${g}" opacity="${(.2 + q * .35).toFixed(2)}"/><path d="M${s > 0 ? far + 26 : 834 - far},${KF_FLOOR - 40} l${s * 34},20 l${-s * 34},20Z" fill="#7dff9a" ${foo(4)}/>`; const x = at(q); return `<path d="M418,186 H442 L${(x + 32).toFixed(0)},${KF_FLOOR + 10} H${(x - 32).toFixed(0)}Z" fill="${g}" opacity=".55"/><path d="M426,186 H434 L${(x + 12).toFixed(0)},${KF_FLOOR + 10} H${(x - 12).toFixed(0)}Z" fill="#fff" opacity=".8"/><ellipse cx="${x.toFixed(0)}" cy="${KF_FLOOR + 8}" rx="48" ry="12" fill="#fff" opacity=".8"/>`; } }); },
@@ -73,6 +75,10 @@ const KF_DO = {
   hole(G) { const x = G.hero.x < 430 ? 90 : 770; kfHaz(G, 1, 3.4, { pull: x, hit: (_, q) => q < .94 && kfNear(G, x, 44), draw: (q, on) => { const r = on ? 62 * Math.min(1, q * 6, (1 - q) * 6 + .1) : 62 * q * .4, a = G.t * 90 % 360, g = kfCol()[2]; return `<g transform="translate(${x} ${KF_FLOOR - 44})"><circle r="${(r * 1.5).toFixed(0)}" fill="${g}" opacity=".22"/><g transform="rotate(${(-a).toFixed(0)}) scale(${(r / 62).toFixed(2)})">${[0, 120, 240].map(b => `<path transform="rotate(${b})" d="M0,-80 Q60,-70 58,-10" stroke="${g}" stroke-width="9" fill="none" stroke-linecap="round"/>`).join("")}</g><circle r="${(r * .72).toFixed(0)}" fill="#03020a" ${foo(5)}/></g>`; } }); },
   dark(G) { G.dark = G.t + 6; G.darkFrom = G.t; if (!G.demo) G.next = Math.min(G.next, G.t + 1.6); },
   muddle(G) { G.muddle = G.t + 5; if (!G.demo) { kfPop(430, 200, "Left is right!", "big"); G.next = Math.min(G.next, G.t + 2.2); } },
+  // Spirals drift after you along the floor. Nobody's hurt by one: you're a chicken for a while, and can't fire. Wiggling left and right
+  // snaps you out of it sooner (kfStep).
+  hypno(G) { for (let i = 0; i < (G.phase > 1 ? 2 : 1); i++) { const o = { x: i ? 860 - (G.hero.x < 430 ? 700 : 160) : G.hero.x < 430 ? 700 : 160 }; kfHaz(G, 1.3 + i * .8, 4.2, { eye: 1, hit: (_, q) => q < .92 && kfNear(G, o.x, 44),
+    draw: (q, on) => { if (on) o.x += Math.max(-1, Math.min(1, (G.hero.x - o.x) / 40)) * 150 * G.T[6] * Math.min(.05, G.t - (o.t ?? G.t)); o.t = G.t; const c = kfCol()[2], r = on ? Math.min(1, (1 - q) * 9) : q, a = (G.t * 100 % 360).toFixed(0); return `<g transform="translate(430 186) scale(${(.5 + r * 1.1).toFixed(2)})" opacity="${(r * .4).toFixed(2)}"><g transform="rotate(${a})"><path d="${KF_SPIRAL}" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/></g></g>` + kfMark(o.x, 46, on ? 1 : q, c) + `<g transform="translate(${o.x.toFixed(0)} ${KF_FLOOR - 62}) scale(${(r * .62).toFixed(2)})"><circle r="92" fill="#140c26" opacity=".82" ${foo(6)}/><g transform="rotate(${-a})"><path d="${KF_SPIRAL}" stroke="${c}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="${KF_SPIRAL}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></g></g>`; } }); } },
   slime(G) { for (const x of [G.hero.x + kfAny(90, 180) * (G.hero.x < 430 ? 1 : -1), kfAny(90, 770), ...(G.phase > 1 ? [kfAny(90, 770)] : [])]) kfHaz(G, .9, 6.5, { slow: kfIn2(x), hit: () => false, draw: (q, on) => { const r = on ? 82 * Math.min(1, (1 - q) * 5 + .1) : 82 * q; return `<ellipse cx="${kfIn2(x).toFixed(0)}" cy="${KF_FLOOR + 8}" rx="${r.toFixed(0)}" ry="${(r * .2).toFixed(0)}" fill="#8ad83a" ${foo(4)}/><circle cx="${(kfIn2(x) + Math.sin(G.t * 2) * 30).toFixed(0)}" cy="${KF_FLOOR + 5}" r="6" fill="#d8ff9a"/>`; } }); if (!G.demo) G.next = Math.min(G.next, G.t + 2); },
 };
 
@@ -100,10 +106,14 @@ function kfCheck() {
 // The power of the artefact in use: it breaks every orb, or hits his heart eight times, and clears everything away.
 function kfPower() {
   const G = kf, A = G?.arms[G.arm]; if (!kfLive()) return; if (A.spoon || A.charge < KF_FULL) return foAgain($("kftray").querySelector(".kfpow"), "foempty");
-  A.charge = 0; const [icon, name] = MO_POWERS[A.pow], E = A.els.map(e => MO_EL[e]); G.haz = []; G.dark = Math.min(G.dark, G.t + .9); G.muddle = 0; G.hero.safe = Math.max(G.hero.safe, G.t + 1.5);
+  A.charge = 0; const [icon, name] = MO_POWERS[A.pow], E = A.els.map(e => MO_EL[e]); G.haz = []; G.dark = Math.min(G.dark, G.t + .9); G.muddle = 0; G.trance = 0; G.hero.safe = Math.max(G.hero.safe, G.t + 1.5);
   const el = document.createElement("div"); el.innerHTML = Array.from({ length: 44 }, (_, i) => { const e = E[i % E.length], a = i * 2.39996, far = 140 + srnd(i + 3) * 300; return `<i class="gbp ${e[4]}" style="left:430px;top:220px;--x:${(Math.cos(a) * far * 1.3).toFixed(0)}px;--y:${(Math.sin(a) * far * .7).toFixed(0)}px;--a:${e[2]};--b:${e[3]};--k:${(.8 + srnd(i + 50) * 1.1).toFixed(2)};--r:${(a * 57.3 % 360).toFixed(0)}deg;animation-duration:1.5s;animation-delay:${(srnd(i + 80) * .5).toFixed(2)}s"></i>`; }).join(""); $("kffx").append(el); setTimeout(() => el.remove(), 2200);
   kfPop(430, 170, `${icon} ${name}!`, "big"); tune([[196, 1], [294, 1], [392, 1], [587, 3]], .1, "sawtooth", .05); foAgain($("kgart"), "kgroar");
   if (G.mode === "open") G.hp -= 8; else G.orbs = []; kfCheck();
+}
+function kfTrance() {
+  const G = kf; if (G.t < G.trance) return; G.trance = G.t + 3.6; G.wig = 0; G.cluck = 0; G.next = Math.max(G.next, G.trance + .6); G.throwAt = Math.max(G.throwAt, G.trance + .3); G.haz = G.haz.filter(h => !h.eye);
+  kfPop(430, 200, "You're a chicken! Wiggle left and right!", "tip"); tune([[660, 1], [520, 1], [660, 1], [520, 2]], .1, "triangle", .06);
 }
 function kfOuch() {
   const G = kf, H = G.hero; if (G.t < H.safe || G.demo) return; G.hearts--; H.safe = G.t + 2; kfPop(H.x, 310, lbAny(["Oof!", "Whoa!", "Yikes!", "Bonk!"])); tune([[220, 1], [165, 2]], .08, "triangle", .07); foAgain($("kfhero").firstChild, "kfbonk"); if (G.hearts <= 0) kfEnd(false);
@@ -117,9 +127,13 @@ function kfStep(dt) {
   // Running: keys, a controller, or towards the mouse or finger.
   const K = kfIn.keys, on = (...k) => k.some(x => K[x]) ? 1 : 0, flip = G.t < G.muddle ? -1 : 1, slow = G.haz.some(h => h.slow && G.t - h.t > h.warn && Math.abs(h.slow - H.x) < 80) ? .42 : 1;
   let v = kfIn.pad ? kfIn.pad.vx : on("ArrowRight", "d") - on("ArrowLeft", "a"); if (v) kfIn.x = null; v *= flip;
-  if (!v && kfIn.x !== null) { const to = flip < 0 ? 860 - kfIn.x : kfIn.x, d = to - H.x; v = Math.abs(d) < 5 ? 0 : Math.max(-1, Math.min(1, d / 26)); }
+  if (G.t < G.trance) {   // hypnotised: every change of direction wakes you a bit; until then you strut about and cluck
+    const w = Math.sign(v || (kfIn.x !== null && Math.abs(kfIn.x - H.x) > 20 ? kfIn.x - H.x : 0)); if (w && w !== G.wig) { if (G.wig) G.trance -= .5; G.wig = w; }
+    v = Math.sin(G.t * 3) * .4; if (G.t > G.cluck) { G.cluck = G.t + .9; kfPop(H.x, 300, lbAny(["Cluck!", "Bk-bkaaaw!", "Buk buk buk!", "Peck peck!"])); } if (G.t >= G.trance) kfPop(430, 200, "You're awake!", "tip");
+  }
+  if (!v && kfIn.x !== null && !(G.t < G.trance)) { const to = flip < 0 ? 860 - kfIn.x : kfIn.x, d = to - H.x; v = Math.abs(d) < 5 ? 0 : Math.max(-1, Math.min(1, d / 26)); }
   H.x += v * KF_RUN * slow * dt; if (Math.abs(v) > .1) H.dir = v < 0 ? -1 : 1; H.go = Math.abs(v) > .1;
-  if (kfIn.down || K[" "] || kfIn.pad?.fire) kfFire();
+  if (!(G.t < G.trance) && (kfIn.down || K[" "] || kfIn.pad?.fire)) kfFire();
   kfHazards(dt); if (kf !== G || G.over) return; H.x = Math.max(34, Math.min(826, H.x));
   G.orbs.forEach(o => { const a = o.a + G.t * .42 * G.T[6]; o.x = 430 + Math.cos(a) * 270 * o.r; o.y = 200 + Math.sin(a) * 84 * o.r + Math.sin(G.t * 1.7 + o.a * 3) * 12; });
   for (const s of [...G.shots]) {
@@ -136,10 +150,10 @@ function kfStep(dt) {
 function kfHazards(dt) {
   const G = kf;
   for (const h of [...G.haz]) {
-    const q = (G.t - h.t - h.warn) / h.live; if (q >= 1 || h.gone) { G.haz.splice(G.haz.indexOf(h), 1); continue; } if (q < 0) continue;
+    const q = (G.t - h.t - h.warn) / h.live; if (q >= 1 || h.gone) { G.haz = G.haz.filter(x => x !== h); continue; } if (q < 0) continue;
     if (h.boom && !h.done) { h.done = true; foAgain($("kingpad"), "foshake"); tune([[70, 2], [50, 3]], .07, "square", .07); }
     if (h.pull && !G.demo) G.hero.x += Math.sign(h.pull - G.hero.x) * 185 * dt;
-    if (!G.demo && h.hit(G, q)) { kfOuch(); if (kf !== G || G.over) return; }
+    if (!G.demo && h.hit(G, q)) { if (h.eye) kfTrance(); else kfOuch(); if (kf !== G || G.over) return; }
   }
 }
 function kfDraw() {
@@ -150,7 +164,8 @@ function kfDraw() {
   const dark = near > 0 ? `<radialGradient id="kfdk" gradientUnits="userSpaceOnUse" cx="${H.x.toFixed(0)}" cy="380" r="260"><stop offset=".3" stop-color="#05030b" stop-opacity="0"/><stop offset="1" stop-color="#05030b"/></radialGradient><rect width="860" height="480" fill="url(#kfdk)" opacity="${(near * .93).toFixed(2)}"/>` : "";
   const haz = G.haz.map(h => { const s = G.t - h.t; return s < h.warn ? h.draw(s / h.warn, false) : h.draw(Math.min(1, (s - h.warn) / h.live), true); }).join("");
   const dizzy = G.t < G.muddle ? `<g transform="translate(${H.x.toFixed(0)} ${KF_FLOOR - 118})">${[0, 1, 2].map(i => `<text x="${(Math.cos(G.t * 4 + i * 2.1) * 30).toFixed(0)}" y="${(Math.sin(G.t * 4 + i * 2.1) * 9).toFixed(0)}" font-size="20" text-anchor="middle">💫</text>`).join("")}</g>` : "";
-  $("kfart").innerHTML = `<svg viewBox="0 0 860 480" width="860" height="480">${core}${dark}${orbs}${haz}${shots}${dizzy}</svg>`;
+  const trance = G.t < G.trance ? `<g transform="translate(${H.x.toFixed(0)} ${KF_FLOOR - 124})">${[-24, 24].map(x => `<g transform="translate(${x} 0) rotate(${(G.t * 200 % 360).toFixed(0)}) scale(.2)"><circle r="96" fill="#140c26"/><path d="${KF_SPIRAL}" stroke="#ffd23f" stroke-width="16" fill="none"/></g>`).join("")}<text y="-22" font-size="30" text-anchor="middle">🐔</text></g>` : "";
+  $("kfart").innerHTML = `<svg viewBox="0 0 860 480" width="860" height="480">${core}${dark}${orbs}${haz}${shots}${dizzy}${trance}</svg>`;
   if (G.demo) return;
   const m = $("kfhero").firstChild; m.parentNode.style.transform = `translate(${H.x.toFixed(1)}px, ${(H.y - (H.go ? Math.abs(Math.sin(G.t * 13)) * 7 : 0)).toFixed(1)}px) rotate(${H.go ? H.dir * 5 : 0}deg)`; m.classList.toggle("kfsafe", G.t < H.safe);
   const A = G.arms[G.arm], P = $("kftray").querySelector(".kfpow"), full = A.charge >= KF_FULL, hud = JSON.stringify([G.hearts, G.phase, Math.max(0, G.hp), G.mode, A.charge, G.arm]); if (hud === G.hud) return; G.hud = hud;

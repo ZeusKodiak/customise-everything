@@ -223,6 +223,5 @@ MONSTER_BUILDING_ART.monolith = () => {
     <path d="M-146,8 L-112,-372 L-30,-424 L92,-388 L146,8Z" fill="#3a3156" ${moo(7)}/><path d="M-30,-424 L-10,8 H-146 L-112,-372Z" fill="#2a2142"/><path d="M-30,-424 L92,-388 L66,-340 L-22,-366Z" fill="#5d5180"/><path d="M-30,-424 L-10,8" stroke="#0c0814" stroke-width="4" opacity=".6"/><path d="M-146,8 L-112,-372 L-30,-424 L92,-388 L146,8Z" fill="none" ${moo(7)}/>
     ${[[-74, -318], [-78, -244], [-84, -170], [40, -300], [48, -232], [56, -164], [-20, -206]].map(([x, y], i) => rune(x, y, i)).join("")}
     <path d="M-48,8 V-74 L0,-122 L48,-74 V8Z" fill="#ffc93a" ${moo(7)}/><path d="M-32,8 V-66 L0,-98 L32,-66 V8Z" fill="#0c0814"/><path d="M-32,8 V-30 L0,-62 L32,-30 V8Z" fill="#8a3cf0" opacity=".55"/>
-    <g class="mwfloat"><svg x="-105" y="-630" width="210" height="210" viewBox="-20 -20 440 440" overflow="visible">${moInner(L, -1, false).replace(/ data-moslot="\d"/g, "")}</svg></g></g>
-    <g transform="translate(0 46)"><path d="M-160,-32 L156,-38 L170,10 L-154,16Z" fill="#5e4430" ${mwo()}/><text x="3" y="1" text-anchor="middle" font-size="27" font-weight="900" fill="#ffd54a">CROWN MONOLITH</text></g>`;
+    <g class="mwfloat"><svg x="-105" y="-630" width="210" height="210" viewBox="-20 -20 440 440" overflow="visible">${moInner(L, -1, false).replace(/ data-moslot="\d"/g, "")}</svg></g></g>`;
 };

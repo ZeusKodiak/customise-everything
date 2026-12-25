@@ -111,7 +111,7 @@ const KG_HALL = {
 const KG_POW = {
   tentacle: ["Tentacles", "🐙", "They burst up out of the floor."], stare: ["The Stare", "👁️", "A beam from his eyes sweeps across the hall."], dark: ["Lights out", "🌑", "He puts out every light but yours."],
   rocks: ["Falling stars", "☄️", "He pulls the sky down, a bit at a time."], fist: ["Giant fist", "✊", "THUD. Watch for its shadow."], bats: ["Nightmares", "🦇", "Bad dreams that swoop down at you."],
-  hole: ["Black hole", "🕳️", "It pulls in everything. Even sandwiches."], muddle: ["Muddle", "😵‍💫", "Left is right, and right is left."], slime: ["Slime", "🟢", "Very hard to run in, and hard to get out of socks."],
+  hole: ["Black hole", "🕳️", "It pulls in everything. Even sandwiches."], muddle: ["Muddle", "😵‍💫", "Left is right, and right is left."], hypno: ["Hypnotise", "🌀", "Don't look into the spirals! They follow you about, and then you're a chicken."], slime: ["Slime", "🟢", "Very hard to run in, and hard to get out of socks."],
 };
 const kgPows = L => L.pow.split(",").filter(p => KG_POW[p]);
 // What he says: when he's looked at, in the battle, when he's hurt, and when he has lost.
@@ -200,6 +200,5 @@ MONSTER_BUILDING_ART.throne = () => {
   const K = save.kings.at(-1), L = K?.pick || KG_START, g = FO_GLOW[L.glow][0];
   return `<ellipse cx="0" cy="10" rx="300" ry="46" fill="#000" opacity=".5"/><g transform="translate(-301 -388) scale(.7)">${kgInner({ ...KG_START, ...L, around: "none" })}</g>
     <path d="M-300,14 L-270,-46 H270 L300,14Z" fill="#241b3c" ${foo(6)}/><path d="M-270,-46 H270 L280,-26 H-280Z" fill="#4a3f74" ${foo(4)}/><path d="M-60,14 L-50,-20 H50 L60,14Z" fill="#0c0814"/>
-    ${[1, -1].map(s => `<g transform="scale(${s} 1)"><path d="M206,-46 L214,-120 L240,-150 L258,-112 L264,-46Z" fill="#1c1530" ${foo(5)}/><path d="M236,-150 q-16,-24 0,-52 q18,26 4,52Z" fill="${g}" class="foglow"/></g>`).join("")}
-    <g transform="translate(0 48)"><path d="M-172,-32 L168,-38 L182,10 L-166,16Z" fill="#5e4430" ${foo()}/><text x="3" y="1" text-anchor="middle" font-size="27" font-weight="900" fill="#ffd54a">OBSIDIAN THRONE</text></g>`;
+    ${[1, -1].map(s => `<g transform="scale(${s} 1)"><path d="M206,-46 L214,-120 L240,-150 L258,-112 L264,-46Z" fill="#1c1530" ${foo(5)}/><path d="M236,-150 q-16,-24 0,-52 q18,26 4,52Z" fill="${g}" class="foglow"/></g>`).join("")}`;
 };

@@ -265,5 +265,5 @@ MONSTER_BUILDING_ART.fortress = () => {
   const mine = save.forts.at(-1), name = (mine?.name || "Doom Fortress").toUpperCase(), L = { ...FO_START, ...(mine?.pick || save.fort) }, M = L.moat !== "none" && FO_MOAT[L.moat][1];
   return `<ellipse cx="0" cy="12" rx="390" ry="62" fill="#000" opacity=".45"/>${M ? `<ellipse cx="0" cy="10" rx="372" ry="58" fill="${M[0]}" ${mwo(7)}/><ellipse cx="0" cy="6" rx="340" ry="44" fill="none" stroke="${M[1]}" stroke-width="6" stroke-dasharray="60 34" opacity=".8"/><path d="M-58,-6 L-76,64 H76 L58,-6Z" fill="#7a5230" ${mwo()}/><path d="M-63,14 H63 M-69,36 H69" ${mwo(4)}/>` : ""}
     <g transform="scale(1.32)">${fortInner(L)}</g>
-    <g transform="translate(0 88)"><path d="M-160,-32 L156,-38 L170,10 L-154,16Z" fill="#5e4430" ${mwo()}/><text x="3" y="1" text-anchor="middle" font-size="${Math.min(27, 430 / name.length).toFixed(1)}" font-weight="900" fill="#ff8a3c">${esc(name)}</text></g>`;
+    ${!mine ? "" : `<g transform="translate(0 88)"><path d="M-160,-32 L156,-38 L170,10 L-154,16Z" fill="#5e4430" ${mwo()}/><text x="3" y="1" text-anchor="middle" font-size="${Math.min(27, 430 / name.length).toFixed(1)}" font-weight="900" fill="#ff8a3c">${esc(name)}</text></g>`}`;
 };
