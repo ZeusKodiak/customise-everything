@@ -133,6 +133,8 @@ const AREAS = {
   Oldies: { tabs: { Body: "odbody", Face: "odface", Hair: "odhair", Clothes: "odclothes", "Walking aids": "odaids", "Ninja class": "odninja" } },
   // The Ice Cream Parlour (icecream.js).
   Ices: { tabs: { Scoops: "icscoops", "Cones and tubs": "icbase", Sauces: "icsauce", Toppings: "ictops", "Eat it!": "iceat" } },
+  // The Boat (boat.js), and out to the Ocean (ocean.js).
+  Boat: { tabs: { "Which boat?": "btkind", Paint: "btpaint", "Sail and flag": "btsails", "On board": "btboard", "Bits and bobs": "btbits" } },
   // The School (school.js, schoolquiz.js).
   School: { tabs: { Room: "sclooks", "Desks and things": "scthings", "Teacher and class": "scclass", Maths: "scmaths", English: "scenglish", Science: "scscience" } },
   // The Record Store (records.js).

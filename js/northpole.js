@@ -71,7 +71,7 @@ function drawPole(keep) {
   el.style.height = Math.max(300, innerHeight / z - document.querySelector("header").offsetHeight) + "px";
   townEdit = false;
   el.innerHTML = poleArt();
-  $("town").classList.add("inspace", "inpole"); $("town").classList.remove("inmonster", "editing", "popopen", "xmas");
+  $("town").classList.add("inspace", "inpole"); $("town").classList.remove("inmonster", "inocean", "editing", "popopen", "xmas");
   $("mwweather").className = "mww-xsnow";
   $("townpanel").innerHTML = "";
   document.querySelector(".townhint").textContent = "The North Pole! Tap a building to go in, or the red door to go back to the Toy Shop.";

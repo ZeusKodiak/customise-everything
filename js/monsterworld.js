@@ -110,7 +110,7 @@ function drawMonsterWorld(keep) {
   el.style.height = Math.max(300, innerHeight / z - document.querySelector("header").offsetHeight) + "px";
   $("town").style.setProperty("--mwground", mwLook("land").ground);
   el.innerHTML = monsterWorldArt(); rampMap();
-  $("town").classList.add("inspace", "inmonster"); $("town").classList.remove("popopen", "inpole"); $("town").classList.toggle("editing", townEdit);
+  $("town").classList.add("inspace", "inmonster"); $("town").classList.remove("popopen", "inpole", "inocean"); $("town").classList.toggle("editing", townEdit);
   $("mwweather").className = "mww-" + save.monsterWorld.weather;
   $("townEditBtn").textContent = "🎨 Customise " + mwName(true);
   $("townpanel").innerHTML = townEdit ? monsterWorldPanel() : "";   // monstercustom.js

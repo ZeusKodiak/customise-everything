@@ -178,7 +178,7 @@ function padTab(step) {
 }
 const padVisible = id => { const el = $(id); return el && el.offsetParent !== null && !el.closest("dialog:not([open])") ? el : null; };
 // 🎨 Customise, on the town's map and the Monster Dimension's (space has none): the highlight goes to its panel.
-function padCustom() { if (!document.body.classList.contains("intown") || world === "space" || world === "pole" || townEdit) return; $("townEditBtn").click(); padAimOff(); padShow(padStart(padItems())); }
+function padCustom() { if (!document.body.classList.contains("intown") || world === "space" || world === "pole" || world === "ocean" || townEdit) return; $("townEditBtn").click(); padAimOff(); padShow(padStart(padItems())); }
 const PAD_DO = {
   a: () => padPress(), b: () => padBack(), lb: () => padTab(-1), rb: () => padTab(1),
   x: () => padVisible("saveBtn")?.click(), y: () => document.body.classList.contains("intown") ? padCustom() : padVisible("surprise")?.click(), start: () => $("fullBtn")?.click(),

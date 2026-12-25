@@ -1,7 +1,7 @@
 // The town: the map the game starts on, and the way into everything else. Each building leads to a part of the game
 // (an area in AREAS). The map is one big drawing (TOWN_W x TOWN_H) in a box that scrolls: drag it, or use the scroll
 // bars or the mouse wheel. Tapping a building goes in; the 🗺️ Town button inside takes you back out.
-const TOWN_W = 6400, TOWN_H = 4400;
+const TOWN_W = 6400, TOWN_H = 5000;
 // x, y: where the building's front door meets the ground on the map. area: the part of the game inside it.
 // soon: still being built (shown with a sign, and tapping it just says so).
 const BUILDINGS = [
@@ -26,13 +26,14 @@ const BUILDINGS = [
   { id: "ices", name: "Ice Cream Parlour", icon: "🍦", area: "Ices", x: 3640, y: 3640 },       // on the beach (icecream.js)
   { id: "toys", name: "Toy Shop", icon: "🧸", area: "Toys", x: 2700, y: 2750 },              // Market Street (toyshop.js)
   { id: "school", name: "School", icon: "🏫", area: "School", x: 3240, y: 3330 },     // School Lane (school.js)
+  { id: "boat", name: "Boat", icon: "⛵", area: "Boat", x: 3560, y: 4390 },           // at the harbour (boat.js)
   { id: "records", name: "Record Store", icon: "🎸", area: "Records", x: 1960, y: 2750 },     // Market Street (records.js)
   { id: "rocket", name: "Rocket Ship", icon: "🚀", area: "Rocket", x: 5870, y: 860 },         // up on the hills above Downtown, at the end of Launch Road
 ];
 const buildingOf = a => a === "Rampage" ? RAMP_PLACE : a === "Portal" ? allBuildings().find(b => b.id === (world === "monster" ? "mportal" : "portal")) : allBuildings().find(b => b.area === a);   // the Dark Portal has a building on each side   // space.js has the space map's
 // Every building on any map: the town's, space's (space.js), the quest's (castle.js), the Monster Dimension's (monsterworld.js) and the North Pole's (northpole.js).
-const allBuildings = () => [...BUILDINGS, ...SPACE_BUILDINGS, ...QUEST_BUILDINGS, ...MONSTER_BUILDINGS, ...POLE_BUILDINGS];
-let world = "town";   // which map the map screen shows: "town", "space" (space.js), "monster" (monsterworld.js) or "pole" (northpole.js). Not saved: a new game starts in town.
+const allBuildings = () => [...BUILDINGS, ...SPACE_BUILDINGS, ...QUEST_BUILDINGS, ...MONSTER_BUILDINGS, ...POLE_BUILDINGS, ...OCEAN_BUILDINGS];
+let world = "town";   // which map the map screen shows: "town", "space" (space.js), "monster" (monsterworld.js) "pole" (northpole.js) or "ocean" (ocean.js). Not saved: a new game starts in town.
 let lastBuilding = null;   // the building you came out of, so the map opens on it
 
 // Puts one of the game's own drawings (a person, an animal) inside the map at x, y, w x h.
@@ -251,7 +252,8 @@ function drawTown(keep) {
   if (world === "space") return drawSpace(keep);
   if (world === "monster") return drawMonsterWorld(keep);
   if (world === "pole") return drawPole(keep);   // northpole.js
-  $("town").classList.remove("inspace", "inmonster", "inpole"); $("townEditBtn").textContent = "🎨 Customise town";
+  if (world === "ocean") return drawOcean(keep);   // ocean.js
+  $("town").classList.remove("inspace", "inmonster", "inpole", "inocean"); $("townEditBtn").textContent = "🎨 Customise town";
   $("townmap").style.setProperty("--ground", (SEASONS[save.town.season] || SEASONS.summer).ground);
   const xmas = !!SEASONS[save.town.season]?.xmas; $("town").classList.toggle("xmas", xmas); if (xmas) $("mwweather").className = "mww-xsnow";   // snow falling (towncustom.js)
   document.querySelector(".townhint").textContent = "Tap a building to go in. Drag to look around the town.";
@@ -275,6 +277,7 @@ const townNav = () => { const b = buildingOf(area);
   return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : MONSTER_BUILDINGS.includes(b) || b === RAMP_PLACE ? "👹 " + esc(mwName()) : POLE_BUILDINGS.includes(b) ? "🎄 North Pole" : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + b.name : area}</span>`; };
 function enterBuilding(id) {
   const b = allBuildings().find(b => b.id === id);
+  if (id === "oceanhome") return oceanHome();   // from the Ocean back to the Boat (ocean.js)
   if (id === "poledoor") return poleHome();   // from the North Pole back to the Toy Shop (northpole.js)
   // Your rocket, parked in space: asks first, so a stray tap doesn't fly you home.
   if (b.id === "ship") return ask("Fly home in your rocket?", "🚀 Fly home", "Stay in space").then(yes => yes && flyHome());

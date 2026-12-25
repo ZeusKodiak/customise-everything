@@ -24,6 +24,7 @@ const ROADS = [
   { w: 72, pts: [[550, 3450], [440, 3750], [550, 4050]] },
   { w: 64, pts: [[2650, 3450], [2830, 3680], [3250, 3880]] },
   { w: 72, pts: [[4150, 2850], [3990, 3250], [3700, 3740]] },
+  { name: "Harbour Road", w: 64, pts: [[3700, 3740], [3470, 3960], [3380, 4200], [3540, 4450]] },
   { name: "School Lane", w: 66, pts: [[3000, 2850], [2915, 3160], [2980, 3380], [3240, 3445], [3600, 3430], [3890, 3420]] },
   { w: 80, pts: [[4800, 2150], [4800, 1550], [6250, 1550]] },
   { name: "Castle Road", w: 72, pts: [[1700, 2520], [1480, 2560], [1240, 2690], [880, 2710]] },   // west to the Castle
@@ -36,6 +37,10 @@ const ROADS = [
 // The parts of the town that look different: Misty Woods, Boggy Marsh, the park, the farm's fields, the rocky hills.
 const WOODS = [[-60, -60], [2380, -60], [2300, 650], [2120, 1200], [1980, 1560], [1500, 1870], [1000, 1900], [400, 1980], [-60, 1900]];
 const MARSH = [[5300, 3080], [6460, 2960], [6460, 4460], [5250, 4460], [5450, 4100], [5520, 3500]];
+// The sea, all along the south: its shore from left to right. The lake opens into it. The harbour (boat.js) is where the road meets it.
+const SHORE = [[-80, 4600], [500, 4560], [1200, 4600], [2000, 4545], [2800, 4580], [3300, 4500], [3560, 4470], [3950, 4500], [4250, 4420], [4400, 4260], [4460, 4050], [4750, 3950], [5050, 4050], [5090, 4260], [5230, 4420], [5600, 4550], [6000, 4590], [6480, 4560]];
+const SEA = [...SHORE, [6480, 5120], [-80, 5120]];
+const inSea = (x, y, m = 0) => y > 3900 && inPoly(x, y + m, SEA);
 const PARK = [2020, 3505, 2860, 4240];          // a rectangle: left, top, right, bottom
 const POND = [2470, 3820, 190, 90];
 const FIELDS = [[2520, 260, 3200, 820, "wheat"], [3260, 260, 4150, 820, "green"], [2520, 880, 2940, 1180, "plough"], [3420, 1420, 4080, 1720, "green"]];
@@ -115,7 +120,7 @@ const SPOTS = [
   [4470, 460, "water"], [4500, 1000, "water"], [4530, 1750, "water"], [4900, 3900, "water"], [4480, 3720, "water"], [5150, 3760, "water"], [2470, 3840, "water"],
   [4990, 1050, "roof", 1460], [5640, 930, "roof", 1460], [6060, 990, "roof", 1460], [2080, 3154, "roof", 3360], [1150, 3704, "roof", 3960],
   [6170, 3480, "swamp"], [5950, 4150, "swamp"], [6300, 4250, "swamp"], [5500, 4300, "swamp"], [6250, 3200, "swamp"],
-  [4560, 4330, "beach"], [4080, 4060, "beach"], [5250, 4220, "beach"], [4000, 3900, "beach"],
+  [4190, 4330, "beach"], [4080, 4060, "beach"], [5250, 4220, "beach"], [4000, 3900, "beach"],
   [2150, 4200, "park"], [2700, 3640, "park"], [2760, 3880, "park"],
   [330, 3420, "meadow"], [300, 2400, "meadow"], [420, 2820, "meadow"], [1250, 2860, "meadow"], [2760, 3130, "meadow"], [5300, 2560, "meadow"],
   [6100, 2700, "meadow"], [4250, 1760, "meadow"], [2450, 1450, "meadow"],
@@ -191,7 +196,7 @@ function townLayout() {
   }).filter(Boolean);
   const drivePts = drives.flatMap(([a, b]) => curvePts([a, b], false, 20));
   const onRoad = (x, y, m) => roads.some(r => near(x, y, r.at, r.w / 2 + m));
-  const wet = (x, y, m) => near(x, y, river, 90 + m) || inEllipse(x, y, LAKE, 1 + m / 300);
+  const wet = (x, y, m) => near(x, y, river, 90 + m) || inEllipse(x, y, LAKE, 1 + m / 300) || inSea(x, y, 90 + m);
   const built = (x, y, mx, below) => things.some(t => Math.abs(x - t.x) < t.w + mx && y > t.y - t.h - mx && y < t.y + below);
   // Street lamps, every so often along the streets (not the woods' or marsh's tracks), on the side away from the doors.
   const lamps = [];
@@ -211,7 +216,7 @@ function townLayout() {
   }
   // Trees: how thick they grow depends on the part of town.
   const where = (x, y) => inPoly(x, y, woods) ? "woods" : inPoly(x, y, marsh) ? "marsh" : FIELDS.some(f => inRect(x, y, f, 30)) ? "field"
-    : inRect(x, y, PARK) ? "park" : inEllipse(x, y, [LAKE[0], LAKE[1] + 20, LAKE[2] + 110, LAKE[3] + 120]) ? "beach"
+    : inRect(x, y, PARK) ? "park" : inEllipse(x, y, [LAKE[0], LAKE[1] + 20, LAKE[2] + 110, LAKE[3] + 120]) || y > 4390 ? "beach"
     : HILLS.some(h => inEllipse(x, y, h, 1.1)) ? "hills" : x > 4650 && y < 2500 ? "downtown" : x > 1700 && x < 4400 && y > 1700 && y < 3000 ? "centre" : "meadow";
   const THICK = { woods: .8, marsh: .32, field: 0, park: .18, beach: 0, hills: .2, downtown: .04, centre: .03, meadow: .22 };
   const special = [...SPOTS.map(([x, y]) => ({ x, y })), ...DECOR.filter(d => d.kind === "sign")];
@@ -253,13 +258,19 @@ function groundArt(T) {
     <ellipse cx="${POND[0]}" cy="${POND[1]}" rx="${POND[2]}" ry="${POND[3]}" fill="${T.lake[0]}" stroke="${T.lake[1]}" stroke-width="8"/>
     <ellipse cx="${POND[0] - 50}" cy="${POND[1] - 20}" rx="60" ry="16" fill="#fff" opacity=".35"/>
     <ellipse cx="${LAKE[0]}" cy="${LAKE[1] + 20}" rx="${LAKE[2] + 110}" ry="${LAKE[3] + 120}" fill="${sand}" stroke="${shade(sand, .85)}" stroke-width="6"/>
+    <path d="${curveD(SHORE)} V5120 H-80Z" fill="${sand}" stroke="${sand}" stroke-width="190"/>
+    <path d="${curveD(SHORE)} V5120 H-80Z" fill="${T.lake[0]}" stroke="${T.lake[1]}" stroke-width="14"/>
     <path d="${curveD(RIVER)}" fill="none" stroke="${T.lake[1]}" stroke-width="186" stroke-linecap="round"/>
     <ellipse cx="${LAKE[0]}" cy="${LAKE[1]}" rx="${LAKE[2]}" ry="${LAKE[3]}" fill="${T.lake[0]}" stroke="${T.lake[1]}" stroke-width="10"/>
+    <path d="${curveD(SHORE)} V5120 H-80Z" fill="${T.lake[0]}"/>${seaWaves(T)}
     <path d="${curveD(RIVER)}" fill="none" stroke="${T.lake[0]}" stroke-width="166" stroke-linecap="round"/>
     <path d="${curveD(RIVER.map(([x, y]) => [x - 30, y]))}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="40 140" opacity=".4"/>
     ${[[4600, 3700], [4900, 3900], [4500, 3960], [5100, 3700]].map(([x, y]) => `<path d="M${x - 50},${y} q25,-12 50,0 t50,0" stroke="#fff" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>`).join("")}
     ${lakeArt(F.lake)}`;
 }
+// The sea's waves.
+const seaWaves = T => `${bits(46, i => { const x = seeded(i, 31) * TOWN_W, y = 4640 + seeded(i, 32) * 330; return Math.abs(x - 3860) < 380 ? "" : `<path d="M${x.toFixed(0)},${y.toFixed(0)} q25,-12 50,0 t50,0" stroke="#fff" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>`; })}
+  <path d="M3390,4380 H3730 V4500 H3390Z" fill="#c9c2b4" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/><path d="M3390,4470 H3730 V4530 H3390Z" fill="#9a9488" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/><path d="M3450,4472 V4528 M3520,4472 V4528 M3590,4472 V4528 M3660,4472 V4528" stroke="#6f6a62" stroke-width="4"/>`;
 // What's on the lake (and the river, and the pond): a town feature.
 function lakeArt(k) {
   const duck = (x, y, s = 1, c = "#ffd54a") => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="26" ry="14" fill="${c}" stroke="#2a2550" stroke-width="3"/><circle cx="18" cy="-16" r="11" fill="${c}" stroke="#2a2550" stroke-width="3"/><path d="M28,-16 l12,3 l-12,3Z" fill="#ff9a3c" stroke="#2a2550" stroke-width="2"/><circle cx="21" cy="-19" r="2.5" fill="#2a2550"/></g>`;
