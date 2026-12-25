@@ -41,10 +41,12 @@ async function startBackup() {
   showBackup();
 }
 // 💾 Back up: in Edge and Chrome, choose the file once (or turn a paused one back on); elsewhere, download a copy.
+function saveFile(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 function downloadBackup() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([backupText()], { type: "application/json" })); a.download = backupName();
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  saveFile(new Blob([backupText()], { type: "application/json" }), backupName());
   toast("💾 Backed up! Keep the file somewhere safe.", 3000);
 }
 async function backUp() {

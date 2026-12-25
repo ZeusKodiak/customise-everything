@@ -274,7 +274,7 @@ function recTunePanel() {
     <div class="brow"><button class="tbtn" data-rectune="dice">🎲 Make one up</button><button class="tbtn" data-rectune="flip">🔄 Backwards</button><button class="tbtn" data-rectune="over">🙃 Upside down</button><button class="tbtn" data-rectune="clear">🧽 Rub it all out</button></div>
     <h3>Or start with one of these</h3><div class="strow">${Object.entries(REC_TUNES).map(([n, t]) => `<button class="tbtn${L.tune === t ? " on" : ""}" data-rectune="${n}">🎵 ${n}</button>`).join("")}</div>` + recPanel(["pitch"]).replace(recHead(), "");
 }
-const recListenPanel = () => { const E = eaterOf(); return recHead() + `<p class="ptip">They dance differently to every kind of music. Saved records can be played at the Party Zone too.</p>` + (anyoneMade() ? `<h3>Who's listening?</h3>` + eaterCards(E) : `<div class="empty">Save somebody first, and they can come and dance. Until then it's the person you're making.</div>`); };
+const recListenPanel = () => { const E = eaterOf(); return recHead() + `<p class="ptip">They dance differently to every kind of music. Saved records can be played at the Party Zone too.</p>` + recFileRow() + (anyoneMade() ? `<h3>Who's listening?</h3>` + eaterCards(E) : `<div class="empty">Save somebody first, and they can come and dance. Until then it's the person you're making.</div>`); };
 // A tune that wanders up and down, with a few rests, and ends where it started.
 function recWander() { let d = 1 + Math.random() * 5 | 0; const t = []; for (let i = 0; i < 16; i++) { d = Math.max(1, Math.min(8, d + [-2, -1, -1, 0, 1, 1, 2, 3][Math.random() * 8 | 0])); t.push(i % 4 && Math.random() < .34 ? 0 : d); } for (let i = 8; i < 12; i++) t[i] = t[i - 8]; t[14] = 1; t[15] = 0; return t.join(""); }
 function recClick(e) {
@@ -285,6 +285,7 @@ function recClick(e) {
   else if (d.rectune) L.tune = d.rectune === "dice" ? recWander() : d.rectune === "flip" ? [...L.tune].reverse().join("") : d.rectune === "over" ? [...L.tune].map(x => +x ? 9 - x : 0).join("") : d.rectune === "clear" ? "0".repeat(16) : REC_TUNES[d.rectune];
   else if (d.recload) { const i = save.records.findIndex(x => x.id === +d.recload); if (i < 0) return; save.editingRecord = i; Object.assign(L, REC_START, save.records[i].pick); recPlay(); }
   else if (d.eat) save.feed = d.eat;
+  else if (d.recfile) return recFile(d.recfile);
   else return;
   store(); render(); if (taste) recTaste(...taste);
 }
