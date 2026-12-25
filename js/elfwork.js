@@ -52,8 +52,8 @@ const ewPress = () => `<div id="ewpress"><svg viewBox="0 0 140 200" width="140" 
 const ewElf = (x, flip, cls) => `<div class="ewelf ${cls}" style="left:${x}px;${flip ? "transform:scaleX(-1)" : ""}"><svg viewBox="-50 -130 100 134" width="100" height="134"><path d="M-22,0 l-4,-40 h52 l-4,40Z" fill="#2f6a3a" ${ewO(3)}/><rect x="-26" y="-50" width="52" height="10" fill="#1a1410"/><rect x="-6" y="-52" width="12" height="14" fill="none" stroke="#e8b931" stroke-width="3"/><path d="M-24,-40 Q-28,-80 0,-82 Q28,-80 24,-40Z" fill="#c42a2a" ${ewO(3)}/><path d="M-14,-78 h28 v30 h-28Z" fill="#f6ecd0" ${ewO(2)}/><circle cy="-96" r="20" fill="#f6d0b0" ${ewO(3)}/><path d="M-20,-96 l-14,-8 l10,14 M20,-96 l14,-8 l-10,14" fill="#f6d0b0" ${ewO(2)}/><circle cx="-7" cy="-98" r="3" fill="#1a1410"/><circle cx="7" cy="-98" r="3" fill="#1a1410"/><path d="M-6,-88 q6,5 12,0" stroke="#1a1410" stroke-width="2.5" fill="none"/><path d="M-22,-110 h44 v-14 q-22,-10 -44,0Z M-30,-110 h60 v5 h-60Z" fill="#1a1410"/><rect x="-22" y="-114" width="44" height="4" fill="#2f8a4a"/><path d="M24,-70 l22,-22" stroke="#c42a2a" stroke-width="10" stroke-linecap="round"/></svg></div>`;
 // A toy for the belt: one of yours, or one made up.
 function ewToy() {
-  const mine = save.toyshop.toys, use = save.workshop.toys === "mine" ? mine.length : save.workshop.toys === "mixed" ? mine.length && Math.random() < .5 : 0;
-  if (use) return { ...TOY_START, ...mine[Math.random() * mine.length | 0].look, size: "normal" };
+  const mine = save.toys, use = save.workshop.toys === "mine" ? mine.length : save.workshop.toys === "mixed" ? mine.length && Math.random() < .5 : 0;
+  if (use) return { ...TOY_START, ...mine[Math.random() * mine.length | 0].pick, size: "normal" };
   const any = o => { const k = Object.keys(o); return k[Math.random() * k.length | 0]; }, look = { ...TOY_START, toy: any(TOYS), a: any(TOY_COL), b: any(TOY_COL), eyes: Math.random() < .7 ? "dots" : any(TOY_EYES), mouth: "smile", top: Math.random() < .7 ? "none" : any(TOY_TOP), back: "none", pat: Math.random() < .6 ? "plain" : any(TOY_PAT) };
   if (look.b === look.a) look.b = look.a === "white" ? "red" : "white";
   return look;
@@ -68,7 +68,7 @@ function drawWorkshop() {
   if (ew && !ew.over) return;   // a shift goes on through a redraw (the panel), it's only drawn once
   $("ewpad").classList.remove("ewdemo");
   $("ewpad").innerHTML = ewScene() + ewPress() + ewElf(140, false, "ewelfa") + ewElf(392, true, "ewelfb") + `<div id="ewsack"><svg viewBox="0 0 120 110" width="120" height="110"><path d="M10,100 Q0,40 30,30 L26,10 Q60,0 94,10 L90,30 Q120,40 110,100Z" fill="#8a2a1a" ${ewO()}/><path d="M28,30 Q60,40 92,30" stroke="#e8b931" stroke-width="6" fill="none"/></svg><div id="ewpile"></div></div><div id="ewitems"></div>
-    <div id="ewbtns">${EW_PAPER.map((p, i) => `<button data-ewp="${i}" style="--c:${p.c}" title="${p.name}"><svg viewBox="0 0 20 20" width="34" height="34">${p.art(p.c2)}</svg><b>${padSet.on ? p.pad.toUpperCase() : p.key}</b></button>`).join("")}</div><div id="ewhud"></div><div id="ewmsg"></div><div id="ewsay"></div>`;
+    <div id="ewbtns">${EW_PAPER.map((p, i) => `<button data-ewp="${i}" style="--c:${p.c}" title="${p.name}"><svg viewBox="0 0 20 20" width="34" height="34">${p.art(p.c2)}</svg><b>${padSet.on ? padName(p.pad) : p.key}</b></button>`).join("")}</div><div id="ewhud"></div><div id="ewmsg"></div><div id="ewsay"></div>`;
   if (!ewOn()) return ewDemo();
   ewCard(ew);
 }
@@ -157,7 +157,7 @@ function ewPlayPanel() {
 function ewSetPanel() {
   const W = save.workshop;
   return Object.entries(EW_ROWS).map(([k, [title, list]]) => `<h3>${title}</h3><div class="strow">` + Object.entries(list).map(([v, o]) => `<button class="tbtn tbig${W[k] === v ? " on" : ""}" data-ew="${k}:${v}"><span class="tpic">${o.icon}</span>${o.name}</button>`).join("") + `</div>`).join("") +
-    (save.toyshop.toys.length ? "" : `<p class="ptip">🏪 Make some toys in the Toy Shop, and they'll come along the belt too.</p>`);
+    (save.toys.length ? "" : `<p class="ptip">🏪 Make some toys in the Toy Shop, and they'll come along the belt too.</p>`);
 }
 function workshopClick(e) {
   const t = e.target.closest("button"); if (!t) return;

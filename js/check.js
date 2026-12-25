@@ -1028,6 +1028,13 @@ if (location.search.includes("check")) (async () => {
     $("nameIn").value = "Test Doris"; $("nameBox").returnValue = "ok"; $("nameBox").onclose(); const o = save.oldies[0]; if (save.oldies.length !== 1 || o.pick.aid !== "turbo") problems.push("saving an old person doesn't work");
     if (o) { if (/undefined|NaN/.test(BUILDING_ART.oldies()) || /undefined|NaN/.test(stageOf("oldid", o.pick)) || !partnerOf("oldid:" + o.id) || !folkArt({ oldid: o.id }).includes("oldie")) problems.push("an old person can't go out and about"); for (const fit of [{ head: "veil" }, { body: "bowtie" }]) if (/undefined|NaN/.test(dressFolk(stageOf("oldid", o.pick), "oldid", o.pick, fit)) || dressFolk(stageOf("oldid", o.pick), "oldid", o.pick, fit).length <= stageOf("oldid", o.pick).length) problems.push("an old person can't dress up for a wedding"); }
     save.people = [{ id: 5, name: "Copy", pick: lookOf(DEFAULT, PERSON) }]; save.ninja.team = ["pid:5", "oldid:" + o?.id]; tab = "Ninja class"; render(); if ($("oldpad").querySelectorAll(".njyou").length !== 2 || !$("njcard").querySelector("[data-njgo=white]")) problems.push("the ninja class isn't ready to start");
+    if ($("oldpad").querySelectorAll(".njwatch .njlegs .njleg").length !== 4 || /undefined|NaN/.test($("oldpad").innerHTML)) problems.push("the old people watching the ninja class have no legs");
+    { const keepPad = { ...padSet }, P = k => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: i === PAD_B[k] })), axes: [0, 0, 0, 0] }), M = Object.values(NJ_MOVES).map(m => m.pad); Object.assign(padSet, { on: true, swap: false }); padWas = {};
+      if (new Set(M).size !== 8 || M.some(k => !(k in PAD_B))) problems.push("every ninja move needs its own controller button");
+      njGo("black"); njTimers.forEach(clearTimeout); NJ.seq = Object.keys(NJ_MOVES); NJ.phase = "show"; padTick(P("a")); padTick(P("none")); if (NJ.at) problems.push("a controller can go before it's your turn"); NJ.phase = "you"; njHud();
+      for (const m of Object.keys(NJ_MOVES)) { padTick(P(NJ_MOVES[m].pad)); padTick(P("none")); } njTimers.forEach(clearTimeout); if (NJ.at !== 8 || NJ.hearts !== NJ_HEARTS) problems.push("the controller's buttons don't do the ninja moves");
+      njEnd(false); njTimers.forEach(clearTimeout); padTick(P("a")); if (NJ?.phase !== "over") problems.push("a late press starts the ninja class again"); padTick(P("none")); $("njcard").querySelector(".njbox").classList.remove("wait"); padTick(P("none")); if (!padEl?.matches("[data-njgo]")) problems.push("the controller doesn't go to Try again after the ninja class");
+      Object.assign(padSet, keepPad); padShow(null); njStop(); render(); }
     if (!$("options").querySelector('[data-njbelt="yellow"]').disabled) problems.push("the yellow belt should wait for the white one");
     for (const m in NJ_MOVES) { njDo($("njold"), m, 900); if (!$("njold").getAnimations().length) problems.push(`the ${m} ninja move doesn't move`); flashScan(`the ninja move ${m}`); }
     for (const belt of njKeys) { const B = NJ_BELTS[belt]; $("oldpad").querySelector(`[data-njgo="${belt}"]`)?.click(); if (NJ?.belt !== belt) { problems.push(`can't try for the ${belt} belt`); break; }
@@ -1058,9 +1065,17 @@ if (location.search.includes("check")) (async () => {
     for (let i = 0; i < 20; i++) { icesSurprise(); if (/undefined|NaN/.test($("iccone").innerHTML)) problems.push("the dice makes a broken ice cream"); }
     icStop(); const W = JSON.parse(was); save.icecreams = W[0]; Object.assign(save.icecream, W[1]); save.editingIce = W[2]; save.people = W[3]; save.feed = W[4]; area = "Town"; tab = ""; lastBuilding = lb; queue.splice(0); clearTimeout(toastTimer); render();
   }
+  // With a controller, the last row of every tab scrolls fully into view, with room for its glow.
+  try {
+    const lb = lastBuilding, real = Element.prototype.scrollIntoView, hr = save.homeRoom; Element.prototype.scrollIntoView = function (o) { real.call(this, { ...o, behavior: "instant" }); };
+    try { for (const a of Object.keys(AREAS)) if (!["Town", "Maze"].includes(a)) for (const t of Object.keys(AREAS[a].tabs)) { area = a; tab = t; render(); scrollTo(0, 0);
+      const low = [...$("options").querySelectorAll("button:not([disabled])")].filter(b => b.offsetParent).map(b => [b.getBoundingClientRect().bottom, b]).sort((p, q) => q[0] - p[0])[0]?.[1]; if (!low) continue;
+      padShow(low); if (low.getBoundingClientRect().bottom > innerHeight - 16) problems.push(`the bottom row of ${a}, ${t} isn't fully in view with a controller`); } }
+    finally { Element.prototype.scrollIntoView = real; padShow(null); save.homeRoom = hr; area = "Town"; tab = ""; lastBuilding = lb; queue.splice(0); clearTimeout(toastTimer); render(); scrollTo(0, 0); }
+  } catch (e) { problems.push(`bottom rows: ${e.message}`); }
   // The Toy Shop: every part on every toy, every trick, and toys saved on the shelf, on the map and changed.
   try {
-    const was = save.toyshop, lb = lastBuilding; save.toyshop = { toy: { ...TOY_START }, toys: [], editing: null }; world = "town"; area = "Town"; tab = ""; render();
+    const was = JSON.stringify([save.toys, save.toy, save.editingToy]), lb = lastBuilding; save.toys = []; save.editingToy = -1; Object.assign(save.toy, TOY_START); world = "town"; area = "Town"; tab = ""; render();
     enterBuilding("toys"); if (area !== "Toys" || !$("toyrig")?.querySelector("svg")) problems.push("the Toy Shop doesn't open with a toy on the counter");
     for (const t of Object.keys(AREAS.Toys.tabs)) { tab = t; render(); if (!$("options").querySelector("button")) problems.push(`the Toy Shop's ${t} tab is empty`); }
     for (const toy in TOYS) for (const k in TOY_ROWS) if (k !== "toy") for (const v in TOY_ROWS[k][1]) { const a = toyArt({ ...TOY_START, toy, [k]: v, b: k === "a" ? "gold" : TOY_START.b }); if (/undefined|NaN/.test(a)) problems.push(`the ${TOYS[toy].name} with ${k} ${v} isn't drawn properly`); }
@@ -1068,20 +1083,19 @@ if (location.search.includes("check")) (async () => {
     if (/M200,88 V64/.test(toyArt({ ...TOY_START, toy: "robot", top: "crown" })) || !/V64/.test(toyArt({ ...TOY_START, toy: "robot", top: "none" }))) problems.push("the robot's aerial pokes through what's on its head");
     if (toyDoes("walk", "car").name !== "Drives" || toyDoes("walk", "teddy").name !== "Walks") problems.push("a car walks instead of driving");
     if (!(TOYS.car.mouth[0] > TOYS.car.mid[0] && TOYS.car.pack[0] < TOYS.car.mid[0])) problems.push("the car doesn't face the way it drives off");
-    const nm = save.toyshop.toy.name = toyRandomName(); for (let i = 0; i < 40; i++) if (toyRandomName() === nm) { problems.push("the toy name dice gives the name it already has"); break; }
-    for (const v in TOY_DOES) { save.toyshop.toy.does = v; toyPlay(); flashScan(`the toy trick ${v}`); if (!$("toyrig").classList.contains("td-" + v) || !$("toysay").textContent) problems.push(`the toy doesn't ${TOY_DOES[v].name.toLowerCase()}`); }
+    for (const v in TOY_DOES) { save.toy.does = v; toyPlay(); flashScan(`the toy trick ${v}`); if (!$("toyrig").classList.contains("td-" + v) || !$("toysay").textContent) problems.push(`the toy doesn't ${TOY_DOES[v].name.toLowerCase()}`); }
     tab = "Colours"; render(); if ($("toyrig").className) problems.push("a redraw doesn't stop the toy playing");
-    Object.assign(save.toyshop.toy, { toy: "dino", a: "green", name: "Rexy" }); tab = "Make a toy"; render(); $("options").querySelector("[data-toysave]").click();
-    const s0 = save.toyshop.toys; if (s0.length !== 1 || s0[0].name !== "Rexy" || !$("toypad").querySelector(".toyshelf")) problems.push("a saved toy isn't on the shelf");
+    const keep = name => { $("nameIn").value = name; $("nameBox").returnValue = "ok"; $("nameBox").onclose(); };
+    Object.assign(save.toy, { toy: "dino", a: "green" }); tab = "Make a toy"; render(); if (getComputedStyle($("saveBtn")).display === "none" || !$("newBtn").textContent.includes("toy")) problems.push("the Toy Shop has no Save and New like the other buildings"); keep("Rexy");
+    if (save.toys.length !== 1 || save.toys[0].pick.a !== "green" || !$("toypad").querySelector(".toyshelf") || !$("gallery").querySelector(".icpic svg")) problems.push("a saved toy isn't on the shelf and among the toys under the stage");
+    if (save.editingToy !== -1 || save.toy.toy !== TOY_START.toy) problems.push("saving a toy doesn't go on to a new one");
     if (!BUILDING_ART.toys().includes("#3fae5a")) problems.push("the Toy Shop's window doesn't show the newest toy");
-    tab = "Colours"; render(); $("options").querySelector('[data-toy="a:red"]').click(); $("options").querySelector("[data-toysave]").click();
-    if (save.toyshop.toys.length !== 1 || save.toyshop.toys[0].look.a !== "red") problems.push("changing a saved toy makes a copy instead");
-    $("options").querySelector("[data-toyroll]").click(); if (!save.toyshop.toy.name || save.toyshop.toy.name === "Rexy") problems.push("the dice doesn't name a toy");
-    tab = "My toys"; render(); $("options").querySelector("[data-toynew]").click(); if (save.toyshop.editing !== null || save.toyshop.toy.toy !== TOY_START.toy) problems.push("Make a new toy doesn't start a new one");
-    $("toypad").querySelector("[data-toyload]").click(); if (save.toyshop.toy.toy !== "dino") problems.push("tapping a toy on the shelf doesn't bring it back");
-    for (let i = 0; i < 20; i++) { toySurprise(); if (/undefined|NaN/.test($("toyrig").innerHTML) || save.toyshop.toy.a === save.toyshop.toy.b) problems.push("the dice makes a broken toy"); }
+    $("toypad").querySelector("[data-toyload]").click(); if (save.toy.toy !== "dino" || save.editingToy !== 0) problems.push("tapping a toy on the shelf doesn't bring it back");
+    tab = "Colours"; render(); $("options").querySelector('[data-toy="a:red"]').click(); keep("Rexy"); if (save.toys.length !== 1 || save.toys[0].pick.a !== "red") problems.push("changing a saved toy makes a copy instead");
+    { const old = toysMoved({ toyshop: { toy: { ...TOY_START, name: "x" }, toys: [{ id: 4, name: "Old Ted", look: { ...TOY_START, a: "blue", name: "Old Ted" } }], editing: 4 } }); if (old.toyshop || old.toys[0]?.name !== "Old Ted" || old.toys[0].pick.a !== "blue" || "name" in old.toys[0].pick || old.editingToy !== 0) problems.push("toys from before aren't kept"); }
+    for (let i = 0; i < 20; i++) { toySurprise(); if (/undefined|NaN/.test($("toyrig").innerHTML) || save.toy.a === save.toy.b) problems.push("the dice makes a broken toy"); }
     $("areas").querySelector("[data-town]").click(); if (area !== "Town" || toyTimers.length) problems.push("leaving the Toy Shop doesn't stop the toy");
-    save.toyshop = was; lastBuilding = lb; queue.splice(0); clearTimeout(toastTimer); render();
+    { const [a, b, d] = JSON.parse(was); save.toys = a; Object.assign(save.toy, b); save.editingToy = d; } lastBuilding = lb; queue.splice(0); clearTimeout(toastTimer); render();
   } catch (e) { problems.push(`toy shop: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // The Jolly Man quest: the Toy Shop's secret door, the North Pole, Santa's Grotto, the Workshop's game and the Reindeer Barn.
   try {

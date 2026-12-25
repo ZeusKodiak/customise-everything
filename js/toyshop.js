@@ -1,8 +1,8 @@
 // The Toy Shop, area "Toys", a feature building on Market Street (it used to be an everyday building). Make a toy from
 // a list of normal and outlandish parts, play with it, and put it on the shop's shelves. While the Castle's "Rumours of
 // a Jolly Man" quest is on, it has one more tab, Travel to the North Pole (northpole.js).
-// save.toyshop: toy (the one being made: TOY_START's keys), toys [{id, name, look}] (on the shelves), editing (the id
-// of the one on the stage, or null for a new one). Its own names start with toy/TOY.
+// save.toy (the one being made: TOY_START's keys), save.toys ({id, name, pick}) and save.editingToy, so Save, New and the
+// gallery work as in every other building (game.js's kind()); the newest are on the shop's shelves too. Names start toy/TOY.
 // A toy is drawn on a 400 x 400 board, standing on y = 370, middle x = 200.
 const TOY_COL = { red: ["Red", "#e04848"], orange: ["Orange", "#ff9a3c"], yellow: ["Yellow", "#ffd54a"], green: ["Green", "#3fae5a"], teal: ["Teal", "#2ee6c5"], blue: ["Blue", "#3f7be0"],
   purple: ["Purple", "#8a4fd6"], pink: ["Pink", "#ff7ab8"], brown: ["Brown", "#a0683a"], white: ["White", "#f4f1ea"], black: ["Black", "#34303e"], gold: ["Gold", "#e8b931"] };
@@ -134,9 +134,17 @@ const TOY_DOES = {
 // The panel's tabs: their rows, each [key, title, list, kind of button].
 const TOY_ROWS = { toy: ["What kind of toy?", TOYS], size: ["How big?", TOY_SIZE], a: ["Main colour", TOY_COL], b: ["Second colour", TOY_COL], pat: ["Pattern", TOY_PAT], eyes: ["Eyes", TOY_EYES], mouth: ["Mouth", TOY_MOUTH], top: ["On its head", TOY_TOP], back: ["Extras", TOY_BACK], does: ["When you play with it, it…", TOY_DOES] };
 const TOY_TABS = { "Make a toy": ["toy", "size"], Colours: ["a", "b", "pat"], Face: ["eyes", "mouth"], Extras: ["top", "back"], "What it does": ["does"] };
-const TOY_START = { toy: "teddy", size: "normal", a: "brown", b: "orange", pat: "plain", eyes: "dots", mouth: "smile", top: "bow", back: "key", does: "walk", name: "" };
-save.toyshop = { toys: [], editing: null, ...save.toyshop }; save.toyshop.toy = { ...TOY_START, ...save.toyshop.toy };
-for (const L of [save.toyshop.toy, ...save.toyshop.toys.map(t => t.look)]) for (const k in TOY_ROWS) if (!TOY_ROWS[k][1][L[k]]) L[k] = TOY_START[k];
+const TOY_START = { toy: "teddy", size: "normal", a: "brown", b: "orange", pat: "plain", eyes: "dots", mouth: "smile", top: "bow", back: "key", does: "walk" };
+// Toys used to be kept in save.toyshop ({toy, toys: [{id, name, look}], editing}), with a shelf tab of their own.
+function toysMoved(s) {
+  s.toys = s.toys || []; if (s.editingToy === undefined) s.editingToy = -1;
+  if (!s.toyshop) return s;
+  for (const x of s.toyshop.toys || []) if (!s.toys.some(y => y.id === x.id)) { const { name, ...pick } = x.look || {}; s.toys.push({ id: x.id, name: x.name, pick: { ...TOY_START, ...pick } }); }
+  if (!s.toy) { const { name, ...pick } = s.toyshop.toy || {}; s.toy = pick; s.editingToy = s.toys.findIndex(x => x.id === s.toyshop.editing); }
+  delete s.toyshop; return s;
+}
+toysMoved(save); save.toy = { ...TOY_START, ...save.toy };
+for (const L of [save.toy, ...save.toys.map(x => x.pick)]) for (const k in TOY_ROWS) if (!TOY_ROWS[k][1][L[k]]) L[k] = TOY_START[k];
 let toyN = 0;
 const toyMask = T => { const L = T.body.match(/M[^M]+/g).map(d => `<path d="${d}"/>`); if (T.clip) L.splice(-1, 0, T.clip); return `<g fill="#fff" stroke="#000" stroke-width="5">${L.join("")}${T.off ? `<path d="${T.off}" fill="#000"/>` : ""}</g>`; };
 // What an eye or mouth is drawn on: the toy's own colour, unless it has a window, a muzzle or a face of its own.
@@ -154,32 +162,26 @@ function toyInner(L) {
 }
 const toyArt = (L, view = "0 0 400 400") => `<svg viewBox="${view}" width="100%" height="100%" overflow="visible">${toyInner(L)}</svg>`;
 const TOY_NAME_A = ["Mr", "Captain", "Professor", "Little", "Big", "Lady", "Sir", "Baby", "Doctor", "Super"], TOY_NAME_B = ["Wobbles", "Snuggles", "Boing", "Sprocket", "Fizz", "Noodle", "Pickles", "Zoom", "Bubbles", "Clank", "Fluffy", "Gizmo", "Tinsel", "Biscuit"];
-const toyRandomName = () => {   // never the name it has now, like the other buildings' dice
-  const now = save.toyshop?.toy?.name; let n;
-  do n = TOY_NAME_A[Math.random() * TOY_NAME_A.length | 0] + " " + TOY_NAME_B[Math.random() * TOY_NAME_B.length | 0]; while (n === now);
-  return n;
-};
-const toyName = L => L.name || TOYS[L.toy].name;
 
 // The stage: the shop, with saved toys on its shelves and the one being made on the counter.
 let toyTimers = [];
 function drawToyShop() {
-  const S = save.toyshop, L = S.toy, shelf = S.toys.slice(-8);
+  const L = save.toy, shelf = save.toys.slice(-8);
   $("stage").style.background = "#f0d8a8";
-  $("nametag").textContent = `🧸 ${toyName(L)}`;
+  $("nametag").textContent = save.editingToy >= 0 ? save.toys[save.editingToy].name : "New toy";
   $("toypad").innerHTML = `<svg viewBox="0 0 560 480" width="560" height="480" class="toyshop"><rect width="560" height="480" fill="#f6e2b8"/><path d="${Array.from({ length: 14 }, (_, i) => `M${i * 40 + 20},0 V300`).join(" ")}" stroke="#ecd19a" stroke-width="16"/>
       ${[110, 210].map(y => `<rect x="12" y="${y}" width="536" height="14" fill="#a0683a" stroke="#5a3416" stroke-width="3"/>`).join("")}
       ${[[40, 108, "🪀"], [500, 108, "🪁"], [44, 208, "🎲"], [516, 208, "🧩"]].map(([x, y, e]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="34">${e}</text>`).join("")}
       <rect y="300" width="560" height="180" fill="#c84848"/><path d="M0,300 H560" stroke="#5a1a1a" stroke-width="5"/>${Array.from({ length: 8 }, (_, i) => `<path d="M${i * 80},300 l40,40 l40,-40" fill="#e86a6a" opacity=".5"/>`).join("")}
       <path d="M130,410 H430 L450,480 H110Z" fill="#a0683a" stroke="#5a3416" stroke-width="4"/><rect x="122" y="398" width="316" height="18" rx="4" fill="#c88a4a" stroke="#5a3416" stroke-width="4"/></svg>
-    ${shelf.map((t, i) => `<button class="toyshelf" data-toyload="${t.id}" style="left:${70 + (i % 4) * 114}px;top:${i < 4 ? 30 : 130}px" title="${esc(t.name)}">${toyArt(t.look)}</button>`).join("")}
+    ${shelf.map((t, i) => `<button class="toyshelf" data-toyload="${t.id}" style="left:${70 + (i % 4) * 114}px;top:${i < 4 ? 30 : 130}px" title="${esc(t.name)}">${toyArt(t.pick)}</button>`).join("")}
     <div id="toyrig">${toyArt(L)}</div><div id="toyfx"></div><div id="toysay"></div>`;
 }
 function toyStop() { toyTimers.forEach(clearTimeout); toyTimers = []; $("toyrig")?.removeAttribute("class"); if ($("toyfx")) $("toyfx").innerHTML = ""; if ($("toysay")) $("toysay").innerHTML = ""; }
 // Play with it: its own trick for 2.8 seconds.
 function toyPlay() {
   toyStop();
-  const L = save.toyshop.toy, D = toyDoes(L.does, L.toy), rig = $("toyrig");
+  const L = save.toy, D = toyDoes(L.does, L.toy), rig = $("toyrig");
   void rig.offsetWidth; rig.className = "td-" + L.does;
   $("toysay").innerHTML = `<span>${esc(D.say)}</span>`;
   if (L.does === "glitter" || L.does === "confetti") $("toyfx").innerHTML = Array.from({ length: 34 }, (_, i) => `<i class="toybit" style="--dx:${(srnd(i + 50) - .5) * 420}px;--dy:${(srnd(i + 90) - .8) * 320}px;background:${L.does === "glitter" ? ["#ffd54a", "#fff", "#ff7ab8", "#9ad8ff"][i % 4] : ["#e04848", "#3f7be0", "#ffd54a", "#3fae5a", "#8a4fd6"][i % 5]};animation-delay:${L.does === "confetti" ? .5 : .3 + (i % 6) * .05}s"></i>`).join("");
@@ -188,52 +190,39 @@ function toyPlay() {
   tune(D.tune, .2, L.does === "opera" ? "sine" : "square", .05);
   toyTimers.push(setTimeout(toyStop, 3000));
 }
-// The panel: a name, the dice, Save and Play at the top, then the tab's rows.
-const toyHead = () => { const S = save.toyshop; return `<div class="bkownhead"><button class="ownname" data-toyname>✏️ ${esc(toyName(S.toy))}</button><button class="big" data-toyroll title="Make up a name">🎲</button><button class="big go" data-toyplay>▶ Play!</button><button class="big go" data-toysave>💾 ${S.editing ? "Save changes" : "Put it on the shelf"}</button></div>`; };
+// The panel: Play at the top, then the tab's rows.
+const toyHead = `<div class="brow"><button class="big go" data-toyplay>▶ Play!</button></div>`;
 function toyRowsPanel(keys) {
-  const L = save.toyshop.toy;
-  return toyHead() + keys.map(k => { const [title, list] = TOY_ROWS[k]; return `<h3>${title}</h3><div class="strow">` + Object.entries(list).map(([v, o]) => {
+  const L = save.toy;
+  return toyHead + keys.map(k => { const [title, list] = TOY_ROWS[k]; return `<h3>${title}</h3><div class="strow">` + Object.entries(list).map(([v, o]) => {
     if (list === TOY_DOES) o = toyDoes(v, L.toy);
     const pic = list === TOY_COL ? `<span class="tpic" style="background:${o[1]}"></span>` : list === TOYS ? `<span class="tpic toypic">${toyArt({ ...L, toy: v, size: "normal", top: "none", back: "none" })}</span>` : `<span class="tpic">${o.icon}</span>`;
     return `<button class="tbtn tbig${L[k] === v ? " on" : ""}${o.weird ? " weird" : ""}" data-toy="${k}:${v}">${pic}${o.name || o[0]}</button>`; }).join("") + `</div>`; }).join("") +
     (keys.includes("does") || keys.includes("top") ? `<p class="ptip">✨ The sparkly buttons are the really weird ones.</p>` : "");
 }
-function toyShelfPanel() {
-  const S = save.toyshop;
-  return `<p class="ptip">${S.toys.length ? "Your toys, on the shop's shelves. Tap one to play with it or change it." : "No toys yet! Make one, then press <b>Put it on the shelf</b>."}</p><div class="books">` +
-    S.toys.slice().reverse().map(t => `<div class="bkmine"><button class="bookcard toycard${S.editing === t.id ? " on" : ""}" data-toyload="${t.id}"><span class="bcover">${toyArt(t.look)}</span><span class="bname">${esc(t.name)}</span></button><button class="ownedit" data-ownx data-toyx="${t.id}" title="Take ${esc(t.name)} off the shelf">✕</button></div>`).join("") + `</div>` +
-    `<p class="ptip"><button class="big go" data-toynew>🧸 Make a new toy</button></p>`;
-}
-async function toyClick(e) {
+function toyClick(e) {
   const t = e.target.closest("button"); if (!t) return;
-  const S = save.toyshop, d = t.dataset;
-  if (d.toy) { const [k, v] = d.toy.split(":"); S.toy[k] = v; store(); render(); if (k === "does") toyPlay(); }
+  const d = t.dataset;
+  if (d.toy) { const [k, v] = d.toy.split(":"); save.toy[k] = v; store(); render(); if (k === "does") toyPlay(); }
   else if ("toyplay" in d) toyPlay();
-  else if ("toyroll" in d) { S.toy.name = toyRandomName(); store(); render(); }
-  else if ("toyname" in d) { const n = await ask("What's this toy called?", "💾 Save", "Cancel", toyName(S.toy), NAME_MAX, toyRandomName); if (n === null) return; S.toy.name = n.trim(); store(); render(); }
-  else if ("toysave" in d) {
-    if (!S.toy.name) S.toy.name = toyRandomName();
-    const was = S.toys.find(x => x.id === S.editing);
-    if (was) Object.assign(was, { name: S.toy.name, look: { ...S.toy } }); else { const id = Date.now(); S.toys.push({ id, name: S.toy.name, look: { ...S.toy } }); S.editing = id; }
-    store(); render(); toast(`🧸 ${S.toy.name} is on the shelf!`, 2400);
+  else if (d.toyload) {   // a toy on the shelf: the same as its card
+    const i = save.toys.findIndex(x => x.id === +d.toyload); if (i < 0) return;
+    save.editingToy = i; Object.assign(save.toy, TOY_START, save.toys[i].pick); store(); render(); toyPlay();
   }
-  else if (d.toyload) { const x = S.toys.find(x => x.id === +d.toyload); if (!x) return; S.toy = { ...TOY_START, ...x.look }; S.editing = x.id; store(); render(); toyPlay(); }
-  else if (d.toyx) { const x = S.toys.find(x => x.id === +d.toyx); if (!x || !await ask(`Take ${x.name} off the shelf for good?`, "🗑️ Yes", "Keep it")) return; S.toys = S.toys.filter(y => y !== x); if (S.editing === x.id) S.editing = null; store(); render(); }
-  else if ("toynew" in d) { S.toy = { ...TOY_START }; S.editing = null; tab = "Make a toy"; store(); render(); }
   else if ("polego" in d) poleGo();   // northpole.js
 }
 $("toypad").addEventListener("click", toyClick);
 function toySurprise() {
-  const S = save.toyshop, any = L => { const k = Object.keys(L); return k[Math.random() * k.length | 0]; };
-  for (const k in TOY_ROWS) S.toy[k] = any(TOY_ROWS[k][1]);
-  while (S.toy.b === S.toy.a) S.toy.b = any(TOY_COL);
-  S.toy.name = ""; S.editing = null; store(); render(); toyPlay();
+  const T = save.toy, any = L => { const k = Object.keys(L); return k[Math.random() * k.length | 0]; };
+  for (const k in TOY_ROWS) T[k] = any(TOY_ROWS[k][1]);
+  while (T.b === T.a) T.b = any(TOY_COL);
+  store(); render(); toyPlay();
 }
 
 // The Toy Shop on the map, with its front door at (0, 0); your newest toy is in the big window.
-BUILDING_ART.toys = () => { const w = bc("toys", "wall", "#ffd54a"), r = bc("toys", "roof", "#e04848"), t = save.toyshop.toys.at(-1);
+BUILDING_ART.toys = () => { const w = bc("toys", "wall", "#ffd54a"), r = bc("toys", "roof", "#e04848"), t = save.toys.at(-1);
   return `<rect x="-130" y="-220" width="260" height="220" fill="${w}" ${ol()}/><path d="M-142,-220 h284 l-18,-34 h-248Z" fill="${r}" ${ol()}/>${Array.from({ length: 7 }, (_, i) => `<path d="M${-130 + i * 37},-220 q18,26 37,0" fill="${i % 2 ? "#fff" : r}" ${ol(undefined, 3)}/>`).join("")}
     ${signBoard(-290, 170, "TOY SHOP", "#3f7be0", "#fff", 24)}
-    <rect x="-116" y="-176" width="86" height="110" fill="#cfeefa" ${ol(undefined, 3)}/>${t ? nest(toyArt(t.look), -114, -170, 82, 100) : `<text x="-106" y="-100" font-size="48">🧸</text>`}
+    <rect x="-116" y="-176" width="86" height="110" fill="#cfeefa" ${ol(undefined, 3)}/>${t ? nest(toyArt(t.pick), -114, -170, 82, 100) : `<text x="-106" y="-100" font-size="48">🧸</text>`}
     <rect x="34" y="-176" width="82" height="110" fill="#cfeefa" ${ol(undefined, 3)}/><text x="46" y="-116" font-size="34">🚀</text><text x="52" y="-82" font-size="24">⚽</text>
     ${doorArt(48, 100, "#3fae5a")}`; };

@@ -4,7 +4,8 @@
 // save.ninja: best ({belt: most hearts left}), team (up to NJ_TEAM keys like "pid:12"), sensei (a saved resident's id, or null
 // for the one being made). A figure is a .njfig; njDo gives it a class nj-<move>, and style.css moves it, with its arms
 // (.oarm, person.js's .parm) and legs (.oleg, .pleg) if it has them. Other characters do it with their whole body.
-const NJ_MOVES = { star: { name: "Star jump", f: 523 }, flip: { name: "Backflip", f: 659 }, spin: { name: "Spin", f: 587 }, kick: { name: "High kick", f: 440 }, stand: { name: "Handstand", f: 349 }, chop: { name: "Karate chop", f: 392 }, splits: { name: "Splits", f: 294 }, wheel: { name: "Cartwheel", f: 698 } };
+const NJ_MOVES = { star: { name: "Star jump", f: 523, pad: "a" }, flip: { name: "Backflip", f: 659, pad: "b" }, spin: { name: "Spin", f: 587, pad: "x" }, kick: { name: "High kick", f: 440, pad: "y" }, stand: { name: "Handstand", f: 349, pad: "up" }, chop: { name: "Karate chop", f: 392, pad: "right" }, splits: { name: "Splits", f: 294, pad: "down" }, wheel: { name: "Cartwheel", f: 698, pad: "left" } };
+// `pad` is its button on a controller (pad.js), which is shown on it while one is connected.
 // Belts: colour, how many of the moves, how long each go is, how fast (ms a move), and whether the moves' pictures show too.
 const NJ_BELTS = { white: { name: "White", c: "#f7f7f7", moves: 3, goes: [2, 3, 3], ms: 1150, hint: 1 }, yellow: { name: "Yellow", c: "#ffd23f", moves: 4, goes: [3, 3, 4], ms: 1100, hint: 1 }, orange: { name: "Orange", c: "#ff8f2e", moves: 5, goes: [3, 4, 4], ms: 1050, hint: 1 }, green: { name: "Green", c: "#3fae5a", moves: 6, goes: [3, 4, 5], ms: 1050 },
   blue: { name: "Blue", c: "#3f7be0", moves: 7, goes: [4, 4, 5], ms: 1000 }, purple: { name: "Purple", c: "#8a4fd6", moves: 8, goes: [4, 5, 5], ms: 950 }, brown: { name: "Brown", c: "#8a5530", moves: 8, goes: [5, 5, 6], ms: 900 }, black: { name: "Black", c: "#2a2a34", moves: 8, goes: [5, 6, 7], ms: 850 } };
@@ -37,10 +38,17 @@ function njFigure(key, x, y, k = 1) {
   return njAt(x, y, 400, 720, 690, .36 * k, stageOf(P.k, P.one.pick), "njyou");
 }
 const NJ_WATCH = [{ hair: "big", hairc: "lilac", top: "dress", topc: "pink", specs: "cat" }, { hair: "bald", fuzz: "walrus", top: "waistcoat", topc: "navy", topc2: "red" }];
+// The legs of somebody watching from an armchair (drawn over it, in its own size): knees forward, feet on the floor.
+function njLegs(w) {
+  const p = odTidy(w), skin = [PC.skin[p.skin]].flat()[0], long = ["trousers", "high", "pyjama", "leggings"].includes(p.legs), dress = p.top === "dress" || p.legs === "skirt" || p.legs === "kilt", c = long && p.top !== "dress" ? OD_COL[p.legc][0] : skin, lap = p.top === "dress" ? OD_COL[p.topc][0] : OD_COL[p.legc][0], f = p.feet === "bare" ? skin : OD_COL[p.feetc][0];
+  const line = (d, k, n) => `<path d="${d}" fill="none" stroke="${shade(k, .55)}" stroke-width="${n + 5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${k}" stroke-width="${n}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg class="njlegs" viewBox="-66 -126 132 130" width="92" height="90">${[-1, 1].map(s => `<g class="njleg" style="animation-delay:${s > 0 ? .4 : 0}s">${line(`M${s * 17},-30 L${s * 19},-9`, c, 13)}<path d="M${s * 19 - 12},2 Q${s * 19 - 13},-11 ${s * 19},-11 Q${s * 19 + 13},-11 ${s * 19 + 12},2Z" fill="${f}" stroke="${shade(f, .55)}" stroke-width="3" stroke-linejoin="round"/></g>`).join("")}
+    ${dress || p.legs === "shorts" ? `<path d="M-31,-46 H31 L34,${dress ? -20 : -28} Q0,${dress ? -13 : -24} -34,${dress ? -20 : -28}Z" fill="${lap}" stroke="${shade(lap, .55)}" stroke-width="3" stroke-linejoin="round"/>` : line("M-15,-41 L-17,-30", c, 17) + line("M15,-41 L17,-30", c, 17)}</svg>`;
+}
 function drawNinja() {
   const T = njTeam(), xs = [[400], [345, 465], [312, 405, 498]][T.length - 1], S = njSensei(), watch = save.oldies.filter(o => o.pick !== S.pick).slice(-2).map(o => o.pick), N = NJ, b = N ? N.belt : njBelt(), B = NJ_BELTS[b];
   while (watch.length < 2) watch.push({ ...OD_START, ...NJ_WATCH[watch.length] });
-  $("oldpad").innerHTML = odRoom(true) + watch.map((w, i) => `<div class="njwatch" style="left:${182 + i * 104}px"><svg viewBox="-66 -126 132 130" width="92" height="90">${odChair(0, 0, ["#5b7fbd", "#5a9a6a"][i])}</svg><div class="njsit">${odArt({ ...w, aid: "none", legs: "trousers" }, "60 40 280 330")}</div><b class="njten">10</b></div>`).join("") +
+  $("oldpad").innerHTML = odRoom(true) + watch.map((w, i) => `<div class="njwatch" style="left:${182 + i * 104}px"><svg viewBox="-66 -126 132 130" width="92" height="90">${odChair(0, 0, ["#5b7fbd", "#5a9a6a"][i])}</svg><div class="njsit">${odArt({ ...w, aid: "none", legs: "trousers" }, "60 40 280 330")}</div>${njLegs(w)}<b class="njten">10</b></div>`).join("") +
     njAt(128, 386, 400, 480, 450, .62, odArt(S.pick, undefined, { bare: true }), "njold", ` id="njold"`) + `<div class="njstick">${odArt({ ...S.pick, aid: S.pick.aid === "none" ? "stick" : S.pick.aid }).replace(/<g class="">[\s\S]*<g class="odaid">/, `<g class=""><g class="odaid">`).replace(/<\/g><g class="oarm"[\s\S]*<\/g><\/svg>$/, "</g></g></svg>")}</div>` +
     T.map((k, i) => njFigure(k, xs[i], 388 + (i % 2) * 6, T.length > 2 ? .86 : 1)).join("") +
     `<div id="njtop"></div><div id="njsay"></div><div id="njpad"></div><div id="njcard"></div>`;
@@ -50,7 +58,7 @@ function njHud() {
   const B = NJ_BELTS[NJ.belt], you = NJ.phase === "you";
   $("njtop").innerHTML = `<span class="njname">${njBeltArt(B.c)}${B.name} belt</span><span>Go ${Math.min(NJ.go + 1, 3)} of 3</span><span class="njh">${"❤️".repeat(NJ.hearts)}${"🤍".repeat(NJ_HEARTS - NJ.hearts)}</span>`;
   $("njpad").className = you ? "you" : "";
-  $("njpad").innerHTML = `<div class="njdots">${NJ.seq.map((m, i) => `<i class="${i < NJ.at ? "on" : ""}">${i < NJ.at ? njIcon(m) : ""}</i>`).join("")}</div><div class="njbtns">${Object.keys(NJ_MOVES).slice(0, B.moves).map(m => `<button data-njm="${m}"${you ? "" : " disabled"} title="${NJ_MOVES[m].name}">${njIcon(m)}<b>${NJ_MOVES[m].name}</b></button>`).join("")}</div>`;
+  $("njpad").innerHTML = `<div class="njdots">${NJ.seq.map((m, i) => `<i class="${i < NJ.at ? "on" : ""}">${i < NJ.at ? njIcon(m) : ""}</i>`).join("")}</div><div class="njbtns">${Object.keys(NJ_MOVES).slice(0, B.moves).map(m => `<button data-njm="${m}"${you ? "" : " disabled"} title="${NJ_MOVES[m].name}">${padSet.on && padLoop ? `<kbd>${padName(NJ_MOVES[m].pad)}</kbd>` : ""}${njIcon(m)}<b>${NJ_MOVES[m].name}</b></button>`).join("")}</div>`;
 }
 const njTalk = (html, side = "old") => { const el = $("njsay"); if (el) el.innerHTML = html ? `<span class="${side}">${html}</span>` : ""; };
 function njGo(belt) {
@@ -88,7 +96,7 @@ function njPress(m) {
 }
 function njEnd(won) {
   const { belt, hearts } = NJ, B = NJ_BELTS[belt], i = njKeys.indexOf(belt), next = njKeys[i + 1], first = won && !save.ninja.best[belt], S = njSensei();
-  NJ.phase = "over"; $("njpad").innerHTML = ""; njTalk("");
+  NJ.phase = "over"; NJ.padLock = true; $("njpad").innerHTML = ""; njTalk("");
   if (won) { save.ninja.best[belt] = Math.max(save.ninja.best[belt] || 0, hearts); njPick = next || belt; store(); $("oldpad").querySelectorAll(".njfig").forEach(f => njDo(f, "star", 900)); tune([[523, .5], [523, .5], [659, .5], [784, .5], [1047, 1.6]], .13, "triangle", .08); }
   $("njcard").innerHTML = `<div class="njbox wait"><h2>${won ? `${B.name} belt!` : "Time for a cup of tea"}</h2>${won ? njBeltArt(B.c) + `<div class="njstars">${[1, 2, 3].map(n => `<span class="${n <= hearts ? "" : "off"}">⭐</span>`).join("")}</div>` : `<div class="njtea">🫖</div>`}<p>${won ? belt === "black" ? `${esc(S.name)} bows to you. There is nothing left to teach!` : first ? `${esc(S.name)} is impressed!` : "You've still got it!" : `${esc(S.name)} says you nearly had it. Have a biscuit and try again.`}</p>
     <div class="brow">${won && next ? `<button class="big go" data-njgo="${next}">Try for the ${NJ_BELTS[next].name} belt</button><button class="big" data-njgo="${belt}">Again</button>` : `<button class="big go" data-njgo="${belt}">${won ? "Again" : "Try again"}</button>`}</div></div>`;

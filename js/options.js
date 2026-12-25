@@ -134,7 +134,7 @@ const AREAS = {
   // The Ice Cream Parlour (icecream.js).
   Ices: { tabs: { Scoops: "icscoops", "Cones and tubs": "icbase", Sauces: "icsauce", Toppings: "ictops", "Eat it!": "iceat" } },
   // The Toy Shop (toyshop.js). While the Jolly Man quest is on it has one more tab (northpole.js's poleTabs).
-  Toys: { get tabs() { return { "Make a toy": "toymake", Colours: "toycol", Face: "toyface", Extras: "toyext", "What it does": "toydoes", "My toys": "toyshelf", ...(poleOn() ? { "Travel to the North Pole": "pole" } : {}) }; } },
+  Toys: { get tabs() { return { "Make a toy": "toymake", Colours: "toycol", Face: "toyface", Extras: "toyext", "What it does": "toydoes", ...(poleOn() ? { "Travel to the North Pole": "pole" } : {}) }; } },
   // The North Pole (northpole.js): Santa's Grotto (grotto.js), the Elves' Workshop (elfwork.js), the Reindeer Barn (reindeer.js).
   Grotto: { tabs: { "The Palace": "grpalace", Regalia: "grregal", Courtiers: "grcourt" } },
   Workshop: { tabs: { "Wrap presents": "ewplay", Workshop: "ewset" } },

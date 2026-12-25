@@ -14,6 +14,8 @@ const PAD_KEY = "customise-everything-pad";
 const padSet = { on: true, swap: false, ...JSON.parse(localStorage.getItem(PAD_KEY) || "{}") };
 const padStore = () => localStorage.setItem(PAD_KEY, JSON.stringify(padSet));
 const PAD_B = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, back: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
+// What a button is called on the player's controller: Nintendo ones (swap) have A and B, and X and Y, the other way round.
+const padName = k => ({ up: "▲", down: "▼", left: "◀", right: "▶" })[k] || (padSet.swap && { x: "Y", y: "X" }[k]) || k.toUpperCase();
 let padEl = null, padShown = false, padWas = {}, padRepeat = {}, padLoop = 0;
 
 // Where the highlight can go: inside an open question or the setup box only; on the opening screens only them;
@@ -99,7 +101,7 @@ function padAim() {
   let ring = $("padaim");
   if (!ring) { ring = document.createElement("div"); ring.id = "padaim"; $("town").append(ring); }
   ring.style.left = m.offsetLeft + m.clientLeft + m.clientWidth / 2 + padOff.x + "px"; ring.style.top = m.offsetTop + m.clientTop + m.clientHeight / 2 + padOff.y + "px";
-  $("town").classList.add("aiming"); $("townEditBtn").dataset.key = padSet.swap ? "X" : "Y";   // the button says which to press (on a Nintendo one that's X)
+  $("town").classList.add("aiming"); $("townEditBtn").dataset.key = padName("y");   // the button says which to press (on a Nintendo one that's X)
   // Right under the ring (secrets too, so they can be found), or else the nearest building or thing close by.
   let el = document.elementFromPoint(cx, cy)?.closest("#townmap [data-b], #townmap [data-d], #townmap [data-sp], #townmap [data-secret]");
   if (!el) {
@@ -223,6 +225,16 @@ function padTick(gp) {
   if (padSet.on && ewOn() && ew?.padLock) {
     const go = $("ewmsg")?.querySelector("[data-ewgo]"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2; if (busy) ew.padAt = now;
     if (!busy && go && !go.disabled) { ew.padLock = false; padShow(go); }
+    padWas = held; return;
+  }
+  // The ninja class (oldninja.js): each move has its own button. Its card waits like the others.
+  if (padSet.on && odNinja() && NJ && NJ.phase !== "over") {
+    const m = Object.keys(NJ_MOVES).slice(0, NJ_BELTS[NJ.belt].moves).find(m => held[NJ_MOVES[m].pad] && !padWas[NJ_MOVES[m].pad]); if (m) njPress(m);
+    NJ.padAt = now; padWas = held; return;
+  }
+  if (padSet.on && odNinja() && NJ?.padLock) {
+    const go = $("njcard")?.querySelector("[data-njgo]"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2; if (busy) NJ.padAt = now;
+    if (!busy && go && !go.closest(".wait")) { NJ.padLock = false; padShow(go); }
     padWas = held; return;
   }
   // Smashing the Wall of Horror (wallsmash.js): the stick or D-pad aims, A throws, LB and RB (or the triggers) choose what. Its

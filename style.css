@@ -2227,3 +2227,9 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 /* The whole map keeps the secrets secret. */
 .secret { visibility: var(--secrets, visible); } .mbart { --secrets: hidden; }
 #mapbox.small .mbhere.left b { bottom: calc(var(--mbf) * -.4); }
+
+/* The ninja class's watchers have legs, which swing when they cheer; and a controller's buttons on the moves. */
+.njwatch .njlegs { inset: 0; z-index: 1; overflow: visible; } .njyes .njleg { animation: njswing .4s ease-in-out infinite alternate; } @keyframes njswing { from { transform: rotate(5deg); } to { transform: rotate(-9deg); } } .njleg { transform-box: fill-box; transform-origin: 50% 0; }
+.njbtns button { position: relative; } .njbtns kbd { position: absolute; right: -5px; top: -11px; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 5px; border-radius: 12px; border: 2px solid #1b1640; background: #ffd23f; color: #1b1640; font: 800 13px/20px system-ui, sans-serif; text-align: center; }
+/* With a controller: whatever is highlighted scrolls well clear of the edges, and there's room under the last row. */
+.padfocus { scroll-margin: calc(var(--hh, 71px) + 40px) 0 110px; } #gallery .padfocus { scroll-margin: 12px; } #panel { padding-bottom: 70px; }
