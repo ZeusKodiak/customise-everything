@@ -17,7 +17,7 @@ const kfGoText = () => kfLive() ? "🏳️ Run away" : "⚔️ Battle him!";
 const kfButtons = () => document.querySelectorAll("#options [data-kfgo]").forEach(b => { b.textContent = kfGoText(); b.classList.toggle("fofire", kfLive()); });
 const kfHero = () => save.people.find(p => p.id === save.kingfight.hero) || save.people.at(-1) || { name: "You", pick: lookOf(DEFAULT, PERSON) };
 // Each thing you take has its own controller button, in this order: hold it to fire that one (pad.js). LT or RT is the power.
-const KF_PAD = ["a", "x", "y", "b", "rb", "lb"], kfKbd = i => padSet.on ? `<kbd class="kfpad">${padName(KF_PAD[i])}</kbd>` : "";
+const KF_PAD = ["a", "x", "y", "b", "rb", "lb"], kfKbd = i => padHere() ? `<kbd class="kfpad">${padName(KF_PAD[i])}</kbd>` : "";
 // What you take: up to five artefacts with some magic in them (the ones chosen, or the newest), then the spoon.
 const kfMagic = () => save.relics.filter(r => moPowerOf(r.pick));
 function kfArms() {
@@ -42,10 +42,12 @@ function kfDemo(p) { if (kfLive()) return; kfStop(); kf = kfNew({ demo: true, ph
 // You, carrying the artefact in use.
 function kfWield(i, quiet) {
   const G = kf, n = G.arms.length; G.arm = (i + n) % n; const A = G.arms[G.arm], p = kfHero(), bare = { ...p, pick: { ...p.pick, held: "none", weapon: "none", cshield: "none" } };
-  $("kfhero").innerHTML = `<div class="kfman">${foBox(A.spoon ? `${personArt(bare.pick)}<svg viewBox="0 0 600 720"><g transform="translate(180 470) rotate(-24) scale(2.6)">${kfSpoon()}</g></svg>` : moWorn(p, A.L), 600, 720, .155, 690)}</div>`;
-  $("kftray").innerHTML = G.arms.map((a, j) => `<button data-kfarm="${j}" class="${j === G.arm ? "on" : ""}" title="${esc(a.name)}">${a.spoon ? `<svg viewBox="-60 -60 120 120">${kfSpoon()}</svg>` : moArt({ ...a.L, aura: "none" })}<em>${a.els.map(e => MO_EL[e][1]).join("")}</em><kbd>${j + 1}</kbd>${kfKbd(j)}</button>`).join("") + `<button class="kfpow" data-kfpow><b></b><span></span>${padSet.on ? `<kbd class="kfpad">${padName("rt")}</kbd>` : ""}</button>`;
+  $("kfhero").innerHTML = `<div class="kfman">${foBox(A.spoon ? `${personArt(bare.pick)}<svg viewBox="0 0 600 720"><g transform="translate(180 470) rotate(-24) scale(2.6)">${kfSpoon()}</g></svg>` : moWorn(p, A.L), 600, 720, .155, 690)}${kfChicken()}</div>`;
+  $("kftray").innerHTML = G.arms.map((a, j) => `<button data-kfarm="${j}" class="${j === G.arm ? "on" : ""}" title="${esc(a.name)}">${a.spoon ? `<svg viewBox="-60 -60 120 120">${kfSpoon()}</svg>` : moArt({ ...a.L, aura: "none" })}<em>${a.els.map(e => MO_EL[e][1]).join("")}</em><kbd>${j + 1}</kbd>${kfKbd(j)}</button>`).join("") + `<button class="kfpow" data-kfpow><b></b><span></span>${padHere() ? `<kbd class="kfpad">${padName("rt")}</kbd>` : ""}</button>`;
   if (!quiet) kfPop(G.hero.x, 320, A.spoon ? "A spoon?!" : A.els.map(e => MO_EL[e][1]).join(" ")); G.hud = "";
 }
+// Hypnotised: spirals for eyes, a comb and a beak, over the hero's head ((0, 0) is the middle of the face).
+const kfChicken = () => `<svg class="kfchicken" viewBox="-40 -60 80 100" width="80" height="100"><path d="M-14,-19 Q-22,-38 -9,-36 Q-6,-52 3,-40 Q14,-48 13,-34 Q24,-32 15,-19Z" fill="#e8352f" stroke="#140c26" stroke-width="3" stroke-linejoin="round"/>${[-10, 10].map(x => `<g transform="translate(${x} 0) scale(.095)"><g class="kfspin"><circle r="100" fill="#fff" stroke="#140c26" stroke-width="22"/><path d="${KF_SPIRAL}" stroke="#7a3ad0" stroke-width="22" fill="none"/></g></g>`).join("")}<path d="M-8,10 L0,6 L8,10 L0,22Z" fill="#ffa52c" stroke="#140c26" stroke-width="2.500" stroke-linejoin="round"/></svg>`;
 // The next time round: more orbs, and he speaks.
 function kfPhase() {
   const G = kf; if (G.phase >= 2) return kfEnd(true);
@@ -113,7 +115,7 @@ function kfPower() {
 }
 function kfTrance() {
   const G = kf; if (G.t < G.trance) return; G.trance = G.t + 3.6; G.wig = 0; G.cluck = 0; G.next = Math.max(G.next, G.trance + .6); G.throwAt = Math.max(G.throwAt, G.trance + .3); G.haz = G.haz.filter(h => !h.eye);
-  kfPop(430, 200, "You're a chicken! Wiggle left and right!", "tip"); tune([[660, 1], [520, 1], [660, 1], [520, 2]], .1, "triangle", .06);
+  kfPop(430, 200, "You think you're a chicken! Wiggle left and right!", "tip"); tune([[660, 1], [520, 1], [660, 1], [520, 2]], .1, "triangle", .06);
 }
 function kfOuch() {
   const G = kf, H = G.hero; if (G.t < H.safe || G.demo) return; G.hearts--; H.safe = G.t + 2; kfPop(H.x, 310, lbAny(["Oof!", "Whoa!", "Yikes!", "Bonk!"])); tune([[220, 1], [165, 2]], .08, "triangle", .07); foAgain($("kfhero").firstChild, "kfbonk"); if (G.hearts <= 0) kfEnd(false);
@@ -129,7 +131,7 @@ function kfStep(dt) {
   let v = kfIn.pad ? kfIn.pad.vx : on("ArrowRight", "d") - on("ArrowLeft", "a"); if (v) kfIn.x = null; v *= flip;
   if (G.t < G.trance) {   // hypnotised: every change of direction wakes you a bit; until then you strut about and cluck
     const w = Math.sign(v || (kfIn.x !== null && Math.abs(kfIn.x - H.x) > 20 ? kfIn.x - H.x : 0)); if (w && w !== G.wig) { if (G.wig) G.trance -= .5; G.wig = w; }
-    v = Math.sin(G.t * 3) * .4; if (G.t > G.cluck) { G.cluck = G.t + .9; kfPop(H.x, 300, lbAny(["Cluck!", "Bk-bkaaaw!", "Buk buk buk!", "Peck peck!"])); } if (G.t >= G.trance) kfPop(430, 200, "You're awake!", "tip");
+    v = Math.sin(G.t * 3) * .4; if (G.t > G.cluck) { G.cluck = G.t + .9; kfPop(H.x + (H.x < 430 ? 90 : -90), 318, lbAny(["Cluck!", "Bk-bkaaaw!", "Buk buk buk!", "Peck peck!"])); } if (G.t >= G.trance) kfPop(430, 200, "You're awake!", "tip");
   }
   if (!v && kfIn.x !== null && !(G.t < G.trance)) { const to = flip < 0 ? 860 - kfIn.x : kfIn.x, d = to - H.x; v = Math.abs(d) < 5 ? 0 : Math.max(-1, Math.min(1, d / 26)); }
   H.x += v * KF_RUN * slow * dt; if (Math.abs(v) > .1) H.dir = v < 0 ? -1 : 1; H.go = Math.abs(v) > .1;
@@ -164,10 +166,9 @@ function kfDraw() {
   const dark = near > 0 ? `<radialGradient id="kfdk" gradientUnits="userSpaceOnUse" cx="${H.x.toFixed(0)}" cy="380" r="260"><stop offset=".3" stop-color="#05030b" stop-opacity="0"/><stop offset="1" stop-color="#05030b"/></radialGradient><rect width="860" height="480" fill="url(#kfdk)" opacity="${(near * .93).toFixed(2)}"/>` : "";
   const haz = G.haz.map(h => { const s = G.t - h.t; return s < h.warn ? h.draw(s / h.warn, false) : h.draw(Math.min(1, (s - h.warn) / h.live), true); }).join("");
   const dizzy = G.t < G.muddle ? `<g transform="translate(${H.x.toFixed(0)} ${KF_FLOOR - 118})">${[0, 1, 2].map(i => `<text x="${(Math.cos(G.t * 4 + i * 2.1) * 30).toFixed(0)}" y="${(Math.sin(G.t * 4 + i * 2.1) * 9).toFixed(0)}" font-size="20" text-anchor="middle">💫</text>`).join("")}</g>` : "";
-  const trance = G.t < G.trance ? `<g transform="translate(${H.x.toFixed(0)} ${KF_FLOOR - 124})">${[-24, 24].map(x => `<g transform="translate(${x} 0) rotate(${(G.t * 200 % 360).toFixed(0)}) scale(.2)"><circle r="96" fill="#140c26"/><path d="${KF_SPIRAL}" stroke="#ffd23f" stroke-width="16" fill="none"/></g>`).join("")}<text y="-22" font-size="30" text-anchor="middle">🐔</text></g>` : "";
-  $("kfart").innerHTML = `<svg viewBox="0 0 860 480" width="860" height="480">${core}${dark}${orbs}${haz}${shots}${dizzy}${trance}</svg>`;
+  $("kfart").innerHTML = `<svg viewBox="0 0 860 480" width="860" height="480">${core}${dark}${orbs}${haz}${shots}${dizzy}</svg>`;
   if (G.demo) return;
-  const m = $("kfhero").firstChild; m.parentNode.style.transform = `translate(${H.x.toFixed(1)}px, ${(H.y - (H.go ? Math.abs(Math.sin(G.t * 13)) * 7 : 0)).toFixed(1)}px) rotate(${H.go ? H.dir * 5 : 0}deg)`; m.classList.toggle("kfsafe", G.t < H.safe);
+  const m = $("kfhero").firstChild; m.parentNode.style.transform = `translate(${H.x.toFixed(1)}px, ${(H.y - (H.go ? Math.abs(Math.sin(G.t * 13)) * 7 : 0)).toFixed(1)}px) rotate(${H.go ? H.dir * 5 : 0}deg)`; m.classList.toggle("kfsafe", G.t < H.safe); m.classList.toggle("kftranced", G.t < G.trance);
   const A = G.arms[G.arm], P = $("kftray").querySelector(".kfpow"), full = A.charge >= KF_FULL, hud = JSON.stringify([G.hearts, G.phase, Math.max(0, G.hp), G.mode, A.charge, G.arm]); if (hud === G.hud) return; G.hud = hud;
   $("kfhud").innerHTML = `<span class="kfhearts">${"❤️".repeat(Math.max(0, G.hearts))}${"🖤".repeat(G.T[2] - Math.max(0, G.hearts))}</span><span class="kfking"><b>${esc(kgName())}</b><i>${esc(kgTitle())}</i><em>${[0, 1, 2].map(i => `<s><u style="width:${i < G.phase ? 0 : i > G.phase ? 100 : Math.max(0, G.hp) / G.T[4] * 100}%"></u></s>`).join("")}</em></span>`;
   P.classList.toggle("full", full); P.firstChild.style.width = A.spoon ? 0 : A.charge / KF_FULL * 100 + "%"; P.querySelector("span").textContent = A.spoon ? "🥄 No magic" : `${MO_POWERS[A.pow][0]} ${MO_POWERS[A.pow][1]}`;

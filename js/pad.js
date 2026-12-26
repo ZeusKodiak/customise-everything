@@ -12,6 +12,7 @@
 // A tap or click hides the highlight until the controller is used again.
 const PAD_KEY = "customise-everything-pad";
 const padSet = { on: true, swap: false, ...JSON.parse(localStorage.getItem(PAD_KEY) || "{}") };
+const padHere = () => padSet.on && [...(navigator.getGamepads?.() || [])].some(g => g?.connected);   // is there one, so its buttons are worth showing?
 const padStore = () => localStorage.setItem(PAD_KEY, JSON.stringify(padSet));
 const PAD_B = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, back: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
 // What a button is called on the player's controller: Nintendo ones (swap) have A and B, and X and Y, the other way round.
@@ -172,13 +173,15 @@ function padBack() {
 }
 function padTab(step) {
   if (reading) return turnPage(step);   // LB and RB turn a book's pages (library.js)
+  if (world === "ocean" && document.body.classList.contains("intown") && !document.querySelector("dialog[open]")) return ocLevel(step);
   const T = [...document.querySelectorAll("#tabs .tab")]; if (!T.length || document.body.classList.contains("intown")) return;
   const i = T.findIndex(t => t.classList.contains("on")), next = T[(i + step + T.length) % T.length];
   next.click(); padShow(null);
 }
 const padVisible = id => { const el = $(id); return el && el.offsetParent !== null && !el.closest("dialog:not([open])") ? el : null; };
 // 🎨 Customise, on the town's map and the Monster Dimension's (space has none): the highlight goes to its panel.
-function padCustom() { if (!document.body.classList.contains("intown") || world === "space" || world === "pole" || world === "ocean" || townEdit) return; $("townEditBtn").click(); padAimOff(); padShow(padStart(padItems())); }
+function padCustom() { if (document.body.classList.contains("intown") && world === "ocean") return ocBook();   // its spotter's book
+  if (!document.body.classList.contains("intown") || world === "space" || world === "pole" || townEdit) return; $("townEditBtn").click(); padAimOff(); padShow(padStart(padItems())); }
 const PAD_DO = {
   a: () => padPress(), b: () => padBack(), lb: () => padTab(-1), rb: () => padTab(1),
   x: () => padVisible("saveBtn")?.click(), y: () => document.body.classList.contains("intown") ? padCustom() : padVisible("surprise")?.click(), start: () => $("fullBtn")?.click(),

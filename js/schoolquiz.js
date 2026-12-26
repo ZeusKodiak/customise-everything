@@ -81,7 +81,7 @@ function sqRead() {
 // --- Drawing it: the question goes on the board, the answers over the desks -------------------------------------------------------------------------
 const SQ_PAD = ["A", "B", "X", "Y"];
 function sqShow() {
-  const G = sq, Q = G.Q[G.i], ink = SC_BOARD[save.school.board][2], end = G.phase !== "ask", long = Q.q.length > 60 ? 21 : Q.q.length > 34 ? 25 : Q.q.length > 16 ? 30 : 46, pad = padSet.on;
+  const G = sq, Q = G.Q[G.i], ink = SC_BOARD[save.school.board][2], end = G.phase !== "ask", long = Q.q.length > 60 ? 21 : Q.q.length > 34 ? 25 : Q.q.length > 16 ? 30 : 46, pad = padHere();
   const board = G.phase === "hint" ? `<svg class="sqshow" viewBox="0 30 420 170">${Q.show}</svg>` : end ? `<div class="sqq" style="font-size:${Q.say?.length > 90 ? 20 : 24}px"><b>${G.phase === "right" ? "✔" : "It's"} ${esc(sqCap(Q.a))}</b>${Q.say ? `<span>${esc(Q.say)}</span>` : ""}</div>` : `<div class="sqq${Q.pic ? " withpic" : ""}" style="font-size:${long}px">${Q.pic || ""}<span>${esc(Q.q)}</span></div>`;
   $("sqbox").innerHTML = `<div class="sqboard" style="color:${ink}"><div class="sqdots">${Q.topic[1]} ${Array.from({ length: 10 }, (_, i) => `<i class="${G.marks[i] || (i === G.i ? "now" : "")}"></i>`).join("")}${G.run > 1 ? `<em>${G.run} in a row!</em>` : ""}</div>${board}</div>
     <div class="sqans n${Q.all.length}">${Q.all.map((a, i) => `<button class="sqa${G.phase !== "ask" && G.phase !== "hint" ? a === Q.a ? " yes" : " no" : G.out?.has(i) ? " no" : ""}" data-sqa="${i}" ${G.phase !== "ask" && G.phase !== "hint" || G.out?.has(i) ? "disabled" : ""}><s>${pad ? SQ_PAD[i] : i + 1}</s><span${a.length > 22 ? ` style="font-size:17px"` : ""}>${esc(a)}</span></button>`).join("")}</div>
