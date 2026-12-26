@@ -1,16 +1,20 @@
-// The Ocean: a fifth map (world = "ocean"), reached from the Boat's Set Sail! button (boat.js). It isn't very wide, but it goes a long
-// way down: scroll, and the water gets darker from the waves to the bottom of the deepest trench. Your boat floats at the top, and a
-// tap on it sails home. Tapping what lives here (oceanlife.js) puts it in the spotter's book: save.ocean.seen, a list of their keys.
+// The Ocean: a fifth map (world = "ocean"), reached from the Boat's Set Sail! button (boat.js). It's a bit wider than the screen, and goes a long
+// way down: scroll, and the water gets darker from the waves to the bottom of the deepest trench. Your boat floats at the top (area Boat again,
+// with Sail home). Tapping what lives here (oceanlife.js) puts it in the spotter's book: save.ocean.seen, a list of their keys.
 // On the same map screen as the town (#town.inspace.inocean). The names here start with oc or OC.
-const OCEAN_W = 1500, OCEAN_H = 10400, OC_TOP = 760;   // OC_TOP is where the sea starts
-const OCEAN_BUILDINGS = [{ id: "oceanhome", name: "Sail home", icon: "⚓", area: null, x: 750, y: 770, ly: 110 }];
+const OCEAN_W = 2400, OCEAN_H = 10400, OC_TOP = 760;   // OC_TOP is where the sea starts
+const OCEAN_BUILDINGS = [
+  { id: "oceanhome", name: "Your boat", icon: "⛵", area: "Boat", x: 1200, y: 770, ly: 110 },
+  { id: "fishshop", name: "Fish Shop", icon: "🐟", area: "Fish", x: 1250, y: 2400, ly: 52 },   // the Harbour again, from the Ocean
+];
+let lastOcean = "oceanhome";
 // The five layers, with their real names and depths in metres: from y down to the next one's.
 const OC_ZONES = [
-  { id: "oz-sun", name: "The Sunlight Zone", icon: "🌞", x: 750, y: OC_TOP, m: 0, c: "#2aa8dc", say: "It's bright and warm enough here for coral and seaweed." },
-  { id: "oz-twi", name: "The Twilight Zone", icon: "🌆", x: 750, y: 2600, m: 200, c: "#14609c", say: "Only a little blue light gets down this far." },
-  { id: "oz-mid", name: "The Midnight Zone", icon: "🌑", x: 750, y: 4500, m: 1000, c: "#0c2a62", say: "No sunlight at all. The only lights belong to the animals." },
-  { id: "oz-aby", name: "The Abyss", icon: "🥶", x: 750, y: 6500, m: 4000, c: "#0a1640", say: "Almost freezing, and the water presses down like a stack of elephants." },
-  { id: "oz-tre", name: "The Trench", icon: "🕳️", x: 750, y: 8400, m: 6000, c: "#080c28", say: "Fewer people have been to the very bottom than have been into space." },
+  { id: "oz-sun", name: "The Sunlight Zone", icon: "🌞", x: 1200, y: OC_TOP, m: 0, c: "#2aa8dc", say: "It's bright and warm enough here for coral and seaweed." },
+  { id: "oz-twi", name: "The Twilight Zone", icon: "🌆", x: 1200, y: 2600, m: 200, c: "#14609c", say: "Only a little blue light gets down this far." },
+  { id: "oz-mid", name: "The Midnight Zone", icon: "🌑", x: 1200, y: 4500, m: 1000, c: "#0c2a62", say: "No sunlight at all. The only lights belong to the animals." },
+  { id: "oz-aby", name: "The Abyss", icon: "🥶", x: 1200, y: 6500, m: 4000, c: "#0a1640", say: "Almost freezing, and the water presses down like a stack of elephants." },
+  { id: "oz-tre", name: "The Trench", icon: "🕳️", x: 1200, y: 8400, m: 6000, c: "#080c28", say: "Fewer people have been to the very bottom than have been into space." },
 ];
 const OC_DEEP = 11000;   // metres, at the bottom
 const ocDepth = y => { if (y <= OC_TOP) return 0; const i = OC_ZONES.findLastIndex(z => y >= z.y), z = OC_ZONES[i], n = OC_ZONES[i + 1] || { y: OCEAN_H - 160, m: OC_DEEP }; return Math.min(OC_DEEP, Math.round(z.m + (y - z.y) / (n.y - z.y) * (n.m - z.m))); };
@@ -44,52 +48,54 @@ function oceanScene() {
     <linearGradient id="ocrock" gradientUnits="userSpaceOnUse" x1="0" y1="1200" x2="0" y2="${OCEAN_H}"><stop offset="0" stop-color="#5a7a9a"/><stop offset=".3" stop-color="#34507c"/><stop offset=".6" stop-color="#1c2a54"/><stop offset="1" stop-color="#141a3a"/></linearGradient>
     <linearGradient id="ocbeam"><stop offset="0" stop-color="#fff6c0" stop-opacity=".45"/><stop offset="1" stop-color="#fff6c0" stop-opacity="0"/></linearGradient>
     <linearGradient id="ocray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
-  const sky = `<rect x="${L}" width="${W}" height="${OC_TOP + 40}" fill="url(#ocsky)"/>${tap("sun", 1240, 170, `<circle r="70" fill="#ffd84a"/><circle r="92" fill="#ffd84a" opacity=".3"/>`)}${bits(9, i => `<path transform="translate(${L + 150 + i * 480} ${110 + r(i, 1) * 260}) scale(${(1.1 + r(i, 2)).toFixed(2)})" d="M-60,20 Q-80,-10 -44,-14 Q-34,-44 0,-34 Q30,-52 46,-18 Q80,-16 62,20Z" fill="#fff" opacity=".9"/>`)}
-    ${tap("isle", 230, 762, `<path d="M-170,10 Q-120,-56 0,-60 Q120,-56 170,10Z" fill="#f4dc9a" ${ocO()}/><g transform="translate(-10 -52) scale(2.1)">${BT_DECK.palm[1]()}</g><path d="M50,-54 l-8,-46 M86,-44 l4,-44 M46,-90 Q68,-80 90,-82" fill="none" ${ocO(5, "#a8703f")}/><path d="M46,-92 Q68,-62 90,-84 L88,-72 Q68,-52 48,-78Z" fill="#ff7a9a" ${ocO(3)}/>`)}
-    ${tap("ice", 1330, 770, `<path d="M-120,10 L-86,-70 L-30,-50 L10,-120 L90,-60 L120,10Z" fill="#fff" ${ocO(4, "#8ab8d8")}/><path d="M10,-120 L0,10 M-30,-50 L-50,10" stroke="#c4e0f0" stroke-width="6"/><g transform="translate(-56 -58) scale(.8)"><path d="M-20,0 Q-26,-50 0,-60 Q26,-50 20,0Z" fill="#2a2550"/><path d="M-12,-2 Q-16,-38 0,-44 Q16,-38 12,-2Z" fill="#fff"/><circle cx="-6" cy="-48" r="3" fill="#fff"/><circle cx="6" cy="-48" r="3" fill="#fff"/><path d="M-5,-44 h10 l-5,8Z" fill="#f0883a"/></g>`)}
-    ${[[420, 380], [520, 320], [1010, 260]].map(([x, y], i) => tap("gull", x, y, `<path d="M-46,4 Q-24,-26 0,0 Q24,-26 46,4 Q22,-8 0,12 Q-22,-8 -46,4Z" fill="#fff" ${ocO(4)}/><rect x="-50" y="-40" width="100" height="70" fill="transparent"/>`)).join("")}`;
+  const sky = `<rect x="${L}" width="${W}" height="${OC_TOP + 40}" fill="url(#ocsky)"/>${tap("sun", 1700, 170, `<circle r="70" fill="#ffd84a"/><circle r="92" fill="#ffd84a" opacity=".3"/>`)}${bits(9, i => `<path transform="translate(${L + 150 + i * 480} ${110 + r(i, 1) * 260}) scale(${(1.1 + r(i, 2)).toFixed(2)})" d="M-60,20 Q-80,-10 -44,-14 Q-34,-44 0,-34 Q30,-52 46,-18 Q80,-16 62,20Z" fill="#fff" opacity=".9"/>`)}
+    ${tap("isle", 620, 762, `<path d="M-170,10 Q-120,-56 0,-60 Q120,-56 170,10Z" fill="#f4dc9a" ${ocO()}/><g transform="translate(-10 -52) scale(2.1)">${BT_DECK.palm[1]()}</g><path d="M50,-54 l-8,-46 M86,-44 l4,-44 M46,-90 Q68,-80 90,-82" fill="none" ${ocO(5, "#a8703f")}/><path d="M46,-92 Q68,-62 90,-84 L88,-72 Q68,-52 48,-78Z" fill="#ff7a9a" ${ocO(3)}/>`)}
+    ${tap("ice", 2080, 770, `<path d="M-120,10 L-86,-70 L-30,-50 L10,-120 L90,-60 L120,10Z" fill="#fff" ${ocO(4, "#8ab8d8")}/><path d="M10,-120 L0,10 M-30,-50 L-50,10" stroke="#c4e0f0" stroke-width="6"/><g transform="translate(-56 -58) scale(.8)"><path d="M-20,0 Q-26,-50 0,-60 Q26,-50 20,0Z" fill="#2a2550"/><path d="M-12,-2 Q-16,-38 0,-44 Q16,-38 12,-2Z" fill="#fff"/><circle cx="-6" cy="-48" r="3" fill="#fff"/><circle cx="6" cy="-48" r="3" fill="#fff"/><path d="M-5,-44 h10 l-5,8Z" fill="#f0883a"/></g>`)}
+    ${[[860, 380], [960, 320], [1460, 260], [380, 300], [2060, 420]].map(([x, y], i) => tap("gull", x, y, `<path d="M-46,4 Q-24,-26 0,0 Q24,-26 46,4 Q22,-8 0,12 Q-22,-8 -46,4Z" fill="#fff" ${ocO(4)}/><rect x="-50" y="-40" width="100" height="70" fill="transparent"/>`)).join("")}`;
   const sea = `<path d="M${L},${OC_TOP} ${bits(Math.ceil(W / 100), () => "q25,-20 50,0 t50,0")} V${OCEAN_H + 40} H${L}Z" fill="url(#ocsea)"/><path d="M${L},${OC_TOP} ${bits(Math.ceil(W / 100), () => "q25,-20 50,0 t50,0")}" fill="none" stroke="#e8faff" stroke-width="9" opacity=".8"/>
-    ${bits(7, i => `<path d="M${120 + i * 210},${OC_TOP + 10} l70,0 l${-150 - i * 12},${1300 + r(i, 8) * 500} l-140,0Z" fill="url(#ocray)"/>`)}`;
+    ${bits(11, i => `<path d="M${120 + i * 210},${OC_TOP + 10} l70,0 l${-150 - i * 12},${1300 + r(i, 8) * 500} l-140,0Z" fill="url(#ocray)"/>`)}`;
   // Specks of "sea snow" drifting down in the dark, and bubbles higher up.
-  const snow = bits(230, i => { const y = 1000 + r(i, 9) * (OCEAN_H - 1100), dark = y > 2600; return `<circle cx="${(L + r(i, 10) * W).toFixed(0)}" cy="${y.toFixed(0)}" r="${(2 + r(i, 11) * (dark ? 3 : 7)).toFixed(1)}" fill="${dark ? "#c8d8ff" : "none"}" stroke="#d8f4ff" stroke-width="${dark ? 0 : 3}" opacity="${dark ? .35 : .55}"/>`; });
+  const snow = bits(300, i => { const y = 1000 + r(i, 9) * (OCEAN_H - 1100), dark = y > 2600; return `<circle cx="${(L + r(i, 10) * W).toFixed(0)}" cy="${y.toFixed(0)}" r="${(2 + r(i, 11) * (dark ? 3 : 7)).toFixed(1)}" fill="${dark ? "#c8d8ff" : "none"}" stroke="#d8f4ff" stroke-width="${dark ? 0 : 3}" opacity="${dark ? .35 : .55}"/>`; });
   // Living sparks in the deep, glowing slowly on and off.
-  const sparks = bits(54, i => { const y = 4700 + r(i, 14) * 5300, x = 150 + r(i, 15) * 1200; return `<g class="ocspark" style="animation-delay:${(-r(i, 16) * 7).toFixed(1)}s">${olGlow(x.toFixed(0), y.toFixed(0), 2.5 + r(i, 17) * 3, ["#7af0ff", "#b8ff9a", "#ff9ad8", "#9ab8ff"][i % 4])}</g>`; });
+  const sparks = bits(84, i => { const y = 4700 + r(i, 14) * 5300, x = 150 + r(i, 15) * (OCEAN_W - 300); return `<g class="ocspark" style="animation-delay:${(-r(i, 16) * 7).toFixed(1)}s">${olGlow(x.toFixed(0), y.toFixed(0), 2.5 + r(i, 17) * 3, ["#7af0ff", "#b8ff9a", "#ff9ad8", "#9ab8ff"][i % 4])}</g>`; });
   // A few shoals of little fish.
   const shoal = (x, y, c, n, s) => bits(n, i => `<path transform="translate(${(x + r(i + y, 12) * 300 - 150).toFixed(0)} ${(y + r(i + y, 13) * 130 - 65).toFixed(0)}) scale(${s} 1)" d="M-14,0 L-28,-9 V9Z M-16,0 Q0,-13 18,0 Q0,13 -16,0Z" fill="${c}" stroke="#1a2050" stroke-width="2"/>`);
   const wreck = `<g transform="rotate(-11)"><path d="M-250,-70 L-210,-90 H-140 V-50 H40 L80,-56 L120,-40 L170,-60 Q176,30 90,74 H-170 Q-240,30 -250,-70Z" fill="#6a4a34" ${ocO(6)}/><path d="M-60,-50 L-40,-250 M-110,-190 L30,-170 M-40,-250 l-4,-10" ${ocO(12)}/><path d="M-60,-50 L-40,-250 M-110,-190 L30,-170" stroke="#8a6444" stroke-width="6"/><path d="M-104,-186 L22,-166 L6,-100 L-20,-116 L-36,-84 L-60,-112 L-92,-96Z" fill="#c8c0b0" ${ocO()}/><path d="M-10,-8 q26,-34 56,-4 q10,34 -20,40 q-40,0 -36,-36Z" fill="#141a34" ${ocO()}/>${[-190, -140, -90].map(x => `<rect x="${x}" y="-20" width="28" height="24" fill="#141a34" ${ocO(3)}/>`).join("")}<path d="M-240,-30 H-30 M50,-30 H150 M-216,20 H-20 M44,20 H130" stroke="#4a3222" stroke-width="5"/></g>`;
   const smoker = (x, h) => `<path d="M${x - 40},60 L${x - 20},${-h} H${x + 20} L${x + 44},60Z" fill="#4a3c50" ${ocO(5)}/>${bits(4, i => `<ellipse class="ocsmoke" style="animation-delay:${i * -1.2}s" cx="${x}" cy="${-h - 10}" rx="${22 + i * 4}" ry="${18 + i * 3}" fill="#565070" opacity=".8"/>`)}<ellipse cx="${x}" cy="${-h}" rx="20" ry="7" fill="#ff8a3c"/>`;
-  const floor = `<path d="M${L},10290 Q${L + 400},10180 0,10250 Q300,10190 560,10236 T1000,10230 T1500,10240 Q1900,10170 ${R},10280 V${OCEAN_H + 60} H${L}Z" fill="#4a4668" ${ocO(6, "#0a1030")}/>`;
-  const scenery = `${wallArt(-1)}${wallArt(1)}${reef(180, 1640, 240, 6)}${reef(1330, 1680, 230, 5)}${reef(640, 1830, 190, 5)}${shoal(720, 1080, "#ffd84a", 12, 1)}${shoal(1000, 1560, "#ff8ab0", 10, -1)}${shoal(840, 2380, "#c8e4ff", 14, 1)}${shoal(1150, 3300, "#a8c8e8", 12, -1)}
-    ${ledge(1190, 4250, 300, "#2c4470")}${tap("wreck", 1160, 4170, wreck)}${ledge(330, 4400, 170, "#2c4470")}${tap("chest", 330, 4376, `<g transform="scale(2)">${BT_DECK.chest[1]()}</g>`)}
-    ${tap("bottle", 1115, 772, `<g transform="rotate(-24)"><path d="M-14,10 V-34 L-7,-46 V-60 H7 V-46 L14,-34 V10 Q0,18 -14,10Z" fill="#8ae0a8" opacity=".9" ${ocO()}/><rect x="-7" y="-28" width="14" height="30" fill="#fff4d0" ${ocO(2)}/><rect x="-6" y="-68" width="12" height="10" fill="#c98a4c" ${ocO(3)}/></g>`)}
-    ${ledge(1080, 7250, 230, "#1e2a52")}${ledge(320, 7490, 260, "#1e2a52")}${ledge(780, 7630, 170, "#1e2a52")}${ledge(1190, 7980, 260, "#1e2a52")}${ledge(440, 8070, 370, "#1e2a52")}${tap("vents", 620, 8010, smoker(-60, 120) + smoker(40, 170) + `<rect x="-120" y="-240" width="230" height="300" fill="transparent"/>`)}
-    ${ledge(1330, 9070, 170, "#1a2246")}${ledge(560, 9240, 250, "#1a2246")}${tap("bones", 590, 9216, `<path d="M-150,0 Q-60,-20 60,-10" fill="none" stroke="#e4dcc8" stroke-width="16" stroke-linecap="round"/>${bits(7, i => `<path d="M${-130 + i * 26},-4 q-22,-60 6,-92" fill="none" ${ocO(13, "#1a2050")}/><path d="M${-130 + i * 26},-4 q-22,-60 6,-92" fill="none" stroke="#e4dcc8" stroke-width="7" stroke-linecap="round"/>`)}<path d="M60,-30 Q130,-60 190,-10 L70,14Z" fill="#e4dcc8" ${ocO()}/><circle cx="92" cy="-14" r="8" fill="#1a2050"/>`)}
-    ${ledge(1110, 9956, 260, "#1a2246")}${ledge(420, 9668, 290, "#1a2246")}
-    ${tap("sub", 1150, 6690, `<path d="M-90,0 Q-90,-54 -10,-56 Q80,-54 88,0 Q80,48 -10,50 Q-90,48 -90,0Z" fill="#ffcf3a" ${ocO(5)}/><circle cx="34" cy="-4" r="30" fill="#bfeaff" ${ocO(5)}/><path d="M-30,-54 V-84 H10 V-54Z" fill="#ff9a3c" ${ocO()}/><path d="M-88,-10 L-122,-34 V34 L-88,12Z" fill="#ff9a3c" ${ocO()}/><rect x="-66" y="-16" width="56" height="28" rx="4" fill="#fff" ${ocO(3)}/><text x="-38" y="4" text-anchor="middle" font-size="14" font-weight="900" fill="#1a2050">LUNCH</text><path d="M88,0 l250,-70 v170Z" fill="url(#ocbeam)"/>`)}${floor}`;
+  const floor = `<path d="M${L},10290 Q${L + 400},10180 0,10250 Q300,10190 560,10236 T1000,10230 T1500,10240 T2000,10232 T2400,10246 Q2900,10170 ${R},10280 V${OCEAN_H + 60} H${L}Z" fill="#4a4668" ${ocO(6, "#0a1030")}/>`;
+  const scenery = `${wallArt(-1)}${wallArt(1)}${reef(240, 1640, 240, 6)}${reef(2170, 1680, 230, 5)}${reef(1090, 1830, 190, 5)}${ledge(1260, 2408, 340)}${reef(420, 2520, 230, 6)}${reef(2060, 2450, 230, 6)}${shoal(1000, 1080, "#ffd84a", 12, 1)}${shoal(1620, 1600, "#ff8ab0", 10, -1)}${shoal(1700, 2480, "#c8e4ff", 14, 1)}${shoal(1700, 3300, "#a8c8e8", 12, -1)}${shoal(640, 1950, "#b8ffd8", 11, -1)}
+    ${ledge(2030, 4250, 300, "#2c4470")}${tap("wreck", 2000, 4170, wreck)}${ledge(390, 4400, 170, "#2c4470")}${tap("chest", 390, 4376, `<g transform="scale(2)">${BT_DECK.chest[1]()}</g>`)}
+    ${tap("bottle", 1690, 772, `<g transform="rotate(-24)"><path d="M-14,10 V-34 L-7,-46 V-60 H7 V-46 L14,-34 V10 Q0,18 -14,10Z" fill="#8ae0a8" opacity=".9" ${ocO()}/><rect x="-7" y="-28" width="14" height="30" fill="#fff4d0" ${ocO(2)}/><rect x="-6" y="-68" width="12" height="10" fill="#c98a4c" ${ocO(3)}/></g>`)}
+    ${ledge(1920, 7250, 230, "#1e2a52")}${ledge(380, 7490, 260, "#1e2a52")}${ledge(1230, 7630, 170, "#1e2a52")}${ledge(2030, 7980, 260, "#1e2a52")}${ledge(500, 8070, 370, "#1e2a52")}${tap("vents", 680, 8010, smoker(-60, 120) + smoker(40, 170) + `<rect x="-120" y="-240" width="230" height="300" fill="transparent"/>`)}
+    ${ledge(2170, 9070, 170, "#1a2246")}${ledge(620, 9240, 250, "#1a2246")}${tap("bones", 650, 9216, `<path d="M-150,0 Q-60,-20 60,-10" fill="none" stroke="#e4dcc8" stroke-width="16" stroke-linecap="round"/>${bits(7, i => `<path d="M${-130 + i * 26},-4 q-22,-60 6,-92" fill="none" ${ocO(13, "#1a2050")}/><path d="M${-130 + i * 26},-4 q-22,-60 6,-92" fill="none" stroke="#e4dcc8" stroke-width="7" stroke-linecap="round"/>`)}<path d="M60,-30 Q130,-60 190,-10 L70,14Z" fill="#e4dcc8" ${ocO()}/><circle cx="92" cy="-14" r="8" fill="#1a2050"/>`)}
+    ${ledge(480, 9668, 290, "#1a2246")}
+    ${tap("sub", 1850, 6690, `<path d="M-90,0 Q-90,-54 -10,-56 Q80,-54 88,0 Q80,48 -10,50 Q-90,48 -90,0Z" fill="#ffcf3a" ${ocO(5)}/><circle cx="34" cy="-4" r="30" fill="#bfeaff" ${ocO(5)}/><path d="M-30,-54 V-84 H10 V-54Z" fill="#ff9a3c" ${ocO()}/><path d="M-88,-10 L-122,-34 V34 L-88,12Z" fill="#ff9a3c" ${ocO()}/><rect x="-66" y="-16" width="56" height="28" rx="4" fill="#fff" ${ocO(3)}/><text x="-38" y="4" text-anchor="middle" font-size="14" font-weight="900" fill="#1a2050">LUNCH</text><path d="M88,0 l250,-70 v170Z" fill="url(#ocbeam)"/>`)}${floor}`;
   // The depths, written on the left rock.
   const marks = [[0, OC_TOP + 70], [50], [100], [200], [500], [1000], [2000], [3000], [4000], [5000], [6000], [8000], [10000], [11000]].map(([m, y0]) => { let y = y0 || 0; if (!y) for (y = OC_TOP; y < OCEAN_H && ocDepth(y) < m; y += 10); return `<g transform="translate(26 ${Math.min(y, OCEAN_H - 190)})" opacity=".9"><path d="M0,0 H44" stroke="#fff" stroke-width="5" stroke-linecap="round"/><text x="54" y="9" font-size="26" font-weight="800" fill="#fff" stroke="#0a1a4a" stroke-width="5" paint-order="stroke">${m.toLocaleString("en-GB")} m</text></g>`; }).join("");
   return OC_STILL = { defs, sky, sea: sea + snow + sparks, scenery, marks };
 }
 const ocCreature = k => { const [, , x, y, s, move, art] = OL_LIFE[k], z = Math.abs(s); return `<g transform="translate(${x} ${y})"><g class="ocm-${move}" style="animation-delay:${(-(x * 7 + y) % 60 / 10).toFixed(1)}s"><g class="sdecor" data-sp="ol-${k}"><g transform="scale(${z})">${art()}</g></g></g></g>`; };
 function oceanArt() {
-  const { defs, sky, sea, scenery, marks } = oceanScene(), h = OCEAN_BUILDINGS[0];
-  const label = `<g transform="translate(${h.x} ${h.y + h.ly})" pointer-events="none" class="maplab"><rect x="-96" y="-24" width="192" height="44" rx="22" fill="#1b1848" opacity=".92"/><text x="0" y="7" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${h.icon} ${h.name}</text></g>`;
-  const names = OC_ZONES.slice(1).map(z => `<g pointer-events="none" transform="translate(750 ${z.y})"><path d="M-550,0 H-300 M300,0 H620" stroke="#fff" stroke-width="4" stroke-dasharray="4 18" stroke-linecap="round" opacity=".5"/><text y="12" text-anchor="middle" font-size="42" font-weight="800" fill="#fff" opacity=".92" stroke="#0a1a4a" stroke-width="7" paint-order="stroke">${z.name}</text></g>`).join("");
+  const { defs, sky, sea, scenery, marks } = oceanScene();
+  const label = OCEAN_BUILDINGS.map(b => { const n = b.name.length * 13 + 66; return `<g transform="translate(${b.x} ${b.y + b.ly})" pointer-events="none" class="maplab"><rect x="${-n / 2}" y="-24" width="${n}" height="44" rx="22" fill="#1b1848" opacity=".92"/><text x="0" y="7" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${b.icon} ${esc(b.name)}</text></g>`; }).join("");
+  const at = (id, art, hit) => { const b = OCEAN_BUILDINGS.find(b => b.id === id); return `<g transform="translate(${b.x} ${b.y})"><g class="bld" data-b="${id}">${art}<rect ${hit} fill="transparent"/></g></g>`; };
+  const names = OC_ZONES.slice(1).map(z => `<g pointer-events="none" transform="translate(${z.x} ${z.y})"><path d="M-1000,0 H-300 M300,0 H1060" stroke="#fff" stroke-width="4" stroke-dasharray="4 18" stroke-linecap="round" opacity=".5"/><text y="12" text-anchor="middle" font-size="42" font-weight="800" fill="#fff" opacity=".92" stroke="#0a1a4a" stroke-width="7" paint-order="stroke">${z.name}</text></g>`).join("");
   return `<div id="ocwrap"><div id="ocgauge"><button data-ocbook data-key="${padName("y")}"></button><span></span><button data-ocup>⬆ Up to the boat</button></div><svg id="worldart" viewBox="0 0 ${OCEAN_W} ${OCEAN_H}" width="${OCEAN_W}" height="${OCEAN_H}" style="display:block;overflow:visible">${defs}${sky}
-    <g transform="translate(${h.x} ${h.y})"><g class="bld" data-b="oceanhome"><g class="btbob"><g transform="scale(1.15)">${boatArt(save.boat)}</g></g><rect x="-300" y="-330" width="600" height="400" fill="transparent"/></g></g>
-    ${sea}${scenery}${names}${marks}${Object.keys(OL_LIFE).map(ocCreature).join("")}${label}</svg></div>`;
+    ${at("oceanhome", `<g class="btbob"><g transform="scale(1.15)">${boatArt(save.boat)}</g></g>`, `x="-300" y="-330" width="600" height="400"`)}
+    ${sea}${scenery}${at("fishshop", fishShopArt(), `x="-216" y="-410" width="490" height="420"`)}${names}${marks}${Object.keys(OL_LIFE).map(ocCreature).join("")}${fishesArt()}${diversArt()}${label}</svg></div>`;
 }
 // Like drawTown, for the Ocean. Its message never names what's there.
 function drawOcean(keep) {
   const el = $("townmap"), z = +document.documentElement.style.zoom || 1, st = el.scrollTop, sl = el.scrollLeft;
   el.style.height = Math.max(300, innerHeight / z - document.querySelector("header").offsetHeight) + "px"; townEdit = false; el.innerHTML = oceanArt();
   $("town").classList.add("inspace", "inocean"); $("town").classList.remove("inmonster", "inpole", "editing", "popopen", "xmas"); $("mwweather").className = ""; $("townpanel").innerHTML = "";
-  document.querySelector(".townhint").textContent = "Scroll down to dive! Tap anything that looks interesting, or your boat to sail home.";
-  el.scrollLeft = keep ? sl : (OCEAN_W - el.clientWidth) / 2; el.scrollTop = keep ? st : Math.max(0, 770 - el.clientHeight * .62); ocGauge();
+  document.querySelector(".townhint").textContent = "Scroll down to dive! Tap anything that looks interesting.";
+  const b = OCEAN_BUILDINGS.find(b => b.id === lastOcean) || OCEAN_BUILDINGS[0];   // back where you went in
+  el.scrollLeft = keep ? sl : b.x - el.clientWidth / 2; el.scrollTop = keep ? st : Math.max(0, b.y - el.clientHeight * (b.id === "oceanhome" ? .62 : .75)); ocGauge();
 }
 function ocGauge() {
   document.querySelector(".townhint")?.classList.toggle("ocgone", $("townmap").scrollTop > 700);   // out of the way once you're diving
-  const g = $("ocgauge"); if (!g) return; const el = $("townmap"), y = el.scrollTop + el.clientHeight * .5, m = ocDepth(y), z = ocZone(y), n = ocSeen().length, all = Object.keys(OL_LIFE).length;
+  const g = $("ocgauge"); if (!g) return; const el = $("townmap"); g.style.width = el.clientWidth + "px"; const y = el.scrollTop + el.clientHeight * .5, m = ocDepth(y), z = ocZone(y), n = ocSeen().length, all = Object.keys(OL_LIFE).length;
   g.lastElementChild.hidden = m < 60; g.querySelector("span").innerHTML = m ? `🤿 <b>${m.toLocaleString("en-GB")} m</b> down <i>${z.icon} ${z.name}</i>` : `🌊 <b>The surface</b>`; g.firstElementChild.textContent = `📖 Spotter's book ${n}/${all}`;
 }
 $("townmap").addEventListener("scroll", () => { if (world === "ocean") ocGauge(); });
@@ -100,7 +106,7 @@ function ocLevel(step) {
   const y = step < -1 ? Y[0] : step < 0 ? Y.findLast(v => v < mid - 60) ?? Y[0] : Y.find(v => v > mid + 60) ?? Y.at(-1); el.scrollTo({ top: y - el.clientHeight * .5, behavior: recSilent ? "auto" : "smooth" });
 }
 function oceanTap(id) {
-  const el = $("townmap").querySelector(`[data-sp="${id}"]`); foAgain(el, "boing");
+  const el = $("townmap").querySelector(`[data-sp="${id}"]`); foAgain(el, "boing"); if (id.startsWith("diver-")) return diverSays(id.slice(6)); if (id.startsWith("fish-")) return fishSays(id.slice(5));
   if (!id.startsWith("ol-")) { remark(OC_SAYS[id] || "🫧 Blub.", 3200); return tune([[392, .6], [523, 1]], .1, "sine", .06); }
   const k = id.slice(3), [name, icon, , , , , , say] = OL_LIFE[k], isNew = !save.ocean.seen.includes(k), all = Object.keys(OL_LIFE).length;
   if (isNew) { save.ocean.seen.push(k); store(); } remark(`${icon} ${name}! ${say}${isNew ? " 📖 It's in your book." : ""}`, 4600); tune(isNew ? [[523, .7], [659, .7], [784, 1.4]] : [[523, .7], [659, 1]], .1, "sine", .07);
@@ -121,5 +127,34 @@ function oceanTrip(word, then) {
   d.innerHTML = `<svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0,60 V30 ${bits(6, () => "q50,-44 100,0 t100,0")} V60Z" fill="#2a9ad8"/></svg><div>${bits(26, i => `<i style="left:${(srnd(i + 500) * 100).toFixed(1)}%;top:${(srnd(i + 540) * 100).toFixed(1)}%;width:${(14 + srnd(i + 580) * 40).toFixed(0)}px"></i>`)}<u>${word}</u></div>`;
   document.body.append(d); tune([[196, 1], [262, 1], [330, 1], [392, 1], [523, 2]], .16, "sine", .07); clearTimeout(ocTimer); ocTimer = setTimeout(then, 900); setTimeout(() => d.remove(), 2100);
 }
-function oceanGo() { BT_HORN[save.boat.horn][1](); oceanTrip("Anchors aweigh!", () => { world = "ocean"; area = "Town"; tab = ""; render(); scrollTo(0, 0); }); }
+function oceanGo() { BT_HORN[save.boat.horn][1](); oceanTrip("Anchors aweigh!", () => { world = "ocean"; lastOcean = "oceanhome"; area = "Town"; tab = ""; render(); scrollTo(0, 0); }); }
 function oceanHome() { oceanTrip("Home again!", () => { world = "town"; lastBuilding = "boat"; area = "Boat"; tab = ""; render(); scrollTo(0, 0); }); }
+
+// --- Divers: people you've made, in the water by the boat. save.ocean.divers is {their id: what they're wearing}. ---------------------------
+if (!save.ocean.divers || typeof save.ocean.divers !== "object") save.ocean.divers = {};
+const OC_BARE = { helm: "none", chest: "none", greaves: "none", cshield: "none", weapon: "none" };
+const OC_KIT = {
+  own: ["As they are", () => ({})],
+  snorkel: ["Snorkel", () => ({ extra: "snorkel", shoes: "flippers", hat: "none", back: "none" })],
+  scuba: ["Scuba", () => ({ extra: "divemask", shirt: "wetsuit", sleeves: "long", legs: "long", back: "scuba", shoes: "flippers", hat: "none" })],
+  brass: ["Brass helmet", () => ({ hat: "divehelm", extra: "none", back: "none", shoes: "boots", sleeves: "long", legs: "long" })],
+  mermaid: ["Mermaid tail", () => ({ tail: "none", back: "none", legs: "shorter", hat: "none" })],
+};
+const ocTail = c => `<path d="M206,488 Q300,512 394,488 Q412,580 372,652 Q430,666 474,724 Q370,732 300,700 Q230,732 126,724 Q170,666 228,652 Q188,580 206,488Z" fill="${c}" stroke="${shade(c, .58)}" stroke-width="6" stroke-linejoin="round"/>${bits(9, i => `<path d="M${238 + i % 3 * 42 + (i / 3 | 0) % 2 * 16},${530 + (i / 3 | 0) * 34} q14,14 28,0" fill="none" stroke="${shade(c, .7)}" stroke-width="5" stroke-linecap="round"/>`)}`;
+const diverArt = (pick, kit) => { const [, wear] = OC_KIT[kit] || OC_KIT.own, p = { ...pick, ...(kit === "own" ? {} : OC_BARE), ...wear() }, svg = personArt(p); return kit === "mermaid" ? svg.replace(/<\/svg>$/, ocTail(PC.magic[p.magicc] || "#2ab0a8") + "</svg>") : svg; };
+const OC_DIVE_AT = [[880, 1210], [1290, 1130], [1480, 1640], [720, 1560], [1600, 2130], [880, 2010]], OC_DIVERS = OC_DIVE_AT.length;
+const ocDivers = () => save.people.filter(p => save.ocean.divers[p.id]).slice(-OC_DIVERS);
+const diversArt = () => ocDivers().map((p, i) => { const [x, y] = OC_DIVE_AT[i]; return `<g transform="translate(${x} ${y})"><g class="ocm-${i % 2 ? "bob" : "swim"}" style="animation-delay:-${i * 1.7}s"><g class="sdecor" data-sp="diver-${p.id}"><g transform="rotate(${[14, -12, 8, -9, 11, -14][i]})">${nest(diverArt(p.pick, save.ocean.divers[p.id]), -100, -120, 200, 240)}</g></g><g class="ocbub">${bits(3, j => `<circle cx="${40 + j * 12}" cy="${-90 - j * 26}" r="${6 + j * 3}" fill="none" stroke="#e8faff" stroke-width="3" opacity=".8"/>`)}</g></g></g>`; }).join("");
+function diverSays(id) { const p = save.people.find(p => p.id == id); remark(`🤿 ${p ? p.name : "A diver"}: "${lbAny(["Blub blub blub!", "I can see your house from here! No, wait, that's a rock.", "Something just tickled my foot.", "It's lovely once you're in!", "A fish winked at me.", "Is it lunchtime up there?"])}"`, 3600); tune([[392, .6], [523, 1]], .1, "sine", .06); }
+let ocPick = null;
+function diversPanel() {
+  const D = save.ocean.divers, P = save.people, who = P.find(p => p.id === ocPick) || P.at(-1); if (!P.length) return btGo() + `<div class="empty">Make somebody in the People Shop and save them. Then they can go diving!</div>`;
+  return btGo() + `<h3>Who's going diving?</h3><p class="ptip">Up to ${OC_DIVERS} people. They swim about under your boat in the Ocean.</p><div class="strow">${P.map(p => btBtn(`data-ocdiver="${p.id}"`, who === p, `<svg viewBox="110 10 380 330">${nest(personArt(p.pick), 0, 0, 600, 720)}</svg>`, esc(p.name) + (D[p.id] ? " 🤿" : ""))).join("")}</div>
+    <h3>What will ${esc(who.name)} wear?</h3><div class="strow">${btBtn(`data-ockit="none"`, !D[who.id], "🚫", "Not diving")}${Object.entries(OC_KIT).map(([k, [n]]) => btBtn(`data-ockit="${k}"`, D[who.id] === k, `<svg viewBox="${k === "mermaid" ? "60 440 480 310" : k === "own" ? "110 10 380 330" : "100 20 420 380"}">${nest(diverArt(who.pick, k), 0, 0, 600, 720)}</svg>`, n)).join("")}</div>`;
+}
+function diverClick(d) {
+  const D = save.ocean.divers, P = save.people; if (d.ocdiver) { ocPick = P.find(p => p.id == d.ocdiver)?.id; return render(); }
+  const who = P.find(p => p.id === ocPick) || P.at(-1); if (d.ockit === "none") delete D[who.id];
+  else { if (!D[who.id] && ocDivers().length >= OC_DIVERS) return toast(`That's enough divers! Only ${OC_DIVERS} at once.`, 2400); D[who.id] = d.ockit; tune([[330, 1], [262, 1], [196, 2]], .1, "sine", .07); }
+  store(); render();
+}

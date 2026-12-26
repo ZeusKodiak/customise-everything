@@ -8,21 +8,21 @@ const SLOTS = {
              "cat", "star", "heart", "robot", "closed"], null],
   brows:   [range(1, 3), null],
   mouth:   [["happy", "glad", "oh", "straight", "teethupper", "teethlower", "sad", "tongue", "fangs"], null],
-  extra:   [["none", "glasses", "sunglasses", "freckles", "blush", "moustache", "beard", "eyepatch", "mask", "visor"], null],
+  extra:   [["none", "glasses", "sunglasses", "freckles", "blush", "moustache", "beard", "eyepatch", "mask", "visor", "snorkel", "divemask"], null],
   hair:    [["crop", "side", "spiky", "long", "bob", "none", "buzz", "ponytail", "quiff", "bun", "afro", "bunches", "mohawk", "curly", "swept"], null],
   hairc:   [[...Object.keys(PC.hair), "rainbow"], null],
-  shirt:   [["tee", "stripes", "collar", "hoodie", "star", "jacket", "armour", "superhero"], null],
+  shirt:   [["tee", "stripes", "collar", "hoodie", "star", "jacket", "armour", "superhero", "wetsuit"], null],
   shirtc:  [Object.keys(PC.shirt), null],
   sleeves: [["long", "short", "shorter"], null],
   legs:    [["long", "short", "shorter", "skirt"], null],
   pantsc:  [Object.keys(PC.pants), null],
   belt:    [["none", "brown", "black", "gold", "utility"], null],
-  shoes:   [["trainers", "boots", "smart", "wellies", "rocket"], null],
+  shoes:   [["trainers", "boots", "smart", "wellies", "rocket", "flippers"], null],
   shoesc:  [Object.keys(PC.shoe), null],
-  hat:     [["none", "cap", "beanie", "crown", "wizard", "party", "tophat", "horns", "halo", "antennae", "bunny", "cat", "flower"], null],
-  back:    [["none", "backpack", "cape", "angel", "bat", "butterfly", "dragon", "jetpack"], null],
+  hat:     [["none", "cap", "beanie", "crown", "wizard", "party", "tophat", "horns", "halo", "antennae", "bunny", "cat", "flower", "divehelm"], null],
+  back:    [["none", "backpack", "cape", "angel", "bat", "butterfly", "dragon", "jetpack", "scuba"], null],
   tail:    [["none", "cat", "fox", "dragon", "devil", "lightning"], null],
-  held:    [["none", "balloon", "wand", "icecream", "shield"], null],
+  held:    [["none", "balloon", "wand", "icecream", "shield", "fishnet"], null],
   magicc:  [Object.keys(PC.magic), null],
   // Armour and medieval weapons, from the Castle (armour.js draws them).
   helm:    [["none", "knight", "great", "barbute", "horned", "kinghelm", "coif"], null],
@@ -134,7 +134,8 @@ const AREAS = {
   // The Ice Cream Parlour (icecream.js).
   Ices: { tabs: { Scoops: "icscoops", "Cones and tubs": "icbase", Sauces: "icsauce", Toppings: "ictops", "Eat it!": "iceat" } },
   // The Boat (boat.js), and out to the Ocean (ocean.js).
-  Boat: { tabs: { "Which boat?": "btkind", Paint: "btpaint", "Sail and flag": "btsails", "On board": "btboard", "Bits and bobs": "btbits" } },
+  Boat: { tabs: { "Which boat?": "btkind", Paint: "btpaint", "Sail and flag": "btsails", "On board": "btboard", Divers: "ocdivers", "Bits and bobs": "btbits" } },
+  Fish: { tabs: { "Sea creature": "fskind", Colours: "fscol", Face: "fsface", "Dressing up": "fsdress", "The tank": "fstank", "In the Ocean": "fsout", Chips: "chips", "Eat them": "cheat" } },
   // The School (school.js, schoolquiz.js).
   School: { tabs: { Room: "sclooks", "Desks and things": "scthings", "Teacher and class": "scclass", Maths: "scmaths", English: "scenglish", Science: "scscience" } },
   // The Record Store (records.js).

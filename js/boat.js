@@ -38,10 +38,10 @@ const BT_KIND = {
   duck: { name: "Giant rubber duck", hull: "M-190,-40 Q-222,-110 -176,-104 Q-130,-70 -70,-86 Q-10,-96 24,-118 Q-6,-190 48,-218 Q112,-240 140,-178 Q152,-140 122,-112 Q186,-70 166,-10 Q146,46 40,46 H-90 Q-170,44 -190,-40Z", mast: [-70, -86, 170, "tri"], nose: [172, -46], flag: [-184, -168], pole: 66, smoke: [-180, -110], cap: [-70, -68], deck: [[-120, -88], [-30, -90], [-160, -100]], front: () => `<path d="M132,-186 Q190,-196 186,-168 Q176,-146 132,-154Z" fill="#ff9a2c" ${btO()}/><circle cx="92" cy="-182" r="13" fill="#fff" ${btO(4)}/><circle cx="96" cy="-181" r="6" fill="#1a1430"/><path d="M-110,-44 Q-40,-76 10,-36 Q-20,16 -80,2 Q-116,-10 -110,-44Z" fill="#0001" ${btO()}/>` },
   bath: { name: "Bathtub", hull: "M-184,-92 H184 Q180,28 122,40 H-122 Q-180,28 -184,-92Z", mast: [60, -92, 170, "tri"], nose: [190, -88], flag: [172, -166], pole: 72, smoke: [-60, -110], cap: [-30, -88], deck: [[116, -92], [-120, -92], [70, -92]], back: () => `<path d="M-186,-92 V-150 H-150 V-128" fill="none" ${btO(17)}/><path d="M-186,-92 V-150 H-150 V-128" fill="none" stroke="#c9d0dc" stroke-width="8"/><circle cx="-186" cy="-156" r="10" fill="#e0444a" ${btO(4)}/>`, front: () => `<path d="M-200,-92 H200" ${btO(22)}/><path d="M-200,-92 H200" stroke="#fff" stroke-width="13" stroke-linecap="round"/>${bits(9, i => `<circle cx="${-150 + i * 36}" cy="${-102 - i * 7 % 12}" r="${17 + i * 5 % 9}" fill="#fff" ${btO(3, "#9ac8e8")}/>`)}` },
   banana: { name: "Banana boat", hull: "M-222,-100 Q-150,-40 0,-38 Q150,-40 222,-104 L236,-92 Q200,30 60,44 Q-120,56 -226,-78Z", mast: [-10, -40, 180, "tri"], nose: [230, -98], flag: [-196, -138], pole: 66, smoke: [-200, -60], cap: [-80, -26], deck: [[60, -40], [110, -46], [-140, -50]], front: () => `<path d="M-206,-76 Q-100,0 20,2 Q140,0 218,-82" fill="none" stroke="#2a2550" stroke-width="4" opacity=".45"/><path d="M222,-106 l12,-14 l12,12 l-10,16Z M-224,-102 l-8,-8 l-6,16 l12,16Z" fill="#6a4a2a" ${btO(4)}/>` },
-  shark: { name: "Shark boat", hull: "M-228,-120 Q-190,-90 -170,-52 Q-60,-86 60,-78 Q180,-72 236,-24 Q190,2 170,6 Q190,16 206,20 Q120,48 0,46 Q-130,44 -176,0 Q-200,20 -236,30 Q-210,-30 -228,-120Z", mast: [-70, -74, 160, "tri"], nose: [236, -26], flag: [-226, -120], smoke: [-170, -60], cap: [-60, -50], deck: [[60, -78], [104, -74], [-120, -64]], back: () => `<path d="M-20,-74 Q-6,-130 -30,-160 Q50,-140 56,-76Z" fill="#8d97a8" ${btO()}/>`, front: () => `<circle cx="150" cy="-44" r="10" fill="#fff" ${btO(4)}/><circle cx="153" cy="-43" r="5" fill="#1a1430"/><path d="M96,10 Q150,12 214,-10 L206,18 Q150,34 96,10Z" fill="#7a1c2c" ${btO(4)}/>${bits(6, i => `<path d="M${106 + i * 17},${11 - i * 2.500} l8,13 l8,-14Z" fill="#fff" ${btO(2)}/>`)}<path d="M64,-40 q-10,18 0,36 M46,-40 q-10,18 0,36 M28,-40 q-10,18 0,36" fill="none" ${btO(4)}/>` },
+  shark: { name: "Shark boat", hull: "M-228,-120 Q-190,-90 -170,-52 Q-60,-86 60,-78 Q180,-72 236,-24 Q190,2 170,6 Q190,16 206,20 Q120,48 0,46 Q-130,44 -176,0 Q-200,20 -236,30 Q-210,-30 -228,-120Z", mast: [-70, -74, 160, "tri"], nose: [236, -26], flag: [-132, -152], pole: 84, smoke: [-170, -60], cap: [-60, -50], deck: [[60, -78], [104, -74], [-120, -64]], back: c => `<path d="M-20,-74 Q-6,-130 -30,-160 Q50,-140 56,-76Z" fill="${c}" ${btO()}/>`, front: () => `<circle cx="150" cy="-44" r="10" fill="#fff" ${btO(4)}/><circle cx="153" cy="-43" r="5" fill="#1a1430"/><path d="M96,10 Q150,12 214,-10 L206,18 Q150,34 96,10Z" fill="#7a1c2c" ${btO(4)}/>${bits(6, i => `<path d="M${106 + i * 17},${11 - i * 2.500} l8,13 l8,-14Z" fill="#fff" ${btO(2)}/>`)}<path d="M64,-40 q-10,18 0,36 M46,-40 q-10,18 0,36 M28,-40 q-10,18 0,36" fill="none" ${btO(4)}/>` },
   ghost: { name: "Ghost ship", hull: "M-222,-132 L-190,-120 L-160,-134 L-122,-122 V-64 L-60,-70 L0,-60 L60,-68 L110,-62 V-88 H214 Q202,28 134,40 L100,30 L70,46 L30,34 L-20,48 L-60,34 L-142,46 Q-210,30 -222,-132Z", sails: 1, mast: [6, -64, 220, "rag"], nose: [212, -84], flag: [6, -298], smoke: [-200, -150], cap: [-172, -114], deck: [[76, -64], [-70, -64], [160, -88]], glow: 1, back: (c, t, L) => L.nose !== "none" ? "" : `<path d="M206,-84 L262,-116" ${btO(11)}/><path d="M206,-84 L262,-116" stroke="#7a8a9a" stroke-width="4"/>`, front: () => `${[-60, 40, 140].map((x, i) => `<path d="M${x - 24},-20 q24,-30 48,0 q-4,22 -24,22 q-20,0 -24,-22Z" fill="#7affd0" ${btO(4)}/><circle cx="${x - 8}" cy="-18" r="5" fill="#1a1430"/><circle cx="${x + 8}" cy="-18" r="5" fill="#1a1430"/>`).join("")}<path d="M-190,-90 l20,14 l-14,16 l22,10 M176,-60 l-16,18 l18,10" fill="none" stroke="#2a2550" stroke-width="4"/>` },
 };
-const BT_WEIRD = new Set("duck bath banana shark ghost flames bones slime rainbow eye pizza pants kraken gum rubber octopus carrot drill glove bubbles hearts goo tub disco tramp loo crab octo robot fog monster icebergs roar moo burp".split(" "));
+const BT_WEIRD = new Set("duck bath banana shark ghost flames bones rainbow eye pizza pants kraken gum rubber octopus carrot drill glove bubbles hearts goo tub disco tramp loo crab octo robot fog monster icebergs roar moo burp".split(" "));
 // The sails' designs, painted inside them: x from -110 to 110, y from 0 (the top) to about 170.
 const BT_SAIL = {
   auto: ["The usual one", () => ""], none: ["No sail", () => ""],
@@ -120,12 +120,13 @@ const BT_CAP = {
 };
 const btCapWho = L => { if (L.cap === "me" || L.cap[0] === "p" && /^p\d/.test(L.cap)) return save.people.find(p => "p" + p.id === L.cap) || save.people.at(-1) || { name: "", pick: lookOf(DEFAULT, PERSON) }; return null; };
 const btCap = (L, K) => { const [x, y] = K.cap, who = btCapWho(L); return who ? nest(personArt(who.pick), x - 58, y - 110, 116, 139) : `<g transform="translate(${x} ${y - 14}) scale(1.05)">${(BT_CAP[L.cap] || BT_CAP.none)[1]()}</g>`; };
+const btFlagArt = v => BT_FLAG[v][1] ? `<svg width="56" height="36" viewBox="0 0 56 36" overflow="hidden">${BT_FLAG[v][1]()}</svg>` : "";   // nothing on a flag sticks out of it
 let btIds = 0;
 function boatArt(L0) {
   const L = { ...BT_START, ...L0 }, K = BT_KIND[L.kind], c = BT_COL[L.col][1], t = BT_COL[L.col2][1], id = "bt" + ++btIds;
   const at = ([x, y], art) => `<g transform="translate(${x} ${y})">${art}</g>`, F = BT_FLAG[L.flag][1], sailing = L.sail !== "none" && (K.sails || L.sail !== "auto"), [fx, fy] = sailing || !K.sails ? K.flag : [K.mast[0], K.mast[1] - 90];
   const things = L.deck.split(",").filter(k => BT_DECK[k]).slice(0, 3);
-  return `<g class="bthull"${K.glow ? ` style="filter:drop-shadow(0 0 7px #7affd0)"` : ""}>${at(K.smoke, BT_SMOKE[L.smoke][1]())}${btSail(L, K, id)}${F ? at([fx, fy], `<path d="M0,0 V${sailing && K.sails ? 8 : K.pole || 60}" ${btO(8)}/><path d="M0,0 V${sailing && K.sails ? 8 : K.pole || 60}" stroke="#d8a06a" stroke-width="3"/><g transform="translate(0 -2)"><g class="btflag">${F()}<rect width="56" height="36" fill="none" ${btO(4)}/></g></g>`) : ""}
+  return `<g class="bthull"${K.glow ? ` style="filter:drop-shadow(0 0 7px #7affd0)"` : ""}>${at(K.smoke, BT_SMOKE[L.smoke][1]())}${btSail(L, K, id)}${F ? at([fx, fy], `<path d="M0,0 V${sailing && K.sails ? 8 : K.pole || 60}" ${btO(8)}/><path d="M0,0 V${sailing && K.sails ? 8 : K.pole || 60}" stroke="#d8a06a" stroke-width="3"/><g transform="translate(0 -2)"><g class="btflag">${btFlagArt(L.flag)}<rect width="56" height="36" fill="none" ${btO(4)}/></g></g>`) : ""}
     ${K.hatch ? btCap(L, K) : ""}${K.back?.(c, t, L) || ""}${K.hatch ? "" : btCap(L, K)}${things.map((k, i) => at(K.deck[i], BT_DECK[k][1]())).join("")}${at(K.nose, BT_NOSE[L.nose][1]())}
     <clipPath id="${id}h"><path d="${K.hull}"/></clipPath><path d="${K.hull}" fill="${c}"/><g clip-path="url(#${id}h)">${BT_PAT[L.pat][1](t)}<path d="M-280,20 H280 V60 H-280Z" fill="#0003"/></g><path d="${K.hull}" fill="none" ${btO(6)}/>${K.front?.(c, t) || ""}</g>`;
 }
@@ -158,7 +159,7 @@ for (const L of [save.boat, ...save.boats.map(b => b.pick)]) { for (const k in B
 
 // --- The panels and taps ---------------------------------------------------------------------------------------------------------------------
 const BT_OWN = { duck: "yellow", banana: "yellow", bath: "white", shark: "grey", ghost: "teal", raft: "wood", pirate: "wood", viking: "wood" };   // the colour a boat comes in, unless another's been chosen
-const btGo = `<div class="brow"><button class="big go btset" data-btset>⚓ Set Sail!</button></div>`;
+const btGo = () => `<div class="brow"><button class="big go btset" data-btset>${world === "ocean" ? "🏠 Sail home" : "⚓ Set Sail!"}</button></div>`;   // from the Ocean it's the way back
 const btName = (k, o) => k === "kind" ? o.name : o[0];
 function btThumb(k, v) {
   const L = { ...save.boat, [k]: v }, sv = (vb, art) => `<svg viewBox="${vb}">${art}</svg>`;
@@ -167,23 +168,24 @@ function btThumb(k, v) {
   if (k === "kind") return sv("-280 -310 580 370", boatArt({ ...L, deck: "", smoke: "none", cap: "none", nose: "none", flag: "none" }));
   if (k === "pat") return sv("-90 -60 180 110", `<rect x="-90" y="-60" width="180" height="110" fill="${BT_COL[L.col][1]}"/>${BT_PAT[v][1](BT_COL[L.col2][1])}`);
   if (k === "sail") return sv("-125 0 250 185", `<path d="M-108,14 H108 Q136,90 110,162 Q0,186 -110,162 Q-136,90 -108,14Z" fill="${BT_COL[L.sailc][1]}" ${btO(6)}/>${BT_SAIL[v][1]()}`);
-  if (k === "flag") return sv("-6 -6 68 48", BT_FLAG[v][1]() + `<rect width="56" height="36" fill="none" ${btO(3)}/>`);
+  if (k === "flag") return sv("-6 -6 68 48", btFlagArt(v) + `<rect width="56" height="36" fill="none" ${btO(3)}/>`);
   if (k === "nose") return sv("-42 -114 140 164", BT_NOSE[v][1]());
   if (k === "smoke") return sv("-27 -27 54 54", BT_SMOKE[v][1]());
   return sv("0 0 860 480", BT_SEA[v][2]() + `<rect y="334" width="860" height="146" fill="${BT_SEA[v][1][0]}"/>`);
 }
 const btBtn = (d, on, pic, name, odd) => `<button class="tbtn tbig${on ? " on" : ""}${odd ? " weird" : ""}" ${d}><span class="tpic scpic btpic">${pic}</span>${name}</button>`;
 const btRow = k => `<h3>${BT_ROWS[k][0]}</h3><div class="strow">${Object.entries(BT_ROWS[k][1]).filter(([v]) => v !== "mine" || save.flags?.length).map(([v, o]) => btBtn(`data-bt="${k}:${v}"`, save.boat[k] === v, btThumb(k, v), btName(k, o), BT_WEIRD.has(v))).join("")}</div>`;
-const btPanel = keys => btGo + keys.map(btRow).join("");
+const btPanel = keys => btGo() + keys.map(btRow).join("");
 function btBoardPanel() {
   const on = save.boat.deck.split(","), cap = save.boat.cap, who = btCapWho(save.boat);
-  return btGo + `<h3>Who's the captain?</h3><div class="strow">${save.people.map(p => btBtn(`data-btcap="p${p.id}"`, who === p, `<svg viewBox="110 10 380 330">${nest(personArt(p.pick), 0, 0, 600, 720)}</svg>`, esc(p.name))).join("")}${save.people.length ? "" : btBtn(`data-btcap="me"`, cap === "me", "🧑‍✈️", "You")}${Object.entries(BT_CAP).map(([k, o]) => btBtn(`data-btcap="${k}"`, cap === k, k === "none" ? "🚫" : `<svg viewBox="-62 -108 124 114">${o[1]()}</svg>`, o[0], BT_WEIRD.has(k))).join("")}</div>
+  return btGo() + `<h3>Who's the captain?</h3><div class="strow">${save.people.map(p => btBtn(`data-btcap="p${p.id}"`, who === p, `<svg viewBox="110 10 380 330">${nest(personArt(p.pick), 0, 0, 600, 720)}</svg>`, esc(p.name))).join("")}${save.people.length ? "" : btBtn(`data-btcap="me"`, cap === "me", "🧑‍✈️", "You")}${Object.entries(BT_CAP).map(([k, o]) => btBtn(`data-btcap="${k}"`, cap === k, k === "none" ? "🚫" : `<svg viewBox="-62 -108 124 114">${o[1]()}</svg>`, o[0], BT_WEIRD.has(k))).join("")}</div>
     <h3>On the deck</h3><p class="ptip">Up to three things.</p><div class="strow">${Object.entries(BT_DECK).map(([k, o]) => btBtn(`data-btdeck="${k}"`, on.includes(k), `<svg viewBox="-46 -92 92 98">${o[1]()}</svg>`, o[0], BT_WEIRD.has(k))).join("")}</div>`;
 }
 function btToot() { const el = $("boatpad").querySelector("[data-btboat]"); foAgain(el, "bthop"); BT_HORN[save.boat.horn][1](); }
 function boatClick(e) {
   const t = e.target.closest("button"), L = save.boat; if (!t) { if (e.target.closest("[data-btboat]")) btToot(); return; } const d = t.dataset;
-  if ("btset" in d) return oceanGo();
+  if ("btset" in d) return world === "ocean" ? oceanHome() : oceanGo();
+  if (d.ocdiver || d.ockit) return diverClick(d);
   if (d.bt) { const [k, v] = d.bt.split(":"); if (k === "kind" && L.col === (BT_OWN[L.kind] || "red")) L.col = BT_OWN[v] || "red"; L[k] = v; store(); render(); if (k === "horn") btToot(); else if (k === "kind") foAgain($("boatpad").querySelector("[data-btboat]"), "bthop"); return; }
   if (d.btcap) { L.cap = d.btcap; store(); render(); return; }
   if (d.btdeck) { const on = L.deck.split(",").filter(Boolean), k = d.btdeck; L.deck = (on.includes(k) ? on.filter(x => x !== k) : [...on, k].slice(-3)).join(","); store(); render(); }

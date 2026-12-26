@@ -30,7 +30,7 @@ const BUILDINGS = [
   { id: "records", name: "Record Store", icon: "🎸", area: "Records", x: 1960, y: 2750 },     // Market Street (records.js)
   { id: "rocket", name: "Rocket Ship", icon: "🚀", area: "Rocket", x: 5870, y: 860 },         // up on the hills above Downtown, at the end of Launch Road
 ];
-const buildingOf = a => a === "Rampage" ? RAMP_PLACE : a === "Portal" ? allBuildings().find(b => b.id === (world === "monster" ? "mportal" : "portal")) : allBuildings().find(b => b.area === a);   // the Dark Portal has a building on each side   // space.js has the space map's
+const buildingOf = a => a === "Rampage" ? RAMP_PLACE : a === "Portal" ? allBuildings().find(b => b.id === (world === "monster" ? "mportal" : "portal")) : (world === "ocean" && OCEAN_BUILDINGS.find(b => b.area === a)) || allBuildings().find(b => b.area === a);   // the Dark Portal has a building on each side   // space.js has the space map's
 // Every building on any map: the town's, space's (space.js), the quest's (castle.js), the Monster Dimension's (monsterworld.js) and the North Pole's (northpole.js).
 const allBuildings = () => [...BUILDINGS, ...SPACE_BUILDINGS, ...QUEST_BUILDINGS, ...MONSTER_BUILDINGS, ...POLE_BUILDINGS, ...OCEAN_BUILDINGS];
 let world = "town";   // which map the map screen shows: "town", "space" (space.js), "monster" (monsterworld.js) "pole" (northpole.js) or "ocean" (ocean.js). Not saved: a new game starts in town.
@@ -274,15 +274,14 @@ function drawTown(keep) {
 addEventListener("resize", () => { if (area === "Town") drawTown(); });
 // Inside a building: the way back to town, and where you are.
 const townNav = () => { const b = buildingOf(area);
-  return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : MONSTER_BUILDINGS.includes(b) || b === RAMP_PLACE ? "👹 " + esc(mwName()) : POLE_BUILDINGS.includes(b) ? "🎄 North Pole" : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + b.name : area}</span>`; };
+  return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : MONSTER_BUILDINGS.includes(b) || b === RAMP_PLACE ? "👹 " + esc(mwName()) : POLE_BUILDINGS.includes(b) ? "🎄 North Pole" : OCEAN_BUILDINGS.includes(b) ? "🌊 Ocean" : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + b.name : area}</span>`; };
 function enterBuilding(id) {
   const b = allBuildings().find(b => b.id === id);
-  if (id === "oceanhome") return oceanHome();   // from the Ocean back to the Boat (ocean.js)
   if (id === "poledoor") return poleHome();   // from the North Pole back to the Toy Shop (northpole.js)
   // Your rocket, parked in space: asks first, so a stray tap doesn't fly you home.
   if (b.id === "ship") return ask("Fly home in your rocket?", "🚀 Fly home", "Stay in space").then(yes => yes && flyHome());
   if (b.soon) return remark(`${b.icon} The ${b.name} is still being built. Coming soon!`, 2600);
-  if (SPACE_BUILDINGS.includes(b)) lastSpace = id; else if (MONSTER_BUILDINGS.includes(b)) lastMonster = id; else if (POLE_BUILDINGS.includes(b)) lastPole = id; else lastBuilding = id;
+  if (SPACE_BUILDINGS.includes(b)) lastSpace = id; else if (MONSTER_BUILDINGS.includes(b)) lastMonster = id; else if (POLE_BUILDINGS.includes(b)) lastPole = id; else if (OCEAN_BUILDINGS.includes(b)) lastOcean = id; else lastBuilding = id;
   area = b.area; tab = "";
   render();
   scrollTo(0, 0);

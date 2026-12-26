@@ -67,14 +67,14 @@ const HAIR = {
 const under = (y, l = 196, r = 404) => `<path d="M${l},${y} H${r} Q${r + 56},${y} ${r + 60},${y + 80} V800 H${l - 60} V${y + 80} Q${l - 56},${y} ${l},${y}Z"/>`;
 const below = y => `<rect x="184" y="${y}" width="232" height="500"/>`;   // only long hair, hanging out of a deep helmet
 const DEEP = ["knight", "great", "barbute", "kinghelm", "coif"];
-const HAIR_ROOM = { cap: under(168), beanie: under(184, 190, 410), wizard: under(150), tophat: under(134), hypno: under(172, 176, 424), chef: under(140), knight: below(312), great: below(318), barbute: below(312), kinghelm: below(310),
+const HAIR_ROOM = { divehelm: `<path d="M204,222 a96,88 0 1 0 192,0 a96,88 0 1 0 -192,0Z"/>`, cap: under(168), beanie: under(184, 190, 410), wizard: under(150), tophat: under(134), hypno: under(172, 176, 424), chef: under(140), knight: below(312), great: below(318), barbute: below(312), kinghelm: below(310),
   horned: under(214, 192, 408), coif: "<path/>", space: `<circle cx="300" cy="200" r="154"/>` };
 // The hair p shows: [its shapes, which HAIR_ROOM it is cut to].
 function hairOf(p, helm) {
   const hat = helm ? p.helm : p.hairfit || p.hat, H = HAIR[p.hair] || {};
   if (DEEP.includes(hat) && p.hair !== "long") return [{ ears: H.ears }, ""];
   if ((hat === "party" || hat === "crown") && ["bun", "quiff", "mohawk", "spiky"].includes(p.hair)) return [p.hair === "mohawk" ? { shave: true } : { front: CAP }, ""];   // it sits where they stand up
-  return [H, p.hair === "bunches" && hat !== "space" ? "" : HAIR_ROOM[hat] || ""];   // bunches hang beside a hat, clear of it
+  return [H, p.hair === "bunches" && !["space", "divehelm"].includes(hat) ? "" : HAIR_ROOM[hat] || ""];   // bunches hang beside a hat, clear of it
 }
 
 function personArt(p, viewBox = "0 0 600 720") {
@@ -102,6 +102,7 @@ function personArt(p, viewBox = "0 0 600 720") {
       <circle cx="128" cy="344" r="16" fill="#fff" opacity=".7"/><circle cx="168" cy="318" r="9" fill="#fff" opacity=".6"/><circle cx="160" cy="468" r="11" fill="#fff" opacity=".6"/>`),
     dragon: both(`<path d="M222,372 L122,250 L104,302 L62,292 L82,352 L50,384 L110,402 L122,444 L222,432Z" fill="${magic}" ${out(magic)}/>
       <path d="M222,376 L104,302 M220,392 L82,352 M220,410 L110,402" stroke="${magicD}" stroke-width="4" fill="none"/>`),
+    scuba: both(`<rect x="164" y="336" width="46" height="150" rx="22" fill="#ffc93a" stroke="#a8780f" stroke-width="5"/><rect x="164" y="366" width="46" height="14" fill="#2b2f3a"/><rect x="164" y="440" width="46" height="14" fill="#2b2f3a"/><rect x="178" y="318" width="18" height="22" rx="4" fill="#aeb6c2" stroke="#5f6877" stroke-width="4"/>`),
     jetpack: both(`<rect x="166" y="356" width="44" height="120" rx="18" fill="#b8c0cc" stroke="#7d8694" stroke-width="3"/><rect x="166" y="380" width="44" height="12" fill="#e04848"/>
       <path d="M172,476 Q188,540 204,476Z" fill="#f2a43c"/><path d="M180,476 Q188,516 196,476Z" fill="#fde28a"/>`),
   }[p.back] || "";
@@ -132,6 +133,7 @@ function personArt(p, viewBox = "0 0 600 720") {
     boots: `<path d="M228,690 L230,612 L294,612 L294,664 Q304,670 304,690Z" fill="${shoe}" ${out(shoe)}/><rect x="226" y="682" width="80" height="8" rx="3" fill="${shade(shoe, .6)}"/><rect x="230" y="612" width="64" height="12" fill="${shade(shoe, .8)}"/>`,
     smart: `<path d="M226,690 L228,668 Q248,656 282,662 Q304,670 304,690Z" fill="${shoe}" ${out(shoe)}/><path d="M244,668 Q262,662 280,666" stroke="#fff" stroke-width="3" opacity=".5" fill="none"/>`,
     wellies: `<path d="M228,690 L230,588 Q262,580 294,588 L294,664 Q306,670 306,690Z" fill="${shoe}" ${out(shoe)}/><rect x="226" y="680" width="82" height="10" rx="4" fill="${shade(shoe, .6)}"/>`,
+    flippers: `<path d="M232,652 Q234,630 262,630 Q288,630 292,652 L352,676 Q364,690 346,692 L232,692Z" fill="${shoe}" ${out(shoe)}/><path d="M286,664 L336,684 M270,668 L306,686" stroke="${shade(shoe, .6)}" stroke-width="5" stroke-linecap="round"/><path d="M234,648 H290" stroke="${shade(shoe, .6)}" stroke-width="8"/>`,
     rocket: `<path d="M240,690 Q262,742 286,690Z" fill="#f2a43c"/><path d="M252,690 Q262,720 274,690Z" fill="#fde28a"/>
       <path d="M228,690 L230,620 L294,620 L294,664 Q304,670 304,690Z" fill="#b8c0cc" stroke="#7d8694" stroke-width="3"/><rect x="230" y="636" width="64" height="12" fill="${shoe}"/>`,
   }[p.shoes] || "";
@@ -145,6 +147,7 @@ function personArt(p, viewBox = "0 0 600 720") {
   // A neckline, a hem and a soft fold under each arm, so a plain top isn't just a flat shape.
   if (p.shirt !== "armour") s += `<path d="M212,494 L388,494" stroke="${shirtD}" stroke-width="5" opacity=".8"/>` + both(`<path d="M236,404 Q232,450 240,486" stroke="${shirtD}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>`) + (["collar", "jacket", "hoodie"].includes(p.shirt) ? "" : `<path d="M262,343 Q300,384 338,343" stroke="${shirtD}" stroke-width="11" fill="none"/>`);
   s += {
+    wetsuit: both(`<path d="M206,374 Q206,346 236,342 L250,342 Q234,420 244,506 L212,506Z" fill="#23262f"/><path d="M250,344 Q236,420 246,504" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/>`) + `<path d="M300,362 V500" stroke="#23262f" stroke-width="7"/><path d="M300,378 v18" stroke="#c9d0dc" stroke-width="9" stroke-linecap="round"/><path d="M262,343 Q300,376 338,343 L336,336 H264Z" fill="#23262f"/>`,
     stripes: [380, 420, 460].map(y => `<rect x="207" y="${y}" width="186" height="16" fill="${shade(shirt, 1.4)}"/>`).join(""),
     collar: `<path d="M266,340 L300,372 L334,340 L322,340 L300,360 L278,340Z" fill="${shade(shirt, 1.45)}"/><circle cx="300" cy="392" r="5" fill="${shirtD}"/><circle cx="300" cy="414" r="5" fill="${shirtD}"/>`,
     hoodie: `<path d="M244,440 L356,440 L346,494 L254,494Z" fill="${shirtD}"/><path d="M286,350 L282,400 M314,350 L318,400" stroke="#f4f4f0" stroke-width="4" stroke-linecap="round"/>`,
@@ -157,6 +160,7 @@ function personArt(p, viewBox = "0 0 600 720") {
       `<circle cx="300" cy="499" r="17" fill="#fff3b0" stroke="#b8891f" stroke-width="3"/><path d="M304,486 L292,501 L301,501 L295,513 L309,496 L300,496Z" fill="#e04848"/>`
     : p.belt === "gold" ? `<rect x="286" y="486" width="28" height="26" rx="5" fill="#fff3b0" stroke="#b8891f" stroke-width="3"/>` : `<rect x="288" y="490" width="24" height="18" rx="3" fill="none" stroke="#c9b37a" stroke-width="4"/>`);
   if (p.back === "backpack") s += both(`<path d="M246,342 L240,486" stroke="${magicD}" stroke-width="16" stroke-linecap="round"/>`);
+  if (p.back === "scuba") s += both(`<path d="M246,342 L240,486" stroke="#2b2f3a" stroke-width="16" stroke-linecap="round"/>`) + `<path d="M214,452 H386" stroke="#2b2f3a" stroke-width="13"/><rect x="286" y="442" width="28" height="20" rx="4" fill="#c9d0dc" stroke="#5f6877" stroke-width="3"/><path d="M356,350 Q376,402 344,424" stroke="#1c2028" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="342" cy="424" r="14" fill="#fff" stroke="#2b2f3a" stroke-width="5"/><path d="M342,424 l6,-7" stroke="#e0444a" stroke-width="4" stroke-linecap="round"/>`;
   if (p.back === "cape") s += both(`<path d="M222,346 Q248,362 270,352" stroke="${magic}" stroke-width="12" stroke-linecap="round" fill="none"/>`) + `<circle cx="300" cy="352" r="10" fill="#e8b931" stroke="#b8891f" stroke-width="3"/>`;
 
   s += A.body;
@@ -168,6 +172,7 @@ function personArt(p, viewBox = "0 0 600 720") {
   if (!A.shield) s += {   // (Superhero HQ's shield is in `front`, below)
     balloon: `<path d="M402,500 Q440,420 452,306" stroke="#555" stroke-width="4" fill="none"/><ellipse cx="456" cy="256" rx="44" ry="52" fill="${magic}" ${out(magic)}/><path d="M450,306 L462,306 L456,296Z" fill="${magicD}"/><ellipse cx="440" cy="234" rx="10" ry="16" fill="#fff" opacity=".45"/>`,
     wand: `<path d="M394,520 L446,396" stroke="${magicD}" stroke-width="11" stroke-linecap="round"/><path d="M394,520 L446,396" stroke="${magic}" stroke-width="6" stroke-linecap="round"/><path d="M394,520 L404,496" stroke="#f4efe6" stroke-width="7" stroke-linecap="round"/>${star(450, 386, 26, "#f2c84b", 'stroke="#c99a1f" stroke-width="3"')}<circle cx="472" cy="364" r="4" fill="#fde28a"/><circle cx="428" cy="360" r="3" fill="#fde28a"/>`,
+    fishnet: `<path d="M394,530 L440,400" stroke="#7a5230" stroke-width="13" stroke-linecap="round"/><path d="M394,530 L440,400" stroke="#c8935a" stroke-width="7" stroke-linecap="round"/><path d="M416,384 Q428,476 484,462 Q512,440 494,360Z" fill="#dff4ff" opacity=".55"/><path d="M416,384 Q428,476 484,462 Q512,440 494,360 M434,384 Q446,440 484,460 M458,378 Q470,420 502,424 M424,420 Q460,420 500,392 M438,446 Q470,446 505,416" fill="none" stroke="#6a8aa0" stroke-width="3.500"/><ellipse cx="455" cy="372" rx="42" ry="15" transform="rotate(-16 455 372)" fill="none" stroke="${magic}" stroke-width="9"/>`,
     icecream: `<path d="M378,436 H434 L408,548Z" fill="#e3b26e" stroke="#94652a" stroke-width="5" stroke-linejoin="round"/><path d="M390,446 L418,500 M422,446 L397,496" stroke="#b9853f" stroke-width="4"/><circle cx="406" cy="378" r="23" fill="#fbf3e4" ${out("#fbf3e4")}/><path d="M374,426 a32,32 0 1 1 64,0 q-6,16 -16,4 q-8,16 -17,2 q-8,14 -16,-2 q-10,10 -15,-4Z" fill="${magic}" ${out(magic)}/><path d="M388,412 q4,-10 14,-12" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".6"/><circle cx="406" cy="352" r="9" fill="#e04848" ${out("#e04848", 3)}/>`,
   }[p.held] || "";
   const hand = `<circle cx="197" cy="500" r="25" fill="${skin}" ${out(skin)}/>`;
@@ -223,6 +228,8 @@ function personArt(p, viewBox = "0 0 600 720") {
   }[p.mouth] || "";
   // Things on the face.
   s += {
+    snorkel: `<path d="M206,214 Q200,214 196,206 M394,214 Q400,214 404,206" stroke="${magicD}" stroke-width="12"/><path d="M212,196 Q300,176 388,196 Q396,236 368,254 Q336,262 316,244 Q300,232 284,244 Q264,262 232,254 Q204,236 212,196Z" fill="#bfeaff" fill-opacity=".42" stroke="${magic}" stroke-width="12" stroke-linejoin="round"/><path d="M232,206 l22,-4 M340,204 l16,2" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M312,296 Q372,318 412,276 Q426,250 420,96" stroke="${magicD}" stroke-width="21" fill="none" stroke-linecap="round"/><path d="M312,296 Q372,318 412,276 Q426,250 420,96" stroke="${magic}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M420,122 V92" stroke="#ffd23f" stroke-width="13" stroke-linecap="round"/><ellipse cx="306" cy="296" rx="20" ry="11" fill="#2b2f3a"/>`,
+    divemask: `<path d="M206,214 Q200,214 196,206 M394,214 Q400,214 404,206" stroke="#1c2028" stroke-width="12"/><path d="M212,196 Q300,176 388,196 Q396,236 368,254 Q336,262 316,244 Q300,232 284,244 Q264,262 232,254 Q204,236 212,196Z" fill="#bfeaff" fill-opacity=".42" stroke="#23262f" stroke-width="13" stroke-linejoin="round"/><path d="M232,206 l22,-4 M340,204 l16,2" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M322,298 Q392,318 392,380" stroke="#1c2028" stroke-width="11" fill="none" stroke-linecap="round"/><rect x="270" y="276" width="60" height="40" rx="16" fill="#3a404e" stroke="#1c2028" stroke-width="5"/><circle cx="300" cy="296" r="11" fill="${magic}"/>`,
     glasses: both(`<circle cx="258" cy="222" r="31" fill="none" stroke="#2b2b30" stroke-width="6"/>`) + `<path d="M289,220 L311,220" stroke="#2b2b30" stroke-width="6"/>`,
     sunglasses: both(`<path d="M224,204 L292,204 L288,236 Q258,252 228,236Z" fill="#1c1c22"/><path d="M234,212 L250,212" stroke="#fff" stroke-width="4" opacity=".4"/>`) + `<path d="M290,210 L310,210" stroke="#1c1c22" stroke-width="7"/>`,
     freckles: both([[236, 256], [248, 266], [228, 268], [252, 252]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${shade(skin, .65)}"/>`).join("")),
@@ -240,6 +247,8 @@ function personArt(p, viewBox = "0 0 600 720") {
   if (H.front) s += cut(`<path d="${H.front}" fill="${hair}" ${H.fade ? `opacity="${H.fade}"` : ""} ${out(PC.hair[p.hairc] || "#8a5cd6", H.curls ? 10 : 5)}/>` + (H.curls ? `<path d="${H.front}" fill="${hair}"/><path d="M226,142 q10,-18 28,-12 M286,122 q14,-14 30,-2 M346,130 q18,-4 26,14 M202,176 q-2,-14 10,-20 M398,176 q2,-14 -10,-20" stroke="${hairD}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>` : "") + (H.shave || H.fade || H.puffy ? "" : `<path d="M222,150 Q240,122 276,112" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".28"/><path d="M356,114 Q380,128 390,152 M330,108 Q352,118 364,138" stroke="${hairD}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/>`));
   s += {
     cap: `<path d="M196,176 C196,100 246,76 300,76 C354,76 404,100 404,176Z" fill="${magic}" ${out(magic)}/><path d="M300,166 L472,170 Q484,184 462,190 L300,186Z" fill="${magicD}"/><circle cx="300" cy="78" r="9" fill="${magicD}"/>`,
+    // An old brass diving helmet: the face shows through its window.
+    divehelm: `<path d="M168,214 a132,140 0 0 1 264,0 V300 Q432,336 400,346 H200 Q168,336 168,300Z M204,222 a96,88 0 1 0 192,0 a96,88 0 1 0 -192,0Z" fill="#d79a3c" fill-rule="evenodd" stroke="#7a4d12" stroke-width="6" stroke-linejoin="round"/><circle cx="300" cy="222" r="0"/><ellipse cx="300" cy="222" rx="96" ry="88" fill="#bfeaff" opacity=".22"/><ellipse cx="300" cy="222" rx="96" ry="88" fill="none" stroke="#f2c670" stroke-width="13"/><ellipse cx="300" cy="222" rx="104" ry="96" fill="none" stroke="#7a4d12" stroke-width="4"/>${Array.from({ length: 8 }, (_, i) => `<circle cx="${(300 + Math.cos(i * .785 + .39) * 97).toFixed(1)}" cy="${(222 + Math.sin(i * .785 + .39) * 89).toFixed(1)}" r="6" fill="#7a4d12"/>`).join("")}<path d="M190,342 H410" stroke="#7a4d12" stroke-width="26" stroke-linecap="round"/><path d="M190,342 H410" stroke="#e8b050" stroke-width="15" stroke-linecap="round"/><rect x="278" y="58" width="44" height="24" rx="6" fill="#e8b050" stroke="#7a4d12" stroke-width="5"/><path d="M240,182 q14,-22 38,-28" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".8"/>`,
     beanie: `<path d="M192,190 C190,98 246,68 300,68 C354,68 410,98 408,190Z" fill="${magic}" ${out(magic)}/><rect x="186" y="166" width="228" height="38" rx="16" fill="${magicD}"/><circle cx="300" cy="64" r="24" fill="#f4f4f0" stroke="#c9ccd4" stroke-width="3"/>`,
     crown: `<path d="M206,152 L206,84 L244,116 L272,66 L300,108 L328,66 L356,116 L394,84 L394,152Z" fill="#f2c84b" stroke="#b8891f" stroke-width="4" stroke-linejoin="round"/><circle cx="300" cy="134" r="10" fill="#e04848"/><circle cx="248" cy="138" r="7" fill="#3f7be0"/><circle cx="352" cy="138" r="7" fill="#3fae5a"/>`,
     wizard: `<path d="M206,150 L300,2 L394,150Z" fill="${magic}" ${out(magic)}/><ellipse cx="300" cy="150" rx="142" ry="24" fill="${magicD}"/>${star(282, 96, 13, "#f2c84b")}${star(320, 56, 9, "#f2c84b")}${star(320, 124, 8, "#fde28a")}`,

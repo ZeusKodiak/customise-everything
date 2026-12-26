@@ -21,6 +21,7 @@ function draw() {
   $("stage").classList.toggle("recmode", area === "Records");
   $("stage").classList.toggle("schoolmode", area === "School");
   $("stage").classList.toggle("boatmode", area === "Boat");
+  $("stage").classList.toggle("fishmode", area === "Fish");
   $("stage").classList.toggle("grottomode", area === "Grotto");
   $("stage").classList.toggle("ewmode", area === "Workshop");
   $("stage").classList.toggle("barnmode", area === "Barn");
@@ -60,13 +61,13 @@ function draw() {
   if (area !== "Workshop") ewStop(true);   // and a shift in the Elves' Workshop, once you leave it
   qgStop();        // and any quest game
   lbStop();        // and any run through the Shadow Labyrinth
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Portal" || area === "Home" || odNinja());   // no Save, New or gallery: picking a card would leave for the People Shop
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Portal" || area === "Home" || chOn() || odNinja());   // no Save, New or gallery: picking a card would leave for the People Shop
   document.body.classList.toggle("atquest", qgOn());
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
-  document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn() || lbOn() || area === "Fortress" || area === "Horror" || area === "Throne" || area === "School" || area === "Boat");
-  document.body.classList.toggle("atfort", area === "Fortress" || area === "Horror" || area === "Throne" || area === "School" || area === "Boat");   // wide, but with Save, New and the gallery
+  document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn() || lbOn() || area === "Fortress" || area === "Horror" || area === "Throne" || area === "School" || area === "Boat" || area === "Fish");
+  document.body.classList.toggle("atfort", area === "Fortress" || area === "Horror" || area === "Throne" || area === "School" || area === "Boat" || area === "Fish");   // wide, but with Save, New and the gallery
   fit();   // the wide stage needs a different zoom on a small screen (index.html)
   if (area !== "Party") partyMusic(false);
   recRest();       // a record stops when you leave it (records.js)
@@ -81,6 +82,7 @@ function draw() {
   if (area === "Records") return drawRecords();
   if (area === "School") return drawSchool();
   if (area === "Boat") return drawBoat();
+  if (area === "Fish") return drawFish();
   if (area === "Grotto") return drawGrotto();
   if (area === "Workshop") return drawWorkshop();
   if (area === "Barn") return drawBarn();
@@ -209,7 +211,8 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
   quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), rampage: () => questGamePanel("Rampage"), books: () => booksPanel(), lbadv: () => advPanel(), cmmake: () => comicPanel(), ptgo: () => portalPanel("go"), ptcol: () => portalPanel("col"), pttrip: () => portalPanel("trip"), lbdeco: () => libDecoPanel(), toymake: () => toyRowsPanel(TOY_TABS["Make a toy"]), toycol: () => toyRowsPanel(TOY_TABS.Colours), toyface: () => toyRowsPanel(TOY_TABS.Face), toyext: () => toyRowsPanel(TOY_TABS.Extras), toydoes: () => toyRowsPanel(TOY_TABS["What it does"]), pole: () => polePanel(), grpalace: () => grPanel(["wall", "pillar", "lantern", "window", "carpet", "deco"]), grregal: () => grPanel(["robe", "hat", "beard", "held", "throne"]), grcourt: () => grCourtPanel(), ewplay: () => ewPlayPanel(), ewset: () => ewSetPanel(), rdpick: () => rdPickPanel(), rdlook: () => rdPanel(["coat", "antlers", "nose", "harness", "extra"]), rdpow: () => rdPanel(["power"]), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(), bkown: () => ownPanel(), bkshow: () => bkShowPanel(),
   mokind: () => moPanel(["kind", "shape", "metal"]), mogems: () => moGemPanel(), molook: () => moPanel(["mark", "extra", "aura"]), mopow: () => moPowPanel(), mowear: () => moWearPanel(),
-  btkind: () => btPanel(["kind"]), btpaint: () => btPanel(["col", "col2", "pat"]), btsails: () => btPanel(["sail", "sailc", "flag"]), btboard: () => btBoardPanel(), btbits: () => btPanel(["nose", "smoke", "horn", "sea"]),
+  btkind: () => btPanel(["kind"]), btpaint: () => btPanel(["col", "col2", "pat"]), btsails: () => btPanel(["sail", "sailc", "flag"]), btboard: () => btBoardPanel(), ocdivers: () => diversPanel(), btbits: () => btPanel(["nose", "smoke", "horn", "sea"]),
+  fskind: () => fsPanel(["kind", "size", "zone"]), fscol: () => fsPanel(["col", "col2", "pat"]), fsface: () => fsPanel(["eyes", "mouth"]), fsdress: () => fsPanel(["hat", "extra", "fin", "fx"]), fstank: () => fsPanel(["tank"]), fsout: () => fsOutPanel(), chips: () => chPanel(), cheat: () => chEatPanel(),
   sclooks: () => scPanel(SC_TABS.sclooks), scthings: () => scPanel(SC_TABS.scthings), scclass: () => scClassPanel(), scmaths: () => sqPanel("maths"), scenglish: () => sqPanel("english"), scscience: () => sqPanel("science"),
   kgbody: () => kgPanel(["form", "col", "cloak", "arms", "chest"]), kgface: () => kgPanel(["eyes", "eye", "glow", "mouth", "crown"]), kghall: () => kgPanel(["throne", "hall", "around"]), kgpow: () => kgPowPanel(), kgname: () => kgNamePanel(), kfbattle: () => kfPanel(),
   whwalls: () => whPanel(["mat", "top", "deco"]), whfaces: () => whPanel(["eyes", "eye", "mouth", "glow"]), whbits: () => whPanel(["arms", "crawl", "voice"]), whout: () => whPanel(["canyon", "sky", "beyond"]), whsmash: () => whSmashPanel(),
@@ -226,7 +229,7 @@ const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, 
   odbody: () => odPanel(["body", "skin", "lines"]), odface: () => odPanel(["eyes", "specs", "brows", "nose", "mouth", "fuzz"]), odhair: () => odPanel(["hair", "hairc", "hat"]), odclothes: () => odPanel(["top", "topc", "topc2", "legs", "legc", "feet", "feetc"]), odaids: () => odPanel(["aid", "aidc", "hold"]), odninja: () => ninjaPanel(),
   rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel(), suits: () => suitsPanel() };
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
-const cardPic = (word, p) => word === "boat" ? `<div class="pic petpic icpic scpicc">${btScene({ ...BT_START, ...p }, "130 20 570 480")}</div>` : word === "classroom" ? `<div class="pic petpic icpic scpicc">${schoolArt({ ...SC_START, ...p }, SC_CARD)}</div>` : word === "record" ? `<div class="pic petpic icpic">${recCover({ ...REC_START, ...p }, false)}</div>` : word === "toy" ? `<div class="pic petpic icpic">${toyArt({ ...TOY_START, ...p })}</div>` : word === "ice cream" ? `<div class="pic petpic icpic">${icArt(p)}</div>` : word === "resident" ? `<div class="pic petpic oldpic">${odArt(p, "20 30 360 430")}</div>` : word === "flag" ? `<div class="pic petpic flagpic">${flagArt(p)}</div>` : word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
+const cardPic = (word, p) => word === "sea creature" ? `<div class="pic petpic icpic scpicc">${fsScene({ ...FS_START, ...p }, "130 20 600 440")}</div>` : word === "boat" ? `<div class="pic petpic icpic scpicc">${btScene({ ...BT_START, ...p }, "130 20 570 480")}</div>` : word === "classroom" ? `<div class="pic petpic icpic scpicc">${schoolArt({ ...SC_START, ...p }, SC_CARD)}</div>` : word === "record" ? `<div class="pic petpic icpic">${recCover({ ...REC_START, ...p }, false)}</div>` : word === "toy" ? `<div class="pic petpic icpic">${toyArt({ ...TOY_START, ...p })}</div>` : word === "ice cream" ? `<div class="pic petpic icpic">${icArt(p)}</div>` : word === "resident" ? `<div class="pic petpic oldpic">${odArt(p, "20 30 360 430")}</div>` : word === "flag" ? `<div class="pic petpic flagpic">${flagArt(p)}</div>` : word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
   : word === "troll" ? `<div class="pic petpic">${monsterMini(p)}</div>`
   : word === "ship" ? `<div class="pic petpic shippic">${shipArt({ ...SHIP_START, ...p }, "0 0 440 240", false)}</div>`
   : word === "monster" ? `<div class="pic petpic gribpic">${gribArt({ ...GRIB_START, ...p })}</div>`
@@ -251,6 +254,7 @@ const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots:
   : area === "Toys" ? { list: save.toys, ed: "editingToy", own: save.toy, start: TOY_START, word: "toy", many: "toys", key: "toyid" }
   : area === "Records" ? { list: save.records, ed: "editingRecord", own: save.record, start: REC_START, word: "record", many: "records", key: "recid" }
   : area === "Boat" ? { list: save.boats, ed: "editingBoat", own: save.boat, start: BT_START, word: "boat", many: "boats", key: "boatid" }
+  : area === "Fish" ? { list: save.fishes, ed: "editingFish", own: save.fish, start: FS_START, word: "sea creature", many: "sea creatures", key: "fishid" }
   : area === "School" ? { list: save.schools, ed: "editingSchool", own: save.school, start: SC_START, word: "classroom", many: "classrooms", key: "schoolid" }
   : area === "Ices" ? { list: save.icecreams, ed: "editingIce", own: save.icecream, start: IC_START, word: "ice cream", many: "ice creams", key: "iceid" }
   : area === "Oldies" ? { list: save.oldies, ed: "editingOldie", own: save.oldie, start: OD_START, word: "resident", many: "residents", key: "oldid" }
@@ -327,7 +331,7 @@ $("gallery").onclick = async e => {
 };
 
 // Back out to the map the building stands on: the town, or space (space.js).
-$("areas").onclick = e => { if (e.target.closest("[data-town]")) { const b = buildingOf(area); world = SPACE_BUILDINGS.includes(b) ? "space" : MONSTER_BUILDINGS.includes(b) || b === RAMP_PLACE ? "monster" : POLE_BUILDINGS.includes(b) ? "pole" : "town"; area = "Town"; render(); } };
+$("areas").onclick = e => { if (e.target.closest("[data-town]")) { const b = buildingOf(area); world = SPACE_BUILDINGS.includes(b) ? "space" : MONSTER_BUILDINGS.includes(b) || b === RAMP_PLACE ? "monster" : POLE_BUILDINGS.includes(b) ? "pole" : OCEAN_BUILDINGS.includes(b) ? "ocean" : "town"; area = "Town"; render(); } };
 $("tabs").onclick = e => { const t = e.target.closest(".tab"); if (t) { tab = t.dataset.tab; render(); } };
 $("options").onclick = e => {
   const b = e.target.closest(".opt"), guest = e.target.closest("[data-pid]"), pet = e.target.closest("[data-petid]"), mon = e.target.closest("[data-monid]");
@@ -345,6 +349,7 @@ $("options").onclick = e => {
   if (area === "Records") return recClick(e);
   if (area === "School") return schoolClick(e);
   if (area === "Boat") return boatClick(e);
+  if (area === "Fish") return fishClick(e);
   if (area === "Grotto") return grottoClick(e);
   if (area === "Workshop") return workshopClick(e);
   if (area === "Barn") return barnClick(e);
@@ -401,6 +406,7 @@ $("surprise").onclick = () => {
   if (area === "Records") return recSurprise();
   if (area === "School") return schoolSurprise();
   if (area === "Boat") return boatSurprise();
+  if (area === "Fish") return fishSurprise();
   if (area === "Grotto") return grottoSurprise();
   if (area === "Workshop") return workshopSurprise();
   if (area === "Barn") return barnSurprise();

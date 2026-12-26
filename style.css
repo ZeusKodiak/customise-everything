@@ -512,20 +512,20 @@ html body.atparty:not(.atfort) #saveBtn, html body.atparty:not(.atfort) #newBtn,
 #market #dish svg { display: block; mask-composite: intersect; -webkit-mask-composite: source-in; }   /* each bite cuts a piece out */
 #market .flame { transform-origin: 50% 100%; transform-box: fill-box; animation: f-flame .4s ease-in-out infinite alternate; }
 @keyframes f-flame { 0% { transform: scale(.85, 1); } 100% { transform: scale(1.1, 1.1); } }
-:is(#market, #icpad, #recpad) .eater { position: absolute; }
-:is(#market, #icpad, #recpad) .eater::before { content: ""; position: absolute; left: 25%; right: 25%; bottom: 2%; height: 18px; border-radius: 50%; background: #0003; }
-:is(#market, #icpad, #recpad) .chewer { position: absolute; inset: 0; transform-origin: 50% 96%; }
-:is(#market, #icpad, #recpad) .chewer.chew { animation: f-chew .4s ease-in-out; }
-:is(#market, #icpad, #recpad) .chewer.happy { animation: f-happy .45s ease-in-out 3; }
+:is(#market, #icpad, #recpad, #fishpad) .eater { position: absolute; }
+:is(#market, #icpad, #recpad, #fishpad) .eater::before { content: ""; position: absolute; left: 25%; right: 25%; bottom: 2%; height: 18px; border-radius: 50%; background: #0003; }
+:is(#market, #icpad, #recpad, #fishpad) .chewer { position: absolute; inset: 0; transform-origin: 50% 96%; }
+:is(#market, #icpad, #recpad, #fishpad) .chewer.chew { animation: f-chew .4s ease-in-out; }
+:is(#market, #icpad, #recpad, #fishpad) .chewer.happy { animation: f-happy .45s ease-in-out 3; }
 @keyframes f-chew { 0%, 100% { transform: none; } 30% { transform: scale(1.04, .95); } 60% { transform: scale(.97, 1.04); } }
 @keyframes f-happy { 0%, 100% { transform: none; } 50% { transform: translateY(-26px); } }
 #eatfx { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
-:is(#eatfx, #icfx) :is(i, b) { position: absolute; }
-:is(#eatfx, #icfx) .crumb { width: 8px; height: 6px; border-radius: 3px; background: #c98a3c; animation: f-crumb .8s ease-in both; }
+:is(#eatfx, #icfx, #chfx) :is(i, b) { position: absolute; }
+:is(#eatfx, #icfx, #chfx) .crumb { width: 8px; height: 6px; border-radius: 3px; background: #c98a3c; animation: f-crumb .8s ease-in both; }
 @keyframes f-crumb { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(calc((var(--x, 0) * 1px)), 140px) rotate(160deg); opacity: 0; } }
-:is(#eatfx, #icfx) .nom { font-size: 30px; font-weight: 900; color: #ffd54a; -webkit-text-stroke: 3px #2a1840; paint-order: stroke; text-shadow: 3px 3px 0 #e0485a; animation: fx-comic .9s cubic-bezier(.3, 1.6, .5, 1) both; white-space: nowrap; }
-:is(#eatfx, #icfx) .nom.big { font-size: 44px; color: #2ee6c5; animation-duration: 1.8s; }
-:is(#eatfx, #icfx) .heart { font-size: 26px; animation: f-heart 1.6s ease-out both; }
+:is(#eatfx, #icfx, #chfx) .nom { font-size: 30px; font-weight: 900; color: #ffd54a; -webkit-text-stroke: 3px #2a1840; paint-order: stroke; text-shadow: 3px 3px 0 #e0485a; animation: fx-comic .9s cubic-bezier(.3, 1.6, .5, 1) both; white-space: nowrap; }
+:is(#eatfx, #icfx, #chfx) .nom.big { font-size: 44px; color: #2ee6c5; animation-duration: 1.8s; }
+:is(#eatfx, #icfx, #chfx) .heart { font-size: 26px; animation: f-heart 1.6s ease-out both; }
 @keyframes f-heart { 0% { transform: translateY(0) scale(.4); opacity: 0; } 20% { opacity: 1; transform: translateY(-20px) scale(1); } 100% { transform: translateY(-150px) scale(1.1); opacity: 0; } }
 .card .pic.foodpic svg { position: absolute; left: 4%; top: 8%; width: 92%; height: 92%; }
 
@@ -2297,7 +2297,7 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 .btw1 { animation: btw 7s linear infinite; } .btw2 { animation: btw 5s linear infinite reverse; } @keyframes btw { to { transform: translateX(80px); } }
 .btflag { animation: btflag 2.4s ease-in-out infinite; transform-origin: 0 0; } @keyframes btflag { 50% { transform: skewY(7deg) scaleX(.94); } } .btsail { animation: btsail 5s ease-in-out infinite; transform-origin: 0 0; } @keyframes btsail { 50% { transform: scaleX(.95); } }
 .btpuff { animation: btpuff 3.6s linear infinite; } @keyframes btpuff { from { transform: translate(0, 0) scale(.4); opacity: 0; } 20% { opacity: 1; } to { transform: translate(-70px, -120px) scale(1.5); opacity: 0; } } .tpic .btpuff, .pic .btpuff { animation: none; } .btset { font-size: 24px !important; }
-#town.inocean #townmap { background: #05071a; } #ocwrap { position: relative; min-width: 1500px; overflow: clip; } #ocwrap > svg { margin: 0 auto; }
+#town.inocean #townmap { background: #05071a; } #ocwrap { position: relative; min-width: 2400px; overflow: clip; } #ocwrap > svg { margin: 0 auto; }
 #ocgauge { position: sticky; top: 12px; left: 0; z-index: 2; height: 0; display: flex; justify-content: center; align-items: flex-start; gap: 12px; } #ocgauge > * { flex: none; padding: 9px 18px; border-radius: 16px; background: #0c1440e6; color: #fff; border: 2px solid #6ac8f0; font: inherit; font-size: 18px; } #ocgauge i { font-style: normal; margin-left: 10px; color: #a8e4ff; } #ocgauge button { font-weight: 700; background: #ffd23f; color: #1a2050; border-color: #1a2050; }
 .ocm-swim { animation: ocswim 9s ease-in-out infinite; } @keyframes ocswim { 50% { transform: translate(46px, -14px); } } .ocm-bob { animation: ocbob 6s ease-in-out infinite; } @keyframes ocbob { 50% { transform: translateY(-26px); } } .ocm-leap { animation: ocleap 7s ease-in-out infinite; } @keyframes ocleap { 0%, 100% { transform: translate(-40px, 20px) rotate(4deg); } 50% { transform: translate(40px, -30px) rotate(-8deg); } }
 .ocweed { animation: ocweed 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes ocweed { 50% { transform: skewX(7deg); } } .ocsmoke { animation: ocsmoke 4.8s linear infinite; } @keyframes ocsmoke { from { transform: none; opacity: .8; } to { transform: translate(24px, -150px); opacity: 0; } }
@@ -2308,3 +2308,20 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 .ocspark { animation: ocspark 7s ease-in-out infinite; } @keyframes ocspark { 0%, 100% { opacity: .15; } 50% { opacity: .95; } }
 #ocgauge [data-ocup] { background: #6ae0ff; } #ocgauge [hidden] { display: none; } #ocgauge button:hover { filter: brightness(1.08); } #town.aiming [data-ocbook]::before { content: attr(data-key); display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: #1a2050; color: #ffd23f; font-weight: 700; }
 .kfchicken { display: none; position: absolute; left: -40px; top: -136px; overflow: visible; } .kftranced .kfchicken { display: block; } .kfspin { animation: kfspin 1.8s linear infinite; } @keyframes kfspin { to { transform: rotate(360deg); } }
+
+/* The Fish Shop (js/fishshop.js) and its chips (js/chippy.js) */
+#fishpad { display: none; position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; } .fishmode #fishpad { display: block; } #fishpad > svg { position: absolute; left: 0; top: 0; } [data-fsfish] { cursor: pointer; }
+.fishmode #rig, .fishmode #mrig, .fishmode #shadow, .fishmode #mshadow { display: none !important; } .fishmode #nametag { z-index: 3; pointer-events: none; }
+.fsswim { animation: fsswim 5s ease-in-out infinite; } @keyframes fsswim { 0%, 100% { transform: translate(-14px, 6px) rotate(-2deg); } 50% { transform: translate(14px, -8px) rotate(2deg); } }
+.fsswim.fshop { animation: fshop .5s ease-out; } @keyframes fshop { 40% { transform: scale(1.12, .9); } 70% { transform: scale(.94, 1.08); } }
+.fsswim.fsloop { animation: fsloop 1.2s ease-in-out; } @keyframes fsloop { 25% { transform: translate(40px, -70px) rotate(-90deg); } 50% { transform: translate(0, -100px) rotate(-180deg); } 75% { transform: translate(-40px, -50px) rotate(-270deg); } 100% { transform: rotate(-360deg); } }
+.fsswim.fsdive { animation: fsdive 1.4s ease-in; } @keyframes fsdive { 30% { transform: translate(-60px, -30px) rotate(-14deg); } 70% { transform: translate(640px, 60px) rotate(8deg); } 71% { transform: translate(-640px, 0); } 100% { transform: none; } }
+.fstail { animation: fstail 1s ease-in-out infinite alternate; transform-origin: 0 0; } @keyframes fstail { from { transform: scaleX(1) skewY(-5deg); } to { transform: scaleX(.8) skewY(5deg); } }
+.fsprop { animation: fsprop 1.4s linear infinite; transform-origin: 0 0; } @keyframes fsprop { to { transform: rotate(360deg); } } .fsflip { animation: fsflip .7s linear infinite alternate; } @keyframes fsflip { to { transform: scaleX(.2); } }
+.fsgoog { animation: fsgoog 2.6s ease-in-out infinite; transform-origin: 0 0; } @keyframes fsgoog { 0%, 100% { transform: rotate(-60deg); } 50% { transform: rotate(60deg); } }
+.fswave { animation: fswave 2.4s ease-in-out infinite alternate; transform-origin: 0 0; } @keyframes fswave { from { transform: skewX(-4deg); } to { transform: skewX(4deg); } }
+.fsbub { animation: fsbub 3.6s linear infinite; } @keyframes fsbub { from { transform: translateY(30px); opacity: 0; } 20%, 70% { opacity: .9; } to { transform: translateY(-140px); opacity: 0; } }
+.fsstink { animation: fsstink 2.7s linear infinite; } @keyframes fsstink { from { transform: translateY(16px); opacity: 0; } 40% { opacity: .9; } to { transform: translateY(-34px); opacity: 0; } }
+.tpic :is(.fsbub, .fsstink, .fsprop, .fsflip, .fsgoog, .fswave, .fstail, .fsswim), .pic :is(.fsbub, .fsstink, .fsprop, .fsflip, .fsgoog, .fswave, .fstail, .fsswim) { animation: none; }
+#chfx { position: absolute; inset: 0; pointer-events: none; z-index: 3; } #fishpad .eater { z-index: 2; } .chpile.chhop { animation: chhop .4s ease-out; transform-origin: 0 -60px; } @keyframes chhop { 40% { transform: scale(1.06, .92); } 70% { transform: scale(.97, 1.05); } }
+.chfly { position: absolute; margin: -20px 0 0 -10px; animation: chfly .42s cubic-bezier(.4, 0, .7, 1) both; } @keyframes chfly { from { transform: translate(var(--dx), var(--dy)) rotate(200deg); } to { transform: scale(.6); } }
