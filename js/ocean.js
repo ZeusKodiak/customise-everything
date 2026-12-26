@@ -6,7 +6,7 @@ const OCEAN_W = 2400, OCEAN_H = 10400, OC_TOP = 760;   // OC_TOP is where the se
 const OCEAN_BUILDINGS = [
   { id: "oceanhome", name: "Your boat", icon: "⛵", area: "Boat", x: 1200, y: 770, ly: 110 },
   { id: "fishshop", name: "Fish Shop", icon: "🐟", area: "Fish", x: 1250, y: 2400, ly: 52 },   // the Harbour again, from the Ocean
-  { id: "atlantis", get name() { return atlShown().name; }, icon: "🏛️", area: "Atlantis", x: 1720, y: 10236, ly: 86 },
+  { id: "atlantis", get name() { return atlShown().name; }, icon: "🏛️", area: "Atlantis", x: 1800, y: 5640, ly: 96 },   // on a shelf of rock, halfway down
 ];
 let lastOcean = "oceanhome";
 // The five layers, with their real names and depths in metres: from y down to the next one's.
@@ -26,7 +26,7 @@ const ocSeen = () => save.ocean.seen.filter(k => OL_LIFE[k]);
 const OC_SAYS = {
   sun: "🌞 Lovely day for it.", gull: "🕊️ \"CHIPS?\"", isle: "🏝️ A very small desert island. There's room for one, if they breathe in.", bottle: "🍾 There's a message inside: \"Please send more bottles.\"",
   wreck: "🏴‍☠️ A sunken ship! The fish have done it up nicely.", chest: "💰 A treasure chest, full of… sand. The crab won't say where the gold went.", vents: "♨️ Hot vents! Boiling black water shoots out of the sea floor, and whole families of animals live round it.",
-  sub: "🤿 Somebody's little submarine. They've popped out for lunch.", ice: "🧊 \"I'm not lost,\" says the penguin. \"The land is.\"", bones: "🦴 Whale bones. They feed a whole neighbourhood down here for years.",
+  sub: "🤿 Somebody's little submarine. They've popped out for lunch.", ice: "🧊 \"I'm not lost,\" says the penguin. \"The land is.\"", column: "🏛️ A broken column. It must have fallen off something a long way up.", bones: "🦴 Whale bones. They feed a whole neighbourhood down here for years.",
 };
 const ocO = olO;
 
@@ -70,7 +70,8 @@ function oceanScene() {
     ${ledge(1920, 7250, 230, "#1e2a52")}${ledge(380, 7490, 260, "#1e2a52")}${ledge(1230, 7630, 170, "#1e2a52")}${ledge(2030, 7980, 260, "#1e2a52")}${ledge(500, 8070, 370, "#1e2a52")}${tap("vents", 680, 8010, smoker(-60, 120) + smoker(40, 170) + `<rect x="-120" y="-240" width="230" height="300" fill="transparent"/>`)}
     ${ledge(2170, 9070, 170, "#1a2246")}${ledge(620, 9240, 250, "#1a2246")}${tap("bones", 650, 9216, `<path d="M-150,0 Q-60,-20 60,-10" fill="none" stroke="#e4dcc8" stroke-width="16" stroke-linecap="round"/>${bits(7, i => `<path d="M${-130 + i * 26},-4 q-22,-60 6,-92" fill="none" ${ocO(13, "#1a2050")}/><path d="M${-130 + i * 26},-4 q-22,-60 6,-92" fill="none" stroke="#e4dcc8" stroke-width="7" stroke-linecap="round"/>`)}<path d="M60,-30 Q130,-60 190,-10 L70,14Z" fill="#e4dcc8" ${ocO()}/><circle cx="92" cy="-14" r="8" fill="#1a2050"/>`)}
     ${ledge(480, 9668, 290, "#1a2246")}
-    ${tap("sub", 1850, 6690, `<path d="M-90,0 Q-90,-54 -10,-56 Q80,-54 88,0 Q80,48 -10,50 Q-90,48 -90,0Z" fill="#ffcf3a" ${ocO(5)}/><circle cx="34" cy="-4" r="30" fill="#bfeaff" ${ocO(5)}/><path d="M-30,-54 V-84 H10 V-54Z" fill="#ff9a3c" ${ocO()}/><path d="M-88,-10 L-122,-34 V34 L-88,12Z" fill="#ff9a3c" ${ocO()}/><rect x="-66" y="-16" width="56" height="28" rx="4" fill="#fff" ${ocO(3)}/><text x="-38" y="4" text-anchor="middle" font-size="14" font-weight="900" fill="#1a2050">LUNCH</text><path d="M88,0 l250,-70 v170Z" fill="url(#ocbeam)"/>`)}${floor}`;
+    ${/* Atlantis's shelf, growing out of the right-hand rock (the bit that fell off it is on the sea floor) */ ""}<path d="M1330,5644 Q1420,5612 1560,5622 T1880,5618 T2210,5612 L2420,5560 V6010 Q2330,5930 2240,5880 Q2120,5850 2010,5800 Q1840,5800 1720,5742 Q1560,5752 1460,5702 Q1370,5696 1330,5644Z" fill="#26366a" ${ocO(6, "#0a1030")}/><path d="M1480,5690 q60,-18 120,4 M1760,5732 q80,-16 150,14 M2060,5790 q70,-10 130,30" fill="none" stroke="#3a4e8c" stroke-width="7" stroke-linecap="round"/>
+    ${tap("sub", 1850, 6690, `<path d="M-90,0 Q-90,-54 -10,-56 Q80,-54 88,0 Q80,48 -10,50 Q-90,48 -90,0Z" fill="#ffcf3a" ${ocO(5)}/><circle cx="34" cy="-4" r="30" fill="#bfeaff" ${ocO(5)}/><path d="M-30,-54 V-84 H10 V-54Z" fill="#ff9a3c" ${ocO()}/><path d="M-88,-10 L-122,-34 V34 L-88,12Z" fill="#ff9a3c" ${ocO()}/><rect x="-66" y="-16" width="56" height="28" rx="4" fill="#fff" ${ocO(3)}/><text x="-38" y="4" text-anchor="middle" font-size="14" font-weight="900" fill="#1a2050">LUNCH</text><path d="M88,0 l250,-70 v170Z" fill="url(#ocbeam)"/>`)}${floor}${tap("column", 1720, 10262, `<g transform="rotate(4)"><rect x="-130" y="-44" width="210" height="46" fill="#cfd6ea" ${ocO()}/><path d="M-126,-32 H76 M-126,-21 H76 M-126,-10 H76" stroke="#98a4c8" stroke-width="4"/><rect x="-160" y="-56" width="32" height="70" rx="6" fill="#e6eaf6" ${ocO()}/></g><path d="M112,14 L104,-24 L134,-44 L168,-22 L172,8Z" fill="#cfd6ea" ${ocO()}/><rect x="-175" y="-80" width="360" height="100" fill="transparent"/>`)}`;
   // The depths, written on the left rock.
   const marks = [[0, OC_TOP + 70], [50], [100], [200], [500], [1000], [2000], [3000], [4000], [5000], [6000], [8000], [10000], [11000]].map(([m, y0]) => { let y = y0 || 0; if (!y) for (y = OC_TOP; y < OCEAN_H && ocDepth(y) < m; y += 10); return `<g transform="translate(26 ${Math.min(y, OCEAN_H - 190)})" opacity=".9"><path d="M0,0 H44" stroke="#fff" stroke-width="5" stroke-linecap="round"/><text x="54" y="9" font-size="26" font-weight="800" fill="#fff" stroke="#0a1a4a" stroke-width="5" paint-order="stroke">${m.toLocaleString("en-GB")} m</text></g>`; }).join("");
   return OC_STILL = { defs, sky, sea: sea + snow + sparks, scenery, marks };
