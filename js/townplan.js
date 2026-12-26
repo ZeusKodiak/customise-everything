@@ -259,17 +259,21 @@ function groundArt(T) {
     <ellipse cx="${POND[0] - 50}" cy="${POND[1] - 20}" rx="60" ry="16" fill="#fff" opacity=".35"/>
     <ellipse cx="${LAKE[0]}" cy="${LAKE[1] + 20}" rx="${LAKE[2] + 110}" ry="${LAKE[3] + 120}" fill="${sand}" stroke="${shade(sand, .85)}" stroke-width="6"/>
     <path d="${curveD(SHORE)} V5120 H-80Z" fill="${sand}" stroke="${sand}" stroke-width="190"/>
-    <path d="${curveD(SHORE)} V5120 H-80Z" fill="${T.lake[0]}" stroke="${T.lake[1]}" stroke-width="14"/>
+    <path d="${curveD(SHORE)} V5120 H-80Z" fill="${seaOf(T)[0]}" stroke="${seaOf(T)[1]}" stroke-width="14"/>
     <path d="${curveD(RIVER)}" fill="none" stroke="${T.lake[1]}" stroke-width="186" stroke-linecap="round"/>
     <ellipse cx="${LAKE[0]}" cy="${LAKE[1]}" rx="${LAKE[2]}" ry="${LAKE[3]}" fill="${T.lake[0]}" stroke="${T.lake[1]}" stroke-width="10"/>
-    <path d="${curveD(SHORE)} V5120 H-80Z" fill="${T.lake[0]}"/>${seaWaves(T)}
+    ${T.sea ? iceFloes(T) : `<path d="${curveD(SHORE)} V5120 H-80Z" fill="${T.lake[0]}"/>`}${seaWaves()}
     <path d="${curveD(RIVER)}" fill="none" stroke="${T.lake[0]}" stroke-width="166" stroke-linecap="round"/>
     <path d="${curveD(RIVER.map(([x, y]) => [x - 30, y]))}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="40 140" opacity=".4"/>
     ${[[4600, 3700], [4900, 3900], [4500, 3960], [5100, 3700]].map(([x, y]) => `<path d="M${x - 50},${y} q25,-12 50,0 t50,0" stroke="#fff" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>`).join("")}
     ${lakeArt(F.lake)}`;
 }
+// The sea's colours: the lake's, unless the lake is frozen.
+const seaOf = T => T.sea || T.lake;
 // The sea's waves.
-const seaWaves = T => `${bits(46, i => { const x = seeded(i, 31) * TOWN_W, y = 4640 + seeded(i, 32) * 330; return Math.abs(x - 3860) < 380 ? "" : `<path d="M${x.toFixed(0)},${y.toFixed(0)} q25,-12 50,0 t50,0" stroke="#fff" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>`; })}
+// Where the frozen lake stops, a few pieces of ice have come off into the sea.
+const iceFloes = T => [[4600, 4330, 46], [4760, 4400, 62], [4920, 4320, 38], [4690, 4500, 30], [4890, 4480, 44], [5010, 4440, 24]].map(([x, y, r]) => `<path d="M${x - r},${y} l${r * .5},${-r * .4} l${r * .9},${r * .08} l${r * .6},${r * .4} l${-r * .7},${r * .36} l${-r},${-r * .06}Z" fill="#eaf6fd" stroke="${T.lake[1]}" stroke-width="6" stroke-linejoin="round"/>`).join("");
+const seaWaves = () => `${bits(46, i => { const x = seeded(i, 31) * TOWN_W, y = 4640 + seeded(i, 32) * 330; return Math.abs(x - 3860) < 380 ? "" : `<path d="M${x.toFixed(0)},${y.toFixed(0)} q25,-12 50,0 t50,0" stroke="#fff" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>`; })}
   <path d="M3390,4380 H3730 V4500 H3390Z" fill="#c9c2b4" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/><path d="M3390,4470 H3730 V4530 H3390Z" fill="#9a9488" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/><path d="M3450,4472 V4528 M3520,4472 V4528 M3590,4472 V4528 M3660,4472 V4528" stroke="#6f6a62" stroke-width="4"/>`;
 // What's on the lake (and the river, and the pond): a town feature.
 function lakeArt(k) {
