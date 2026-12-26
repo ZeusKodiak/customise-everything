@@ -271,8 +271,17 @@ function groundArt(T) {
 // The sea's colours: the lake's, unless the lake is frozen.
 const seaOf = T => T.sea || T.lake;
 // The sea's waves.
-// Where the frozen lake stops, a few pieces of ice have come off into the sea.
-const iceFloes = T => [[4600, 4330, 46], [4760, 4400, 62], [4920, 4320, 38], [4690, 4500, 30], [4890, 4480, 44], [5010, 4440, 24]].map(([x, y, r]) => `<path d="M${x - r},${y} l${r * .5},${-r * .4} l${r * .9},${r * .08} l${r * .6},${r * .4} l${-r * .7},${r * .36} l${-r},${-r * .06}Z" fill="#eaf6fd" stroke="${T.lake[1]}" stroke-width="6" stroke-linejoin="round"/>`).join("");
+// Where the frozen lake meets the sea: the ice clings to both shores and has broken away in between, along a ragged edge
+// (always below the lake's own round one, so that's hidden). The pieces that came off drift out, smaller as they go.
+const ICE_EDGE = [[4290, 4318], [4376, 4326], [4410, 4342], [4436, 4306], [4488, 4312], [4508, 4272], [4562, 4280], [4590, 4318], [4622, 4310], [4640, 4326], [4668, 4282], [4724, 4256], [4752, 4270], [4796, 4260], [4816, 4292], [4884, 4300], [4900, 4280], [4950, 4286], [4990, 4334], [5038, 4322], [5066, 4348], [5112, 4330], [5200, 4336]];
+const ICE_BITS = [[4548, 4334, 32, 1], [4716, 4310, 27, 4], [4770, 4334, 34, 5], [4926, 4342, 31, 7], [4852, 4350, 20, 3], [4640, 4384, 44, 10], [4478, 4376, 24, 8], [4838, 4408, 36, 2], [4736, 4398, 18, 11], [5010, 4398, 28, 13], [4562, 4420, 19, 9], [4926, 4436, 21, 12], [4690, 4452, 25, 14], [4430, 4432, 14, 6], [4800, 4478, 17, 15], [4590, 4492, 13, 16], [5040, 4470, 15, 17], [4890, 4520, 12, 18], [4720, 4532, 10, 19]];
+const iceFloes = T => {
+  const [ice, side] = T.lake, P = pts => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(0)},${y.toFixed(0)}`).join(""), sheet = y => P([[4290, y], ...ICE_EDGE, [5200, y]]) + "Z";
+  const slab = (d, h) => `<path d="${d}" transform="translate(0 ${h})" fill="${side}" stroke="${side}" stroke-width="5" stroke-linejoin="round"/>`;   // the thickness of it, below
+  return `<clipPath id="tpsea"><path d="${curveD(SHORE)} V5120 H-80Z"/></clipPath><g clip-path="url(#tpsea)">${slab(sheet(4240), 13)}<path d="${sheet(4090)}" fill="${ice}"/><path d="${P(ICE_EDGE)}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></g>
+    <path d="M4508,4272 L4520,4228 L4500,4190 L4514,4150 M4520,4228 L4568,4208 M4668,4282 L4652,4230 L4676,4196 M4816,4292 L4806,4240 L4832,4204 L4818,4150 L4846,4112 M4832,4204 L4880,4190 M4990,4334 L4976,4270 L5002,4228 M4976,4270 L4940,4246" fill="none" stroke="${side}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".8"/>
+    ${ICE_BITS.map(([x, y, r, n]) => { const k = 5 + n % 3, d = P(Array.from({ length: k }, (_, i) => { const a = (i + seeded(n * 9 + i, 41) * .7) / k * 6.283, q = r * (.72 + seeded(n * 9 + i, 42) * .42); return [x + Math.cos(a) * q * 1.25, y + Math.sin(a) * q * .68]; })) + "Z"; return `${slab(d, 4 + r * .2)}<path d="${d}" fill="#eaf6fd" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`; }).join("")}`;
+};
 const seaWaves = () => `${bits(46, i => { const x = seeded(i, 31) * TOWN_W, y = 4640 + seeded(i, 32) * 330; return Math.abs(x - 3860) < 380 ? "" : `<path d="M${x.toFixed(0)},${y.toFixed(0)} q25,-12 50,0 t50,0" stroke="#fff" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>`; })}
   <path d="M3390,4380 H3730 V4500 H3390Z" fill="#c9c2b4" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/><path d="M3390,4470 H3730 V4530 H3390Z" fill="#9a9488" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/><path d="M3450,4472 V4528 M3520,4472 V4528 M3590,4472 V4528 M3660,4472 V4528" stroke="#6f6a62" stroke-width="4"/>`;
 // What's on the lake (and the river, and the pond): a town feature.
