@@ -61,7 +61,7 @@ function oceanScene() {
   const floor = `<path d="M${L},10290 Q${L + 400},10180 0,10250 Q300,10190 560,10236 T1000,10230 T1500,10240 Q1900,10170 ${R},10280 V${OCEAN_H + 60} H${L}Z" fill="#4a4668" ${ocO(6, "#0a1030")}/>`;
   const scenery = `${wallArt(-1)}${wallArt(1)}${reef(180, 1640, 240, 6)}${reef(1330, 1680, 230, 5)}${reef(640, 1830, 190, 5)}${shoal(720, 1080, "#ffd84a", 12, 1)}${shoal(1000, 1560, "#ff8ab0", 10, -1)}${shoal(840, 2380, "#c8e4ff", 14, 1)}${shoal(1150, 3300, "#a8c8e8", 12, -1)}
     ${ledge(1190, 4250, 300, "#2c4470")}${tap("wreck", 1160, 4170, wreck)}${ledge(330, 4400, 170, "#2c4470")}${tap("chest", 330, 4376, `<g transform="scale(2)">${BT_DECK.chest[1]()}</g>`)}
-    ${tap("bottle", 1000, 772, `<g transform="rotate(-24)"><path d="M-14,10 V-34 L-7,-46 V-60 H7 V-46 L14,-34 V10 Q0,18 -14,10Z" fill="#8ae0a8" opacity=".9" ${ocO()}/><rect x="-7" y="-28" width="14" height="30" fill="#fff4d0" ${ocO(2)}/><rect x="-6" y="-68" width="12" height="10" fill="#c98a4c" ${ocO(3)}/></g>`)}
+    ${tap("bottle", 1115, 772, `<g transform="rotate(-24)"><path d="M-14,10 V-34 L-7,-46 V-60 H7 V-46 L14,-34 V10 Q0,18 -14,10Z" fill="#8ae0a8" opacity=".9" ${ocO()}/><rect x="-7" y="-28" width="14" height="30" fill="#fff4d0" ${ocO(2)}/><rect x="-6" y="-68" width="12" height="10" fill="#c98a4c" ${ocO(3)}/></g>`)}
     ${ledge(1080, 7250, 230, "#1e2a52")}${ledge(320, 7490, 260, "#1e2a52")}${ledge(780, 7630, 170, "#1e2a52")}${ledge(1190, 7980, 260, "#1e2a52")}${ledge(440, 8070, 370, "#1e2a52")}${tap("vents", 620, 8010, smoker(-60, 120) + smoker(40, 170) + `<rect x="-120" y="-240" width="230" height="300" fill="transparent"/>`)}
     ${ledge(1330, 9070, 170, "#1a2246")}${ledge(560, 9240, 250, "#1a2246")}${tap("bones", 590, 9216, `<path d="M-150,0 Q-60,-20 60,-10" fill="none" stroke="#e4dcc8" stroke-width="16" stroke-linecap="round"/>${bits(7, i => `<path d="M${-130 + i * 26},-4 q-22,-60 6,-92" fill="none" ${ocO(13, "#1a2050")}/><path d="M${-130 + i * 26},-4 q-22,-60 6,-92" fill="none" stroke="#e4dcc8" stroke-width="7" stroke-linecap="round"/>`)}<path d="M60,-30 Q130,-60 190,-10 L70,14Z" fill="#e4dcc8" ${ocO()}/><circle cx="92" cy="-14" r="8" fill="#1a2050"/>`)}
     ${ledge(1110, 9956, 260, "#1a2246")}${ledge(420, 9668, 290, "#1a2246")}
@@ -72,12 +72,12 @@ function oceanScene() {
 }
 const ocCreature = k => { const [, , x, y, s, move, art] = OL_LIFE[k], z = Math.abs(s); return `<g transform="translate(${x} ${y})"><g class="ocm-${move}" style="animation-delay:${(-(x * 7 + y) % 60 / 10).toFixed(1)}s"><g class="sdecor" data-sp="ol-${k}"><g transform="scale(${z})">${art()}</g></g></g></g>`; };
 function oceanArt() {
-  const { defs, sky, sea, scenery, marks } = oceanScene(), [sx, sy] = MAP_SIGNS.ocean.at, h = OCEAN_BUILDINGS[0];
+  const { defs, sky, sea, scenery, marks } = oceanScene(), h = OCEAN_BUILDINGS[0];
   const label = `<g transform="translate(${h.x} ${h.y + h.ly})" pointer-events="none" class="maplab"><rect x="-96" y="-24" width="192" height="44" rx="22" fill="#1b1848" opacity=".92"/><text x="0" y="7" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${h.icon} ${h.name}</text></g>`;
   const names = OC_ZONES.slice(1).map(z => `<g pointer-events="none" transform="translate(750 ${z.y})"><path d="M-550,0 H-300 M300,0 H620" stroke="#fff" stroke-width="4" stroke-dasharray="4 18" stroke-linecap="round" opacity=".5"/><text y="12" text-anchor="middle" font-size="42" font-weight="800" fill="#fff" opacity=".92" stroke="#0a1a4a" stroke-width="7" paint-order="stroke">${z.name}</text></g>`).join("");
   return `<div id="ocwrap"><div id="ocgauge"><button data-ocbook data-key="${padName("y")}"></button><span></span><button data-ocup>⬆ Up to the boat</button></div><svg id="worldart" viewBox="0 0 ${OCEAN_W} ${OCEAN_H}" width="${OCEAN_W}" height="${OCEAN_H}" style="display:block;overflow:visible">${defs}${sky}
     <g transform="translate(${h.x} ${h.y})"><g class="bld" data-b="oceanhome"><g class="btbob"><g transform="scale(1.15)">${boatArt(save.boat)}</g></g><rect x="-300" y="-330" width="600" height="400" fill="transparent"/></g></g>
-    ${sea}${scenery}${names}${marks}<g transform="translate(${sx} ${sy})"><path d="M-120,14 Q0,-6 120,14 L104,52 H-104Z" fill="#e0444a" ${ocO(5)}/><path d="M-112,30 H112" stroke="#fff" stroke-width="10"/></g>${mapSign("ocean")[1]}${Object.keys(OL_LIFE).map(ocCreature).join("")}${label}</svg></div>`;
+    ${sea}${scenery}${names}${marks}${Object.keys(OL_LIFE).map(ocCreature).join("")}${label}</svg></div>`;
 }
 // Like drawTown, for the Ocean. Its message never names what's there.
 function drawOcean(keep) {

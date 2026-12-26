@@ -1,4 +1,4 @@
-// The map signs: a notice board in the middle of every map. A tap on one opens the whole map in one picture, with every
+// The map signs: a notice board in the middle of every map but the Ocean. A tap on one opens the whole map in one picture, with every
 // building named and a "You are here" pin at the sign; a tap on a name goes and looks at that place.
 const MAP_SIGNS = {   // each map: its size, where its sign stands, its name and its buildings (functions, as they change).
   // The town's sign stands beside the square, clear of whatever is chosen for the middle of it; on the whole map names keep off
@@ -7,7 +7,6 @@ const MAP_SIGNS = {   // each map: its size, where its sign stands, its name and
   space: { size: () => [SPACE_W, SPACE_H], at: [3200, 2230], name: () => "Space", all: () => SPACE_BUILDINGS },
   monster: { size: () => [MW_W, MW_H], at: [2790, 1950], name: () => mwName(), all: () => MONSTER_BUILDINGS },
   pole: { size: () => [POLE_W, POLE_H], at: [2000, 1590], name: () => "The North Pole", all: () => POLE_BUILDINGS },
-  ocean: { size: () => [OCEAN_W, OCEAN_H], at: [1190, 735], left: true, name: () => "The Ocean", all: () => [...OCEAN_BUILDINGS, ...OC_ZONES.map(z => ({ ...z, y: z.y + 500 }))] },   // its zones are places to go and look at
 };
 const mapPin = (s = 1) => `<g transform="scale(${s})"><path d="M0,0 C-6,-18 -20,-26 -20,-42 a20,20 0 1 1 40,0 C20,-26 6,-18 0,0Z" fill="#ff4058" stroke="#7a0f22" stroke-width="4" stroke-linejoin="round"/><circle cy="-42" r="8" fill="#fff"/></g>`;
 // The sign itself, its foot at (0, 0): the same board on every map, dressed for the place.
@@ -15,7 +14,6 @@ const MAP_SIGN_LOOK = {
   town: { post: "#8a5a36", frame: "#a8703f", land: "#8fd47a", line: "#e9d8a6", under: `<ellipse cy="2" rx="84" ry="15" fill="#0002"/>`, top: `<path d="M-90,-172 L0,-214 L90,-172Z" fill="#e04848" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/>` },
   space: { post: "#8f9ab0", frame: "#c3cad6", land: "#1d1650", line: "#7ff6ff", under: `<path d="M-104,2 Q-70,-20 0,-16 Q74,-20 104,0 Q86,40 30,54 Q-10,74 -44,48 Q-92,40 -104,2Z" fill="#8a7f99" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/><ellipse cx="-48" cy="16" rx="16" ry="8" fill="#6c627c"/><ellipse cx="34" cy="26" rx="20" ry="9" fill="#6c627c"/>`, top: `<path d="M0,-176 V-204" stroke="#2a2550" stroke-width="6"/><circle cy="-210" r="10" fill="#ffd54a" stroke="#2a2550" stroke-width="4"/>` },
   monster: { post: "#3a3450", frame: "#5a4f7c", land: "#241b38", line: "#a78bff", tilt: -4, under: `<ellipse cy="2" rx="84" ry="15" fill="#0006"/>`, top: `<path d="M-72,-168 Q-104,-190 -92,-224 Q-72,-196 -44,-172Z M72,-168 Q104,-190 92,-224 Q72,-196 44,-172Z" fill="#e8dcc0" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/>` },
-  ocean: { post: "#a8703f", frame: "#2a8ac8", land: "#8fe0f0", line: "#fff4d0", under: "", top: `<path d="M-60,-176 Q-30,-214 0,-190 Q30,-214 60,-176Z" fill="#ff7a9a" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/>` },
   pole: { post: "#e04848", frame: "#b5362f", land: "#eaf3ff", line: "#8fb8e8", under: `<ellipse cy="2" rx="88" ry="17" fill="#a8c4ec"/>`, top: `<path d="M-90,-164 Q-94,-190 -66,-186 Q-48,-204 -22,-192 Q4,-208 28,-192 Q56,-202 68,-186 Q94,-188 90,-164 Q70,-154 52,-164 Q30,-152 6,-164 Q-20,-152 -44,-164 Q-68,-154 -90,-164Z" fill="#fff" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/>` },
 };
 function mapSignArt(w) {
@@ -59,7 +57,7 @@ function openMap() {
 function mapFit() {
   const box = $("mapbox").querySelector(".mbmap"), M = MAP_SIGNS[world], [W, H] = M.size(), z = +document.documentElement.style.zoom || 1;
   const d = $("mapbox"), small = Math.min(innerWidth, innerHeight * W / H) < 760, side = small && innerWidth > innerHeight;
-  d.classList.toggle("small", small); d.classList.toggle("slim", W < H / 3); d.classList.toggle("side", side); d.style.setProperty("--mbf", (small ? 13 : 15) / z + "px");
+  d.classList.toggle("small", small); d.classList.toggle("side", side); d.style.setProperty("--mbf", (small ? 13 : 15) / z + "px");
   const maxW = innerWidth / z * (side ? .56 : .97) - 34, maxH = innerHeight / z * .97 - d.querySelector(".mbtop").offsetHeight - 44, k = Math.min(maxW / W, maxH / H), w = W * k, h = H * k;
   box.style.width = w + "px"; box.style.height = h + "px"; d.querySelector(".mbkey").style.maxHeight = (small ? side ? maxH : maxH - h - 10 : 0) + "px";
   const here = box.querySelector(".mbhere"), [hx, hy] = M.at; here.style.left = hx * k + "px"; here.style.top = hy * k + "px";
