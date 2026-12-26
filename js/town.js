@@ -274,7 +274,7 @@ function drawTown(keep) {
 addEventListener("resize", () => { if (area === "Town") drawTown(); });
 // Inside a building: the way back to town, and where you are.
 const townNav = () => { const b = buildingOf(area);
-  return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : MONSTER_BUILDINGS.includes(b) || b === RAMP_PLACE ? "👹 " + esc(mwName()) : POLE_BUILDINGS.includes(b) ? "🎄 North Pole" : OCEAN_BUILDINGS.includes(b) ? "🌊 Ocean" : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + b.name : area}</span>`; };
+  return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : MONSTER_BUILDINGS.includes(b) || b === RAMP_PLACE ? "👹 " + esc(mwName()) : POLE_BUILDINGS.includes(b) ? "🎄 North Pole" : OCEAN_BUILDINGS.includes(b) ? "🌊 Ocean" : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + esc(b.name) : area}</span>`; };
 function enterBuilding(id) {
   const b = allBuildings().find(b => b.id === id);
   if (id === "poledoor") return poleHome();   // from the North Pole back to the Toy Shop (northpole.js)

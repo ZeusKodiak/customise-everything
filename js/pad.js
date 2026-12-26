@@ -266,6 +266,17 @@ function padTick(gp) {
     if (!busy && go && !go.disabled) { sq.padLock = false; padShow(go); }
     padWas = held; return;
   }
+  // The sea serpent (serpent.js): the stick or D-pad slides the cannon, A (or X) held fires, LT or RT calls for help.
+  if (padSet.on && area === "Atlantis" && spLive()) {
+    spIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, fire: !!(held.a || held.x) }; if (["lt", "rt", "y"].some(k => held[k] && !padWas[k])) spHelp();
+    padWas = held; return;
+  }
+  spIn.pad = null;
+  if (padSet.on && area === "Atlantis" && sp?.padLock) {
+    const go = $("spcard")?.querySelector(".go"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
+    if (!busy && go && !go.disabled) { sp.padLock = false; padShow(go); }
+    padWas = held; return;
+  }
   // The King of the Monsters (kingfight.js): the stick or D-pad runs, each artefact fires with its own button held (KF_PAD), LT or RT is the power.
   if (padSet.on && area === "Throne" && kfLive()) {
     kfIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, fire: false };

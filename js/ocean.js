@@ -6,6 +6,7 @@ const OCEAN_W = 2400, OCEAN_H = 10400, OC_TOP = 760;   // OC_TOP is where the se
 const OCEAN_BUILDINGS = [
   { id: "oceanhome", name: "Your boat", icon: "⛵", area: "Boat", x: 1200, y: 770, ly: 110 },
   { id: "fishshop", name: "Fish Shop", icon: "🐟", area: "Fish", x: 1250, y: 2400, ly: 52 },   // the Harbour again, from the Ocean
+  { id: "atlantis", get name() { return atlShown().name; }, icon: "🏛️", area: "Atlantis", x: 1720, y: 10236, ly: 86 },
 ];
 let lastOcean = "oceanhome";
 // The five layers, with their real names and depths in metres: from y down to the next one's.
@@ -82,7 +83,7 @@ function oceanArt() {
   const names = OC_ZONES.slice(1).map(z => `<g pointer-events="none" transform="translate(${z.x} ${z.y})"><path d="M-1000,0 H-300 M300,0 H1060" stroke="#fff" stroke-width="4" stroke-dasharray="4 18" stroke-linecap="round" opacity=".5"/><text y="12" text-anchor="middle" font-size="42" font-weight="800" fill="#fff" opacity=".92" stroke="#0a1a4a" stroke-width="7" paint-order="stroke">${z.name}</text></g>`).join("");
   return `<div id="ocwrap"><div id="ocgauge"><button data-ocbook data-key="${padName("y")}"></button><span></span><button data-ocup>⬆ Up to the boat</button></div><svg id="worldart" viewBox="0 0 ${OCEAN_W} ${OCEAN_H}" width="${OCEAN_W}" height="${OCEAN_H}" style="display:block;overflow:visible">${defs}${sky}
     ${at("oceanhome", `<g class="btbob"><g transform="scale(1.15)">${boatArt(save.boat)}</g></g>`, `x="-300" y="-330" width="600" height="400"`)}
-    ${sea}${scenery}${at("fishshop", fishShopArt(), `x="-216" y="-410" width="490" height="420"`)}${names}${marks}${Object.keys(OL_LIFE).map(ocCreature).join("")}${fishesArt()}${diversArt()}${label}</svg></div>`;
+    ${sea}${scenery}${at("fishshop", fishShopArt(), `x="-216" y="-410" width="490" height="420"`)}${at("atlantis", atlantisArt(), `x="-350" y="-370" width="700" height="410"`)}${names}${marks}${Object.keys(OL_LIFE).map(ocCreature).join("")}${fishesArt()}${diversArt()}${label}</svg></div>`;
 }
 // Like drawTown, for the Ocean. Its message never names what's there.
 function drawOcean(keep) {
