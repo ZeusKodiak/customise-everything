@@ -1098,6 +1098,14 @@ if (location.search.includes("check")) (async () => {
     spStart(); area = "Town"; tab = ""; render(); if (sp) problems.push("the serpent carries on after you leave Atlantis"); if (mergeSaves({ serpent: { best: { wild: 60 } } }, { serpent: { best: { wild: 50 } } }, {}).serpent.best.wild !== 50) problems.push("two devices' serpent records don't join up");
     Object.assign(save, was); area = "Town"; world = "town"; tab = ""; queue.splice(0); clearTimeout(toastTimer); render();
   } catch (e) { problems.push(`atlantis: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
+  // Sea creatures: each has a place for its name, a gigantic one keeps off the rocks, and in the serpent game the hearts and tips go where they should.
+  try {
+    const F = save.fishes, O = save.fishOut, C = save.city, SV = save.serpent; if (Object.keys(FS_KIND).some(k => !(FS_LOW[k] > 40))) problems.push("a sea creature has no place for its name (FS_LOW)");
+    save.fishes = Array.from({ length: 12 }, (_, i) => ({ id: 7001 + i * 613, name: "Big " + i, pick: { ...FS_START, kind: "sofa", size: "giant", zone: Object.keys(FS_ZONE)[i % 5] } })); save.fishOut = Object.fromEntries(save.fishes.map(f => [f.id, 1])); for (const [x] of Object.values(fsPlaces())) if (x < 380 || x > OCEAN_W - 380) problems.push("a gigantic sea creature is stuck in the rocks");
+    save.fishes = F; save.fishOut = O; save.city = { ...ATL_START }; save.serpent = { level: "baby", col: "green", best: {} }; world = "ocean"; area = "Atlantis"; tab = "Sea serpent"; render(); spStart(); SP_DO.whirl(sp); SP_DO.lunge(sp); const tips = $("spfx").querySelectorAll(".tip"); if (tips.length !== 1 || parseFloat(tips[0].style.top) < 420) problems.push("the serpent game's tips get in the way");
+    $("spfx").innerHTML = '<i class="heart">x</i>'; if (getComputedStyle($("spfx").firstChild).position !== "absolute") problems.push("the serpent game's hearts bunch up in the corner");
+    spStart(); sp.lunge = { a: 0, x: 430, y: 260, t: sp.t - 9, warn: 1, k: 1, done: sp.t }; sp.charge = SP_FULL; const y0 = spBody()[0][1]; spHelp(); spStep(1 / 60); if (Math.abs(spBody()[0][1] - y0) > 40) problems.push("the serpent jumps when help arrives"); spStop(); save.city = C; save.serpent = SV; area = "Town"; world = "town"; tab = ""; queue.splice(0); clearTimeout(toastTimer); render();
+  } catch (e) { problems.push(`sea polish: ${e.message}`); }
   // The Obsidian Throne: every choice is drawn, his powers can all be seen and dodged, only magic hurts him, and the battle can be won, lost and left.
   try {
     const keys = ["king", "kings", "editingKing", "kingfight", "relics"], was = Object.fromEntries(keys.map(k => [k, save[k]])), crown = (id, ...els) => { const pick = { ...MO_START }; moSlots(pick).forEach((g, i) => { if (els[i]) pick[g] = els[i]; }); return { id, name: "Test " + id, pick }; };
