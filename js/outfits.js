@@ -45,6 +45,23 @@ function fitRowOn(k, look, slots) {
   const p = { ...look }, on = slots?.flatMap(s => area === "Clothes" && ALL_IN[s] || [s]); if (on) for (const s of FIT_ON) if (!on.includes(s)) p[s] = "none";
   const [a, b] = SLOTS[k][0].map(v => personArt({ ...p, [k]: v }).replace(/\bp\d+/g, "")).filter((x, i) => i < 2); return a !== b;
 }
+// --- Clothes save by themselves: whenever the game stores, a change to the saved person on the stage goes to their card too, wherever it was made. ---
+// kept: whose look the stage had last time, and that look. keptWas: what they looked like before each change here, for ↩️ Undo (not saved).
+let kept = null, keptWas = []; const KEPT_MOST = 30;
+function keepStage() {
+  if (!kept) return;   // game.js hasn't started yet
+  const one = save.people[save.editing], id = one?.id ?? null, now = JSON.stringify(lookOf(save.pick, PERSON));
+  if (one && kept.id === id && kept.look !== now) { keptWas.push({ id, at: area, look: kept.look }); if (keptWas.length > KEPT_MOST) keptWas.shift(); one.pick = JSON.parse(now); starred({ list: save.people, ed: "editing", word: "person" }); }
+  kept = { id, look: now };
+}
+// The stage shows the saved person as they are: when the game opens, and after another device's changes come in.
+function stageFromSaved() { const one = save.people[save.editing]; if (one) openSaved({ list: save.people, ed: "editing", slots: PERSON }, save.editing); kept = null; startKeeping(); }
+function startKeeping() { kept = { id: null, look: "" }; keepStage(); }
+const undoHere = () => { const u = keptWas.at(-1); return !!u && u.at === area && u.id === save.people[save.editing]?.id; };
+function undoLook() {
+  if (!undoHere()) return; const { look } = keptWas.pop(), one = save.people[save.editing];
+  one.pick = JSON.parse(look); fitGone = null; stageFromSaved(); store(); render();
+}
 const fitClone = p => ({ fits: JSON.parse(JSON.stringify(p?.fits || {})), wear: p?.wear || "" });
 
 // --- Sets of clothes that go together: { place: { name: the look } }. Choosing one starts the outfit again. ----------------------------------------

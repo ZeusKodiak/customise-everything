@@ -57,7 +57,7 @@ for (const [list, slots] of [[save.people, PERSON], [save.pets, PETSLOTS], [save
   for (const pp of list) { pp.id = pp.id || Date.now() + Math.random(); for (const k of slots) if (!SLOTS[k][0].includes(pp.pick[k])) pp.pick[k] = DEFAULT[k]; }
 let area = new URLSearchParams(location.search).get("area") || "Town", tab = "";   // the game opens on the town map; ?area=Home opens on that area (handy for checking)
 if (!AREAS[area]) area = "Town";
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} if (typeof backupSoon === "function") backupSoon(); if (typeof syncSoon === "function") syncSoon(); };   // backup.js keeps the backup file up to date, sync.js the online save
+const store = () => { if (typeof keepStage === "function") keepStage(); try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} if (typeof backupSoon === "function") backupSoon(); if (typeof syncSoon === "function") syncSoon(); };   // backup.js keeps the backup file up to date, sync.js the online save
 // Small helpers for the page, used by every file after this one.
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

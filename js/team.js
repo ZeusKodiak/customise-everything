@@ -41,7 +41,7 @@ const tmNamePanel = () => `<h3>What's your team called?</h3><div class="brow"><b
 function tmWhoPanel() {
   const H = heroes(), M = tmMembers(save.team);
   return tmNamePanel() + `<h3>Who's in it? ${M.length ? `(${M.length} of ${TM_MOST})` : ""}</h3>` + (H.length ? `<div class="gallery">${H.map(p => `<button class="card${M.includes(p) ? " on" : ""}" data-tmwho="${p.id}">${cardPic("person", p.pick)}<div class="nm">${esc(whoName(p))}</div></button>`).join("")}</div>${H.length < save.people.length ? `<p class="ptip">Only people with a superhero outfit can join. Give somebody one on the Whole outfits tab, and press Save.</p>` : ""}`
-    : `<div class="empty">Nobody has a superhero outfit yet. Choose one for somebody on the Whole outfits tab and press Save, and they can join a team.</div>`);
+    : `<div class="empty">Nobody has a superhero outfit yet. Choose one for somebody on the Whole outfits tab, and they can join a team.</div>`);
 }
 function tmLogoPanel() {
   const L = save.team, n = tmName(), row = (k, title, T, art) => `<h3>${title}</h3><div class="strow">${Object.entries(T).map(([v, o]) => btBtn(`data-tmset="${k}:${v}"`, L[k] === v, art(v), o[0])).join("")}</div>`;

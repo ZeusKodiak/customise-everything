@@ -85,7 +85,7 @@ function uhThumb(k, v) {
 const uhPanel = keys => uhGo() + keys.map(k => `<h3>${UH_ROWS[k][0]}</h3><div class="strow">${Object.entries(UH_ROWS[k][1]).map(([v, o]) => btBtn(`data-uh="${k}:${v}"`, save.seahq[k] === v, uhThumb(k, v), o[0])).join("")}</div>`).join("");
 const uhNamePanel = () => uhGo() + `<h3>What's your base called?</h3><div class="brow"><button class="big" data-uhown>✏️ ${esc(uhName())}</button><button class="big" data-uhdice title="Make up a name">🎲</button></div>`;
 function uhDutyPanel() {
-  const H = heroes(), D = uhDuty(), T = uhTeam(); if (!H.length) return uhGo() + `<div class="empty">There aren't any heroes yet. Go to ${esc(hqName())} in the town, give somebody a superhero outfit and press Save. Then they can come down here!</div>`;
+  const H = heroes(), D = uhDuty(), T = uhTeam(); if (!H.length) return uhGo() + `<div class="empty">There aren't any heroes yet. Go to ${esc(hqName())} in the town, give somebody a superhero outfit. Then they can come down here!</div>`;
   return uhGo() + (save.teams.length ? `<h3>Send a whole team</h3><div class="strow">${save.teams.map(t => btBtn(`data-uhteam="${t.id}"`, T === t, tmSvg(t.pick, t.name), esc(t.name))).join("")}</div>` : "") + `<h3>Who's on duty? (up to ${UH_MOST})</h3><div class="gallery">${H.map(p => `<button class="card${D.includes(p) ? " on" : ""}" data-uhduty="${p.id}">${cardPic("person", p.pick)}<div class="nm">${esc(whoName(p))}</div></button>`).join("")}</div><p class="ptip">New heroes and teams are made at ${esc(hqName())}, in the town.</p>`;
 }
 async function uhClick(e) {

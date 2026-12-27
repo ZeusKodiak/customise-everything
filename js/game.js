@@ -24,7 +24,11 @@ function draw() {
   $("stage").classList.toggle("fishmode", area === "Fish");
   $("stage").classList.toggle("atlmode", area === "Atlantis");
   $("stage").classList.toggle("hqmode", hqOutside() || tmOn()); $("stage").classList.toggle("uhmode", area === "SeaHQ"); if (area !== "Hero") hqSecret = false;
-  $("newBtn").style.display = DRESS_AREAS.includes(area) && K.word === "person" ? "none" : "";   // new people are only made in the houses
+  // Clothes save by themselves on somebody already saved (outfits.js), so the dressing buildings have Undo instead of Save.
+  if (keptWas.length && !undoHere()) keptWas = [];
+  const dressing = DRESS_AREAS.includes(area) && K.word === "person";
+  $("saveBtn").style.display = dressing ? "none" : ""; $("undoBtn").style.display = (dressing && !hqDeco() || area === "People") && save.editing >= 0 ? "" : "none"; $("undoBtn").disabled = !undoHere(); $("selfsave").style.display = dressing && !hqDeco() && save.editing >= 0 ? "" : "none";
+  $("newBtn").style.display = dressing ? "none" : "";   // new people are only made in the houses
   $("stage").classList.toggle("grottomode", area === "Grotto");
   $("stage").classList.toggle("ewmode", area === "Workshop");
   $("stage").classList.toggle("barnmode", area === "Barn");
@@ -302,7 +306,7 @@ function openSaved(K, i) {
   hqSecret = false;
   save[K.ed] = i;
   for (const k of K.slots) { const v = K.list[i].pick[k]; save.pick[k] = SLOTS[k][0].includes(v) ? v : DEFAULT[k]; }
-  if (K.slots === PERSON) Object.assign(save.pick, fitClone(K.list[i].pick));
+  if (K.slots === PERSON) { Object.assign(save.pick, fitClone(K.list[i].pick)); if (kept) startKeeping(); }   // any change from here on is theirs (outfits.js)
 }
 // People are only made in the houses. Anywhere else that shows one dresses somebody already saved: going in brings out the last one worked
 // on, and a new person who isn't finished is put by (save.draft) until you're next in a house.
@@ -317,10 +321,6 @@ function backToNew() {
 }
 $("saveBtn").onclick = () => {
   const K = kind(), old = K.list[save[K.ed]];
-  if (DRESS_AREAS.includes(area) && K.word === "person") {   // no name to ask for, and they stay on the stage
-    if (!old) return toast(save.people.length ? "Tap somebody in My people first." : "Make somebody in one of the houses first.", 2600);
-    old.pick = lookNow(K); starred(K); toast(`💾 Saved ${whoName(old)}!`, 2000); store(); return render();
-  }
   hoPick = K.word === "person" ? old ? old.house || "" : save.houseAt : old?.house || "";
   $("nameHome").innerHTML = K.word === "person" || K.word === "pet" ? hoChoices() : "";
   if (save[K.ed] < 0 && K.list.length >= 40) return toast(`That's a lot of ${K.many}! Remove one to make room.`, 3000);
@@ -341,11 +341,12 @@ $("nameBox").onclose = () => {
   if ((K.word === "person" || K.word === "pet") && $("nameHome").innerHTML) moveIn(K.key, one, hoPick); $("nameHome").innerHTML = "";
   starred(K);
   toast(`💾 Saved ${name}! Here's a new ${K.word} to make.`, 2400);
-  // Then straight on to a new one, so the saved one isn't changed by accident. Tap their card to change them again.
+  // Then straight on to a new one, so the saved one isn't changed by accident (changes to somebody saved are kept straight away). Tap their card to change them again.
   freshLook(K);
   save[K.ed] = -1;
   store(); render();
 };
+$("undoBtn").onclick = undoLook;
 $("newBtn").onclick = async () => {
   const K = kind();
   if (save[K.ed] < 0 && !isDefault(K) && !await ask(`Start a new ${K.word}? This one hasn't been saved.`, `New ${K.word}`, "Keep this one")) return;
@@ -488,7 +489,8 @@ $("surprise").onclick = () => {
   else if (inBattle()) battleSurprise();
   else if (area === "Home") PAINT.forEach(k => { any(k); here()[k] = save.pick[k]; });
   else if (SPECIAL[area]) { const L = Object.keys(FIT_SETS[area]); fitSet(save.pick, area, L[Math.floor(Math.random() * L.length)]); for (const k of slotsOf(area)) if (/c$/.test(k) && k !== "hairc" || Math.random() < .3) any(k); }   // an outfit, with a few things changed
-  else { const K = kind(); slotsOf(area).filter(k => area !== "Clothes" || !FIT_ARMOUR[k] || Math.random() < .3).forEach(any); save[K.ed] = -1;
+  else { const K = kind(); slotsOf(area).filter(k => area !== "Clothes" || !FIT_ARMOUR[k] || Math.random() < .3).forEach(any); if (!DRESS_AREAS.includes(area)) save[K.ed] = -1;   // a made-up look is a new one, except where you dress somebody
+
     if (area === "Clothes") { const r = Math.random(); if (r < .5) any("topper"); if (r > .4) any("suit"); }
     while (area === "Lab" && save.pick.ccol2 === save.pick.ccol) any("ccol2");
     while (area === "Aliens" && save.pick.alcol2 === save.pick.alcol) any("alcol2");
@@ -498,4 +500,6 @@ $("surprise").onclick = () => {
     while (area === "Hall" && save.pick.flemblem !== "none" && [save.pick.flc1, save.pick.flc2].includes(save.pick.flemc)) any("flemc"); }   // extras now and then, not every time   // two different colours, so the pattern shows
   store(); render();
 };
+// Until 27 December 2026 changes waited for Save, so an older save may have some still on the stage: they stay there this once.
+if (save.selfkeep) stageFromSaved(); else { save.selfkeep = 1; startKeeping(); }
 store(); render();

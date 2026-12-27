@@ -184,7 +184,7 @@ function padCustom() { if (document.body.classList.contains("intown") && world =
   if (!document.body.classList.contains("intown") || world === "space" || world === "pole" || townEdit) return; $("townEditBtn").click(); padAimOff(); padShow(padStart(padItems())); }
 const PAD_DO = {
   a: () => padPress(), b: () => padBack(), lb: () => padTab(-1), rb: () => padTab(1),
-  x: () => padVisible("saveBtn")?.click(), y: () => document.body.classList.contains("intown") ? padCustom() : padVisible("surprise")?.click(), start: () => $("fullBtn")?.click(),
+  x: () => padVisible("selfsave") ? toast("💾 Clothes save by themselves now!", 2000) : padVisible("saveBtn")?.click(), y: () => document.body.classList.contains("intown") ? padCustom() : padVisible("surprise")?.click(), start: () => $("fullBtn")?.click(),
   back: () => padCustom(),
   up: () => padMove(0, -1), down: () => padMove(0, 1), left: () => padMove(-1, 0), right: () => padMove(1, 0),
 };
@@ -367,7 +367,7 @@ addEventListener("gamepaddisconnected", () => { padSetupDraw(); padShow(null); }
 addEventListener("pointerdown", e => { if (e.isTrusted && (padShown || padHold)) { padHold = null; document.body.classList.remove("padholding"); padShow(null); padAimOff(); } }, true);
 
 // --- The setup box: is a controller found, which buttons are being pressed, on/off, swap A and B, what each does.
-const PAD_HELP = [["Stick / D-pad", "move the highlight; on the map, look around"], ["A", "press, go in, pick up and put down"], ["B", "go back"], ["X", "Save"], ["Y", "Surprise me!; on the map, customise it"],
+const PAD_HELP = [["Stick / D-pad", "move the highlight; on the map, look around"], ["A", "press, go in, pick up and put down"], ["B", "go back"], ["X", "Save (clothes save by themselves)"], ["Y", "Surprise me!; on the map, customise it"],
   ["LB / RB", "change tab"], ["Select", "customise the map you're on"], ["Start", "full screen"]];
 function padSetup() {
   let d = $("padBox");

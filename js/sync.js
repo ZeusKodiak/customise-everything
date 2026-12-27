@@ -45,6 +45,7 @@ async function sendSave(tries = 3, keepalive = false) {
         const both = mergeSaves(save, o.save, getBase());
         for (const k in save) if (!(k in both)) delete save[k];
         for (const k in both) if (!sameData(save[k], both[k])) save[k] = both[k];
+        stageFromSaved();   // outfits.js
         L.ver = o.ver; L.dirty = true; setBase(JSON.stringify(o.save));
         if (!SYNC_CHECK) { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} storeLinks(); }
         return sendSave(tries - 1);
