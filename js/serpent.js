@@ -80,9 +80,13 @@ function spHurt(o) {
 }
 // Your sea creatures swim across, clear everything away and give it a tickle.
 function spHelp() {
-  const G = sp; if (!spLive()) return; if (G.charge < SP_FULL) return foAgain($("sphud").querySelector(".spcall"), "foempty"); G.charge = 0; G.help = G.t; G.haz = []; G.push = 0; if (G.lunge && !G.lunge.done) G.lunge.done = G.t - .25 - (1 - G.lunge.k) * .9; G.dizzy = G.t + 3.5; G.next = G.t + 4.5;
-  const F = save.fishes.length ? save.fishes.slice(-7) : [{ pick: save.fish }, ...["crab", "turtle", "octopus", "shark"].map(kind => ({ pick: { ...FS_START, kind } }))]; $("spfx").insertAdjacentHTML("beforeend", `<svg class="sphelp" viewBox="0 0 860 480" width="860" height="480">${bits(9, i => `<g transform="translate(${-120 - i * 62} ${[90, 180, 60, 230, 130, 270, 100, 200, 150][i]}) scale(.36)">${fishArt({ ...FS_START, ...F[i % F.length].pick })}</g>`)}</svg>`);
-  const el = $("spfx").lastElementChild; setTimeout(() => el.remove(), 2600); spPop(430, 236, "🐠 Charge!", "big"); tune([[392, 1], [523, 1], [659, 1], [784, 1], [1047, 3]], .09, "triangle", .07); for (const o of G.spots.slice(0, 2)) { o.hp = Math.max(1, o.hp - 6); o.hit = G.t; }
+  const G = sp; if (!spLive()) return; if (G.charge < SP_FULL) { spPop(430, 236, "Hit the serpent to fill up the button first!", "tip"); return foAgain($("sphud").querySelector(".spcall"), "foempty"); } G.charge = 0; G.help = G.t; G.haz = []; G.push = 0; if (G.lunge && !G.lunge.done) G.lunge.done = G.t - .25 - (1 - G.lunge.k) * .9; G.dizzy = G.t + 3.5; G.next = G.t + 4.5;
+  const F = save.fishes.length ? save.fishes.slice(-7) : [{ pick: save.fish }, ...["crab", "turtle", "octopus", "shark"].map(kind => ({ pick: { ...FS_START, kind } }))]; $("spfx").insertAdjacentHTML("beforeend", `<svg class="sphelp" viewBox="0 0 860 480" width="860" height="480">${bits(9, i => `<g transform="translate(${-130 - i * 92} ${[150, 270, 90, 210, 330, 130, 250, 80, 190][i]}) scale(.5)"><g class="spswim" style="animation-delay:${(-i * .17).toFixed(2)}s">${fishArt({ ...FS_START, ...F[i % F.length].pick })}</g></g>`)}</svg>`);
+  const el = $("spfx").lastElementChild; setTimeout(() => el.remove(), 3300); G.bump = [1, 3, 5, 7].map(i => G.t + (G.P[4][0] + 130 + i * 92) / 612); spPop(430, 236, "🐠 Charge!", "big"); tune([[392, 1], [523, 1], [659, 1], [784, 1], [1047, 3]], .09, "triangle", .07); 
+}
+// Each time some of them reach it: a bump, a word, and 3 hits off a glowing scale (never the last one, which is yours to get).
+function spBump() {
+  const G = sp, o = G.spots[G.bump.length % Math.min(2, G.spots.length)], [x, y] = G.P[o ? o.i : 0]; G.bump.shift(); if (o) { o.hp = Math.max(1, o.hp - 3); o.hit = G.t; } spPop(Math.max(100, Math.min(760, x)), y - 34, ["Bonk!", "Tickle!", "Splash!", "Boing!"][G.bump.length], "spbump"); tune([[330, 1], [440, 1]], .06, "square", .04);
 }
 
 // --- Each moment ------------------------------------------------------------------------------------------------------------------------------------
@@ -95,7 +99,7 @@ function spStep(dt) {
   G.a = Math.max(-SP_EDGE, Math.min(SP_EDGE, G.a + (v * 1.75 + (G.t < G.push ? G.dir * .62 : 0)) * dt)); if (spIn.down || K[" "] || spIn.pad?.fire) spFire();
   // A lunge: a warning on the dome, a rush down, then back up again.
   const L = G.lunge; if (L) { const q = (G.t - L.t - L.warn) / .42; if (q < 0) L.k = 0; else if (!L.done) { L.k = Math.min(1, q * q); if (q >= 1) { L.done = G.t; if (Math.abs(G.a - L.a) < .3) { L.bonk = true; G.dizzy = G.t + 2.6; spPop(L.x, L.y - 40, "BONK!", "big"); for (let i = 0; i < 4; i++) spCharge(); tune([[523, 1], [392, 1], [784, 2]], .08, "square", .05); if (G.spots.length) { G.spots[0].hp = Math.max(1, G.spots[0].hp - 5); spHurt(G.spots[0]); if (sp !== G || G.over) return; } } else { spOuch(2, L.x, L.y); if (sp !== G || G.over) return; } } } else { L.k = Math.max(0, 1 - (G.t - L.done - .25) / .9); if (!L.k) G.lunge = null; } }
-  const P = G.P = spBody();
+  const P = G.P = spBody(); if (G.bump?.length && G.t >= G.bump[0]) spBump();
   for (const s of [...G.shots]) {
     // A pearl bends a little towards whatever it's about to pass.
     const T = [...G.spots.map(o => ({ o, x: P[o.i][0], y: P[o.i][1], r: 27 })), ...G.haz.filter(h => !(h.wait > 0)).map(h => ({ h, x: h.x, y: h.y, r: h.r + 8 }))].map(t => ({ ...t, d: Math.hypot(t.x - s.x, t.y - s.y) })).sort((a, b) => a.d - b.d)[0];
