@@ -61,7 +61,7 @@ function startIntro() {
   const players = () => {
     const list = [profile, ...profiles.list.filter(x => x !== profile)];
     $("players").innerHTML = `<div class="plist">${list.map(x => `<div class="pcard${x.test ? " test" : ""}${x === profile ? " now" : ""}">
-        <button class="pgo" data-id="${x.id}">${x === profile ? "▶ " : ""}${x.test ? "🧪 " : ""}${esc(x.name)}<small>${madeBy(x.id)}</small></button>
+        <button class="pgo" data-id="${x.id}">${x === profile ? "▶ " : ""}${x.test ? "🧪 " : ""}${esc(x.name)}${facesOf(x.id) ? `<span class="pfaces">${facesOf(x.id)}</span>` : madeAny(x.id) ? "" : "<small>Brand new</small>"}</button>
         <button class="pren" data-ren="${x.id}" title="Change the name">✎</button>
         ${x.test ? `<button class="pdel" data-del="${x.id}" title="Delete this test profile">✕</button>` : ""}</div>`).join("")}</div>
       <div class="padd"><button data-add="player">+ New player</button><button data-add="test">🧪 New test profile</button></div>

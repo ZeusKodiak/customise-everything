@@ -116,7 +116,7 @@ async function joinSync() {
   if (r.status === 404) return toast("That code didn't work. Check it and try again.", 3200);
   if (r.status === 403) return toast("That PIN didn't work.", 3000);
   if (r.status !== 200) return toast("The online saving isn't answering. Try again in a moment.", 3200);
-  if (r.save && madeBy(profile.id) !== "Nothing made yet" &&
+  if (r.save && madeAny(profile.id) &&
       !(await ask(`Load ${r.name}'s progress into ${profile.name}? It replaces what ${profile.name} has on this computer.`, "Load"))) return;
   for (const id in syncLinks) if (syncLinks[id].code === code) delete syncLinks[id];   // one profile per code on a computer
   const L = syncLinks[profile.id] = { code, pin, ver: r.ver };

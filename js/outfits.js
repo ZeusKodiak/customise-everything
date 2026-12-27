@@ -70,11 +70,15 @@ function fitMoveTo(p, at) {
   const F = {}; for (const k of fitItems(p, at)) { F[k] = p[k]; p[k] = SLOTS[k][0].find(v => !isSpecial(k, v)); }
   (p.fits ||= {})[at] = { ...F, ...p.fits[at] };
 }
+let fitGone = null;   // the last outfit taken off, so it can be put back: { who, at, F, wear }
+const fitGoneHere = (id, at) => fitGone && fitGone.at === at && fitGone.who === (id === "now" ? save.people[save.editing]?.id : fitWho(id)?.id);
 function fitBar(p, at, id = "now") {
   const [name, icon] = FIT_PLACES[at] || [], b = (d, on, t) => `<button class="tbtn${on ? " on" : ""}" ${d}="${id}|${at}">${t}</button>`;
   if (at === "own") return (area === "Clothes" ? "" : fitWorn(p).map(a => `<div class="fitbar"><span>${FIT_PLACES[a][1]} Some of what they've got on every day is from the ${FIT_FROM[a]}.</span><button class="tbtn" data-fitmove="${id}|${a}">${FIT_PLACES[a][1]} Only wear it there</button></div>`).join("")) + (p.wear ? `<div class="fitbar"><span>${FIT_PLACES[p.wear][1]} Everywhere else, they're wearing their <b>${FIT_PLACES[p.wear][0]} outfit</b>.</span>${`<button class="tbtn" data-fitwear="${id}|">👕 Wear these clothes instead</button>`}</div>` : "");
-  if (!fitHas(p, at)) return at === "Hero" ? `<div class="fitbar"><span>🕶️ They're in their <b>secret identity</b>. Anything you choose here is their superhero outfit.</span></div>` : `<div class="fitbar"><span>${icon} Anything you choose here is their <b>${name} outfit</b>. They'll change into it whenever they come.</span></div>`;
-  return `<div class="fitbar"><span>${icon} Their <b>${name} outfit</b></span>${b("data-fitwear", p.wear === at, p.wear === at ? "🌍 Wearing it everywhere" : "🌍 Wear it everywhere")}${b("data-fitoff", false, "🧺 Take it off")}${at === "Hero" && id === "now" ? `<button class="tbtn" data-hq="flip">${hqSecret ? "🦸 Superhero" : "🕶️ Secret identity"}</button>` : ""}</div>`;
+  const back = fitGoneHere(id, at) ? `<button class="tbtn" data-fitback="${id}|${at}">↩️ Put it back on</button>` : "", hq = at === "Hero" && id === "now";
+  if (hq) return hqBar(p, back, b);
+  if (!fitHas(p, at)) return `<div class="fitbar"><span>${icon} Anything you choose here is their <b>${name} outfit</b>. They'll change into it whenever they come.</span>${back}</div>`;
+  return `<div class="fitbar"><span>${icon} Their <b>${name} outfit</b></span>${b("data-fitwear", p.wear === at, p.wear === at ? "🌍 Wearing it everywhere" : "🌍 Wear it everywhere")}${b("data-fitoff", false, "🧺 Take it off")}</div>`;
 }
 const fitPic = (look, box = "0 -50 600 750") => personArt(look, box).replace('width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible"', 'width="100%" height="100%"');
 const fitSets = (p, at, id = "now") => `<h3>Whole outfits</h3><div class="strow fitsets">${Object.keys(FIT_SETS[at]).map(n => `<button class="tbtn tbig" data-fitset="${id}|${at}|${n}"><span class="fitpic">${fitPic(fitSetLook(p, at, n))}</span>${n}</button>`).join("")}</div>`;
@@ -93,12 +97,13 @@ function fitPanel(one, at, part, id = one.id) {
 }
 // Taps on any of that, in every building; true if it was one.
 function fitClick(e) {
-  const b = e.target.closest("[data-fitwear], [data-fitoff], [data-fitmove], [data-fitset], [data-fitk]"); if (!b) return false;
-  const d = b.dataset, [id, at, k, v] = (d.fitwear ?? d.fitoff ?? d.fitmove ?? d.fitset ?? d.fitk).split("|"), one = fitWho(id); if (!one) return true; const p = one.pick; p.fits ||= {}; hqSecret = false;
+  const b = e.target.closest("[data-fitwear], [data-fitoff], [data-fitback], [data-fitmove], [data-fitset], [data-fitk]"); if (!b) return false;
+  const d = b.dataset, [id, at, k, v] = (d.fitwear ?? d.fitoff ?? d.fitback ?? d.fitmove ?? d.fitset ?? d.fitk).split("|"), one = fitWho(id); if (!one) return true; const p = one.pick; p.fits ||= {}; hqSecret = false;
   if ("fitwear" in d) {
     p.wear = p.wear === at ? "" : at; toast(p.wear ? `${FIT_PLACES[at][1]} They'll wear that everywhere, except where they've got another outfit.` : at === "Hero" ? "🕶️ Everywhere else, they're back in their secret identity." : "👕 Back to their everyday clothes.", 2800);
-  } else if ("fitmove" in d) { fitMoveTo(p, at); toast(`${FIT_PLACES[at][1]} That's their ${FIT_PLACES[at][0]} outfit now. They'll change into it when they go there.`, 3000); }
-  else if ("fitoff" in d) { delete p.fits[at]; if (p.wear === at) p.wear = ""; }
+  } else if ("fitmove" in d) { fitMoveTo(p, at); toast(at === "Hero" ? "🕶️ Now they've got a secret identity: ordinary clothes everywhere else." : `${FIT_PLACES[at][1]} That's their ${FIT_PLACES[at][0]} outfit now. They'll change into it when they go there.`, 3000); }
+  else if ("fitback" in d) { if (fitGoneHere(id, at)) { p.fits[at] = fitGone.F; p.wear = fitGone.wear; fitGone = null; } }
+  else if ("fitoff" in d) { fitGone = { who: id === "now" ? save.people[save.editing]?.id : one.id, at, F: p.fits[at], wear: p.wear }; delete p.fits[at]; if (p.wear === at) p.wear = ""; }
   else if ("fitset" in d) fitSet(p, at, k); else fitPick(p, at, k, v);
   fitDone(id); return true;
 }

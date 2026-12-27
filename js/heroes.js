@@ -1,18 +1,25 @@
 // Superhero HQ: a hero's second name and secret identity, and customising the building itself, outside and in. The names here start with hq or HQ.
-// A saved person's hero is their superhero name. They're called that wherever they're wearing their superhero outfit (outfits.js), and by
+// A saved person's hero is their superhero name. Heroes from before there were outfits may wear their suit every day: isHero counts them too. They're called that wherever they're wearing their superhero outfit (outfits.js), and by
 // their own name everywhere else: whoName(one). save.hq is how the building looks; its walls' and roof's colours are the town's (save.town.b.hero).
 let hqSecret = false;   // showing whoever's on the stage in their everyday clothes: at the HQ, that's their secret identity
-function asHero(one, at = fitPlace()) { const p = one?.pick; return !!one?.hero && !!p && fitHas(p, "Hero") && (at === "Hero" || (at !== "own" && p.wear === "Hero" && !fitHas(p, at))); }
+const isHero = p => !!p && (fitHas(p, "Hero") || fitItems(p, "Hero").some(k => ["suit", "shirt", "topper", "extra", "back"].includes(k)));
+function asHero(one, at = fitPlace()) { const p = one?.pick; return !!one?.hero && isHero(p) && at !== "own" && (at === "Hero" || (!fitHas(p, at) && (p.wear === "Hero" || (!p.wear && !fitHas(p, "Hero"))))); }
 const whoName = one => asHero(one) ? one.hero : one?.name;
 // Who's on the stage, by the right name for what they've got on.
-const hqStageName = () => { const one = save.people[save.editing]; return !one ? "New person" : !hqSecret && one.hero && fitHas(save.pick, "Hero") ? one.hero : one.name; };
+const hqStageName = () => { const one = save.people[save.editing]; return !one ? "New person" : !hqSecret && one.hero && isHero(save.pick) ? one.hero : one.name; };
 const HERO_NAME_A = ["Captain", "Doctor", "Super", "Mega", "Turbo", "Night", "Thunder", "Cosmic", "Iron", "Shadow", "Golden", "Atomic", "Professor", "Lightning", "Laser", "Silver"], HERO_NAME_B = ["Falcon", "Comet", "Panther", "Pickle", "Whirlwind", "Phantom", "Crumpet", "Rocket", "Badger", "Blaze", "Octopus", "Marvel", "Trousers", "Cobra", "Storm", "Hamster", "Meteor", "Fox"];
+// The bar over the choices at the HQ: a switch between the two sides of them, and what can be done with the outfit while it's showing.
+const HQ_NOSECRET = `<button class="tbtn" data-fitmove="now|Hero">🕶️ Give them a secret identity</button>`;
+function hqBar(p, back, b) {
+  if (!fitHas(p, "Hero")) return isHero(p) ? `<div class="fitbar"><span>🦸 They wear their superhero outfit <b>every day</b>, so everybody knows who they are!</span>${HQ_NOSECRET}${back}</div>` : `<div class="fitbar"><span>🦸 They haven't got a <b>superhero outfit</b> yet. Choose anything here to start one.</span>${back}</div>`;
+  return `<div class="fitbar hqbar"><div class="hqswitch"><button data-hq="hero" class="${hqSecret ? "" : "on"}">🦸 Superhero</button><button data-hq="secret" class="${hqSecret ? "on" : ""}">🕶️ Secret identity</button></div>${hqSecret ? "<span>Their everyday clothes. Change them in a house or the Clothes Shop.</span>" : `<span></span>${b("data-fitwear", p.wear === "Hero", p.wear === "Hero" ? "🌍 Wearing it everywhere" : "🌍 Wear it everywhere")}${b("data-fitoff", false, "🗑️ Throw this outfit away")}`}</div>`;
+}
 function hqWhoPanel() {
-  const one = save.people[save.editing], suit = fitHas(save.pick, "Hero"); if (!one) return `<div class="empty">Tap somebody in My people first. (New people are made in the houses.)</div>`;
-  const card = (secret, pic, title, name, more) => `<div class="clfit${hqSecret === secret && (secret || suit) ? " on" : ""}"><b>${title}</b><button class="hqid" data-hq="${secret ? "secret" : "hero"}" title="Show them like this"><span class="fitpic">${pic}</span></button><strong>${name}</strong>${more}</div>`;
-  return `<p class="ptip">Nobody must know that they're the same person!</p><div class="clfits hqids">${card(true, fitPic(worn(save.pick, "own")), "🕶️ Secret identity", esc(one.name), `<span class="clnote">Their everyday clothes and their own name</span>`)}
-    ${suit ? card(false, fitPic(worn(save.pick, "Hero")), "🦸 Superhero", one.hero ? esc(one.hero) : "???", `<button class="tbtn" data-hq="name">✏️ ${one.hero ? "Change their name" : "Choose their superhero name"}</button><button class="tbtn" data-hq="dice">🎲 Make one up</button>${one.hero ? `<button class="tbtn" data-hq="noname">✕ No superhero name</button>` : ""}`)
-      : `<div class="clfit"><b>🦸 Superhero</b><span class="fitpic hqask">?</span><span class="clnote">They need a superhero outfit first.</span><button class="tbtn" data-hq="suit">Choose one</button></div>`}</div><p class="ptip">They're called by their superhero name whenever they've got their superhero outfit on.</p>`;
+  const one = save.people[save.editing], p = save.pick, suit = fitHas(p, "Hero"); if (!one) return `<div class="empty">Tap somebody in My people first. (New people are made in the houses.)</div>`;
+  const card = (secret, look, title, name, more) => `<div class="clfit${hqSecret === secret ? " on" : ""}"><b>${title}</b>${look ? `<button class="hqid" data-hq="${secret ? "secret" : "hero"}" title="Show them like this"><span class="fitpic">${fitPic(look)}</span></button>` : `<span class="fitpic hqask">?</span>`}${name ? `<strong>${name}</strong>` : ""}${more}</div>`;
+  const names = `<button class="tbtn" data-hq="name">✏️ ${one.hero ? "Change their name" : "Give them a superhero name"}</button><button class="tbtn" data-hq="dice">🎲 Make one up</button>${one.hero ? `<button class="tbtn" data-hq="noname">✕ No superhero name</button>` : ""}`;
+  return fitBar(p, "Hero") + `<div class="clfits hqids">${isHero(p) ? card(false, worn(p, "Hero"), "🦸 Superhero", esc(one.hero || one.name), names) : card(false, null, "🦸 Superhero", "", `<button class="tbtn" data-hq="suit">Choose a superhero outfit</button>`)}
+    ${isHero(p) && !suit ? card(true, null, "🕶️ Secret identity", "", `<span class="clnote">They haven't got one! They're dressed as a superhero all day long.</span>${HQ_NOSECRET}`) : card(true, worn(p, "own"), "🕶️ Secret identity", esc(one.name), `<span class="clnote">Their everyday clothes and their own name</span>`)}</div><p class="ptip">${one.hero ? "They're called by their superhero name whenever they've got their superhero outfit on." : "A superhero can have a second name, so nobody guesses who they are."}</p>`;
 }
 
 // --- The building outside, with its door at (0, 0): name, picture (walls, roof), then half its width, the top of its walls and where something on the roof stands. -------
@@ -129,7 +136,7 @@ function hqClick(e) {
   const t = e.target.closest("[data-hq], [data-hqset], [data-tm], [data-tmset], [data-tmwho]"); if (!t) return false; const d = t.dataset; if (d.tm || d.tmset || d.tmwho) { tmClick(t); return true; }
   if (d.hqset) { const [k, v] = d.hqset.split(":"), mine = save.town.b.hero ||= {}; if (["wall", "roof", "extra"].includes(k)) { if (v && v !== "none") mine[k] = v; else delete mine[k]; } else save.hq[k] = v; store(); render(); return true; }
   const one = save.people[save.editing], named = n => { one.hero = n; hqSecret = false; store(); render(); hqPuff(); };
-  if (d.hq === "suit") { tab = "Whole outfits"; render(); } else if (["flip", "secret", "hero"].includes(d.hq)) { if (d.hq === "hero" && !fitHas(save.pick, "Hero")) return true; hqSecret = d.hq === "flip" ? !hqSecret : d.hq === "secret"; render(); hqPuff(); }
+  if (d.hq === "suit") { tab = "Whole outfits"; render(); } else if (["secret", "hero"].includes(d.hq)) { if (d.hq === "hero" && !fitHas(save.pick, "Hero")) return true; const was = hqSecret; hqSecret = d.hq === "secret"; if (was !== hqSecret) { render(); hqPuff(); } }
   else if (one && d.hq === "noname") { delete one.hero; store(); render(); } else if (one && d.hq === "dice") named(randomName("hero")); else if (one && d.hq === "name") ask(`What's ${one.name}'s superhero name?`, "💾 Save", "Cancel", one.hero || "", NAME_MAX, () => randomName("hero")).then(n => { if (n !== null && n.trim()) named(n.trim()); });
   return true;
 }

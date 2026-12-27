@@ -14,9 +14,15 @@ const storeProfiles = () => { try { localStorage.setItem(PROFILES_KEY, JSON.stri
 const saveKeyOf = id => id === "main" ? "customise-everything-v3" : "customise-everything-v3-" + id;
 const backupKeyOf = id => id === "main" ? "customise-everything-backup" : "customise-everything-backup-" + id;
 const profile = profiles.list.find(x => x.id === profiles.current);
-// How many people, pets and monsters a profile has saved, for its card on the title screen.
-const madeBy = id => { let n = 0; try { const s = JSON.parse(localStorage.getItem(saveKeyOf(id))) || {}; n = (s.people?.length || 0) + (s.pets?.length || 0) + (s.monsters?.length || 0) + (s.foods?.length || 0) + (s.critters?.length || 0) + (s.aliens?.length || 0) + (s.droids?.length || 0) + (s.oldies?.length || 0) + (s.icecreams?.length || 0) + (s.flags?.length || 0) + (s.ships?.length || 0) + (s.beasts?.length || 0) + (s.gribblies?.length || 0) + (s.relics?.length || 0) + (s.forts?.length || 0) + (s.walls?.length || 0) + (s.records?.length || 0) + (s.kings?.length || 0) + (s.schools?.length || 0) + (s.boats?.length || 0) + (s.toys?.length || s.toyshop?.toys?.length || 0); } catch (e) {}
-  return n ? `${n} made` : "Nothing made yet"; };
+// What a profile has saved: anything at all (sync.js asks before replacing it), and the faces of its newest people for its card on the title
+// screen (or its pets', if it has no people).
+const savedIn = id => { try { return JSON.parse(localStorage.getItem(saveKeyOf(id))) || {}; } catch (e) { return {}; } };
+const madeAny = id => { const s = savedIn(id), L = [...Object.values(s), s.toyshop?.toys]; return L.some(v => Array.isArray(v) && v.some(x => x && typeof x === "object" && ("pick" in x || "name" in x))); };
+function facesOf(id, most = 5) {
+  const s = savedIn(id), face = f => { try { return `<i class="pface">${f()}</i>`; } catch (e) { return ""; } };
+  const P = (Array.isArray(s.people) ? s.people : []).filter(p => p?.pick).slice(-most).reverse().map(p => face(() => fitPic({ ...DEFAULT, ...p.pick }, "110 10 380 380")));
+  return (P.length ? P : (Array.isArray(s.pets) ? s.pets : []).filter(p => p?.pick).slice(-most).reverse().map(p => face(() => animalArt(p.pick.pet, p.pick.pcolour)))).join("");
+}
 function addProfile(name, test) {
   const id = "p" + Date.now().toString(36);
   profiles.list.push({ id, name, test: !!test });

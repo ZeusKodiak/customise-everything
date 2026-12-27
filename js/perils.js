@@ -66,7 +66,7 @@ const PERILS = {
       peHelp(G, dt, G.vents.filter(v => v.open), 2.8, cork);
     },
     art: G => G.vents.map(v => v.open ? `<ellipse cx="${v.x}" cy="${v.y + 14}" rx="38" ry="13" fill="#ff8a3c" ${peO(5)}/>${bits(3, i => { const q = (G.t * .5 + i / 3) % 1; return `<circle cx="${(v.x + Math.sin(q * 5 + i) * 14).toFixed(0)}" cy="${(v.y - q * 78).toFixed(0)}" r="${(9 + q * 15).toFixed(0)}" fill="#4a4060" opacity="${((1 - q) * .7).toFixed(2)}"/>`; })}` : `<ellipse cx="${v.x}" cy="${v.y + 14}" rx="38" ry="13" fill="#3f2636" ${peO(5)}/>${peRock(v.x, v.y + 6, 1.15)}`).join("") + G.hot.map(h => `<circle cx="${h.x.toFixed(0)}" cy="${h.y.toFixed(0)}" r="${h.r.toFixed(0)}" fill="#ff8a3c" ${peO(4)}/><circle cx="${(h.x - h.r * .3).toFixed(0)}" cy="${(h.y - h.r * .3).toFixed(0)}" r="${(h.r * .28).toFixed(0)}" fill="#ffe08a"/>`).join("") + (G.carry ? "" : PE_ROCKS.map(([x, y]) => `<circle cx="${x}" cy="${y - 4}" r="${(54 + Math.sin(G.t * 3) * 4).toFixed(0)}" fill="none" stroke="#fff6a8" stroke-width="5" stroke-dasharray="14 10"/>`).join("")), top: G => (G.carry ? peRock(G.x, G.y + 56) : "") + G.mates.filter(m => m.job).map(m => peRock(m.x, m.y + 46, .8)).join("") },
-  sharks: { name: "The robot sharks", icon: "🦈", need: 14, bar: "Bites", fire: true, say: "Somebody has left a box of robot sharks switched on. They're coming to eat the base!", how: "Hold the button (or press space) to zap the nearest one. Don't let them get to the base!",
+  sharks: { name: "The robot sharks", icon: "🦈", need: 14, bar: "Bites", fire: true, say: "Somebody has left a box of robot sharks switched on. They're coming to eat the base!", get how() { return `${padHere() ? `Hold ${padName("a")}` : matchMedia("(pointer: coarse)").matches ? "Keep your finger down" : "Hold the mouse button"} to zap the nearest one. Keep them away from the base!`; },
     win: ["They were set to Bite. Now they're set to Tidy Up.", "They only wanted their batteries changing."], lose: "They ate the front door. It gave them such a tummy ache that they've gone home, and there's a spare door.",
     begin: G => Object.assign(G, { sharks: [], zaps: [], next: .8, sent: 0, reload: 0 }), rate: () => 0, back: () => `<g transform="translate(850 456) scale(.8)">${uhArt({ ...save.seahq, by: "none" })}</g>`,
     step(G, dt) {
@@ -110,7 +110,7 @@ const peBack = () => { $("uhart").innerHTML = `<svg viewBox="0 0 860 480" width=
 const peCrew = () => { const D = uhDuty(); return D.length ? D : [randomHero()]; };
 function peStart(blind) {
   peStop(); document.activeElement?.blur?.(); const S = save.perils, P = PERILS[S.at], crew = peCrew(), T = PE_LEVEL[S.level][2], lead = crew.find(p => p.id === save.perilHero) || crew[0], mates = crew.filter(p => p !== lead);
-  pe = { k: S.at, lev: S.level, T, t: 0, last: 0, raf: 0, x: 430, y: 270, vx: 0, face: 1, n: 0, need: S.level === "easy" ? Math.ceil(P.need * .7) : P.need, bad: 0, safe: 0, kick: { x: 0, y: 0 }, lead, blind, hud: "", mates: mates.map((p, i) => ({ p, x: 300 + i * 60, y: 330, rest: 1.5 + i * 2.2, t: 0, job: null, face: 1 })) };
+  pe = { k: S.at, lev: S.level, T, t: 0, last: 0, raf: 0, x: 430, y: 270, vx: 0, face: 1, n: 0, need: S.level === "easy" ? Math.ceil(P.need * .7) : P.need, bad: 0, safe: 0, kick: { x: 0, y: 0 }, lead, blind, hud: "", ready: blind || recSilent ? 0 : 2.6, mates: mates.map((p, i) => ({ p, x: 300 + i * 60, y: 330, rest: 1.5 + i * 2.2, t: 0, job: null, face: 1 })) };
   P.begin(pe); if (!blind) { $("uhpad").classList.add("pelive"); peBack(); $("pecrew").innerHTML = [lead, ...mates].map((p, i) => `<div class="pediver${i ? " mate" : ""}"><div class="peflip"><svg viewBox="-100 -120 200 240" width="${i ? 100 : 132}"><g class="ocdiver" transform="rotate(52)">${nest(personArt(p.pick), -100, -120, 200, 240)}</g></svg></div></div>`).join(""); peButtons(); pePop(430, 236, P.name + "!", "big"); pePop(430, 236, P.how, "tip"); tune([[660, 2], [440, 2], [660, 2], [440, 2]], .14, "square", .04); }
   peStep(0); if (!recSilent && !blind) pe.raf = requestAnimationFrame(peLoop);
 }
@@ -123,6 +123,7 @@ function peStep(dt) {
   G.fire = !!(peIn.down || K[" "] || peIn.pad?.fire); G.kick.x *= Math.max(0, 1 - dt * 5); G.kick.y *= Math.max(0, 1 - dt * 5); G.vx = vx; if (Math.abs(vx) > .15) G.face = vx < 0 ? -1 : 1;
   G.x = Math.max(36, Math.min(824, G.x + (vx * PE_FAST + G.kick.x) * dt)); G.y = Math.max(84, Math.min(440, G.y + (vy * PE_FAST + G.kick.y) * dt));
   G.mates.forEach((m, i) => { const to = m.job || { x: Math.max(50, Math.min(810, G.x - G.face * (104 + (i / 2 | 0) * 78))), y: Math.max(100, Math.min(430, G.y + (i % 2 ? 76 : -66) + Math.sin(G.t * 1.5 + i) * 10)) }, dx = to.x - m.x, dy = to.y - m.y, d = Math.hypot(dx, dy), v = Math.min(d, 205 * dt); if (d > 4) { m.x += dx / d * v; m.y += dy / d * v; if (Math.abs(dx) > 14) m.face = dx < 0 ? -1 : 1; } });
+  if (G.ready > 0) { G.ready -= dt; G.t0 = G.t; return peDraw(); }   // a moment to read what to do and get into place
   P.step(G, dt); if (pe !== G || G.over) return; G.bad += P.rate(G) * G.T * dt; if (G.bad >= 100) return peEnd(false); peDraw();
 }
 function peDraw() {
@@ -133,7 +134,7 @@ function peDraw() {
 }
 function peEnd(won) {
   const G = pe, S = save.perils, P = PERILS[G?.k]; if (!G || G.over) return; G.over = won ? "won" : "lost"; if (G.blind) return; G.padLock = true; Object.assign(peIn, { keys: {}, down: false, pad: null }); $("uhpad").classList.remove("pelive"); $("uhpad").classList.add("peover"); peButtons(); $("pefx").innerHTML = "";
-  if (won) { const key = G.k + "-" + G.lev; G.secs = Math.max(1, Math.round(G.t)); G.was = S.best[key]; G.record = !G.was || G.secs < G.was; if (G.record) S.best[key] = G.secs; G.first = !S.done.includes(G.k); if (G.first) S.done.push(G.k); store(); pePop(430, 236, "Foiled!", "big"); $("pefx").insertAdjacentHTML("beforeend", bits(12, i => `<i class="heart" style="left:${90 + i * 62}px;top:${220 + i % 3 * 40}px;animation-delay:${(i * .12).toFixed(2)}s">⭐</i>`)); tune([[392, 1], [523, 1], [659, 1], [784, 1], [1047, 4]], .13, "square", .05); }
+  if (won) { const key = G.k + "-" + G.lev; G.secs = Math.max(1, Math.round(G.t - (G.t0 || 0))); G.was = S.best[key]; G.record = !G.was || G.secs < G.was; if (G.record) S.best[key] = G.secs; G.first = !S.done.includes(G.k); if (G.first) S.done.push(G.k); store(); pePop(430, 236, "Foiled!", "big"); $("pefx").insertAdjacentHTML("beforeend", bits(12, i => `<i class="heart" style="left:${90 + i * 62}px;top:${220 + i % 3 * 40}px;animation-delay:${(i * .12).toFixed(2)}s">⭐</i>`)); tune([[392, 1], [523, 1], [659, 1], [784, 1], [1047, 4]], .13, "square", .05); }
   else { pePop(430, 236, "Oh dear!", "big"); tune([[523, 1], [392, 1], [330, 1], [262, 3]], .14, "triangle", .07); }
   peDraw(); if (recSilent) peCard(); else setTimeout(() => { if (pe === G) peCard(); }, 1700);
 }

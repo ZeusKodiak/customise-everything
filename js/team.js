@@ -20,7 +20,7 @@ const tmSvg = (L, name) => `<svg viewBox="-104 -80 208 160" width="100%" height=
 save.teams = Array.isArray(save.teams) ? save.teams : []; if (save.editingTeam === undefined || !save.teams[save.editingTeam]) save.editingTeam = -1; save.team = { ...TM_START, ...save.team };
 for (const L of [save.team, ...save.teams.map(t => t.pick)]) for (const [k, T] of [["shape", TM_SHAPE], ["pic", TM_PIC], ["c1", FLCOL], ["c2", FLCOL], ["c3", FLCOL]]) if (!T[L[k]]) L[k] = TM_START[k];
 // Anybody saved with a superhero outfit is a hero.
-const heroes = () => save.people.filter(p => fitHas(p.pick, "Hero"));
+const heroes = () => save.people.filter(p => isHero(p.pick));
 const tmMembers = L => String(L?.members || "").split(",").map(id => heroes().find(p => String(p.id) === id)).filter(Boolean);
 const tmSaved = () => save.teams[save.editingTeam], tmName = () => tmSaved()?.name || save.team.tname || "";
 // The team whose logo is about the place: the one that's open, else the newest.
@@ -30,10 +30,10 @@ const TM_NAME_A = ["The Mighty", "The Midnight", "The Thunder", "The Cosmic", "T
 
 // On the stage: the heroes in the control room, with their logo over them.
 function teamArt() {
-  const M = tmMembers(save.team), n = tmName(), k = M.length > 3 ? .3 : .38;
-  const who = M.map((p, i) => [p, ...(M.length < 4 ? [[280, 466], [140, 466], [420, 466]] : [[280, 472], [130, 472], [430, 472], [205, 424], [355, 424], [60, 424]])[i]]).sort((a, b) => a[2] - b[2]);
-  return `<svg viewBox="0 0 560 480" width="560" height="480" style="position:absolute;inset:0">${hqRoom({ mid: true, bare: true })}<g transform="translate(280 ${M.length ? 118 : 200}) scale(${M.length ? 1.25 : 2})">${tmLogo(save.team, n)}</g>
-    ${n ? `<text x="280" y="${M.length ? 222 : 354}" text-anchor="middle" font-size="${n.length > 16 ? 25 : 32}" font-weight="900" fill="#fff" stroke="#1a1640" stroke-width="7" paint-order="stroke">${esc(n)}</text>` : ""}
+  const M = tmMembers(save.team), n = tmName(), k = M.length > 3 ? .3 : .34;
+  const who = M.map((p, i) => [p, ...(M.length < 4 ? [[[280]], [[185], [375]], [[280], [130], [430]]][M.length - 1].map(([x]) => [x, 468]) : [[280, 472], [130, 472], [430, 472], [205, 424], [355, 424], [60, 424]])[i]]).sort((a, b) => a[2] - b[2]);
+  return `<svg viewBox="0 0 560 480" width="560" height="480" style="position:absolute;inset:0">${hqRoom({ mid: true, bare: true })}<g transform="translate(280 ${M.length ? 92 : 200}) scale(${M.length ? 1.12 : 2})">${tmLogo(save.team, n)}</g>
+    ${n ? `<text x="280" y="${M.length ? 196 : 354}" text-anchor="middle" font-size="${n.length > 16 ? 25 : 32}" font-weight="900" fill="#fff" stroke="#1a1640" stroke-width="7" paint-order="stroke">${esc(n)}</text>` : ""}
     ${who.map(([p, x, y]) => `<g class="tmhero" data-tmhop="${p.id}"><ellipse cx="${x}" cy="${y}" rx="${100 * k}" ry="9" fill="#0005"/>${nest(personArt(p.pick), x - 300 * k, y - 690 * k, 600 * k, 720 * k)}</g>`).join("")}
     ${M.length ? "" : `<text x="280" y="420" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" stroke="#1a1640" stroke-width="6" paint-order="stroke">Who's in the team?</text>`}</svg>`;
 }

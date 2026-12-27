@@ -298,6 +298,7 @@ const lookNow = K => K.own ? lookOf(K.own, Object.keys(K.start)) : lookOf(save.p
 const freshLook = K => K.own ? Object.assign(K.own, K.start) : (K.slots.forEach(k => save.pick[k] = DEFAULT[k]), K.slots === PERSON && Object.assign(save.pick, fitClone()));
 // Opens saved thing i of the list on the stage.
 function openSaved(K, i) {
+  hqSecret = false;
   save[K.ed] = i;
   for (const k of K.slots) { const v = K.list[i].pick[k]; save.pick[k] = SLOTS[k][0].includes(v) ? v : DEFAULT[k]; }
   if (K.slots === PERSON) Object.assign(save.pick, fitClone(K.list[i].pick));
