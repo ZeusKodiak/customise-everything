@@ -277,6 +277,17 @@ function padTick(gp) {
     if (!busy && go && !go.disabled) { sp.padLock = false; padShow(go); }
     padWas = held; return;
   }
+  // The underwater perils (perils.js): the stick or D-pad swims, and any of A, X, LT and RT held zaps.
+  if (padSet.on && area === "SeaHQ" && peLive()) {
+    peIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, vy: Math.abs(ly) > .2 ? ly : held.up ? -1 : held.down ? 1 : 0, fire: ["a", "x", "lt", "rt"].some(k => held[k]) };
+    padWas = held; return;
+  }
+  peIn.pad = null;
+  if (padSet.on && area === "SeaHQ" && pe?.padLock) {
+    const go = $("pecard")?.querySelector(".go"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2; if (busy) pe.padAt = now;
+    if (!busy && go && !go.disabled) { pe.padLock = false; padShow(go); }
+    padWas = held; return;
+  }
   // The King of the Monsters (kingfight.js): the stick or D-pad runs, each artefact fires with its own button held (KF_PAD), LT or RT is the power.
   if (padSet.on && area === "Throne" && kfLive()) {
     kfIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, fire: false };

@@ -72,7 +72,7 @@ function fighterHTML(f, side) {
   return `<div class="fighter f${side}" id="fighter${side}" style="left:${x - 300 * k}px;top:${ARENA_FEET - 690 * k}px;width:${600 * k}px;height:${720 * k}px">` +
     `<div class="fbody"><div class="fflip"><div style="width:600px;height:720px;transform:scale(${k});transform-origin:0 0">${personArt(f.pick)}</div></div></div></div>`;
 }
-const hpBar = (f, side, hp) => `<div class="hpbox h${side}"><b>${esc(f.name)}</b><div class="hp"><i id="hp${side}" style="width:${hp}%"></i></div></div>`;
+const hpBar = (f, side, hp) => `<div class="hpbox h${side}"><b>${esc(whoName(f))}</b><div class="hp"><i id="hp${side}" style="width:${hp}%"></i></div></div>`;
 function drawBattle() {
   $("stage").style.background = ARENA_BG;
   $("nametag").textContent = "⚔️ Battle Arena";
@@ -80,23 +80,23 @@ function drawBattle() {
   const hp = fight ? fight.hp : [100, 100];
   $("battle").innerHTML = fighterHTML(me, 0) + fighterHTML(foe, 1) + hpBar(me, 0, hp[0]) + hpBar(foe, 1, hp[1]) +
     `<div id="bfx"></div>` + (fight ? "" : `<div class="vs">VS</div><div class="partyhint">Pick the fighters, then press Fight!</div>`) +
-    (fight && fight.over != null ? `<div class="winner">${fight.over ? `🏆 ${esc(fight.who[0].name)} wins a trophy!` : `${esc(fight.who[1].name)} wins!`}</div>` : "");
+    (fight && fight.over != null ? `<div class="winner">${fight.over ? `🏆 ${esc(whoName(fight.who[0]))} wins a trophy!` : `${esc(whoName(fight.who[1]))} wins!`}</div>` : "");
   if (fight && fight.over != null) { $("fighter" + fight.over).classList.add("down"); effect(dizzy(fight.over) + (fight.over ? prize(0) : ""), 1e9); }
 }
 
 // The options panel: choosing fighters, then the power buttons during the fight, then the result.
 function battlePanel() {
-  if (fight && fight.over == null) return `<h3>Tap a power to use it on ${esc(fight.who[1].name)}!</h3><div class="spells">` +
+  if (fight && fight.over == null) return `<h3>Tap a power to use it on ${esc(whoName(fight.who[1]))}!</h3><div class="spells">` +
     POWERS.map(p => powerOpen(p) ? `<button class="spell${BATTLE_POWERS[p.id].dodge ? " dodge" : ""}" data-bpow="${p.id}"><span>${p.icon}</span>${p.name}${healsLeft(p.id)}</button>` : lockedButton(p)).join("") +
     `</div><p class="ptip">👊 Most powers hit. 🛡️ Fly, Invisible, Teleport and Force field dodge the next hits.${powerOpen(POWERS.find(p => p.id === "heal")) ? " 💚 Healing gives back health, twice a fight." : " 🔒 Win battles to unlock new powers, one each time."}</p>` +
     `<button class="big" data-bstop>🏳️ Stop the fight</button>`;
   if (fight) { const w = fight.who[0], n = fight.over ? trophies(w) : 0;
     return `<h3>${fight.over ? "🏆 You win a trophy!" : "Oh no! Better luck next time."}</h3>` +
     (fight.newPower ? `<div class="newpower"><span>${fight.newPower.icon}</span><div><b>New power unlocked!</b>${fight.newPower.name}. Try it in your next fight, or in the Powers tab.</div></div>` : "") +
-    (n ? `<p class="ptip">${esc(w.name)} has ${n} ${n === 1 ? "trophy" : "trophies"} now.</p><div class="trophyrow">${"🏆".repeat(Math.min(n, 10))}${n > 10 ? " +" + (n - 10) : ""}</div>` : "") +
+    (n ? `<p class="ptip">${esc(whoName(w))} has ${n} ${n === 1 ? "trophy" : "trophies"} now.</p><div class="trophyrow">${"🏆".repeat(Math.min(n, 10))}${n > 10 ? " +" + (n - 10) : ""}</div>` : "") +
     `<div class="brow"><button class="big go" data-bfight>⚔️ Fight again</button><button class="big" data-bstop>Change fighters</button></div>`; }
   const B = save.battle, [me] = fighters();
-  const cards = (attr, on) => save.people.map(p => `<button class="card${on(p.id) ? " on" : ""}" ${attr}="${p.id}">${cardPic("person", p.pick)}<div class="nm">${esc(p.name)}</div>${trophies(p) ? `<i class="wins">🏆${trophies(p)}</i>` : ""}</button>`).join("");
+  const cards = (attr, on) => save.people.map(p => `<button class="card${on(p.id) ? " on" : ""}" ${attr}="${p.id}">${cardPic("person", p.pick)}<div class="nm">${esc(whoName(p))}</div>${trophies(p) ? `<i class="wins">🏆${trophies(p)}</i>` : ""}</button>`).join("");
   return `<div class="brow"><button class="big go" data-bfight>⚔️ Fight!</button></div>` +
     `<h3>Your hero</h3>` + (save.people.length ? `<div class="gallery">${cards("data-bme", id => id === me.id)}</div>`
       : `<div class="empty">Save some people first and pick one here. Until then you fight as the person you're making.</div>`) +

@@ -22,7 +22,7 @@ function bhActor(x, feet, s, cls = "", o = {}) {
   return `<div class="bht ${cls}" style="left:${x - bw / 2 * s}px;top:${feet - 690 * s}px;width:${bw * s}px;height:${720 * s}px;${v}${o.d ? `--d:${o.d}s;` : ""}${o.style || ""}">
     <div style="position:absolute;width:${bw}px;height:720px;transform:scale(${s})${flip ? " scaleX(-1)" : ""};transform-origin:${flip ? `${bw / 2}px` : "0"} 0;${flip ? `left:${-bw / 2 * (1 - s)}px` : ""}">${inner}</div></div>`;
 }
-const bhName = () => esc(bhWho()?.one.name || "Our hero");
+const bhName = () => esc(whoName(bhWho()?.one) || "Our hero");
 // Something placed on the stage (an emoji or drawing), with its own animation.
 const bhThing = (x, y, inner, cls = "", style = "") => `<div class="bhthing ${cls}" style="left:${x}px;top:${y}px;${style}">${inner}</div>`;
 const bhSay = (x, y, text, d = .8) => `<div class="bhsay" style="left:${x}px;top:${y}px;--d:${d}s">${text}</div>`;
@@ -162,7 +162,7 @@ const bhPanel = part => () => { const B = save.blackhole;
       return `<button class="opt crit bhopt${B[part] === id ? " on" : ""}" data-bh="${part}|${id}"><span class="athumb bhglyph">${bhGlyph(part + id)}</span><span class="scenename">${o.name}</span></button>`; }).join("") + `</div>`; };
 function bhWhoPanel() {
   const cards = (list, k, word) => list.map(s => { const key = `${k}:${s.id}`, on = save.blackhole.who === key;
-    return `<button class="card${on ? " on" : ""}" data-bhwho="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div></button>`; }).join("");
+    return `<button class="card${on ? " on" : ""}" data-bhwho="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(whoName(s))}</div></button>`; }).join("");
   const part = (title, k) => { const [word, list] = WED_KINDS[k]; return list().length ? `<h3>${title}</h3><div class="gallery">${cards(list(), k, word)}</div>` : ""; };
   if (!(save.people.length + save.pets.length + save.monsters.length)) return bhCrossButton() + `<div class="empty">Save some people, pets or trolls first, and one of them can go in!</div>`;
   return bhCrossButton() + `<p class="ptip">Who's brave enough to go in?${save.blackhole.trips ? ` Trips so far: ${save.blackhole.trips}.` : ""}</p>` + part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid");

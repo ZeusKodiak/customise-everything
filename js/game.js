@@ -23,6 +23,8 @@ function draw() {
   $("stage").classList.toggle("boatmode", area === "Boat");
   $("stage").classList.toggle("fishmode", area === "Fish");
   $("stage").classList.toggle("atlmode", area === "Atlantis");
+  $("stage").classList.toggle("hqmode", hqOutside() || tmOn()); $("stage").classList.toggle("uhmode", area === "SeaHQ"); if (area !== "Hero") hqSecret = false;
+  $("newBtn").style.display = DRESS_AREAS.includes(area) && K.word === "person" ? "none" : "";   // new people are only made in the houses
   $("stage").classList.toggle("grottomode", area === "Grotto");
   $("stage").classList.toggle("ewmode", area === "Workshop");
   $("stage").classList.toggle("barnmode", area === "Barn");
@@ -52,7 +54,7 @@ function draw() {
   moStop();        // and any power let loose in the Crown Monolith
   whRest();        // and any smashing of the Wall of Horror
   kfRest();        // and any battle with the King of the Monsters
-  spRest();        // or the sea serpent
+  spRest(); peRest();   // or the sea serpent, or an underwater peril
   foRest();        // and any attack on the Doom Fortress
   sbStop();        // and any space battle
   bkStop();        // and anything in the Bakery's oven
@@ -63,13 +65,13 @@ function draw() {
   if (area !== "Workshop") ewStop(true);   // and a shift in the Elves' Workshop, once you leave it
   qgStop();        // and any quest game
   lbStop();        // and any run through the Shadow Labyrinth
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Portal" || area === "Home" || chOn() || odNinja());   // no Save, New or gallery: picking a card would leave for a house
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Portal" || area === "Home" || chOn() || odNinja() || hqDeco());   // no Save, New or gallery: picking a card would leave for a house
   document.body.classList.toggle("atquest", qgOn());
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
   document.body.classList.toggle("athypno", area === "Hypno");
-  document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn() || lbOn() || area === "Fortress" || area === "Horror" || area === "Throne" || area === "School" || area === "Boat" || area === "Fish" || area === "Atlantis");
-  document.body.classList.toggle("atfort", area === "Fortress" || area === "Horror" || area === "Throne" || area === "School" || area === "Boat" || area === "Fish" || area === "Atlantis");   // wide, but with Save, New and the gallery
+  document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn() || lbOn() || area === "Fortress" || area === "Horror" || area === "Throne" || area === "School" || area === "Boat" || area === "Fish" || area === "Atlantis" || area === "SeaHQ");
+  document.body.classList.toggle("atfort", area === "Fortress" || area === "Horror" || area === "Throne" || area === "School" || area === "Boat" || area === "Fish" || area === "Atlantis" || area === "SeaHQ");   // wide, but with Save, New and the gallery
   fit();   // the wide stage needs a different zoom on a small screen (index.html)
   if (area !== "Party") partyMusic(false);
   recRest();       // a record stops when you leave it (records.js)
@@ -86,6 +88,8 @@ function draw() {
   if (area === "Boat") return drawBoat();
   if (area === "Fish") return drawFish();
   if (area === "Atlantis") return drawAtlantis();
+  if (area === "SeaHQ") return drawSeaHQ();
+  if (hqOutside() || tmOn()) return drawHqPad();
   if (area === "Grotto") return drawGrotto();
   if (area === "Workshop") return drawWorkshop();
   if (area === "Barn") return drawBarn();
@@ -114,14 +118,13 @@ function draw() {
   if (area === "Throne") return drawThrone();
   if (hoOutside()) { $("stage").style.background = ""; $("nametag").textContent = "🏡 " + houseName(save.houseAt); $("room").innerHTML = outsideArt(); return; }
   if (inRoom) { $("stage").style.background = ""; $("nametag").textContent = ROOMS[save.homeRoom].icon + " " + ROOMS[save.homeRoom].name; drawRoom(); return; }
-  $("newBtn").style.display = DRESS_AREAS.includes(area) ? "none" : "";   // new people are only made in the houses
   // Each building has its own background: a plain wall for making people, the tower room; the others still show the person's scene.
-  $("stage").style.background = BACKDROPS[area] || SCENES[p.scene];
+  $("stage").style.background = area === "Hero" ? hqBackdrop() : BACKDROPS[area] || SCENES[p.scene];
   // People: the person on their own. Pets and Trolls: the person beside the pet or troll being made.
   const buddy = area === "Pets" ? petStage(p) : area === "Trolls" ? monsterStage(p) : "";
   $("stage").classList.toggle("duo", !!buddy);
-  $("nametag").textContent = save[K.ed] >= 0 ? K.list[save[K.ed]].name : "New " + K.word;
-  $("rig").innerHTML = personArt(p);
+  $("nametag").textContent = area === "Hero" ? hqStageName() : save[K.ed] >= 0 ? whoName(K.list[save[K.ed]]) : "New " + K.word;
+  $("rig").innerHTML = personArt(hqSecret ? worn(p, "own") : p);
   $("mrig").innerHTML = buddy;
 }
 
@@ -151,7 +154,7 @@ function showNext() {
 const PAINT = ["wall", "floor"];
 const chosen = k => PAINT.includes(k) ? here()[k] : PERSON.includes(k) ? worn(save.pick)[k] : save.pick[k];
 function pick(k, v) {
-  if (PERSON.includes(k) && k !== "scene") { fitPick(save.pick, fitPlace(), k, v); store(); return render(); }   // into their everyday clothes, or this building's outfit (outfits.js)
+  if (PERSON.includes(k) && k !== "scene") { hqSecret = false; fitPick(save.pick, fitPlace(), k, v); store(); return render(); }   // into their everyday clothes, or this building's outfit (outfits.js)
   if (FURN_SLOTS.includes(k)) addFurniture(v); else if (PAINT.includes(k)) here()[k] = v; else save.pick[k] = k === "alextra" ? alExtraToggle(save.pick[k], v) : v;   // alien extras: several at once (alien.js)
   store(); render();
 }
@@ -188,7 +191,7 @@ function render() {
   }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
-  if (area === "Town") { stopMovie(); partyMusic(false); recStop(); sqRest(); bhStop(); toyStop(); ewStop(true); beastAway(); luAway(); bkStop(); lbStop(); foStop(); whStop(); kfStop(); spStop(); return drawTown(); }
+  if (area === "Town") { stopMovie(); partyMusic(false); recStop(); sqRest(); bhStop(); toyStop(); ewStop(true); beastAway(); luAway(); bkStop(); lbStop(); foStop(); whStop(); kfStop(); spStop(); peStop(); return drawTown(); }
   $("areas").innerHTML = townNav();
   if (isHouse(area)) area = AREAS.People.tabs[tab] ? "People" : AREAS.Home.tabs[tab] ? "Home" : area;   // a house's tabs are two areas
   const TABS = AREAS[area].tabs, K = kind();
@@ -204,8 +207,8 @@ function render() {
   $("galleryTitle").textContent = "My " + K.many;
   $("newBtn").textContent = "✨ New " + K.word;
   $("gallery").innerHTML = K.list.map((pp, i) =>
-    `<button class="card${i === save[K.ed] ? " on" : ""}" data-i="${i}" title="${esc(pp.name)}">` + cardPic(K.word, pp.pick) +
-    `<div class="nm">${esc(pp.name)}</div><span class="x" data-del="${i}" title="Remove">✕</span></button>`).join("")
+    `<button class="card${i === save[K.ed] ? " on" : ""}" data-i="${i}" title="${esc(whoName(pp))}">` + cardPic(K.word, pp.pick) +
+    `<div class="nm">${esc(whoName(pp))}</div><span class="x" data-del="${i}" title="Remove">✕</span></button>`).join("")
     || `<div class="empty">No ${K.many} saved yet. Press Save to give this ${K.word} a name.</div>`;
   draw();
   fitMonsters();   // monster cards (here and in the Visitors tab) are cropped once they are on the page
@@ -236,9 +239,11 @@ const PANELS = { fitsets: () => fitBar(save.pick, area) + fitSets(save.pick, are
  recstyle: () => recPanel(["style", "mood", "tempo"]), recins: () => recPanel(["lead", "back", "bass", "drums", "beat"]), rectune: () => recTunePanel(), recfx: () => recPanel(["fx", "extra"]), reccover: () => recPanel(["art", "pic", "a", "b", "disc"]), reclisten: () => recListenPanel(),
   icscoops: () => icScoops(), icbase: () => icPanel(["base"]), icsauce: () => icPanel(["sauce", "much"]), ictops: () => icPanel(["bits", "top", "stick", "face"]), iceat: () => icEatPanel(),
   odbody: () => odPanel(["body", "skin", "lines"]), odeyes: () => odPanel(["eyes", "specs", "brows"]), odface: () => odPanel(["nose", "mouth", "fuzz"]), odhair: () => odPanel(["hair", "hairc", "hat"]), odtop: () => odPanel(["top", "topc", "topc2"]), odlegs: () => odPanel(["legs", "legc", "feet", "feetc"]), odaids: () => odPanel(["aid", "aidc", "hold"]), odninja: () => ninjaPanel(),
+  hqwho: () => hqWhoPanel(), hqout: () => hqPanel(["style", "wall", "roof"]), hqtop: () => hqPanel(["top", "by", "extra"]), hqroom: () => hqPanel(["room", "floor", "light", "left", "right"]), hqgear: () => hqPanel(["gear", "gear2"]), tmwho: () => tmWhoPanel(), tmlogo: () => tmLogoPanel(),
+  uhbase: () => uhPanel(["style", "col", "col2"]), uhtop: () => uhPanel(["top", "light"]), uhround: () => uhPanel(["by", "pal", "water"]), uhname: () => uhNamePanel(), uhroom: () => uhPanel(["room", "floor", "view", "left", "right"]), uhgear: () => uhPanel(["gear", "gear2"]), uhduty: () => uhDutyPanel(), uhperil: () => pePanel(),
   rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel() };
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
-const cardPic = (word, p) => word === "city" ? `<div class="pic petpic icpic scpicc">${atlScene(p, "", "100 20 660 460")}</div>` : word === "sea creature" ? `<div class="pic petpic icpic scpicc">${fsScene({ ...FS_START, ...p }, "130 20 600 440")}</div>` : word === "boat" ? `<div class="pic petpic icpic scpicc">${btScene({ ...BT_START, ...p }, "130 20 570 480")}</div>` : word === "classroom" ? `<div class="pic petpic icpic scpicc">${schoolArt({ ...SC_START, ...p }, SC_CARD)}</div>` : word === "record" ? `<div class="pic petpic icpic">${recCover({ ...REC_START, ...p }, false)}</div>` : word === "toy" ? `<div class="pic petpic icpic">${toyArt({ ...TOY_START, ...p })}</div>` : word === "ice cream" ? `<div class="pic petpic icpic">${icArt(p)}</div>` : word === "resident" ? `<div class="pic petpic oldpic">${odArt(p, "20 30 360 430")}</div>` : word === "flag" ? `<div class="pic petpic flagpic">${flagArt(p)}</div>` : word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
+const cardPic = (word, p) => word === "team" ? `<div class="pic petpic icpic tmpic">${tmSvg(p, p.tname)}</div>` : word === "base" ? `<div class="pic petpic icpic scpicc">${uhScene(p, "", "100 20 660 460")}</div>` : word === "city" ? `<div class="pic petpic icpic scpicc">${atlScene(p, "", "100 20 660 460")}</div>` : word === "sea creature" ? `<div class="pic petpic icpic scpicc">${fsScene({ ...FS_START, ...p }, "130 20 600 440")}</div>` : word === "boat" ? `<div class="pic petpic icpic scpicc">${btScene({ ...BT_START, ...p }, "130 20 570 480")}</div>` : word === "classroom" ? `<div class="pic petpic icpic scpicc">${schoolArt({ ...SC_START, ...p }, SC_CARD)}</div>` : word === "record" ? `<div class="pic petpic icpic">${recCover({ ...REC_START, ...p }, false)}</div>` : word === "toy" ? `<div class="pic petpic icpic">${toyArt({ ...TOY_START, ...p })}</div>` : word === "ice cream" ? `<div class="pic petpic icpic">${icArt(p)}</div>` : word === "resident" ? `<div class="pic petpic oldpic">${odArt(p, "20 30 360 430")}</div>` : word === "flag" ? `<div class="pic petpic flagpic">${flagArt(p)}</div>` : word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
   : word === "troll" ? `<div class="pic petpic">${monsterMini(p)}</div>`
   : word === "ship" ? `<div class="pic petpic shippic">${shipArt({ ...SHIP_START, ...p }, "0 0 440 240", false)}</div>`
   : word === "monster" ? `<div class="pic petpic gribpic">${gribArt({ ...GRIB_START, ...p })}</div>`
@@ -264,6 +269,8 @@ const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots:
   : area === "Records" ? { list: save.records, ed: "editingRecord", own: save.record, start: REC_START, word: "record", many: "records", key: "recid" }
   : area === "Boat" ? { list: save.boats, ed: "editingBoat", own: save.boat, start: BT_START, word: "boat", many: "boats", key: "boatid" }
   : area === "Fish" ? { list: save.fishes, ed: "editingFish", own: save.fish, start: FS_START, word: "sea creature", many: "sea creatures", key: "fishid" }
+  : tmOn() ? { list: save.teams, ed: "editingTeam", own: save.team, start: TM_START, word: "team", many: "teams", key: "teamid" }
+  : area === "SeaHQ" ? { list: save.seahqs, ed: "editingBase", own: save.seahq, start: UH_START, word: "base", many: "bases", key: "baseid" }
   : area === "Atlantis" ? { list: save.cities, ed: "editingCity", own: save.city, start: ATL_START, word: "city", many: "cities", key: "cityid" }
   : area === "School" ? { list: save.schools, ed: "editingSchool", own: save.school, start: SC_START, word: "classroom", many: "classrooms", key: "schoolid" }
   : area === "Ices" ? { list: save.icecreams, ed: "editingIce", own: save.icecream, start: IC_START, word: "ice cream", many: "ice creams", key: "iceid" }
@@ -308,15 +315,15 @@ function backToNew() {
 }
 $("saveBtn").onclick = () => {
   const K = kind(), old = K.list[save[K.ed]];
-  if (DRESS_AREAS.includes(area)) {   // no name to ask for, and they stay on the stage
+  if (DRESS_AREAS.includes(area) && K.word === "person") {   // no name to ask for, and they stay on the stage
     if (!old) return toast(save.people.length ? "Tap somebody in My people first." : "Make somebody in one of the houses first.", 2600);
-    old.pick = lookNow(K); starred(K); toast(`💾 Saved ${old.name}!`, 2000); store(); return render();
+    old.pick = lookNow(K); starred(K); toast(`💾 Saved ${whoName(old)}!`, 2000); store(); return render();
   }
   hoPick = K.word === "person" ? old ? old.house || "" : save.houseAt : old?.house || "";
   $("nameHome").innerHTML = K.word === "person" || K.word === "pet" ? hoChoices() : "";
   if (save[K.ed] < 0 && K.list.length >= 40) return toast(`That's a lot of ${K.many}! Remove one to make room.`, 3000);
   $("nameTitle").textContent = K.word === "person" ? "What's their name?" : `What's your ${K.word} called?`;
-  $("nameIn").value = save[K.ed] >= 0 ? K.list[save[K.ed]].name : K.word === "king" ? save.king.kname : K.word === "city" ? save.city.cname : "";   // he may have been named already
+  $("nameIn").value = save[K.ed] >= 0 ? K.list[save[K.ed]].name : K.word === "king" ? save.king.kname : K.word === "city" ? save.city.cname : K.word === "team" ? save.team.tname : K.word === "base" ? save.seahq.bname : "";   // he may have been named already
   $("nameBox").returnValue = "";
   $("nameBox").showModal();
   $("nameIn").focus();
@@ -376,6 +383,7 @@ $("options").onclick = e => {
   const spell = e.target.closest("[data-spell]");
   if (fitClick(e)) return;
   if (area === "Home" && hoClick(e)) return;
+  if (area === "Hero" && hqClick(e)) return;
   if (area === "Clothes" && clothesClick(e)) return;
   if (area === "Party" && partyClick(e)) return;
   if (inBattle() && battleClick(e)) return;
@@ -392,6 +400,7 @@ $("options").onclick = e => {
   if (area === "Boat") return boatClick(e);
   if (area === "Fish") return fishClick(e);
   if (area === "Atlantis") return atlClick(e);
+  if (area === "SeaHQ") return uhClick(e);
   if (area === "Grotto") return grottoClick(e);
   if (area === "Workshop") return workshopClick(e);
   if (area === "Barn") return barnClick(e);
@@ -451,6 +460,10 @@ $("surprise").onclick = () => {
   if (area === "Boat") return boatSurprise();
   if (area === "Fish") return fishSurprise();
   if (area === "Atlantis") return atlSurprise();
+  if (area === "SeaHQ") return uhSurprise();
+  if (tmOn()) return tmSurprise();
+  if (hqDeco()) return hqSurprise();
+  hqSecret = false;
   if (area === "Grotto") return grottoSurprise();
   if (area === "Workshop") return workshopSurprise();
   if (area === "Barn") return barnSurprise();

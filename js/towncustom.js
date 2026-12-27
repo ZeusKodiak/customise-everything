@@ -57,7 +57,7 @@ const TIMES = { day: { name: "Day", icon: "☀️" }, sunset: { name: "Sunset", 
 const EXTRAS = { none: { name: "None", icon: "" }, flowers: { name: "Flowers", icon: "🌷" }, lights: { name: "Lights", icon: "💡" },
   flag: { name: "Flag", icon: "🚩" }, balloons: { name: "Balloons", icon: "🎈" }, sparkles: { name: "Sparkles", icon: "✨" } };
 const BSHAPE = { pets: [140, -226, 0, -226], troll: [140, -250, 18, -276],
-  wizard: [60, -300, 0, -460], hero: [130, -280, 0, -344], party: [160, -120, 0, -310], market: [180, -200, 0, -252], lab: [170, -232, 0, -328], hypno: [170, -218, 0, -322], chapel: [136, -200, 0, -440],
+  wizard: [60, -300, 0, -460], get hero() { return hqShape(); }, party: [160, -120, 0, -310], market: [180, -200, 0, -252], lab: [170, -232, 0, -328], hypno: [170, -218, 0, -322], chapel: [136, -200, 0, -440],
   rocket: [150, -92, -134, -580], cinema: [150, -210, 0, -290], hall: [190, -230, 0, -410],
   castle: [270, -150, 0, -420], library: [145, -230, 0, -292],
   bakery: [152, -190, 0, -378], toys: [145, -220, 0, -290], oldies: [160, -180, 0, -290], ices: [150, -186, 0, -344], records: [148, -210, 0, -338], school: [205, -190, 0, -385], boat: [112, -126, 0, -206], clothes: [152, -226, 0, -336] };
@@ -134,7 +134,7 @@ function buildingPopup(id) {
   const b = BUILDINGS.find(b => b.id === id), mine = save.town.b[id] || {};
   const colours = (part, label) => `<h3>${label}</h3><div class="tp-row">` + tbtn(`data-tb="${part}:"`, !mine[part], "Normal", "tnorm") +
     Object.entries(BCOLOURS).map(([k, c]) => tbtn(`data-tb="${part}:${k}" title="${k}"`, mine[part] === k, "", "tsw", "background:" + c)).join("") + `</div>`;
-  const roof = id === "hero" ? "Badge" : id === "pets" ? "Awning" : "Roof";
+  const roof = id === "hero" ? "Second colour" : id === "pets" ? "Awning" : "Roof";
   return `<div id="bpop" style="left:${popupLeft(b)}px;top:${b.y - 480}px;width:${POP_W}px">` +
     `<div class="tp-head"><b>${b.icon} ${b.name}</b><button class="tbtn" data-tclose title="Close">✕</button></div>` +
     colours("wall", "Walls") + colours("roof", roof) +

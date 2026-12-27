@@ -160,14 +160,14 @@ const soon = (ms, f) => eatTimers.push(setTimeout(f, ms));
 // Cards of everybody who can be fed (the Ice Cream Parlour uses these too).
 function eaterCards(E) {
   const on = (k, id) => E.k === k && E.one.id === id ? " on" : "";
-  const cards = (list, k, word) => list.map(s => `<button class="card${on(k, s.id)}" data-eat="${k}:${s.id}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div></button>`).join("");
+  const cards = (list, k, word) => list.map(s => `<button class="card${on(k, s.id)}" data-eat="${k}:${s.id}">${cardPic(word, s.pick)}<div class="nm">${esc(whoName(s))}</div></button>`).join("");
   const part = (title, list, k, word) => list.length ? `<h3>${title}</h3><div class="gallery">${cards(list, k, word)}</div>` : "";
   return part("People", save.people, "pid", "person") + part("Pets", save.pets, "petid", "pet") + part("Trolls", save.monsters, "monid", "troll") +
     part("Aliens", EAT_KINDS.alienid(), "alienid", "alien") + part("Droids", EAT_KINDS.droidid(), "droidid", "droid") + part("Old people", EAT_KINDS.oldid(), "oldid", "resident");
 }
 function feedPanel() {
   const E = eaterOf(), any = anyoneMade();
-  return `<div class="brow"><button class="big go" data-feed>😋 Feed ${esc(E.one.name)}!</button></div>` +
+  return `<div class="brow"><button class="big go" data-feed>😋 Feed ${esc(whoName(E.one))}!</button></div>` +
     (any ? `<p class="ptip">Who's hungry? Tap someone, then feed them the ${esc(foodWord(save.pick))}.</p>` : `<div class="empty">Save some people, pets or trolls first, and you can feed them here. Until then you can feed the person you're making.</div>`) + eaterCards(E);
 }
 function foodClick(e) {
@@ -198,7 +198,7 @@ function feedNow() {
     const word = E.k === "monid" ? "BURP!" : E.k === "petid" ? "YUM YUM!" : E.k === "alienid" ? "ZORPTASTIC!" : E.k === "droidid" ? "BEEP! TASTY!" : E.k === "oldid" ? "JUST LIKE MOTHER MADE!" : "DELICIOUS!";
     eatFx(`<b class="nom big" style="left:${mx - 20}px;top:${my - 190}px">${word}</b>` + bits(8, j => `<i class="heart" style="left:${mx + 40 + rnd(j + 3) * 90}px;top:${my - 30}px;animation-delay:${j * .1}s">💖</i>`), 1800);
     const happy = $("market").querySelector(".chewer"); if (happy) { happy.classList.remove("chew"); void happy.offsetWidth; happy.classList.add("happy"); }
-    toast(`😋 ${E.one.name} ate the ${foodWord(save.pick)}!`, 2200);
+    toast(`😋 ${whoName(E.one)} ate the ${foodWord(save.pick)}!`, 2200);
   });
   // Then a fresh one appears on the counter.
   soon(700 + n * 480 + 1800, () => { stopEating(); if (feeding()) { drawFood(); $("dish")?.classList.add("fresh"); } });

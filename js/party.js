@@ -75,7 +75,7 @@ function partyScenes() {
 }
 function partyGuests() {
   const here = (k, id) => save.party.guests.some(g => g[k] === id) ? " on" : "";
-  const cards = (list, k, word) => list.map(s => `<button class="card${here(k, s.id)}" data-guest="${k}:${s.id}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div></button>`).join("");
+  const cards = (list, k, word) => list.map(s => `<button class="card${here(k, s.id)}" data-guest="${k}:${s.id}">${cardPic(word, s.pick)}<div class="nm">${esc(whoName(s))}</div></button>`).join("");
   const part = (title, list, k, word, none) => `<h3>${title}</h3>` + (list.length ? `<div class="gallery">${cards(list, k, word)}</div>` : `<div class="empty">${none}</div>`);
   return `<p class="ptip">Tap to invite someone, tap again to send them home. Drag them about on the party.</p>` +
     part("People", save.people, "pid", "person", "Make some people in one of the houses first.") +

@@ -89,10 +89,7 @@ const BUILDING_ART = {
       <path d="M-18,-200 v-30 a18,18 0 0,1 36,0 v30Z M-18,-110 v-30 a18,18 0 0,1 36,0 v30Z" fill="#ffd36b" ${ol()}/>
       <path d="M-28,0 v-50 a28,28 0 0,1 56,0 v50Z" fill="#6b3f24" ${ol()}/>`;
   },
-  hero: () => `<rect x="-130" y="-280" width="260" height="280" fill="${bc("hero", "wall", "#2b3a7a")}" ${ol()}/>
-      ${Array.from({ length: 24 }, (_, i) => `<rect x="${-112 + (i % 6) * 38}" y="${-250 + Math.floor(i / 6) * 50}" width="30" height="36" fill="#7ec8f2" opacity="${.55 + (i * 37 % 10) / 25}"/>`).join("")}
-      <circle cx="0" cy="-300" r="44" fill="${bc("hero", "roof", "#e04848")}" ${ol()}/><path d="M8,-336 L-16,-296 L2,-296 L-8,-262 L18,-306 L0,-306Z" fill="#ffd54a" ${ol("#2a2550", 3)}/>
-      <rect x="-40" y="-64" width="80" height="64" fill="#a6d8f2" ${ol()}/><path d="M0,-64 v64" stroke="#2a2550" stroke-width="3"/>`,
+  hero: () => hqOutArt(),   // heroes.js
   party: () => {
     const roof = bc("party", "roof", "#e04848");
     const stripes = Array.from({ length: 8 }, (_, i) => `<polygon points="${-170 + i * 42.5},-120 ${-170 + (i + 1) * 42.5},-120 0,-270" fill="${i % 2 ? "#ffd54a" : roof}"/>`).join("");
@@ -271,7 +268,7 @@ function enterBuilding(id) {
   if (b.soon) return remark(`${b.icon} The ${b.name} is still being built. Coming soon!`, 2600);
   if (SPACE_BUILDINGS.includes(b)) lastSpace = id; else if (MONSTER_BUILDINGS.includes(b)) lastMonster = id; else if (POLE_BUILDINGS.includes(b)) lastPole = id; else if (OCEAN_BUILDINGS.includes(b)) lastOcean = id; else lastBuilding = id;
   area = b.area; tab = "";
-  if (b.area === "Home") { save.houseAt = id; roomSel = null; backToNew(); } else dressWho();   // game.js
+  if (b.area === "Home") { save.houseAt = id; roomSel = null; backToNew(); area = "People"; } else dressWho();   // game.js
   render();
   scrollTo(0, 0);
 }

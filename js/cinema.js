@@ -129,7 +129,7 @@ const BLOCKS = {
   },
 };
 const MPARTS = { start: "Beginning", middle: "Middle", end: "End" };
-const movieTitle = () => { const S = movieStars(); return `${S[0] ? S[0].one.name : "Our Hero"} and ${BLOCKS.middle[save.cinema.middle].title}`; };
+const movieTitle = () => { const S = movieStars(); return `${S[0] ? whoName(S[0].one) : "Our Hero"} and ${BLOCKS.middle[save.cinema.middle].title}`; };
 
 // A cast member in a scene at x (their middle), feet on the ground; who: {k, one}, or a made-up person if nobody is picked.
 function mActor(who, x, cls, flip) {
@@ -140,7 +140,7 @@ function mActor(who, x, cls, flip) {
 }
 const MTIMES = { title: [0, 1], scene: 3, end: 1.2 };
 function movieHTML() {
-  const G = GENRES[save.cinema.genre], S = movieStars(), A = esc(S[0] ? S[0].one.name : "Our Hero"), B = S[1];
+  const G = GENRES[save.cinema.genre], S = movieStars(), A = esc(S[0] ? whoName(S[0].one) : "Our Hero"), B = S[1];
   const scenes = ["start", "middle", "end"].map((part, i) => {
     const b = BLOCKS[part][save.cinema[part]], t = MTIMES.title[1] + i * MTIMES.scene;
     return `<div class="msc" style="--t:${t}s;--dur:${MTIMES.scene}s">${mSvg(b.bg())}${b.props ? b.props() : ""}
@@ -205,7 +205,7 @@ const storyPanel = part => () => watchButton() + `<p class="ptip">${{ start: "Ho
 function starsPanel() {
   const chosen = save.cinema.stars;
   const cards = (list, k, word) => list.map(s => { const key = `${k}:${s.id}`, n = chosen.indexOf(key);
-    return `<button class="card${n >= 0 ? " on" : ""}" data-star="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div>${n >= 0 ? `<span class="wnum">${n ? "2" : "★"}</span>` : ""}</button>`; }).join("");
+    return `<button class="card${n >= 0 ? " on" : ""}" data-star="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(whoName(s))}</div>${n >= 0 ? `<span class="wnum">${n ? "2" : "★"}</span>` : ""}</button>`; }).join("");
   const part = (title, k) => { const [word, list] = WED_KINDS[k]; return list().length ? `<h3>${title}</h3><div class="gallery">${cards(list(), k, word)}</div>` : ""; };
   if (!anyoneMade()) return watchButton() + `<div class="empty">Save some people, pets or trolls first, and they can star in your movies!</div>`;
   return watchButton() + `<p class="ptip">Who's in your movie? Tap the star (★), then a sidekick if you like.${save.cinema.shows ? ` Movies watched so far: ${save.cinema.shows}.` : ""}</p>` +

@@ -133,7 +133,7 @@ function crewHTML({ k, one }, i) {
 function drawRocket() {
   const C = crew();
   $("stage").style.background = ROCKET_BG;
-  $("nametag").textContent = C.length ? "🚀 " + C.map(c => c.one.name).join(", ") : "🚀 Rocket Ship";
+  $("nametag").textContent = C.length ? "🚀 " + C.map(c => whoName(c.one)).join(", ") : "🚀 Rocket Ship";
   const [x, y, z] = SHIP;
   $("rocketpad").className = "";
   $("rocketpad").innerHTML = `<div id="rship" style="left:${x}px;top:${y}px;width:${240 * z}px;height:${480 * z}px">${rocketArt(save.rocket.look, { faces: C.map(faceOf) })}</div>` +
@@ -211,7 +211,7 @@ const rpaintPanel = () => blastButton() + rocketRows(["body", "trim", "deco", "f
 function crewPanel() {
   const chosen = save.rocket.crew;
   const cards = (list, k, word) => list.map(s => { const key = `${k}:${s.id}`, n = chosen.indexOf(key);
-    return `<button class="card${n >= 0 ? " on" : ""}" data-crew="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div>${n >= 0 ? `<span class="wnum">${n + 1}</span>` : ""}</button>`; }).join("");
+    return `<button class="card${n >= 0 ? " on" : ""}" data-crew="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(whoName(s))}</div>${n >= 0 ? `<span class="wnum">${n + 1}</span>` : ""}</button>`; }).join("");
   const part = (title, k) => { const [word, list] = WED_KINDS[k]; return list().length ? `<h3>${title}</h3><div class="gallery">${cards(list(), k, word)}</div>` : ""; };
   if (!(save.people.length + save.pets.length + save.monsters.length)) return `<div class="empty">Save some people, pets or trolls first, then come back and fly them to space!</div>`;
   const trips = save.rocket.trips || 0;
@@ -224,9 +224,9 @@ function suitsPanel(part) {
   return blastButton() + `<p class="ptip">Get suited up for space!</p>` + C.map(({ k, one }) => {
     const key = `${k}:${one.id}`;
     if (k !== "pid") { if (part !== "sets") return ""; const fit = { helmet: "bubble", ...save.rocket.suit[key] };
-      return `<h3>${esc(one.name)}</h3><div class="wfitrow"><span>Helmet</span><div class="wopts">` + Object.entries(PET_SUIT.helmet).map(([v, name]) =>
+      return `<h3>${esc(whoName(one))}</h3><div class="wfitrow"><span>Helmet</span><div class="wopts">` + Object.entries(PET_SUIT.helmet).map(([v, name]) =>
         `<button class="opt${fit.helmet === v ? " on" : ""}" data-suit="${key}|helmet|${v}" title="${name}"><span class="pthumb wpet">${bubbleUp(k, one.pick, { helmet: v }, k === "petid" ? petMini(one.pick) : monsterMini(one.pick))}</span></button>`).join("") + `</div></div>`; }
-    return `<h2 class="fitname">${esc(one.name)}</h2>` + fitPanel(one, "Rocket", part);
+    return `<h2 class="fitname">${esc(whoName(one))}</h2>` + fitPanel(one, "Rocket", part);
   }).join("") + (part !== "sets" && C.every(c => c.k !== "pid") ? `<div class="empty">These are for people. Everybody else's helmets are in Whole outfits.</div>` : "");
 }
 function rocketClick(e) {

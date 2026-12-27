@@ -232,7 +232,7 @@ function luFirstStep() {
   luLanded = luFirst = true; luTimers = [];
   if (!luOn()) return;
   tab = "Moonwalk"; render();
-  const C = luCrew(), first = C[0], name = first ? esc(first.one.name) : "our astronaut", kind = LU_KIND[first?.k || "pid"];
+  const C = luCrew(), first = C[0], name = first ? esc(whoName(first.one)) : "our astronaut", kind = LU_KIND[first?.k || "pid"];
   luCaption(`“One small step for ${name}, one giant leap for ${kind}.”`, "big");
   tune([[392, 2], [523, 2], [659, 2], [784, 4]], .22, "sine", .06);
   luTimers.push(setTimeout(() => { luFirst = false; }, 4000));
@@ -276,7 +276,7 @@ const luBuggyArt = () => `<svg viewBox="0 0 220 120" width="220" height="120"><p
 function luCrewPanel() {
   const chosen = save.moon.crew;
   const cards = (list, k, word) => list.map(s => { const key = `${k}:${s.id}`, n = chosen.indexOf(key);
-    return `<button class="card${n >= 0 ? " on" : ""}" data-lucrew="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div>${n >= 0 ? `<span class="wnum">${n + 1}</span>` : ""}</button>`; }).join("");
+    return `<button class="card${n >= 0 ? " on" : ""}" data-lucrew="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(whoName(s))}</div>${n >= 0 ? `<span class="wnum">${n + 1}</span>` : ""}</button>`; }).join("");
   const part = (title, k) => { const [word, list] = WED_KINDS[k]; return list().length ? `<h3>${title}</h3><div class="gallery">${cards(list(), k, word)}</div>` : ""; };
   if (!(save.people.length + save.pets.length + save.monsters.length)) return `<div class="empty">Save some people, pets or trolls first, and they can land on the moon!</div>`;
   return `<p class="ptip">Who's going to the moon? Tap up to ${LU_CREW_MAX}. Number 1 takes the first step. They wear the spacesuits from the Rocket Ship.</p>` +

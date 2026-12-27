@@ -3,30 +3,29 @@
 // wear: the place whose outfit they wear everywhere else too ("" is their everyday clothes). Everything that draws a person goes through
 // worn(pick), which gives the plain look for wherever the game is now. The names here start fit or FIT; the clothes are in costumes.js.
 const FIT_PLACES = { Castle: ["Castle", "🏰"], Hero: ["superhero", "🦸"], Wizard: ["wizard", "🧙"], Rocket: ["space", "🚀"], Wedding: ["wedding", "💒"], Harbour: ["Harbour", "⛵"], Bakery: ["baking", "🥐"] };   // the keys are saved
-const FIT_WHERE = { Castle: "Castle", Goblins: "Castle", Lair: "Castle", Rampage: "Castle", Throne: "Castle", Hero: "Hero", Wizard: "Wizard", Rocket: "Rocket", Moon: "Rocket", BlackHole: "Rocket", Wedding: "Wedding", Boat: "Harbour", Bakery: "Bakery", People: "own", Clothes: "own" };
+const FIT_WHERE = { Castle: "Castle", Goblins: "Castle", Lair: "Castle", Rampage: "Castle", Throne: "Castle", Hero: "Hero", Wizard: "Wizard", Rocket: "Rocket", Moon: "Rocket", BlackHole: "Rocket", Wedding: "Wedding", Boat: "Harbour", SeaHQ: "Hero", Bakery: "Bakery", People: "own", Clothes: "own" };
 const FIT_ARMOUR = { helm: "none", chest: "none", greaves: "none", weapon: "none", cshield: "none" };
-// Places nobody goes in their own clothes: what they wear there until they're given an outfit.
-const FIT_START = { Rocket: { ...FIT_ARMOUR, suit: "space", suitc: "white", topper: "bubble", back: "airtanks" }, Bakery: { ...FIT_ARMOUR, held: "none", suit: "apron", topper: "chefhat" } };
+// What an old save's spacesuit was made of (fitFromSuit). Nobody is given an outfit now: they go everywhere in their own clothes until they choose one.
+const FIT_OLDSUIT = { ...FIT_ARMOUR, suit: "space", suitc: "white", topper: "bubble", back: "airtanks" };
 // Where the game is now, for clothes: a key of FIT_PLACES, "own" (the houses and the Clothes Shop, where everyday clothes are chosen) or "" (anywhere else).
 const fitPlace = () => FIT_WHERE[area] || (world === "ocean" ? "Harbour" : "");
 const fitHas = (p, at) => !!p.fits?.[at] && Object.keys(p.fits[at]).length > 0;
 function worn(p, at = fitPlace()) {
   if (!p || !p.fits) return p;   // already a plain look, or somebody made up
   const { fits, wear, ...own } = p; if (at === "own") return own;
-  return { ...own, ...(fitHas(p, at) ? fits[at] : (area !== "BlackHole" && FIT_START[at]) || fits[wear] || {}) };
+  return { ...own, ...(fitHas(p, at) ? fits[at] : fits[wear] || {}) };
 }
 // Change one choice, wherever they are: in their everyday clothes or in that place's outfit. Anything that would hide it comes off (armour.js).
 function fitPut(p, at, k, v) {
   if (!at || at === "own") return void (p[k] = v);
   p.fits ||= {};
-  if (!fitHas(p, at)) { p.fits[at] = { ...FIT_START[at] }; if (at !== "Castle") for (const s in FIT_ARMOUR) if (wears(p, s)) p.fits[at][s] = "none"; }   // the armour stays at the Castle
-  const F = p.fits[at]; if (p[k] === v && !FIT_START[at]) delete F[k]; else F[k] = v;
+  if (!fitHas(p, at)) { p.fits[at] = {}; if (at !== "Castle") for (const s in FIT_ARMOUR) if (wears(p, s)) p.fits[at][s] = "none"; }   // the armour stays at the Castle
+  const F = p.fits[at]; if (p[k] === v) delete F[k]; else F[k] = v;
   if (!Object.keys(F).length) { delete p.fits[at]; if (p.wear === at) p.wear = ""; }
 }
 function fitPick(p, at, k, v) {
-  const was = worn(p, at || "own"), now = fitTry(was, k, v); let any = false;
-  for (const s in now) if (now[s] !== was[s]) { fitPut(p, at, s, now[s]); any = true; }
-  if (!any && at && at !== "own" && FIT_START[at] && !fitHas(p, at)) fitPut(p, at, k, v);
+  const was = worn(p, at || "own"), now = fitTry(was, k, v);
+  for (const s in now) if (now[s] !== was[s]) fitPut(p, at, s, now[s]);
 }
 // A look with one more choice made.
 function fitTry(look, k, v) {
@@ -53,7 +52,7 @@ const FIT_SETS = {
 function fitSet(p, at, name) {
   const set = FIT_SETS[at][name], F = { ...(at === "Castle" ? {} : FIT_ARMOUR), ...(at === "Castle" ? { topper: "none", suit: "none" } : {}) };
   if (!set.topper && !set.hat && at !== "Castle") F.topper = "none";
-  Object.assign(F, set); if (set.topper && !set.hat) F.hat = "none"; if (F.suit && F.suit !== "none") F.suitc = set.suitc || SUIT_DEF[F.suit] || "white"; if (!FIT_START[at]) for (const k in F) if (p[k] === F[k]) delete F[k];
+  Object.assign(F, set); if (set.topper && !set.hat) F.hat = "none"; if (F.suit && F.suit !== "none") F.suitc = set.suitc || SUIT_DEF[F.suit] || "white"; for (const k in F) if (p[k] === F[k]) delete F[k];
   (p.fits ||= {})[at] = F;
 }
 const fitSetLook = (p, at, name) => { const q = { ...p, ...fitClone(p) }; fitSet(q, at, name); return worn(q, at); };
@@ -74,8 +73,8 @@ function fitMoveTo(p, at) {
 function fitBar(p, at, id = "now") {
   const [name, icon] = FIT_PLACES[at] || [], b = (d, on, t) => `<button class="tbtn${on ? " on" : ""}" ${d}="${id}|${at}">${t}</button>`;
   if (at === "own") return (area === "Clothes" ? "" : fitWorn(p).map(a => `<div class="fitbar"><span>${FIT_PLACES[a][1]} Some of what they've got on every day is from the ${FIT_FROM[a]}.</span><button class="tbtn" data-fitmove="${id}|${a}">${FIT_PLACES[a][1]} Only wear it there</button></div>`).join("")) + (p.wear ? `<div class="fitbar"><span>${FIT_PLACES[p.wear][1]} Everywhere else, they're wearing their <b>${FIT_PLACES[p.wear][0]} outfit</b>.</span>${`<button class="tbtn" data-fitwear="${id}|">👕 Wear these clothes instead</button>`}</div>` : "");
-  if (!fitHas(p, at) && !FIT_START[at]) return `<div class="fitbar"><span>${icon} Anything you choose here is their <b>${name} outfit</b>. They'll change into it whenever they come.</span></div>`;
-  return `<div class="fitbar"><span>${icon} Their <b>${name} outfit</b></span>${b("data-fitwear", p.wear === at, p.wear === at ? "🌍 Wearing it everywhere" : "🌍 Wear it everywhere")}${fitHas(p, at) ? b("data-fitoff", false, "🧺 Take it off") : ""}</div>`;
+  if (!fitHas(p, at)) return at === "Hero" ? `<div class="fitbar"><span>🕶️ They're in their <b>secret identity</b>. Anything you choose here is their superhero outfit.</span></div>` : `<div class="fitbar"><span>${icon} Anything you choose here is their <b>${name} outfit</b>. They'll change into it whenever they come.</span></div>`;
+  return `<div class="fitbar"><span>${icon} Their <b>${name} outfit</b></span>${b("data-fitwear", p.wear === at, p.wear === at ? "🌍 Wearing it everywhere" : "🌍 Wear it everywhere")}${b("data-fitoff", false, "🧺 Take it off")}${at === "Hero" && id === "now" ? `<button class="tbtn" data-hq="flip">${hqSecret ? "🦸 Superhero" : "🕶️ Secret identity"}</button>` : ""}</div>`;
 }
 const fitPic = (look, box = "0 -50 600 750") => personArt(look, box).replace('width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible"', 'width="100%" height="100%"');
 const fitSets = (p, at, id = "now") => `<h3>Whole outfits</h3><div class="strow fitsets">${Object.keys(FIT_SETS[at]).map(n => `<button class="tbtn tbig" data-fitset="${id}|${at}|${n}"><span class="fitpic">${fitPic(fitSetLook(p, at, n))}</span>${n}</button>`).join("")}</div>`;
@@ -95,10 +94,9 @@ function fitPanel(one, at, part, id = one.id) {
 // Taps on any of that, in every building; true if it was one.
 function fitClick(e) {
   const b = e.target.closest("[data-fitwear], [data-fitoff], [data-fitmove], [data-fitset], [data-fitk]"); if (!b) return false;
-  const d = b.dataset, [id, at, k, v] = (d.fitwear ?? d.fitoff ?? d.fitmove ?? d.fitset ?? d.fitk).split("|"), one = fitWho(id); if (!one) return true; const p = one.pick; p.fits ||= {};
+  const d = b.dataset, [id, at, k, v] = (d.fitwear ?? d.fitoff ?? d.fitmove ?? d.fitset ?? d.fitk).split("|"), one = fitWho(id); if (!one) return true; const p = one.pick; p.fits ||= {}; hqSecret = false;
   if ("fitwear" in d) {
-    if (at && !fitHas(p, at) && FIT_START[at]) p.fits[at] = { ...FIT_START[at] };
-    p.wear = p.wear === at ? "" : at; toast(p.wear ? `${FIT_PLACES[at][1]} They'll wear that everywhere, except where they've got another outfit.` : "👕 Back to their everyday clothes.", 2800);
+    p.wear = p.wear === at ? "" : at; toast(p.wear ? `${FIT_PLACES[at][1]} They'll wear that everywhere, except where they've got another outfit.` : at === "Hero" ? "🕶️ Everywhere else, they're back in their secret identity." : "👕 Back to their everyday clothes.", 2800);
   } else if ("fitmove" in d) { fitMoveTo(p, at); toast(`${FIT_PLACES[at][1]} That's their ${FIT_PLACES[at][0]} outfit now. They'll change into it when they go there.`, 3000); }
   else if ("fitoff" in d) { delete p.fits[at]; if (p.wear === at) p.wear = ""; }
   else if ("fitset" in d) fitSet(p, at, k); else fitPick(p, at, k, v);
@@ -108,7 +106,7 @@ function fitClick(e) {
 // --- Older saves: spacesuits, wedding clothes and diving gear used to be kept by their own buildings. -------------------------------------------------
 const FIT_WED = { head: ["topper", { tophat: "wedhat" }], body: ["suit", { suit: "tux" }], held: ["held", {}] };
 const fitFromWed = f => { const F = {}; for (const k in FIT_WED) if (f?.[k] && f[k] !== "none") F[FIT_WED[k][0]] = FIT_WED[k][1][f[k]] || f[k]; if (F.suit) F.suitc = F.suit === "tux" ? "black" : "white"; return Object.keys(F).length ? F : null; };
-const fitFromSuit = f => ({ ...FIT_START.Rocket, ...(f.colour === "none" ? { suit: "none" } : { suitc: f.colour || "white" }), topper: { visor: "visorhelm" }[f.helmet] || f.helmet || "bubble", back: { tanks: "airtanks", jets: "spacejets" }[f.pack] || (f.pack === "none" ? "none" : "airtanks") });
+const fitFromSuit = f => ({ ...FIT_OLDSUIT, ...(f.colour === "none" ? { suit: "none" } : { suitc: f.colour || "white" }), topper: { visor: "visorhelm" }[f.helmet] || f.helmet || "bubble", back: { tanks: "airtanks", jets: "spacejets" }[f.pack] || (f.pack === "none" ? "none" : "airtanks") });
 function fitMove(s) {
   for (const pp of [s.pick, ...s.people.map(p => p.pick)]) {
     if (!pp.fits || typeof pp.fits !== "object") pp.fits = {}; if (!FIT_PLACES[pp.wear] || !pp.fits[pp.wear]) pp.wear = "";

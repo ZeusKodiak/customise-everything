@@ -7,6 +7,7 @@ const OCEAN_BUILDINGS = [
   { id: "oceanhome", name: "Your boat", icon: "⛵", area: "Boat", x: 1200, y: 770, ly: 110 },
   { id: "fishshop", name: "Fish Shop", icon: "🐟", area: "Fish", x: 1250, y: 2400, ly: 52 },   // the Harbour again, from the Ocean
   { id: "atlantis", get name() { return atlShown().name; }, icon: "🏛️", area: "Atlantis", x: 1800, y: 5640, ly: 96 },   // on a shelf of rock, halfway down
+  { id: "seahq", get name() { return uhShown().name; }, icon: "🦸", area: "SeaHQ", x: 1330, y: 7120, ly: 66 },   // the Underwater HQ (seahq.js), in the Abyss
 ];
 let lastOcean = "oceanhome";
 // The five layers, with their real names and depths in metres: from y down to the next one's.
@@ -84,7 +85,7 @@ function oceanArt() {
   const names = OC_ZONES.slice(1).map(z => `<g pointer-events="none" transform="translate(${z.x} ${z.y})"><path d="M-1000,0 H-300 M300,0 H1060" stroke="#fff" stroke-width="4" stroke-dasharray="4 18" stroke-linecap="round" opacity=".5"/><text y="12" text-anchor="middle" font-size="42" font-weight="800" fill="#fff" opacity=".92" stroke="#0a1a4a" stroke-width="7" paint-order="stroke">${z.name}</text></g>`).join("");
   return `<div id="ocwrap"><div id="ocgauge"><button data-ocbook data-key="${padName("y")}"></button><span></span><button data-ocup>⬆ Up to the boat</button></div><svg id="worldart" viewBox="0 0 ${OCEAN_W} ${OCEAN_H}" width="${OCEAN_W}" height="${OCEAN_H}" style="display:block;overflow:visible">${defs}${sky}
     ${at("oceanhome", `<g class="btbob"><g transform="scale(1.15)">${boatArt(save.boat)}</g></g>`, `x="-300" y="-330" width="600" height="400"`)}
-    ${sea}${scenery}${at("fishshop", fishShopArt(), `x="-216" y="-410" width="490" height="420"`)}${at("atlantis", atlantisArt(), `x="-350" y="-370" width="700" height="410"`)}${names}${marks}${Object.keys(OL_LIFE).map(ocCreature).join("")}${fishesArt()}${diversArt()}${label}</svg></div>`;
+    ${sea}${scenery}${at("fishshop", fishShopArt(), `x="-216" y="-410" width="490" height="420"`)}${at("atlantis", atlantisArt(), `x="-350" y="-370" width="700" height="410"`)}${at("seahq", uhMapArt(), `x="-330" y="-310" width="660" height="340"`)}${names}${marks}${Object.keys(OL_LIFE).map(ocCreature).join("")}${fishesArt()}${diversArt()}${label}</svg></div>`;
 }
 // Like drawTown, for the Ocean. Its message never names what's there.
 function drawOcean(keep) {
@@ -137,10 +138,10 @@ if (!save.ocean.divers || typeof save.ocean.divers !== "object") save.ocean.dive
 const OC_DIVE_AT = [[880, 1210], [1290, 1130], [1480, 1640], [720, 1560], [1600, 2130], [880, 2010]], OC_DIVERS = OC_DIVE_AT.length;
 const ocDivers = () => save.people.filter(p => save.ocean.divers[p.id]).slice(-OC_DIVERS);
 const diversArt = () => ocDivers().map((p, i) => { const [x, y] = OC_DIVE_AT[i]; return `<g transform="translate(${x} ${y})"><g class="ocm-${i % 2 ? "bob" : "swim"}" style="animation-delay:-${i * 1.7}s"><g class="sdecor" data-sp="diver-${p.id}"><g class="ocdiver${worn(p.pick, "Harbour").suit === "mermaid" ? " mer" : ""}${wears(worn(p.pick, "Harbour"), "held") ? " hold" : ""}" transform="rotate(${[34, -30, 38, -36, 28, -34][i]})">${nest(personArt(p.pick), -100, -120, 200, 240)}</g></g><g class="ocbub">${bits(3, j => `<circle cx="${40 + j * 12}" cy="${-90 - j * 26}" r="${6 + j * 3}" fill="none" stroke="#e8faff" stroke-width="3" opacity=".8"/>`)}</g></g></g>`; }).join("");
-function diverSays(id) { const p = save.people.find(p => p.id == id); remark(`🤿 ${p ? p.name : "A diver"}: "${lbAny(["Blub blub blub!", "I can see your house from here! No, wait, that's a rock.", "Something just tickled my foot.", "It's lovely once you're in!", "A fish winked at me.", "Is it lunchtime up there?"])}"`, 3600); tune([[392, .6], [523, 1]], .1, "sine", .06); }
+function diverSays(id) { const p = save.people.find(p => p.id == id); remark(`🤿 ${p ? whoName(p) : "A diver"}: "${lbAny(["Blub blub blub!", "I can see your house from here! No, wait, that's a rock.", "Something just tickled my foot.", "It's lovely once you're in!", "A fish winked at me.", "Is it lunchtime up there?"])}"`, 3600); tune([[392, .6], [523, 1]], .1, "sine", .06); }
 let ocPick = null;
 const ocWho = () => save.people.find(p => p.id === ocPick) || save.people.at(-1), OC_NOBODY = `<div class="empty">Make somebody in one of the houses and save them. Then they can come to the Harbour!</div>`;
-const ocPeople = (attr, on) => `<div class="strow">${save.people.map(p => btBtn(`${attr}="${p.id}"`, on(p), `<svg viewBox="110 10 380 330">${nest(personArt(p.pick), 0, 0, 600, 720)}</svg>`, esc(p.name) + (save.ocean.divers[p.id] ? " 🤿" : ""))).join("")}</div>`;
+const ocPeople = (attr, on) => `<div class="strow">${save.people.map(p => btBtn(`${attr}="${p.id}"`, on(p), `<svg viewBox="110 10 380 330">${nest(personArt(p.pick), 0, 0, 600, 720)}</svg>`, esc(whoName(p)) + (save.ocean.divers[p.id] ? " 🤿" : ""))).join("")}</div>`;
 // The Divers tab: tap people into the water and out again. The four Outfits tabs (dressPanel) are for anybody at the Harbour.
 function diversPanel() {
   return btGo() + (save.people.length ? `<h3>Who's going diving?</h3><p class="ptip">Tap up to ${OC_DIVERS} people. They jump in the water here, and swim about under your boat in the Ocean.</p>` + ocPeople("data-ocgo", p => !!save.ocean.divers[p.id]) : OC_NOBODY);

@@ -101,7 +101,7 @@ const CHAPEL_BG = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="htt
 function drawChapel() {
   const C = couple();
   $("stage").style.background = CHAPEL_BG;
-  $("nametag").textContent = C.length === 2 ? `${C[0].one.name} & ${C[1].one.name}` : "Wedding Chapel";
+  $("nametag").textContent = C.length === 2 ? `${whoName(C[0].one)} & ${whoName(C[1].one)}` : "Wedding Chapel";
   $("chapel").classList.remove("wedding");   // the walk in plays only when a wedding starts
   $("chapel").innerHTML = C.map(partnerHTML).join("") + (C.length < 2 ? `<div class="wempty" style="left:${WED_X[C.length] - 50}px">?</div>` : "") + `<div id="wedfx"></div>`;
 }
@@ -130,7 +130,7 @@ function addToAlbum(C) {
   save.wedding.album.unshift(w);
   tidyAlbum();
   store();
-  toast(`💍 ${C[0].one.name} and ${C[1].one.name} are married!`, 2600);
+  toast(`💍 ${whoName(C[0].one)} and ${whoName(C[1].one)} are married!`, 2600);
 }
 
 // Music: the start of the wedding march, then wedding bells.
@@ -153,11 +153,11 @@ const bellSound = () => tune([[1047, .5], [880, .5], [784, .5], [659, 1], [1047,
 function couplePanel() {
   const chosen = save.wedding.pick, C = couple();
   const cards = (list, k, word) => list.map(s => { const key = `${k}:${s.id}`, n = chosen.indexOf(key);
-    return `<button class="card${n >= 0 ? " on" : ""}" data-wed="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(s.name)}</div>${n >= 0 ? `<span class="wnum">${n + 1}</span>` : ""}</button>`; }).join("");
+    return `<button class="card${n >= 0 ? " on" : ""}" data-wed="${key}">${cardPic(word, s.pick)}<div class="nm">${esc(whoName(s))}</div>${n >= 0 ? `<span class="wnum">${n + 1}</span>` : ""}</button>`; }).join("");
   const part = (title, k) => { const [word, list] = WED_KINDS[k]; return list().length ? `<h3>${title}</h3><div class="gallery">${cards(list(), k, word)}</div>` : ""; };
   const any = anyoneMade();
   if (any < 2) return `<div class="empty">Save at least two people, pets or trolls first, then come back and marry them!</div>`;
-  return `<div class="brow"><button class="big go${C.length < 2 ? " off" : ""}" data-marry>💒 ${C.length < 2 ? "Get married!" : `Marry ${esc(C[0].one.name)} and ${esc(C[1].one.name)}!`}</button></div>` +
+  return `<div class="brow"><button class="big go${C.length < 2 ? " off" : ""}" data-marry>💒 ${C.length < 2 ? "Get married!" : `Marry ${esc(whoName(C[0].one))} and ${esc(whoName(C[1].one))}!`}</button></div>` +
     `<p class="ptip">Who's getting married? Tap two of them. Anyone can marry anyone, even a troll!</p>` +
     part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid") + part("Aliens", "alienid") + part("Droids", "droidid") + part("Old people", "oldid");
 }
@@ -168,9 +168,9 @@ function outfitPanel(part) {
   if (!couple().length) return `<div class="empty">Pick who's getting married in the Couple tab first.</div>`;
   return `<p class="ptip">Dress them up for the big day!</p>` + couple().map(({ k, one }) => {
     const key = `${k}:${one.id}`, fit = fitOf(key);
-    if (k !== "pid") return part !== "sets" ? "" : `<h3>${esc(one.name)}</h3>` + Object.keys(PET_FIT).map(part => `<div class="wfitrow"><span>${part === "head" ? "Veil" : "Bow tie"}</span><div class="wopts">` +
+    if (k !== "pid") return part !== "sets" ? "" : `<h3>${esc(whoName(one))}</h3>` + Object.keys(PET_FIT).map(part => `<div class="wfitrow"><span>${part === "head" ? "Veil" : "Bow tie"}</span><div class="wopts">` +
       Object.entries(PET_FIT[part]).map(([v, name]) => `<button class="opt${fit[part] === v ? " on" : ""}" data-fit="${key}|${part}|${v}" title="${name}"><span class="pthumb wpet">${dressed(k, one.pick, { ...fit, [part]: v }, k === "petid" ? petMini(one.pick) : k === "monid" ? monsterMini(one.pick) : folkMini(k, one.pick))}</span></button>`).join("") + `</div></div>`).join("");
-    return `<h2 class="fitname">${esc(one.name)}</h2>` + fitPanel(one, "Wedding", part);
+    return `<h2 class="fitname">${esc(whoName(one))}</h2>` + fitPanel(one, "Wedding", part);
   }).join("") + (part !== "sets" && couple().every(c => c.k !== "pid") ? `<div class="empty">These clothes are for people. Everybody else's are in Whole outfits.</div>` : "");
 }
 function albumPanel() {

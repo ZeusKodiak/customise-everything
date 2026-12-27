@@ -198,7 +198,7 @@ function sendThrough(it, to) {
   homeNow()[to].items.push(it);
   const who = it.pid ? save.people.find(p => p.id === it.pid) : it.petid ? petById(it.petid) : it.monid ? monById(it.monid) : folkOf(it);
   roomSel = null;
-  toast(`${who ? esc(who.name) : "They"} went into the ${ROOMS[to].name.toLowerCase()}!`);
+  toast(`${who ? esc(whoName(who)) : "They"} went into the ${ROOMS[to].name.toLowerCase()}!`);
 }
 // Stepping through a doorway (or picking a room's tab).
 function goRoom(r) {
@@ -257,15 +257,15 @@ const addFolk = (key, id) => invite(key, id, key === "alienid" ? "That alien is 
 // The Visitors tab: saved people, pets and monsters, to bring into this room.
 function peoplePanel() {
   const room = ROOMS[save.homeRoom].name.toLowerCase(), inRoom = (k, id) => here().items.some(it => it[k] === id) ? " on" : "";
-  const people = save.people.map(pp => `<button class="card${inRoom("pid", pp.id)}" data-pid="${pp.id}">${cardPic("person", pp.pick)}<div class="nm">${esc(pp.name)}</div></button>`).join("");
-  const cards = (list, key, word) => list.map(pp => `<button class="card${inRoom(key, pp.id)}" data-${key}="${pp.id}">${cardPic(word, pp.pick)}<div class="nm">${esc(pp.name)}</div></button>`).join("");
+  const people = save.people.map(pp => `<button class="card${inRoom("pid", pp.id)}" data-pid="${pp.id}">${cardPic("person", pp.pick)}<div class="nm">${esc(whoName(pp))}</div></button>`).join("");
+  const cards = (list, key, word) => list.map(pp => `<button class="card${inRoom(key, pp.id)}" data-${key}="${pp.id}">${cardPic(word, pp.pick)}<div class="nm">${esc(whoName(pp))}</div></button>`).join("");
   const pets = cards(save.pets, "petid", "pet"), monsters = cards(save.monsters, "monid", "troll");
   return `<h3>Invite your people into the ${room}</h3>` + (people ? `<div id="invite" class="gallery">${people}</div>` : `<div class="empty">Make somebody in the Make a person tabs and save them, then invite them in here.</div>`) +
     `<h3>Bring your pets into the ${room}</h3>` + (pets ? `<div class="gallery">${pets}</div>` : `<div class="empty">Save a pet in the Pet Shop, then bring it in here.</div>`) +
     `<h3>Bring your trolls into the ${room}</h3>` + (monsters ? `<div class="gallery">${monsters}</div>` : `<div class="empty">Save a troll in the Troll Hole, then bring it in here.</div>`) +
     // Aliens and droids only once some have been made in space (droid.js).
     [["alienid", save.aliens, "alien", "aliens"], ["droidid", save.droids, "droid", "droids"], ["oldid", save.oldies, "resident", "old people"]].map(([key, list, word, many]) => (list || []).length ? `<h3>Bring your ${many} into the ${room}</h3><div class="gallery">` +
-      list.map(pp => `<button class="card${inRoom(key, pp.id)}" data-folk="${key}:${pp.id}">${cardPic(word, pp.pick)}<div class="nm">${esc(pp.name)}</div></button>`).join("") + `</div>` : "").join("");
+      list.map(pp => `<button class="card${inRoom(key, pp.id)}" data-folk="${key}:${pp.id}">${cardPic(word, pp.pick)}<div class="nm">${esc(whoName(pp))}</div></button>`).join("") + `</div>` : "").join("");
 }
 
 // Dragging. Pointer positions are turned into stage pixels (the page may be zoomed to fill a big screen).

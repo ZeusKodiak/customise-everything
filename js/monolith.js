@@ -186,7 +186,7 @@ function moPowPanel() {
   const need = id => id === "all" ? "All seven" : id.includes("+") ? id.split("+").map(e => MO_EL[e][1]).join(" + ") : `Only ${MO_EL[id][1]}`;
   return moGo + `<p class="ptip">Tap a power to fill your artefact with its crystals and try it out. Or fill it yourself: the two kinds of crystal you use most decide which power you get.</p><div class="mopows">${Object.entries(MO_POWERS).map(([id, [icon, name]]) => `<button class="won" data-mopow="${id}"><i>${icon}</i><b>${name}</b><span>${need(id)}</span></button>`).join("")}</div>`;
 }
-const moWearPanel = () => moGo + (save.people.length ? `<p class="ptip">Who's trying it on? Tap them again to put it back on its stand.</p><div class="gallery">${save.people.map(p => `<button class="card${save.monolith.who === p.id ? " on" : ""}" data-mowho="${p.id}">${cardPic("person", p.pick)}<div class="nm">${esc(p.name)}</div></button>`).join("")}</div>` : `<div class="empty">Save somebody first and they can try it on!</div>`);
+const moWearPanel = () => moGo + (save.people.length ? `<p class="ptip">Who's trying it on? Tap them again to put it back on its stand.</p><div class="gallery">${save.people.map(p => `<button class="card${save.monolith.who === p.id ? " on" : ""}" data-mowho="${p.id}">${cardPic("person", p.pick)}<div class="nm">${esc(whoName(p))}</div></button>`).join("")}</div>` : `<div class="empty">Save somebody first and they can try it on!</div>`);
 // Fill the slots with these elements in turn (all seven need a crown).
 function moFillWith(els) { const L = save.relic; if (els.length > moSlots(L).length) { L.kind = "crown"; L.shape = "1"; } moSlots(L).forEach((g, i) => L[g] = els[i % els.length]); }
 // Taps on the stage and in the panel.

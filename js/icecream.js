@@ -111,7 +111,7 @@ function icEat() {
   }
   let end = 700 + n * step;
   if (B.eat) { icSoon(end - 700, () => hold(0, -B.h)); icSoon(end, () => { cone.querySelector(".icart").style.clipPath = biteClip("%", 1, 2, -5, 105, (464 - B.h * k) / 4.8, 97); chompSound(1); chew("chew"); icFx(`<b class="nom" style="left:${mx + 30}px;top:${Math.max(60, my - 120)}px">CRUNCH!</b>`, 900); }); icSoon(end + 480, () => { cone.style.visibility = "hidden"; chompSound(2); chew("chew"); }); end += 700; }
-  icSoon(end, () => { chew("happy"); icFx(`<b class="nom big" style="left:${Math.max(20, mx - 60)}px;top:${Math.max(70, my - 170)}px">${n > 4 ? "SO FULL!" : "ALL GONE!"}</b>`, 1700); toast(`🍦 ${E.one.name} ate ${n === 1 ? "the whole thing" : `all ${n} scoops`}!`, 2200); });
+  icSoon(end, () => { chew("happy"); icFx(`<b class="nom big" style="left:${Math.max(20, mx - 60)}px;top:${Math.max(70, my - 170)}px">${n > 4 ? "SO FULL!" : "ALL GONE!"}</b>`, 1700); toast(`🍦 ${whoName(E.one)} ate ${n === 1 ? "the whole thing" : `all ${n} scoops`}!`, 2200); });
   icSoon(end + 1800, () => { icStop(); if (icFeeding()) render(); });
 }
 function icThumb(k, v) {
@@ -128,7 +128,7 @@ function icScoops() {
 }
 function icEatPanel() {
   const E = eaterOf();
-  return `<div class="brow"><button class="big go" data-iceat>🍦 Give it to ${E.one.name === "You" ? "you" : esc(E.one.name)}!</button></div><p class="ptip">Every flavour does something different.</p>` + (anyoneMade() ? `<h3>Who wants it?</h3>` + eaterCards(E) : `<div class="empty">Save somebody first, and they can have it. Until then it's for the person you're making.</div>`);
+  return `<div class="brow"><button class="big go" data-iceat>🍦 Give it to ${E.one.name === "You" ? "you" : esc(whoName(E.one))}!</button></div><p class="ptip">Every flavour does something different.</p>` + (anyoneMade() ? `<h3>Who wants it?</h3>` + eaterCards(E) : `<div class="empty">Save somebody first, and they can have it. Until then it's for the person you're making.</div>`);
 }
 function icesClick(e) {
   const t = e.target.closest("button"); if (!t || t.disabled) return; const d = t.dataset, p = save.icecream;

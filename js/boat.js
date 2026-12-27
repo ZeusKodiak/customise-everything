@@ -183,7 +183,7 @@ const btRow = k => `<h3>${BT_ROWS[k][0]}</h3><div class="strow">${Object.entries
 const btPanel = keys => btGo() + keys.map(btRow).join("");
 function btBoardPanel() {
   const on = save.boat.deck.split(","), cap = save.boat.cap, who = btCapWho(save.boat);
-  return btGo() + `<h3>Who's the captain?</h3><div class="strow">${save.people.map(p => btBtn(`data-btcap="p${p.id}"`, who === p, `<svg viewBox="110 10 380 330">${nest(personArt(p.pick), 0, 0, 600, 720)}</svg>`, esc(p.name))).join("")}${save.people.length ? "" : btBtn(`data-btcap="me"`, cap === "me", "🧑‍✈️", "You")}${Object.entries(BT_CAP).map(([k, o]) => btBtn(`data-btcap="${k}"`, cap === k, k === "none" ? "🚫" : `<svg viewBox="-62 -108 124 114">${o[1]()}</svg>`, o[0], BT_WEIRD.has(k))).join("")}</div>
+  return btGo() + `<h3>Who's the captain?</h3><div class="strow">${save.people.map(p => btBtn(`data-btcap="p${p.id}"`, who === p, `<svg viewBox="110 10 380 330">${nest(personArt(p.pick), 0, 0, 600, 720)}</svg>`, esc(whoName(p)))).join("")}${save.people.length ? "" : btBtn(`data-btcap="me"`, cap === "me", "🧑‍✈️", "You")}${Object.entries(BT_CAP).map(([k, o]) => btBtn(`data-btcap="${k}"`, cap === k, k === "none" ? "🚫" : `<svg viewBox="-62 -108 124 114">${o[1]()}</svg>`, o[0], BT_WEIRD.has(k))).join("")}</div>
     <h3>On the deck</h3><p class="ptip">Up to three things.</p><div class="strow">${Object.entries(BT_DECK).map(([k, o]) => btBtn(`data-btdeck="${k}"`, on.includes(k), `<svg viewBox="-46 -92 92 98">${o[1]()}</svg>`, o[0], BT_WEIRD.has(k))).join("")}</div>`;
 }
 function btToot() { const el = $("boatpad").querySelector("[data-btboat]"); foAgain(el, "bthop"); BT_HORN[save.boat.horn][1](); }

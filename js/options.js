@@ -113,8 +113,8 @@ const SLOTS = {
   ...Object.fromEntries(FURN_SLOTS.map(k => [k, [FURN[k], v => FA + v + "_SE.png"]])),
 };
 // A house's main tabs: the first two make a person (the area People), the others are the house itself (Home).
-const HOUSE_GROUPS = { "🛋️ Rooms": ["Living room", "Bedroom", "Kitchen", "Bathroom", "Visitors"], "🙂 Make a person": ["Body", "Face", "Hair"], "👕 Their clothes": ["Top", "Bottoms", "Shoes", "Hats", "Dress-up"],
-  "👪 Who lives here": ["Who lives here"], "🏡 Outside": ["Kind of house", "Doors and windows", "Garden", "Roof and extras"] };
+const HOUSE_GROUPS = { "🙂 Make a person": ["Body", "Face", "Hair"], "👕 Their clothes": ["Top", "Bottoms", "Shoes", "Hats", "Dress-up"],
+  "👪 Who lives here": ["Who lives here"], "🛋️ Rooms": ["Living room", "Bedroom", "Kitchen", "Bathroom", "Visitors"], "🏡 Outside": ["Kind of house", "Doors and windows", "Garden", "Roof and extras"] };
 const AREAS = {
   // Making a person: the everyday look. This is inside every house (houses.js), so it shares its row of main tabs with Home. The magical
   // choices (MAGIC, below) are in the Wizard's Tower instead.
@@ -134,9 +134,10 @@ const AREAS = {
                "Robes and hats": { suit: "Robe", suitc: "Robe's colour", hat: "Magic hats", magicc: "Hat's colour", shoes: "Shoes" }, "Wings & tails": { back: "Wings", tail: "Tails", magicc: "Colour" },
                "In your hand": { held: "In your hand", magicc: "Colour" }, Spells: "spells" } },
   // Superhero HQ: the same person as a superhero, and powers to use (also spells.js).
-  Hero: { groups: { "🧍 Your hero": ["Whole outfits", "Suit", "Mask & cape", "Gear"], "💥 Powers": ["Powers"], "⚔️ Battle": ["Battle"] },
+  // Its other tabs are the building itself (heroes.js) and the Superhero Teams (team.js).
+  Hero: { groups: { "🧍 Your hero": ["Whole outfits", "Suit", "Mask & cape", "Gear", "Secret identity"], "🏢 HQ": ["Outside", "Roof and door", "Control room", "Gadgets"], "🦸 Team": ["Members", "Logo"], "💥 Powers": ["Powers"], "⚔️ Battle": ["Battle"] },
           tabs: { "Whole outfits": "fitsets", Suit: { suit: "Suit", suitc: "Suit's colour", magicc: "Second colour", emblem: "Emblem", shirt: "Just the top", shirtc: "Top's colour", belt: "Belt" }, "Mask & cape": { extra: "Mask", topper: "On your head", back: "On your back", magicc: "Colour" },
-               Gear: { held: "In your hand", gloves: "Gloves", shoes: "Boots", shoesc: "Boots' colour" }, Powers: "powers", Battle: "battle" } },
+               Gear: { held: "In your hand", gloves: "Gloves", shoes: "Boots", shoesc: "Boots' colour" }, "Secret identity": "hqwho", Outside: "hqout", "Roof and door": "hqtop", "Control room": "hqroom", Gadgets: "hqgear", Members: "tmwho", Logo: "tmlogo", Powers: "powers", Battle: "battle" } },
   // The Castle (castle.js): armour and weapons for the same person, and quests to go on.
   Castle: { groups: { "🧍 Your knight": ["Whole outfits", "Armour", "Weapons", "Colours"], "📜 Quests": ["Quests"] },
             tabs: { "Whole outfits": "fitsets", Armour: { helm: "Helmet", chest: "Body armour", greaves: "Leg armour", hat: "Crown" }, Weapons: { weapon: "Weapon", cshield: "Shield" },
@@ -159,6 +160,9 @@ const AREAS = {
     tabs: { "Which boat?": "btkind", Paint: "btpaint", "Sail and flag": "btsails", "On board": "btboard", "Bits and bobs": "btbits", Divers: "ocdivers", "Whole outfits": "ocsets", Clothes: "ocbody", "Hats and faces": "ochead", "Hands and back": "ochands" } },
   Fish: { groups: { "🐟 Sea creature": ["Sea creature", "Colours", "Face", "Dressing up"], "🌊 Tank and Ocean": ["The tank", "In the Ocean"], "🍟 Chips": ["Chips", "Eat them"] },
     tabs: { "Sea creature": "fskind", Colours: "fscol", Face: "fsface", "Dressing up": "fsdress", "The tank": "fstank", "In the Ocean": "fsout", Chips: "chips", "Eat them": "cheat" } },
+  // The Underwater HQ (seahq.js) and its game (perils.js).
+  SeaHQ: { groups: { "🌊 Outside": ["The base", "On top", "Round about", "Name"], "🖥️ Inside": ["Control room", "Gadgets"], "🦸 On duty": ["On duty"], "🚨 Perils": ["Underwater perils"] },
+    tabs: { "The base": "uhbase", "On top": "uhtop", "Round about": "uhround", Name: "uhname", "Control room": "uhroom", Gadgets: "uhgear", "On duty": "uhduty", "Underwater perils": "uhperil" } },
   Atlantis: { groups: { "🏛️ City": ["Buildings", "Middle and top", "Round about", "Sea and lights", "Name"], "🐉 Sea serpent": ["Sea serpent"] },
     tabs: { Buildings: "atlhomes", "Middle and top": "atlmid", "Round about": "atlround", "Sea and lights": "atlwater", Name: "atlname", "Sea serpent": "atlsea" } },
   // The School (school.js, schoolquiz.js).
