@@ -1,9 +1,9 @@
 // The map signs: a notice board in the middle of every map but the Ocean. A tap on one opens the whole map in one picture, with every
-// building named and a "You are here" pin at the sign; a tap on a name goes and looks at that place.
+// building named (an empty house isn't, to keep it clear) and a "You are here" pin at the sign; a tap on a name goes and looks at that place.
 const MAP_SIGNS = {   // each map: its size, where its sign stands, its name and its buildings (functions, as they change).
   // The town's sign stands beside the square, clear of whatever is chosen for the middle of it; on the whole map names keep off
   // that too (`keep`: middle x, y, width, height), so "You are here" goes to the `left` of its pin.
-  town: { size: () => [TOWN_W, TOWN_H], at: [2700, 2420], left: true, keep: [3000, 2010, 370, 420], name: () => "The town", all: () => [...BUILDINGS, ...questBuildings()] },
+  town: { size: () => [TOWN_W, TOWN_H], at: [2700, 2420], left: true, keep: [3000, 2010, 370, 420], name: () => "The town", all: () => [...BUILDINGS.filter(b => !houseOf(b.id) || livesAt(b.id).length || petsAt(b.id).length), ...questBuildings()] },
   space: { size: () => [SPACE_W, SPACE_H], at: [3200, 2230], name: () => "Space", all: () => SPACE_BUILDINGS },
   monster: { size: () => [MW_W, MW_H], at: [2790, 1950], name: () => mwName(), all: () => MONSTER_BUILDINGS },
   pole: { size: () => [POLE_W, POLE_H], at: [2000, 1590], name: () => "The North Pole", all: () => POLE_BUILDINGS },
@@ -45,9 +45,9 @@ function openMap() {
   $("townmap").classList.add("still");   // nothing on the map behind moves meanwhile, so the picture is quick to draw
   d.innerHTML = `<div class="mbtop"><h2>🗺️ ${esc(M.name())}</h2><span>Tap a place to go and look at it</span><button class="big" data-padclose>✕ Close</button></div>
     <div class="mbbody"><div class="mbmap"><svg class="mbart" viewBox="0 0 ${W} ${H}"><use href="#worldart"/></svg><svg class="mblines"></svg>
-      ${M.all().map(b => `<button class="mbname" data-mapgo="${b.id}">${b.icon} ${b.name}</button>`).join("")}
+      ${M.all().map(b => `<button class="mbname${houseOf(b.id) ? " mbhouse" : ""}" data-mapgo="${b.id}">${b.icon} ${esc(b.name)}</button>`).join("")}
       <div class="mbhere${M.left ? " left" : ""}"><b>You are here</b><svg viewBox="-24 -66 48 70">${mapPin()}</svg></div></div>
-      <div class="mbkey">${M.all().map((b, i) => `<button data-mapgo="${b.id}"><i>${i + 1}</i>${b.icon} ${b.name}</button>`).join("")}</div></div>`;
+      <div class="mbkey">${M.all().map((b, i) => `<button data-mapgo="${b.id}"><i>${i + 1}</i>${b.icon} ${esc(b.name)}</button>`).join("")}</div></div>`;
   if (!d.open) d.showModal();
   mapFit();
 }

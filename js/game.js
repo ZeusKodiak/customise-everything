@@ -63,7 +63,7 @@ function draw() {
   if (area !== "Workshop") ewStop(true);   // and a shift in the Elves' Workshop, once you leave it
   qgStop();        // and any quest game
   lbStop();        // and any run through the Shadow Labyrinth
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Portal" || area === "Home" || chOn() || odNinja());   // no Save, New or gallery: picking a card would leave for the People Shop
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Portal" || area === "Home" || chOn() || odNinja());   // no Save, New or gallery: picking a card would leave for a house
   document.body.classList.toggle("atquest", qgOn());
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
@@ -112,8 +112,10 @@ function draw() {
   if (area === "Fortress") return drawFortress();
   if (area === "Horror") return drawHorror();
   if (area === "Throne") return drawThrone();
+  if (hoOutside()) { $("stage").style.background = ""; $("nametag").textContent = "🏡 " + houseName(save.houseAt); $("room").innerHTML = outsideArt(); return; }
   if (inRoom) { $("stage").style.background = ""; $("nametag").textContent = ROOMS[save.homeRoom].icon + " " + ROOMS[save.homeRoom].name; drawRoom(); return; }
-  // Each building has its own background: a plain shop, the tower room; the others still show the person's scene.
+  $("newBtn").style.display = DRESS_AREAS.includes(area) ? "none" : "";   // new people are only made in the houses
+  // Each building has its own background: a plain wall for making people, the tower room; the others still show the person's scene.
   $("stage").style.background = BACKDROPS[area] || SCENES[p.scene];
   // People: the person on their own. Pets and Trolls: the person beside the pet or troll being made.
   const buddy = area === "Pets" ? petStage(p) : area === "Trolls" ? monsterStage(p) : "";
@@ -174,25 +176,26 @@ function thumb(k, v) {
   return `<img src="${SLOTS[k][1]?.(v, { ...save.pick, [k]: v })}" alt="">`;
 }
 // First play: the town stays shut until a person is saved, and shuts again if the last one is deleted. Until then
-// you're kept in the People Shop, and its Town button shows a padlock (town.js's townNav). Off in the self-check,
+// you're kept where people are made, in the first house, and its Town button shows a padlock (town.js's townNav). Off in the self-check,
 // which turns it on to test it.
 let townLockOff = location.search.includes("check");
 const townLocked = () => !townLockOff && !save.people.length;
-const TOWN_LOCK_SAYS = "👋 Make your first person and press 💾 Save. Then the whole town opens up!";
+const TOWN_LOCK_SAYS = "👋 This is your first house! Make somebody to live in it and press 💾 Save. Then the whole town opens up!";
 function render() {
   if (area === "Town" && townLocked()) {
-    area = "People"; tab = ""; world = "town";
+    area = "People"; tab = ""; world = "town"; save.houseAt = "house";
     if (!document.documentElement.classList.contains("intro")) toast(TOWN_LOCK_SAYS, 3600);
   }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
   if (area === "Town") { stopMovie(); partyMusic(false); recStop(); sqRest(); bhStop(); toyStop(); ewStop(true); beastAway(); luAway(); bkStop(); lbStop(); foStop(); whStop(); kfStop(); spStop(); return drawTown(); }
   $("areas").innerHTML = townNav();
+  if (isHouse(area)) area = AREAS.People.tabs[tab] ? "People" : AREAS.Home.tabs[tab] ? "Home" : area;   // a house's tabs are two areas
   const TABS = AREAS[area].tabs, K = kind();
   if (area === "Home" && !TABS[tab]) tab = ROOMS[save.homeRoom].name;   // back into the room you were last in
   if (!TABS[tab]) tab = Object.keys(TABS)[0];
   if (area === "Home" && ROOM_OF_TAB[tab] && ROOM_OF_TAB[tab] !== save.homeRoom) { save.homeRoom = ROOM_OF_TAB[tab]; roomSel = null; store(); }
-  const GR = AREAS[area].groups, group = tabGroup(area, tab), shown = GR ? GR[group] || Object.keys(TABS) : Object.keys(TABS); if (GR) tabWas[area + group] = tab;
+  const GR = AREAS[area].groups, group = tabGroup(area, tab), shown = GR ? GR[group] || Object.keys(TABS) : Object.keys(TABS); if (GR) tabWas[groupKey(group)] = tab;
   $("tabs").innerHTML = (GR ? `<div class="tabgroups">${Object.keys(GR).map(g => `<button class="tabgroup${g === group ? " on" : ""}" data-group="${g}">${g}</button>`).join("")}</div>` : "") + (GR && shown.length < 2 ? "" : shown.map(t => `<button class="tab${t === tab ? " on" : ""}" data-tab="${t}">${t}</button>`).join(""));
   const look = worn(save.pick), top = area === "Clothes" && (s => (ALL_IN[s] || [s]).findLast(x => wears(look, x)));   // the Clothes Shop's rows: which is on the outside
   $("options").innerHTML = typeof TABS[tab] === "string" ? PANELS[TABS[tab]]() : (PERSON_AREAS.includes(area) ? fitBar(save.pick, fitPlace()) : "") + Object.entries(TABS[tab]).filter(([k]) => k !== "scalec" || !notWon("chest", "dragon")).map(([k, label]) =>
@@ -207,10 +210,12 @@ function render() {
   draw();
   fitMonsters();   // monster cards (here and in the Visitors tab) are cropped once they are on the page
 }
+// The four outfit tabs of a building that dresses people (outfits.js's FIT_PARTS), as panels named after it: wdsets, wdbody, wdhead, wdhands.
+const fitTabs = (w, panel) => Object.fromEntries(["sets", "body", "head", "hands"].map(part => [w + part, () => panel(part)]));
 // Tabs that are a panel of their own instead of option buttons: the Visitors (room.js), the Spells and Powers (spells.js).
-const PANELS = { fitsets: () => fitBar(save.pick, area) + fitSets(save.pick, area), clfits: () => clFitsPanel(), bkwho: () => bakerPanel(), people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, "Tap a spell to cast it"), powers: () => spellsPanel(POWERS, "Tap a power to use it"),
+const PANELS = { fitsets: () => fitBar(save.pick, area) + fitSets(save.pick, area), clfits: () => clFitsPanel(), people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, "Tap a spell to cast it"), powers: () => spellsPanel(POWERS, "Tap a power to use it"),
   pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
-  hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
+  hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), ...fitTabs("wd", outfitPanel), ...fitTabs("rk", suitsPanel), ...fitTabs("bk", bakerPanel), ...fitTabs("oc", dressPanel), lives: () => livesPanel(), hokind: () => outPanel(["style", "mat", "wall", "roof"]), hodoors: () => outPanel(["door", "doorc", "win", "winc"]), hogarden: () => outPanel(["garden", "ride"]), horoof: () => outPanel(["top", "extra"]), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
   quests: () => questPanel(), goblins: () => questGamePanel("Goblins"), lair: () => questGamePanel("Lair"), rampage: () => questGamePanel("Rampage"), books: () => booksPanel(), lbadv: () => advPanel(), cmmake: () => comicPanel(), ptgo: () => portalPanel("go"), ptcol: () => portalPanel("col"), pttrip: () => portalPanel("trip"), lbdeco: () => libDecoPanel(), toymake: () => toyRowsPanel(TOY_TABS["Make a toy"]), toycol: () => toyRowsPanel(TOY_TABS.Colours), toyface: () => toyRowsPanel(TOY_TABS.Face), toyext: () => toyRowsPanel(TOY_TABS.Extras), toydoes: () => toyRowsPanel(TOY_TABS["What it does"]), pole: () => polePanel(), grpalace: () => grPanel(["wall", "pillar", "lantern", "window", "carpet", "deco"]), grregal: () => grPanel(["robe", "hat", "beard", "held", "throne"]), grcourt: () => grCourtPanel(), ewplay: () => ewPlayPanel(), ewset: () => ewSetPanel(), rdpick: () => rdPickPanel(), rdlook: () => rdPanel(["coat", "antlers", "nose", "harness", "extra"]), rdpow: () => rdPanel(["power"]), bkspit: () => spitootyPanel(), bkbake: () => bakePanel(), bkrecipes: () => recipesPanel(), bkown: () => ownPanel(), bkshow: () => bkShowPanel(),
   mokind: () => moPanel(["kind", "shape", "metal"]), mogems: () => moGemPanel(), molook: () => moPanel(["mark", "extra", "aura"]), mopow: () => moPowPanel(), mowear: () => moWearPanel(),
@@ -218,9 +223,9 @@ const PANELS = { fitsets: () => fitBar(save.pick, area) + fitSets(save.pick, are
   fskind: () => fsPanel(["kind", "size", "zone"]), fscol: () => fsPanel(["col", "col2", "pat"]), fsface: () => fsPanel(["eyes", "mouth"]), fsdress: () => fsPanel(["hat", "extra", "fin", "fx"]), fstank: () => fsPanel(["tank"]), fsout: () => fsOutPanel(), chips: () => chPanel(), cheat: () => chEatPanel(),
   atlhomes: () => atlPanel(["style", "col", "col2"]), atlmid: () => atlPanel(["mid", "cover"]), atlround: () => atlPanel(["folk", "garden", "extras"]), atlwater: () => atlPanel(["water", "light"]), atlname: () => atlNamePanel(), atlsea: () => spPanel(),
   sclooks: () => scPanel(SC_TABS.sclooks), scthings: () => scPanel(SC_TABS.scthings), scclass: () => scClassPanel(), scmaths: () => sqPanel("maths"), scenglish: () => sqPanel("english"), scscience: () => sqPanel("science"),
-  kgbody: () => kgPanel(["form", "col", "cloak", "arms", "chest"]), kgface: () => kgPanel(["eyes", "eye", "glow", "mouth", "crown"]), kghall: () => kgPanel(["throne", "hall", "around"]), kgpow: () => kgPowPanel(), kgname: () => kgNamePanel(), kfbattle: () => kfPanel(),
+  kgbody: () => kgPanel(["form", "col"]), kgcloak: () => kgPanel(["cloak", "arms", "chest"]), kgeyes: () => kgPanel(["eyes", "eye", "glow"]), kgface: () => kgPanel(["mouth", "crown"]), kghall: () => kgPanel(["throne", "hall", "around"]), kgpow: () => kgPowPanel(), kgname: () => kgNamePanel(), kfbattle: () => kfPanel(),
   whwalls: () => whPanel(["mat", "top", "deco"]), whfaces: () => whPanel(["eyes", "eye", "mouth", "glow"]), whbits: () => whPanel(["arms", "crawl", "voice"]), whout: () => whPanel(["canyon", "sky", "beyond"]), whsmash: () => whSmashPanel(),
-  fokeep: () => foPanel(["keep", "wall", "roof", "roofc"]), fodetail: () => foPanel(["gate", "glow", "top", "deco", "sky"]), fodig: () => foPanel(["moat", "pit", "trap"]), foarm: () => foPanel(["towers", "weapon", "drop", "guard"]), fowar: () => foWarPanel(),
+  fokeep: () => foPanel(["keep", "wall"]), foroof: () => foPanel(["roof", "roofc"]), fogate: () => foPanel(["gate", "glow"]), fodetail: () => foPanel(["top", "deco", "sky"]), fodig: () => foPanel(["moat", "pit", "trap"]), foarm: () => foPanel(["towers", "weapon", "drop", "guard"]), fowar: () => foWarPanel(),
   gbody: () => gribPanel(["body", "skin", "belly"]), gheads: () => gribPanel(["heads", "head", "eyes", "horns"]), glegs: () => gribPanel(["legn", "legs"]), gback: () => gribPanel(["back", "tail"]), gcolour: () => gribPanel(["col", "col2", "glow"]), gbreath: () => gribPanel(["breath"]),
   lbwho: () => lbWhoPanel(), lbmaze: () => lbPanel(["size", "walls", "faces"]), lbcopy: () => lbPanel(["trick", "tint", "copies"], "Doppelgangers can turn into anybody. They never get it quite right."), lbtreasure: () => lbPanel(["prize", "find"], `Treasures found: ${save.maze.found.length} of ${Object.keys(LB_PRIZES).length}.`), lbmood: () => lbPanel(["lamp", "air"]),
   lucrew: () => luCrewPanel(), luship: () => luShipPanel(), luland: () => luLandPanel(), luwalk: () => luWalkPanel(),
@@ -230,8 +235,8 @@ const PANELS = { fitsets: () => fitBar(save.pick, area) + fitSets(save.pick, are
   bcolour: () => beastPanel(["skin", "second", "glow"]), battack: () => beastPanel(["attack"]), sbattle: () => sbPanel(),
  recstyle: () => recPanel(["style", "mood", "tempo"]), recins: () => recPanel(["lead", "back", "bass", "drums", "beat"]), rectune: () => recTunePanel(), recfx: () => recPanel(["fx", "extra"]), reccover: () => recPanel(["art", "pic", "a", "b", "disc"]), reclisten: () => recListenPanel(),
   icscoops: () => icScoops(), icbase: () => icPanel(["base"]), icsauce: () => icPanel(["sauce", "much"]), ictops: () => icPanel(["bits", "top", "stick", "face"]), iceat: () => icEatPanel(),
-  odbody: () => odPanel(["body", "skin", "lines"]), odface: () => odPanel(["eyes", "specs", "brows", "nose", "mouth", "fuzz"]), odhair: () => odPanel(["hair", "hairc", "hat"]), odclothes: () => odPanel(["top", "topc", "topc2", "legs", "legc", "feet", "feetc"]), odaids: () => odPanel(["aid", "aidc", "hold"]), odninja: () => ninjaPanel(),
-  rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel(), suits: () => suitsPanel() };
+  odbody: () => odPanel(["body", "skin", "lines"]), odeyes: () => odPanel(["eyes", "specs", "brows"]), odface: () => odPanel(["nose", "mouth", "fuzz"]), odhair: () => odPanel(["hair", "hairc", "hat"]), odtop: () => odPanel(["top", "topc", "topc2"]), odlegs: () => odPanel(["legs", "legc", "feet", "feetc"]), odaids: () => odPanel(["aid", "aidc", "hold"]), odninja: () => ninjaPanel(),
+  rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel() };
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).
 const cardPic = (word, p) => word === "city" ? `<div class="pic petpic icpic scpicc">${atlScene(p, "", "100 20 660 460")}</div>` : word === "sea creature" ? `<div class="pic petpic icpic scpicc">${fsScene({ ...FS_START, ...p }, "130 20 600 440")}</div>` : word === "boat" ? `<div class="pic petpic icpic scpicc">${btScene({ ...BT_START, ...p }, "130 20 570 480")}</div>` : word === "classroom" ? `<div class="pic petpic icpic scpicc">${schoolArt({ ...SC_START, ...p }, SC_CARD)}</div>` : word === "record" ? `<div class="pic petpic icpic">${recCover({ ...REC_START, ...p }, false)}</div>` : word === "toy" ? `<div class="pic petpic icpic">${toyArt({ ...TOY_START, ...p })}</div>` : word === "ice cream" ? `<div class="pic petpic icpic">${icArt(p)}</div>` : word === "resident" ? `<div class="pic petpic oldpic">${odArt(p, "20 30 360 430")}</div>` : word === "flag" ? `<div class="pic petpic flagpic">${flagArt(p)}</div>` : word === "droid" ? `<div class="pic petpic alienpic droidpic">${droidArt(p)}</div>` : word === "alien" ? `<div class="pic petpic alienpic">${alienArt(p)}</div>` : word === "creature" ? `<div class="pic petpic critpic">${critterArt(p)}</div>` : word === "food" ? `<div class="pic petpic foodpic">${foodArt(p)}</div>` : word === "pet" ? `<div class="pic petpic">${petMini(p)}</div>`
   : word === "troll" ? `<div class="pic petpic">${monsterMini(p)}</div>`
@@ -284,8 +289,31 @@ function titleLook() {
 const starred = K => { const one = K.list[save[K.ed]]; if (one && (K.word === "person" || K.word === "troll")) (save.star ||= {})[K.word === "person" ? "people" : "monsters"] = one.id; };
 const lookNow = K => K.own ? lookOf(K.own, Object.keys(K.start)) : lookOf(save.pick, K.slots);
 const freshLook = K => K.own ? Object.assign(K.own, K.start) : (K.slots.forEach(k => save.pick[k] = DEFAULT[k]), K.slots === PERSON && Object.assign(save.pick, fitClone()));
+// Opens saved thing i of the list on the stage.
+function openSaved(K, i) {
+  save[K.ed] = i;
+  for (const k of K.slots) { const v = K.list[i].pick[k]; save.pick[k] = SLOTS[k][0].includes(v) ? v : DEFAULT[k]; }
+  if (K.slots === PERSON) Object.assign(save.pick, fitClone(K.list[i].pick));
+}
+// People are only made in the houses. Anywhere else that shows one dresses somebody already saved: going in brings out the last one worked
+// on, and a new person who isn't finished is put by (save.draft) until you're next in a house.
+function dressWho() {
+  if (!(DRESS_AREAS.includes(area) || area === "Hypno") || save.editing >= 0 || !save.people.length) return;
+  const K = kind(); if (!isDefault(K)) save.draft = lookNow(K);
+  const i = save.people.findIndex(p => p.id === save.star?.people); openSaved(K, i < 0 ? save.people.length - 1 : i);
+}
+function backToNew() {
+  if (!save.draft) return; for (const k of PERSON) save.pick[k] = SLOTS[k][0].includes(save.draft[k]) ? save.draft[k] : DEFAULT[k];
+  Object.assign(save.pick, fitClone(save.draft)); save.editing = -1; delete save.draft;
+}
 $("saveBtn").onclick = () => {
-  const K = kind();
+  const K = kind(), old = K.list[save[K.ed]];
+  if (DRESS_AREAS.includes(area)) {   // no name to ask for, and they stay on the stage
+    if (!old) return toast(save.people.length ? "Tap somebody in My people first." : "Make somebody in one of the houses first.", 2600);
+    old.pick = lookNow(K); starred(K); toast(`💾 Saved ${old.name}!`, 2000); store(); return render();
+  }
+  hoPick = K.word === "person" ? old ? old.house || "" : save.houseAt : old?.house || "";
+  $("nameHome").innerHTML = K.word === "person" || K.word === "pet" ? hoChoices() : "";
   if (save[K.ed] < 0 && K.list.length >= 40) return toast(`That's a lot of ${K.many}! Remove one to make room.`, 3000);
   $("nameTitle").textContent = K.word === "person" ? "What's their name?" : `What's your ${K.word} called?`;
   $("nameIn").value = save[K.ed] >= 0 ? K.list[save[K.ed]].name : K.word === "king" ? save.king.kname : K.word === "city" ? save.city.cname : "";   // he may have been named already
@@ -293,13 +321,15 @@ $("saveBtn").onclick = () => {
   $("nameBox").showModal();
   $("nameIn").focus();
 };
+$("nameHome").onclick = e => { const b = e.target.closest("[data-hopick]"); if (!b) return; hoPick = b.dataset.hopick; for (const x of $("nameHome").querySelectorAll("[data-hopick]")) x.classList.toggle("on", x === b); };
 $("dice").onclick = () => { $("nameIn").value = randomName(kind().word); $("nameIn").focus(); };
 $("nameBox").onclose = () => {
   if ($("nameBox").returnValue !== "ok") return;
   const K = kind(), name = $("nameIn").value.trim() || randomName(K.word);
-  const one = { name, pick: lookNow(K), id: save[K.ed] >= 0 ? K.list[save[K.ed]].id : Date.now() };
+  const one = { ...K.list[save[K.ed]], name, pick: lookNow(K), id: save[K.ed] >= 0 ? K.list[save[K.ed]].id : Date.now() };   // and where they live
   if (save[K.ed] >= 0) K.list[save[K.ed]] = one;
   else { K.list.push(one); save[K.ed] = K.list.length - 1; }
+  if ((K.word === "person" || K.word === "pet") && $("nameHome").innerHTML) moveIn(K.key, one, hoPick); $("nameHome").innerHTML = "";
   starred(K);
   toast(`💾 Saved ${name}! Here's a new ${K.word} to make.`, 2400);
   // Then straight on to a new one, so the saved one isn't changed by accident. Tap their card to change them again.
@@ -320,18 +350,18 @@ $("gallery").onclick = async e => {
   if (del) {
     const i = +del.dataset.del;
     if (!await ask(`Remove ${K.list[i].name}?`, "Remove")) return;
-    for (const rm in save.home) save.home[rm].items = save.home[rm].items.filter(it => it[K.key] !== K.list[i].id);
+    for (const R of everyRoom()) R.items = R.items.filter(it => it[K.key] !== K.list[i].id);
     save.party.guests = save.party.guests.filter(g => g[K.key] !== K.list[i].id);
     K.list.splice(i, 1);
     if (save[K.ed] === i) save[K.ed] = -1; else if (save[K.ed] > i) save[K.ed]--;
+    if (K.word === "person" && DRESS_AREAS.includes(area)) { if (save.people.length) dressWho(); else { area = "People"; toast("👋 Make somebody new to dress up!", 2600); } }
   } else if (card) {
     const i = +card.dataset.i;
     save[K.ed] = i; starred(K);
     if (K.own) { for (const k in K.start) K.own[k] = K.list[i].pick[k] ?? K.start[k]; if (K.word === "beast") beastAway(); store(); return render(); }   // hatches again
     tab = "";
     if (K.word === "person" && !PERSON_AREAS.includes(area) && area !== "Hypno") area = "People";   // the academy just picks who
-    for (const k of K.slots) { const v = K.list[i].pick[k]; save.pick[k] = SLOTS[k][0].includes(v) ? v : DEFAULT[k]; }
-    if (K.slots === PERSON) Object.assign(save.pick, fitClone(K.list[i].pick));
+    openSaved(K, i);
   } else return;
   store(); render();
 };
@@ -339,11 +369,13 @@ $("gallery").onclick = async e => {
 // Back out to the map the building stands on: the town, or space (space.js).
 $("areas").onclick = e => { if (e.target.closest("[data-town]")) { const b = buildingOf(area); world = SPACE_BUILDINGS.includes(b) ? "space" : MONSTER_BUILDINGS.includes(b) || b === RAMP_PLACE ? "monster" : POLE_BUILDINGS.includes(b) ? "pole" : OCEAN_BUILDINGS.includes(b) ? "ocean" : "town"; area = "Town"; render(); } };
 const tabWas = {};   // the tab you were last on in each group
-$("tabs").onclick = e => { const g = e.target.closest(".tabgroup")?.dataset.group; if (g) { const L = AREAS[area].groups[g], was = tabWas[area + g]; tab = L.includes(was) ? was : L[0]; return render(); } const t = e.target.closest(".tab"); if (t) { tab = t.dataset.tab; render(); } };
+const groupKey = g => (isHouse(area) ? "House" : area) + g;
+$("tabs").onclick = e => { const g = e.target.closest(".tabgroup")?.dataset.group; if (g) { const L = AREAS[area].groups[g], was = tabWas[groupKey(g)]; tab = L.includes(was) ? was : L[0]; return render(); } const t = e.target.closest(".tab"); if (t) { tab = t.dataset.tab; render(); } };
 $("options").onclick = e => {
   const b = e.target.closest(".opt"), guest = e.target.closest("[data-pid]"), pet = e.target.closest("[data-petid]"), mon = e.target.closest("[data-monid]");
   const spell = e.target.closest("[data-spell]");
   if (fitClick(e)) return;
+  if (area === "Home" && hoClick(e)) return;
   if (area === "Clothes" && clothesClick(e)) return;
   if (area === "Party" && partyClick(e)) return;
   if (inBattle() && battleClick(e)) return;
@@ -406,8 +438,9 @@ document.body.classList.toggle("testing", !!profile.test);
 $("who").textContent = (profile.test ? "🧪 " : "👤 ") + profile.name;
 $("who").onclick = () => location.replace(location.pathname + "?intro=title");
 $("surprise").onclick = () => {
-  // A random look from what this building offers (the People Shop never picks magic, the tower only picks magic).
+  // A random look from what this building offers (a house never picks magic, the tower only picks magic).
   const any = k => { const vs = valuesIn(area, k), v = vs[Math.floor(Math.random() * vs.length)]; if (PERSON.includes(k)) fitPick(save.pick, fitPlace(), k, v); else save.pick[k] = v; };
+  if (hoOutside()) return hoSurprise();
   if (area === "Library") return librarySurprise();
   if (area === "Bakery") return bakerySurprise();
   if (area === "Toys") return toySurprise();

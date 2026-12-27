@@ -2352,3 +2352,9 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 .tabgroup{font-family:inherit;font-weight:700;font-size:15px;color:inherit;background:#ffffff12;border:2px solid #ffffff33;border-radius:12px;padding:7px 13px;cursor:pointer}
 .tabgroup.on{background:#ffd54a;border-color:#ffd54a;color:#1b1848}
 .brow + .fitbar, .strow + .fitbar { margin-top: 10px; }
+/* The neighbourhood (houses.js): the pictures on its buttons, where somebody lives on their card, and the houses in the naming box. */
+.hopic { display: flex; align-items: center; justify-content: center; width: 84px; height: 72px; font-size: 26px; } .hopic svg { width: 100%; height: 100%; }
+.hoat { font-size: 11px; line-height: 1.2; padding: 0 4px 6px; opacity: .8; }
+#nameHome:not(:empty) { max-width: 760px; margin-bottom: 16px; } #nameHome h3 { margin: 0 0 8px; } #nameHome .hopic { height: 58px; }
+.mbname.mbhouse { font-size: calc(var(--mbf) * .8); padding: 3px 8px; }
+.card:has(.hoat) { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; } .hoat { margin-top: auto; }

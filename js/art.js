@@ -135,7 +135,7 @@ const SCENE_ART = (() => {
 const SCENES = Object.fromEntries(Object.entries(SCENE_ART).map(([k, s]) =>
   [k, `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" width="560" height="480" preserveAspectRatio="xMidYMax slice">${s}</svg>`)}') center bottom / cover no-repeat`]));
 
-// The backgrounds inside the buildings, the same size as the scenes. The People Shop is plain on purpose, so the
+// The backgrounds inside the buildings, the same size as the scenes. Where people are made is plain on purpose, so the
 // person stands out; the Wizard's Tower is a room at the top of the tower.
 const BACKDROP_ART = {
   People: `<defs><linearGradient id="bdp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e4f7"/><stop offset="1" stop-color="#cfe9ef"/></linearGradient></defs>

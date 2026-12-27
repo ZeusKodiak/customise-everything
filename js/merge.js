@@ -6,7 +6,7 @@
 const MERGE_FEWEST = /^((smash|maze|kingfight|serpent)\.best\.|castle\.(goblinBest|rampBest)$)/;   // records where the smallest is the best (0 is no record yet)
 const MERGE_MOST = /^(castle|ninja\.best|bakery\.n|fortress\.beaten|battle\.wins|workshop\.best|library\.done|lessons\.(stars|best))\.|^(workshop\.best|beast\.wins|rocket\.trips|cinema\.shows|moon\.(landings|rocks)|blackhole\.trips|powersWon)$/;
 const MERGE_ALL = /(^|\.)(found|seen|done)$/;   // plain lists of what's been found
-const MERGE_WHOLE = /(^|\.)(pick|look|cast)$/;  // a look is one thing: never half of each
+const MERGE_WHOLE = /(^|\.)(pick|look|cast|draft)$/;  // a look is one thing: never half of each
 const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
 const sameData = (a, b) => {
   if (a === b) return true;

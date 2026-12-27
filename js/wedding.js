@@ -164,14 +164,14 @@ function couplePanel() {
 const albumPic = s => s.k === "pid" ? `<div class="pic" style="background:${BACKDROPS.People}"><div>${wedArt(s.pick, s.fit)}</div></div>` : dressed(s.k, s.pick, s.fit || {}, cardPic(WED_KINDS[s.k][0], s.pick));
 // The Outfits tab: for each of the couple, a row of buttons per part, each showing them in it.
 // People have wedding outfits (outfits.js); pets and trolls choose from PET_FIT (a veil and a bow tie).
-function outfitPanel() {
+function outfitPanel(part) {
   if (!couple().length) return `<div class="empty">Pick who's getting married in the Couple tab first.</div>`;
   return `<p class="ptip">Dress them up for the big day!</p>` + couple().map(({ k, one }) => {
     const key = `${k}:${one.id}`, fit = fitOf(key);
-    if (k !== "pid") return `<h3>${esc(one.name)}</h3>` + Object.keys(PET_FIT).map(part => `<div class="wfitrow"><span>${part === "head" ? "Veil" : "Bow tie"}</span><div class="wopts">` +
+    if (k !== "pid") return part !== "sets" ? "" : `<h3>${esc(one.name)}</h3>` + Object.keys(PET_FIT).map(part => `<div class="wfitrow"><span>${part === "head" ? "Veil" : "Bow tie"}</span><div class="wopts">` +
       Object.entries(PET_FIT[part]).map(([v, name]) => `<button class="opt${fit[part] === v ? " on" : ""}" data-fit="${key}|${part}|${v}" title="${name}"><span class="pthumb wpet">${dressed(k, one.pick, { ...fit, [part]: v }, k === "petid" ? petMini(one.pick) : k === "monid" ? monsterMini(one.pick) : folkMini(k, one.pick))}</span></button>`).join("") + `</div></div>`).join("");
-    return `<h2 class="fitname">${esc(one.name)}</h2>` + fitPanel(one, "Wedding");
-  }).join("");
+    return `<h2 class="fitname">${esc(one.name)}</h2>` + fitPanel(one, "Wedding", part);
+  }).join("") + (part !== "sets" && couple().every(c => c.k !== "pid") ? `<div class="empty">These clothes are for people. Everybody else's are in Whole outfits.</div>` : "");
 }
 function albumPanel() {
   const A = save.wedding.album;

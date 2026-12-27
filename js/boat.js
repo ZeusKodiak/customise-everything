@@ -118,8 +118,10 @@ const BT_CAP = {
   octo: ["Octopus", () => `<path d="M-30,0 Q-22,-20 -26,-46 Q-24,-80 0,-80 Q24,-80 26,-46 Q22,-20 30,0 Q18,4 12,-12 Q8,4 0,-10 Q-8,4 -12,-12 Q-18,4 -30,0Z" fill="#8a5ad0" ${btO(4)}/><circle cx="-10" cy="-50" r="8" fill="#fff" ${btO(3)}/><circle cx="10" cy="-50" r="8" fill="#fff" ${btO(3)}/><circle cx="-9" cy="-49" r="3.500" fill="#1a1430"/><circle cx="11" cy="-49" r="3.500" fill="#1a1430"/><path d="M-26,-74 Q0,-104 26,-74Z" fill="#2c3e70" ${btO(4)}/>`],
   robot: ["Robot", () => `<rect x="-22" y="-44" width="44" height="44" rx="6" fill="#8d97a8" ${btO(4)}/><rect x="-18" y="-80" width="36" height="32" rx="6" fill="#c9d0dc" ${btO(4)}/><circle cx="-8" cy="-64" r="5" fill="#6affd0" ${btO(2.5)}/><circle cx="8" cy="-64" r="5" fill="#6affd0" ${btO(2.5)}/><path d="M0,-80 V-92" ${btO(4)}/><circle cy="-95" r="5" fill="#e0444a" ${btO(3)}/>`],
 };
-const btCapWho = L => { if (L.cap === "me" || L.cap[0] === "p" && /^p\d/.test(L.cap)) return save.people.find(p => "p" + p.id === L.cap) || save.people.at(-1) || { name: "", pick: lookOf(DEFAULT, PERSON) }; return null; };
-const btCap = (L, K) => { const [x, y] = K.cap, who = btCapWho(L); return who ? nest(personArt(who.pick), x - 58, y - 110, 116, 139) : `<g transform="translate(${x} ${y - 14}) scale(1.05)">${(BT_CAP[L.cap] || BT_CAP.none)[1]()}</g>`; };
+// Anybody who's diving (ocean.js) is in the water, not on board. "Me" is the newest person who's still dry.
+const btDry = p => !save.ocean?.divers?.[p.id];
+const btCapWho = L => { if (L.cap === "me" || L.cap[0] === "p" && /^p\d/.test(L.cap)) { const one = save.people.find(p => "p" + p.id === L.cap); return one ? btDry(one) && one : save.people.length ? save.people.findLast(btDry) : { name: "", pick: lookOf(DEFAULT, PERSON) }; } return null; };
+const btCap = (L, K) => { const [x, y] = K.cap, who = btCapWho(L); if (who === undefined || who === false) return ""; return who ? nest(personArt(who.pick), x - 58, y - 110, 116, 139) : `<g transform="translate(${x} ${y - 14}) scale(1.05)">${(BT_CAP[L.cap] || BT_CAP.none)[1]()}</g>`; };
 const btFlagArt = v => BT_FLAG[v][1] ? `<svg width="56" height="36" viewBox="0 0 56 36" overflow="hidden">${BT_FLAG[v][1]()}</svg>` : "";   // nothing on a flag sticks out of it
 let btIds = 0;
 function boatArt(L0) {
@@ -146,9 +148,12 @@ const BT_SEA = {
   gum: ["Pink lemonade", ["#ff8ac0", "#e86aa8"], () => btSky("#b8e8ff", "#fff0f8", btCloud(180, 90, 1.2, "#ffd0e8") + btCloud(620, 80, 1, "#ffe6a8") + bits(9, i => `<circle cx="${60 + i * 95}" cy="${290 - i % 3 * 24}" r="${7 + i % 3 * 3}" fill="none" stroke="#ff8ac0" stroke-width="4"/>`))],
 };
 const btWave = (y, c, cls, o = 1) => `<path class="${cls}" d="M-160,${y} ${bits(15, () => "q20,-16 40,0 t40,0")} V490 H-160Z" fill="${c}" opacity="${o}"/>`;
-const btScene = (L, view = "0 0 860 480") => { const [, [a, b], sky] = BT_SEA[L.sea]; return `<svg viewBox="${view}" width="100%" height="100%">${sky()}${btWave(334, b, "btw1")}<g transform="translate(416 372)"><g class="btbob" data-btboat>${boatArt(L)}</g></g>${btWave(388, a, "btw2", .88)}${btWave(436, b, "btw1", .7)}</svg>`; };
+const btScene = (L, view = "0 0 860 480", wet = "") => { const [, [a, b], sky] = BT_SEA[L.sea]; return `<svg viewBox="${view}" width="100%" height="100%">${sky()}${btWave(334, b, "btw1")}<g transform="translate(416 372)"><g class="btbob" data-btboat>${boatArt(L)}</g></g>${btWave(388, a, "btw2", .88)}${wet}${btWave(436, b, "btw1", .7)}</svg>`; };
+// The divers, bobbing in the water round the boat: head and shoulders out, the rest under the front wave.
+const BT_SWIM = [[150, -4], [690, 0], [290, 10], [560, 8], [48, 6], [806, 4]];
+const btDivers = () => ocDivers().map((p, i) => { const [x, y] = BT_SWIM[i]; return `<g transform="translate(${x} ${392 + y})"><g class="btbob" style="animation-delay:-${i * 1.3}s"><ellipse cy="52" rx="52" ry="9" fill="none" stroke="#e8faff" stroke-width="4" opacity=".8"/>${nest(personArt(p.pick), -80, -44, 160, 192)}</g></g>`; }).join("");
 const boatName = () => save.boats[save.editingBoat]?.name || "New boat";
-function drawBoat() { $("stage").style.background = "#2a80c0"; $("nametag").textContent = boatName(); $("boatpad").innerHTML = btScene(save.boat); }
+function drawBoat() { $("stage").style.background = "#2a80c0"; $("nametag").textContent = boatName(); $("boatpad").innerHTML = btScene(save.boat, undefined, btDivers()); }
 
 // --- What it sounds like ----------------------------------------------------------------------------------------------------------------
 const BT_HORN = { toot: ["Toot toot!", () => tune([[440, 1], [0, .4], [440, 2]], .16, "square", .04)], fog: ["Foghorn", () => tune([[82, 6]], .2, "sawtooth", .08)], quack: ["Quack", () => tune([[520, .5], [410, .7], [0, .4], [520, .5], [410, .7]], .1, "sawtooth", .05)], trumpet: ["Trumpet", () => tune([[523, 1], [523, .5], [523, .5], [784, 2.5]], .13, "square", .04)], roar: ["Roar", () => tune([[130, 1], [98, 1], [73, 3]], .15, "sawtooth", .08)], moo: ["Moo", () => tune([[196, 1], [220, 2.5], [165, 1.5]], .16, "sawtooth", .05)], shanty: ["Sea shanty", () => tune([[392, 1], [523, 1], [523, 1], [659, 1], [523, 1], [587, 1], [659, 2], [523, 2]], .15, "triangle", .08)], burp: ["Burp", () => tune([[110, .8], [92, .8], [123, .6], [73, 1.6]], .1, "sawtooth", .07)] };
@@ -187,7 +192,7 @@ function boatClick(e) {
   if ("btset" in d) return world === "ocean" ? oceanHome() : oceanGo();
   if (d.ocdiver || d.ocgo) return diverClick(d);
   if (d.bt) { const [k, v] = d.bt.split(":"); if (k === "kind" && L.col === (BT_OWN[L.kind] || "red")) L.col = BT_OWN[v] || "red"; L[k] = v; store(); render(); if (k === "horn") btToot(); else if (k === "kind") foAgain($("boatpad").querySelector("[data-btboat]"), "bthop"); return; }
-  if (d.btcap) { L.cap = d.btcap; store(); render(); return; }
+  if (d.btcap) { L.cap = d.btcap; if (/^p\d/.test(d.btcap)) delete save.ocean.divers[d.btcap.slice(1)];   /* out of the water to be captain */ store(); render(); return; }
   if (d.btdeck) { const on = L.deck.split(",").filter(Boolean), k = d.btdeck; L.deck = (on.includes(k) ? on.filter(x => x !== k) : [...on, k].slice(-3)).join(","); store(); render(); }
 }
 $("boatpad").addEventListener("click", boatClick);

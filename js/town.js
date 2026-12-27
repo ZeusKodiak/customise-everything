@@ -5,14 +5,13 @@ const TOWN_W = 6400, TOWN_H = 5000;
 // x, y: where the building's front door meets the ground on the map. area: the part of the game inside it.
 // soon: still being built (shown with a sign, and tapping it just says so).
 const BUILDINGS = [
-// Each stands in the part of town it belongs to (townplan.js has the layout). The map opens on My House.
-  { id: "house", name: "My House", icon: "🏠", area: "Home", x: 1650, y: 3350 },          // Maple Lane, among the houses
+// Each stands in the part of town it belongs to (townplan.js has the layout). The houses are named after who lives in them (houses.js).
+  ...HOUSES.map(h => ({ id: h.id, icon: "🏠", area: "Home", x: h.x, y: h.y, get name() { return houseName(h.id); } })),
   { id: "market", name: "Supermarket", icon: "🛒", area: "Food", x: 2350, y: 2050 },        // High Street
-  { id: "people", name: "People Shop", icon: "🧑", area: "People", x: 3550, y: 2050 },      // High Street, by the square
-  { id: "clothes", name: "Clothes Shop", icon: "🧥", area: "Clothes", x: 3920, y: 2050 },    // High Street, next to the People Shop (clothes.js)
+  { id: "clothes", name: "Clothes Shop", icon: "🧥", area: "Clothes", x: 3920, y: 2050 },    // High Street, by the Wedding Chapel (clothes.js)
   { id: "pets", name: "Pet Shop", icon: "🐾", area: "Pets", x: 2300, y: 2750 },             // Market Street
   { id: "party", name: "Party Zone", icon: "🪩", area: "Party", x: 3400, y: 2750 },         // Market Street
-  { id: "chapel", name: "Wedding Chapel", icon: "💒", area: "Wedding", x: 1600, y: 3950 },  // Elm Road, by the park
+  { id: "chapel", name: "Wedding Chapel", icon: "💒", area: "Wedding", x: 3550, y: 2050 },  // High Street, by the square
   { id: "hypno", name: "Hypnosis Academy", icon: "🌀", area: "Hypno", x: 1700, y: 1500 },   // the edge of Misty Woods
   { id: "wizard", name: "Wizard's Tower", icon: "🧙", area: "Wizard", x: 800, y: 960 },     // deep in Misty Woods
   { id: "hero", name: "Superhero HQ", icon: "🦸", area: "Hero", x: 5320, y: 1450 },         // Downtown, among the towers
@@ -31,7 +30,7 @@ const BUILDINGS = [
   { id: "records", name: "Record Store", icon: "🎸", area: "Records", x: 1960, y: 2750 },     // Market Street (records.js)
   { id: "rocket", name: "Rocket Ship", icon: "🚀", area: "Rocket", x: 5870, y: 860 },         // up on the hills above Downtown, at the end of Launch Road
 ];
-const buildingOf = a => a === "Rampage" ? RAMP_PLACE : a === "Portal" ? allBuildings().find(b => b.id === (world === "monster" ? "mportal" : "portal")) : (world === "ocean" && OCEAN_BUILDINGS.find(b => b.area === a)) || allBuildings().find(b => b.area === a);   // the Dark Portal has a building on each side   // space.js has the space map's
+const buildingOf = a => isHouse(a) ? BUILDINGS.find(b => b.id === save.houseAt) : a === "Rampage" ? RAMP_PLACE : a === "Portal" ? allBuildings().find(b => b.id === (world === "monster" ? "mportal" : "portal")) : (world === "ocean" && OCEAN_BUILDINGS.find(b => b.area === a)) || allBuildings().find(b => b.area === a);   // the Dark Portal has a building on each side   // space.js has the space map's
 // Every building on any map: the town's, space's (space.js), the quest's (castle.js), the Monster Dimension's (monsterworld.js) and the North Pole's (northpole.js).
 const allBuildings = () => [...BUILDINGS, ...SPACE_BUILDINGS, ...QUEST_BUILDINGS, ...MONSTER_BUILDINGS, ...POLE_BUILDINGS, ...OCEAN_BUILDINGS];
 let world = "town";   // which map the map screen shows: "town", "space" (space.js), "monster" (monsterworld.js) "pole" (northpole.js) or "ocean" (ocean.js). Not saved: a new game starts in town.
@@ -47,23 +46,8 @@ const ol = (c = "#2a2550", w = 4) => `stroke="${c}" stroke-width="${w}" stroke-l
 // Each building is drawn with its front door at (0, 0), standing up from there (negative y).
 const BUILDING_ART = {
   // A shop with a striped awning; its windows show the people (or animals) sold inside.
-  people: () => shopArt(bc("people", "roof", "#2ee6c5"), "#ffffff", "#ff9a3c", bc("people", "wall", "#f4efe6"), [
-    nest(personArt({ ...DEFAULT, hair: "bob", hairc: "red", shirtc: "green" }), -128, -118, 92, 110),
-    nest(personArt({ ...DEFAULT, hair: "spiky", skin: "6", shirtc: "yellow", pantsc: "navy" }), 36, -118, 92, 110)]),
   pets: () => shopArt(bc("pets", "roof", "#a78bfa"), "#ffffff", "#3fb95a", bc("pets", "wall", "#f4efe6"), [
     nest(animalArt("cat"), -122, -100, 80, 80), nest(animalArt("dog", "natural", true), 42, -100, 80, 80)]),
-  house: () => {
-    // Unless a colour is chosen, the walls are the colour of the living room.
-    const wall = bc("house", "wall", WALLS[save.home.living.wall]?.[0] || "#f4efe6");
-    const win = (x, y) => `<rect x="${x}" y="${y}" width="56" height="50" rx="4" fill="#9fd8f0" ${ol()}/><path d="M${x + 28},${y} v50 M${x},${y + 25} h56" stroke="#2a2550" stroke-width="3"/>`;
-    return `<rect x="60" y="-290" width="34" height="70" fill="#a0522d" ${ol()}/>
-      <rect x="-140" y="-190" width="280" height="190" fill="${wall}" ${ol()}/>
-      <polygon points="-162,-186 0,-300 162,-186" fill="${bc("house", "roof", "#c0504d")}" ${ol()}/>
-      <circle cx="0" cy="-232" r="20" fill="#9fd8f0" ${ol()}/>
-      ${win(-118, -160)}${win(62, -160)}${win(-118, -80)}${win(62, -80)}
-      <rect x="-30" y="-104" width="60" height="104" rx="6" fill="#3b82f6" ${ol()}/><circle cx="18" cy="-50" r="4" fill="#ffc83d"/>
-      <path d="M-60,0 q-10,-18 4,-26 q14,8 4,26Z M60,0 q10,-18 -4,-26 q-14,8 -4,26Z" fill="#3f9a4a"/>`;
-  },
   // Based on the real Troll Hole: a white-painted box with grey smudges, green slime dripping down it,
   // the name written on two sticky labels, holes cut for windows and a door, and the box's old printing upside down.
   troll: () => {
@@ -218,8 +202,11 @@ const soonArt = x => `<g transform="translate(${x} 10)"><rect x="-4" y="-70" wid
 // in order of how far down the map it stands, the woods' magic, the buildings' name tags, and the time of day on top.
 function townArt() {
   const T = SEASONS[save.town.season], P = PATHS[save.town.paths], F = save.town.f, L = townLayout();
-  const label = b => `<g transform="translate(0 56)"><rect x="${-b.name.length * 7.5 - 26}" y="-22" width="${b.name.length * 15 + 52}" height="40" rx="20" fill="#1b1848" opacity=".88"/>
-    <text x="0" y="6" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${b.icon} ${b.name}</text></g>`;
+  // A long name (a house with a lot of people) goes on two lines.
+  const label = b => { const long = b.name.length > 25 && b.name.lastIndexOf(" ", Math.ceil(b.name.length / 2) + 4); if (long > 0) { const L = [b.name.slice(0, long), b.name.slice(long + 1)], w = Math.max(L[0].length + 2, L[1].length) * 7.2 + 22;
+      return `<g transform="translate(0 56)"><rect x="${-w}" y="-22" width="${w * 2}" height="64" rx="20" fill="#1b1848" opacity=".88"/>${L.map((s, i) => `<text y="${4 + i * 26}" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${i ? "" : b.icon + " "}${esc(s)}</text>`).join("")}</g>`; }
+    return `<g transform="translate(0 56)"><rect x="${-b.name.length * 7.5 - 26}" y="-22" width="${b.name.length * 15 + 52}" height="40" rx="20" fill="#1b1848" opacity=".88"/>
+    <text x="0" y="6" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${b.icon} ${esc(b.name)}</text></g>`; };
   const standing = [
     ...L.trees.map(t => [t[1], treeArt(t, T)]),
     ...BUILDINGS.map(b => { const [w, , , top] = BSHAPE[b.id];
@@ -284,6 +271,7 @@ function enterBuilding(id) {
   if (b.soon) return remark(`${b.icon} The ${b.name} is still being built. Coming soon!`, 2600);
   if (SPACE_BUILDINGS.includes(b)) lastSpace = id; else if (MONSTER_BUILDINGS.includes(b)) lastMonster = id; else if (POLE_BUILDINGS.includes(b)) lastPole = id; else if (OCEAN_BUILDINGS.includes(b)) lastOcean = id; else lastBuilding = id;
   area = b.area; tab = "";
+  if (b.area === "Home") { save.houseAt = id; roomSel = null; backToNew(); } else dressWho();   // game.js
   render();
   scrollTo(0, 0);
 }
@@ -310,3 +298,4 @@ $("townmap").addEventListener("pointerup", () => {
   else if (d && !d.moved && d.sp) spaceTap(d.sp);       // a planet, a comet... (space.js)
   else if (d && !d.moved && d.d) tapDecor(d.d);         // a building you can't go into says something
 });
+for (const h of HOUSES) BUILDING_ART[h.id] = () => houseArt(hoLook(h.id));   // houses.js

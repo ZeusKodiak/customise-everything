@@ -19,7 +19,7 @@ const facingOf = it => FRONTV.includes(it.f) ? cw(FACING[it.d || 0]) : FACING[it
 
 let roomSel = null, roomDrag = null;   // the piece picked (shows the turn and remove buttons), and the one being dragged
 let dropDoor = null;   // the room whose doorway a visitor is being dragged over (it glows; letting go there sends them through)
-const here = () => save.home[save.homeRoom];
+const here = () => homeNow()[save.homeRoom];
 const petById = id => save.pets.find(pp => pp.id === id), monById = id => save.monsters.find(pp => pp.id === id);
 const real = it => it.f ? FSIZE[it.f] : it.petid ? petById(it.petid) : it.monid ? monById(it.monid) : it.alienid || it.droidid || it.oldid ? folkOf(it) : save.people.some(pp => pp.id === it.pid);
 const roomItems = (room = here()) => room.items.filter(real);
@@ -106,7 +106,7 @@ function turn(it) { it.d = CW_NEXT[it.d || 0]; place(it, it.u, it.v); }
 
 // Walls, floor and doorways, as one drawing.
 function roomBackdrop(r) {
-  const room = save.home[r], [wc, wp, wkind] = WALLS[room.wall], [fc, fl, fkind] = FLOORS[room.floor];
+  const room = homeNow()[r], [wc, wp, wkind] = WALLS[room.wall], [fc, fl, fkind] = FLOORS[room.floor];
   const B = toScreen(0, 0), L = toScreen(0, RN), R = toScreen(RN, 0), F = toScreen(RN, RN);
   const pt = a => a.map(n => n.toFixed(1)).join(","), up = ([x, y], h = WALLH) => [x, y - h];
   const leftWall = [L, B, up(B), up(L)].map(pt).join(" "), rightWall = [B, R, up(R), up(B)].map(pt).join(" ");
@@ -130,9 +130,9 @@ function roomBackdrop(r) {
     const hinge = i ? b : a, tip = i ? toScreen(3.3, .8) : toScreen(.8, 3.3), leaf = [hinge, tip, up(tip, DOORH), up(hinge, DOORH)].map(pt).join(" ");
     const knob = [hinge[0] + (tip[0] - hinge[0]) * .85, hinge[1] + (tip[1] - hinge[1]) * .85 - DOORH * .45];
     return `<g data-go="${to}" style="cursor:pointer"><title>Go to the ${ROOMS[to].name.toLowerCase()}</title>
-      <polygon points="${hole}" fill="${WALLS[save.home[to].wall][0]}"/>
+      <polygon points="${hole}" fill="${WALLS[homeNow()[to].wall][0]}"/>
       <polygon points="${hole}" fill="#1a1d26" opacity="${i ? .5 : .4}"/>
-      <polygon points="${[a, b, up(b, 10), up(a, 10)].map(pt).join(" ")}" fill="${FLOORS[save.home[to].floor][0]}"/>
+      <polygon points="${[a, b, up(b, 10), up(a, 10)].map(pt).join(" ")}" fill="${FLOORS[homeNow()[to].floor][0]}"/>
       <polygon points="${hole}" fill="none" stroke="#f4efe6" stroke-width="5" stroke-linejoin="round"/>
       ${dropDoor === to ? `<polygon points="${hole}" fill="#2ee6c5" opacity=".55" stroke="#2ee6c5" stroke-width="7" stroke-linejoin="round"/>` : ""}
       <polygon points="${leaf}" fill="#c08a58" stroke="#8a5a34" stroke-width="2" stroke-linejoin="round"/>
@@ -155,7 +155,7 @@ function roomBackdrop(r) {
   </svg>`;
 }
 function roomHTML(r) {
-  const room = save.home[r], items = roomItems(room), sel = items.includes(roomSel) ? roomSel : null;
+  const room = homeNow()[r], items = roomItems(room), sel = items.includes(roomSel) ? roomSel : null;
   let html = `<div id="roomback" style="position:absolute;inset:0">${roomBackdrop(r)}</div>`;
   for (const it of roomOrder(items)) {
     const b = itemBox(it, items), i = room.items.indexOf(it), on = it === sel ? " on" : "";
@@ -194,8 +194,8 @@ function doorAt(px, py) {
 // A visitor dropped on a doorway goes through to that room, onto clear floor there; you stay where you are.
 function sendThrough(it, to) {
   here().items.splice(here().items.indexOf(it), 1);
-  freeSpot(it, save.home[to].items);
-  save.home[to].items.push(it);
+  freeSpot(it, homeNow()[to].items);
+  homeNow()[to].items.push(it);
   const who = it.pid ? save.people.find(p => p.id === it.pid) : it.petid ? petById(it.petid) : it.monid ? monById(it.monid) : folkOf(it);
   roomSel = null;
   toast(`${who ? esc(who.name) : "They"} went into the ${ROOMS[to].name.toLowerCase()}!`);
@@ -243,7 +243,7 @@ function freeSpot(it, items) {
 // They turn up on clear floor (freeSpot), like new furniture.
 function invite(key, id, msg, extra = {}) {
   if (here().items.some(it => it[key] === id)) return toast(msg);
-  for (const r in save.home) save.home[r].items = save.home[r].items.filter(it => it[key] !== id);
+  for (const R of everyRoom()) R.items = R.items.filter(it => it[key] !== id);   // out of any other house too
   const it = { [key]: id, ...extra };
   freeSpot(it, here().items);
   here().items.push(it);
@@ -260,7 +260,7 @@ function peoplePanel() {
   const people = save.people.map(pp => `<button class="card${inRoom("pid", pp.id)}" data-pid="${pp.id}">${cardPic("person", pp.pick)}<div class="nm">${esc(pp.name)}</div></button>`).join("");
   const cards = (list, key, word) => list.map(pp => `<button class="card${inRoom(key, pp.id)}" data-${key}="${pp.id}">${cardPic(word, pp.pick)}<div class="nm">${esc(pp.name)}</div></button>`).join("");
   const pets = cards(save.pets, "petid", "pet"), monsters = cards(save.monsters, "monid", "troll");
-  return `<h3>Invite your people into the ${room}</h3>` + (people ? `<div id="invite" class="gallery">${people}</div>` : `<div class="empty">Save some people in the People Shop, then invite them in here.</div>`) +
+  return `<h3>Invite your people into the ${room}</h3>` + (people ? `<div id="invite" class="gallery">${people}</div>` : `<div class="empty">Make somebody in the Make a person tabs and save them, then invite them in here.</div>`) +
     `<h3>Bring your pets into the ${room}</h3>` + (pets ? `<div class="gallery">${pets}</div>` : `<div class="empty">Save a pet in the Pet Shop, then bring it in here.</div>`) +
     `<h3>Bring your trolls into the ${room}</h3>` + (monsters ? `<div class="gallery">${monsters}</div>` : `<div class="empty">Save a troll in the Troll Hole, then bring it in here.</div>`) +
     // Aliens and droids only once some have been made in space (droid.js).
@@ -271,7 +271,7 @@ function peoplePanel() {
 // Dragging. Pointer positions are turned into stage pixels (the page may be zoomed to fill a big screen).
 function roomPoint(e) { const r = $("stage").getBoundingClientRect(), k = 560 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; }
 $("stage").addEventListener("pointerdown", e => {
-  if (area !== "Home") return;
+  if (area !== "Home" || hoOutside()) return;
   const door = e.target.closest("[data-go]");
   if (door) return goRoom(door.dataset.go);
   const act = e.target.closest("[data-act]");
@@ -320,7 +320,7 @@ $("stage").addEventListener("pointerup", () => {
   store(); render();
 });
 $("stage").addEventListener("dblclick", e => {
-  const el = area === "Home" && e.target.closest("img.it");
+  const el = area === "Home" && !hoOutside() && e.target.closest("img.it");
   if (el) { turn(here().items[+el.dataset.i]); store(); render(); }
 });
 

@@ -139,13 +139,17 @@ const ocDivers = () => save.people.filter(p => save.ocean.divers[p.id]).slice(-O
 const diversArt = () => ocDivers().map((p, i) => { const [x, y] = OC_DIVE_AT[i]; return `<g transform="translate(${x} ${y})"><g class="ocm-${i % 2 ? "bob" : "swim"}" style="animation-delay:-${i * 1.7}s"><g class="sdecor" data-sp="diver-${p.id}"><g class="ocdiver${worn(p.pick, "Harbour").suit === "mermaid" ? " mer" : ""}${wears(worn(p.pick, "Harbour"), "held") ? " hold" : ""}" transform="rotate(${[34, -30, 38, -36, 28, -34][i]})">${nest(personArt(p.pick), -100, -120, 200, 240)}</g></g><g class="ocbub">${bits(3, j => `<circle cx="${40 + j * 12}" cy="${-90 - j * 26}" r="${6 + j * 3}" fill="none" stroke="#e8faff" stroke-width="3" opacity=".8"/>`)}</g></g></g>`; }).join("");
 function diverSays(id) { const p = save.people.find(p => p.id == id); remark(`🤿 ${p ? p.name : "A diver"}: "${lbAny(["Blub blub blub!", "I can see your house from here! No, wait, that's a rock.", "Something just tickled my foot.", "It's lovely once you're in!", "A fish winked at me.", "Is it lunchtime up there?"])}"`, 3600); tune([[392, .6], [523, 1]], .1, "sine", .06); }
 let ocPick = null;
+const ocWho = () => save.people.find(p => p.id === ocPick) || save.people.at(-1), OC_NOBODY = `<div class="empty">Make somebody in one of the houses and save them. Then they can come to the Harbour!</div>`;
+const ocPeople = (attr, on) => `<div class="strow">${save.people.map(p => btBtn(`${attr}="${p.id}"`, on(p), `<svg viewBox="110 10 380 330">${nest(personArt(p.pick), 0, 0, 600, 720)}</svg>`, esc(p.name) + (save.ocean.divers[p.id] ? " 🤿" : ""))).join("")}</div>`;
+// The Divers tab: tap people into the water and out again. The four Outfits tabs (dressPanel) are for anybody at the Harbour.
 function diversPanel() {
-  const D = save.ocean.divers, P = save.people, who = P.find(p => p.id === ocPick) || P.at(-1); if (!P.length) return btGo() + `<div class="empty">Make somebody in the People Shop and save them. Then they can go diving!</div>`;
-  return btGo() + `<h3>Who's going diving?</h3><p class="ptip">Up to ${OC_DIVERS} people. They swim about under your boat in the Ocean.</p><div class="strow">${P.map(p => btBtn(`data-ocdiver="${p.id}"`, who === p, `<svg viewBox="110 10 380 330">${nest(personArt(p.pick), 0, 0, 600, 720)}</svg>`, esc(p.name) + (D[p.id] ? " 🤿" : ""))).join("")}</div>
-    <div class="brow">${btBtn(`data-ocgo="${who.id}"`, !!D[who.id], "🤿", D[who.id] ? "Diving! Tap to come out" : `Send ${esc(who.name)} diving`)}</div><h3>What will ${esc(who.name)} wear?</h3>` + fitPanel(who, "Harbour");
+  return btGo() + (save.people.length ? `<h3>Who's going diving?</h3><p class="ptip">Tap up to ${OC_DIVERS} people. They jump in the water here, and swim about under your boat in the Ocean.</p>` + ocPeople("data-ocgo", p => !!save.ocean.divers[p.id]) : OC_NOBODY);
+}
+function dressPanel(part) {
+  const who = ocWho(); return btGo() + (who ? `<h3>Who's getting dressed?</h3>` + ocPeople("data-ocdiver", p => p === who) + fitPanel(who, "Harbour", part) : OC_NOBODY);
 }
 function diverClick(d) {
   const D = save.ocean.divers, P = save.people; if (d.ocdiver) { ocPick = P.find(p => p.id == d.ocdiver)?.id; return render(); }
-  const id = d.ocgo; if (D[id]) delete D[id]; else { if (ocDivers().length >= OC_DIVERS) return toast(`That's enough divers! Only ${OC_DIVERS} at once.`, 2400); D[id] = "yes"; tune([[330, 1], [262, 1], [196, 2]], .1, "sine", .07); }
+  const id = d.ocgo; ocPick = P.find(p => p.id == id)?.id; if (D[id]) delete D[id]; else { if (ocDivers().length >= OC_DIVERS) return toast(`That's enough divers! Only ${OC_DIVERS} at once.`, 2400); D[id] = "yes"; tune([[330, 1], [262, 1], [196, 2]], .1, "sine", .07); }
   store(); render();
 }

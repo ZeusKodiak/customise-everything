@@ -218,16 +218,16 @@ function crewPanel() {
   return blastButton() + `<p class="ptip">Who's going to space? Tap up to ${CREW_MAX}, one for each window.${trips ? ` Trips to space so far: ${trips}.` : ""}</p>` +
     part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid");
 }
-function suitsPanel() {
+function suitsPanel(part) {
   const C = crew();
   if (!C.length) return `<div class="empty">Pick who's flying in the Crew tab first.</div>`;
   return blastButton() + `<p class="ptip">Get suited up for space!</p>` + C.map(({ k, one }) => {
     const key = `${k}:${one.id}`;
-    if (k !== "pid") { const fit = { helmet: "bubble", ...save.rocket.suit[key] };
+    if (k !== "pid") { if (part !== "sets") return ""; const fit = { helmet: "bubble", ...save.rocket.suit[key] };
       return `<h3>${esc(one.name)}</h3><div class="wfitrow"><span>Helmet</span><div class="wopts">` + Object.entries(PET_SUIT.helmet).map(([v, name]) =>
         `<button class="opt${fit.helmet === v ? " on" : ""}" data-suit="${key}|helmet|${v}" title="${name}"><span class="pthumb wpet">${bubbleUp(k, one.pick, { helmet: v }, k === "petid" ? petMini(one.pick) : monsterMini(one.pick))}</span></button>`).join("") + `</div></div>`; }
-    return `<h2 class="fitname">${esc(one.name)}</h2>` + fitPanel(one, "Rocket");
-  }).join("");
+    return `<h2 class="fitname">${esc(one.name)}</h2>` + fitPanel(one, "Rocket", part);
+  }).join("") + (part !== "sets" && C.every(c => c.k !== "pid") ? `<div class="empty">These are for people. Everybody else's helmets are in Whole outfits.</div>` : "");
 }
 function rocketClick(e) {
   const r = e.target.closest("[data-rk]"), c = e.target.closest("[data-crew]"), s = e.target.closest("[data-suit]"), b = e.target.closest("[data-blast]");

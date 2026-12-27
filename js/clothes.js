@@ -1,4 +1,4 @@
-// The Clothes Shop (High Street, next to the People Shop): everything there is to wear, from every building, in one place. What's chosen here is somebody's
+// The Clothes Shop (High Street, by the Wedding Chapel): everything there is to wear, from every building, in one place. What's chosen here is somebody's
 // everyday look, worn anywhere they haven't got an outfit for (outfits.js). The choices are AREAS.Clothes in options.js, with ALL_IN putting
 // hats, helmets and crowns in one row. This file has the building, the shop inside, and the Outfits tab. Names here start cl.
 BUILDING_ART.clothes = () => {

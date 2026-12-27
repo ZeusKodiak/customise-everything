@@ -64,7 +64,8 @@ if (location.search.includes("check")) (async () => {
     for (const f in FEATURES) for (const k in FEATURES[f][1]) { save.town.f = { ...FEATURE_START, [f]: k }; townArt(); }
     save.town.f = { ...FEATURE_START };
     drawTown(true); if (!$("townpanel").querySelector("[data-tdone]")) problems.push("the town's customise panel didn't open");
-    for (const b of BUILDINGS) { townSel = b.id; drawTown(true); if (!$("bpop")?.querySelector("[data-tb]")) problems.push(`the ${b.name}'s pop-up didn't open`); }
+    for (const h of HOUSES) { pickBuilding(h.id); if (townSel || $("bpop")) problems.push("a house can be changed from the town's menu"); }
+    for (const b of BUILDINGS.filter(b => b.area !== "Home")) { townSel = b.id; drawTown(true); if (!$("bpop")?.querySelector("[data-tb]")) problems.push(`the ${b.name}'s pop-up didn't open`); }
     townSel = null;
   } catch (e) { problems.push(`customising the town: ${e.message}`); }
   townEdit = false; save.town = { season: "summer", paths: "sand", time: "day", b: {}, f: { ...FEATURE_START } }; drawTown();
@@ -108,7 +109,7 @@ if (location.search.includes("check")) (async () => {
     save.town.time = t; drawTown();
     const bl = $("townmap").querySelector('[data-b="house"]'), r = bl?.getBoundingClientRect();
     const hit = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("[data-b]")?.dataset.b;
-    if (hit !== "house") problems.push(`at ${t} a tap on My House doesn't reach it (it hits ${hit || "something else"})`);
+    if (hit !== "house") problems.push(`at ${t} a tap on a house doesn't reach it (it hits ${hit || "something else"})`);
   }
   save.town.time = "day"; drawTown();
   // Saving one of each kind, then bringing them into a room that already has a sofa and a rug in the middle:
@@ -226,9 +227,9 @@ if (location.search.includes("check")) (async () => {
     // Every animal and troll can wear the veil and bow tie (each animal's eye is found, so they go on its head).
     for (const n of PETS) { const a = animalArt(n); if (!/fill="#1d1b26"/.test(a) || dressPet(a, n, { head: "veil", body: "bowtie" }).length < a.length + 400) problems.push(`the ${n} can't wear a veil and bow tie`); }
     { const m = lookOf(DEFAULT, MONSTER), a = monsterArt(m); if (dressTroll(a, m, { head: "veil", body: "bowtie" }).length < a.length + 400) problems.push("trolls can't wear a veil and bow tie"); }
-    save.wedding.pick = ["pid:9901", "monid:9903"]; tab = "Outfits"; render();
+    save.wedding.pick = ["pid:9901", "monid:9903"]; tab = "Whole outfits"; render(); const allTabs = g => AREAS[area].groups[g].map(t => { tab = t; render(); return $("options").innerHTML; }).join("");
     const nFit = o => Object.values(o).reduce((n, v) => n + Object.keys(v).length, 0);
-    if ($("options").querySelectorAll("[data-fit]").length !== nFit(PET_FIT) || $("options").querySelectorAll("[data-fitset]").length !== Object.keys(FIT_SETS.Wedding).length || Object.entries(WED_WEAR).some(([k, L]) => L.some(v => !$("options").querySelector(`[data-fitk="9901|Wedding|${k}|${v}"]`)))) problems.push("the Outfits tab doesn't show every outfit");
+    if ($("options").querySelectorAll("[data-fit]").length !== nFit(PET_FIT) || $("options").querySelectorAll("[data-fitset]").length !== Object.keys(FIT_SETS.Wedding).length || Object.entries(WED_WEAR).some(([k, L]) => L.some(v => !allTabs("👗 Outfits").includes(`data-fitk="9901|Wedding|${k}|${v}"`)))) problems.push("the Outfits tab doesn't show every outfit");
     tab = "Wedding album"; render();
     if ($("options").querySelectorAll(".wpage").length !== 2) problems.push("the wedding album doesn't show the weddings");
     marry(); area = "People"; render();
@@ -249,9 +250,9 @@ if (location.search.includes("check")) (async () => {
     if ($("options").querySelectorAll("[data-crew]").length !== 3) problems.push("the Crew tab doesn't show everyone");
     for (const k of ["pid:9901", "petid:9902", "monid:9903", "pid:9901"]) $("options").querySelector(`[data-crew="${k}"]`)?.click();
     if (save.rocket.crew.join() !== "petid:9902,monid:9903") problems.push("tapping the crew doesn't pick and unpick them");
-    save.rocket.crew = ["pid:9901", "petid:9902", "monid:9903"]; tab = "Spacesuits"; render();
+    save.rocket.crew = ["pid:9901", "petid:9902", "monid:9903"]; tab = "Whole outfits"; render();
     if ($("rocketpad").querySelectorAll(".crew svg").length !== 3) problems.push("the launch pad doesn't show the whole crew");
-    if ($("options").querySelectorAll("[data-suit]").length !== 2 * Object.keys(PET_SUIT.helmet).length || Object.entries(SPACE_WEAR).some(([k, L]) => L.some(v => !$("options").querySelector(`[data-fitk="9901|Rocket|${k}|${v}"]`)))) problems.push("the Spacesuits tab doesn't show every suit");
+    if ($("options").querySelectorAll("[data-suit]").length !== 2 * Object.keys(PET_SUIT.helmet).length || (h => Object.entries(SPACE_WEAR).some(([k, L]) => L.some(v => !h.includes(`data-fitk="9901|Rocket|${k}|${v}"`))))(AREAS.Rocket.groups["👩‍🚀 Spacesuits"].map(t => { tab = t; render(); return $("options").innerHTML; }).join(""))) problems.push("the Spacesuits tab doesn't show every suit");
     for (const p of PETS) bubbleUp("petid", { ...lookOf(DEFAULT, PETSLOTS), pet: p }, { helmet: "bubble" }, petStage({ ...lookOf(DEFAULT, PETSLOTS), pet: p }));
     blastOff();
     if (!$("rocketpad").classList.contains("launch") || $("rfx").querySelectorAll(".rcount").length !== 4) problems.push("blasting off doesn't start the countdown");
@@ -677,7 +678,7 @@ if (location.search.includes("check")) (async () => {
         const [x, y] = mouthOf(eaterOf()); if (!(y > 150 && y < 440)) problems.push(`${k}'s mouth is at ${x}, ${y}`);
         feedNow(); if (!eating) problems.push(`${k} can't be fed`); stopEating(); } }
     if (movieStars().length !== 2 || /undefined|NaN/.test(movieHTML())) problems.push("an alien and a droid can't star in a movie");
-    area = "Wedding"; tab = "Outfits"; render();
+    area = "Wedding"; tab = "Whole outfits"; render();
     for (const k of keys) for (const f of ["head|veil", "body|bowtie"]) $("options").querySelector(`[data-fit="${k}|${f}"]`)?.click();
     if (keys.some(k => fitOf(k).head !== "veil" || fitOf(k).body !== "bowtie") || $("chapel").querySelectorAll(".partner svg").length < 2) problems.push("an alien and a droid can't dress up for a wedding");
     marry(); addToAlbum(couple()); tab = "Wedding album"; render();
@@ -688,7 +689,7 @@ if (location.search.includes("check")) (async () => {
     for (let i = 0; i < 12; i++) { tab = "Crew"; lunarSurprise(); if (save.moon.crew.some(k => /^(alien|droid)/.test(k))) { problems.push("the moon's dice picks an alien or droid, who have no spacesuit"); break; } }
     Object.assign(save, keep); area = "Town"; render();
   } catch (e) { problems.push(`aliens and droids in town: ${e.message}`); }
-  // First play: with no saved people the town is shut (you're kept in the People Shop, its Town button padlocked).
+  // First play: with no saved people the town is shut (you're kept where people are made, its Town button padlocked).
   try {
     const keepPeople = save.people; townLockOff = false; save.people = [];
     area = "Town"; render();
@@ -1048,6 +1049,7 @@ if (location.search.includes("check")) (async () => {
     if (mergeSaves({ ocean: { seen: ["a", "b"] } }, { ocean: { seen: ["b", "c"] } }, { ocean: { seen: ["b"] } }).ocean.seen.length !== 3) problems.push("two devices' spotter's books aren't joined");
     { save.people = [{ id: 71, name: "Test Diver", pick: lookOf(DEFAULT, PERSON) }]; enterBuilding("oceanhome"); if (world !== "ocean" || area !== "Boat" || !$("areas").textContent.includes("Ocean")) problems.push("your boat in the Ocean doesn't open");
       tab = "Divers"; render(); $("options").querySelector('[data-ocgo="71"]').click(); if (!save.ocean.divers[71]) problems.push("nobody can be sent diving");
+      world = "town"; save.boat.cap = "p71"; render(); if (btCapWho(save.boat) || !btDivers().includes("svg")) problems.push("a diver is on the boat, not in the water beside it"); world = "ocean"; tab = "Whole outfits"; render();
       for (const k in FIT_SETS.Harbour) { $("options").querySelector(`[data-fitset="71|Harbour|${k}"]`).click(); if (!fitHas(save.people[0].pick, "Harbour") || bad()) problems.push(`the ${k} outfit doesn't work`); }
       $("areas").querySelector("[data-town]").click(); if (world !== "ocean" || area !== "Town" || !$("townmap").querySelector('[data-sp="diver-71"]')) problems.push("a diver isn't in the Ocean, or leaving the boat there doesn't go back to it"); spaceTap("diver-71"); flashScan("the Ocean with a diver");
       if ($("townmap").scrollWidth < 2300 || $("ocgauge").offsetWidth > $("townmap").clientWidth) problems.push("the Ocean isn't wider than the screen, or its gauge is off it"); }
@@ -1121,13 +1123,13 @@ if (location.search.includes("check")) (async () => {
     const relics = save.relics; save.relics = []; go(); { const G = kf; if (G.arms.length !== 1) problems.push("there's magic without an artefact"); const o = G.orbs[0]; for (let i = 0; i < 16; i++) kfHit({ A: G.arms[0] }, o); if (o.hp !== 5 || G.over !== "spoon" || !$("kfcard").querySelector("[data-kfmono]")) problems.push("a spoon hurts him, or doesn't send you to the Monolith"); } save.relics = relics;
     const mockPad = ({ press = -1, axes = [0, 0] }) => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: i === press })), axes: [...axes, 0, 0] }), keepPad = { ...padSet }; Object.assign(padSet, { on: true, swap: false }); navigator.getGamepads = () => [{ ...mockPad({}), connected: true }];
     go(); padTick(mockPad({ axes: [1, 0] })); run(.3); if (!(kf.hero.x > 480)) problems.push("a controller doesn't run in the battle"); padTick(mockPad({})); [0, 2, 3].forEach((press, i) => { kf.shots = []; kf.reload = 0; padTick(mockPad({ press })); run(.1); if (kf.arm !== i || kf.shots[0]?.A !== kf.arms[i]) problems.push(`the controller's ${KF_PAD[i]} doesn't fire artefact ${i + 1}`); padTick(mockPad({})); if (kfIn.pad.fire) problems.push("letting go of the button doesn't stop the firing"); }); kfWield(0, true); kf.arms[0].charge = KF_FULL; padTick(mockPad({ press: 7 })); if (kf.arms[0].charge) problems.push("RT isn't the artefact's power"); padTick(mockPad({})); if ($("kftray").querySelectorAll(".kfpad").length !== 4) problems.push("the artefacts don't show their controller buttons"); kfStop(); tab = "Battle!"; render(); $("options").querySelector('[data-kfbring="1"]').click(); if (kfArms().length !== 2 || $("options").querySelectorAll(".kfbring .on").length !== 1) problems.push("an artefact can't be left behind"); $("options").querySelector('[data-kfbring="2"]').click(); if (kfArms().length !== 2) problems.push("the last artefact can be left behind"); $("options").querySelector('[data-kfbring="1"]').click(); Object.assign(padSet, keepPad); delete navigator.getGamepads;
-    go(); tab = "Face"; render(); if (!kfLive()) problems.push("another tab stops the battle"); $("options").querySelector('[data-kg="eyes:one"]').click(); if (kf) problems.push("changing the King doesn't stop the battle");
+    go(); tab = "Eyes"; render(); if (!kfLive()) problems.push("another tab stops the battle"); $("options").querySelector('[data-kg="eyes:one"]').click(); if (kf) problems.push("changing the King doesn't stop the battle");
     kingSurprise(); const look = JSON.stringify(lookNow(kind())), named = $("nameIn"), made = randomName("king"); if (!KG_NAME_A.some(a => made.startsWith(a))) problems.push("kings aren't given their names"); named.value = "Test King"; $("nameBox").returnValue = "ok"; $("nameBox").onclose();
     if (save.kings.length !== 1 || JSON.stringify(save.kings[0].pick) !== look || ($("gallery").querySelector(".card").click(), kgName() !== "Test King") || /undefined|NaN/.test(MONSTER_BUILDING_ART.throne())) problems.push("saving a king doesn't keep him or put him on the map");
     kfStart(); $("areas").querySelector("[data-town]").click(); if (kf || world !== "monster" || area !== "Town") problems.push("leaving the Throne doesn't stop the battle or go back to the Monster Dimension");
     kfStop(); Object.assign(save, was); queue.splice(0); clearTimeout(toastTimer); world = "town"; area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`throne: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
-  // No building shows My people where tapping one would leave for the People Shop (only the people-making buildings
+  // No building shows My people where tapping one would leave for a house (only the people-making buildings
   // and the Hypnosis Academy pick a person in place). Tried as on a computer screen, where a wider rule once won.
   try {
     const was = { people: save.people, editing: save.editing, wasStacked: document.documentElement.classList.contains("stacked") };
@@ -1136,7 +1138,7 @@ if (location.search.includes("check")) (async () => {
       const b = allBuildings().find(b => b.area === a); if (!b) continue;
       world = SPACE_BUILDINGS.includes(b) ? "space" : MONSTER_BUILDINGS.includes(b) ? "monster" : POLE_BUILDINGS.includes(b) ? "pole" : OCEAN_BUILDINGS.includes(b) ? "ocean" : "town";
       area = a; tab = Object.keys(AREAS[a].tabs)[0]; render();
-      if (getComputedStyle($("people")).display !== "none" && kind().word === "person" && !PERSON_AREAS.includes(a) && a !== "Hypno") problems.push(`${a} shows My people, and tapping one would leave for the People Shop`);
+      if (getComputedStyle($("people")).display !== "none" && kind().word === "person" && !PERSON_AREAS.includes(a) && a !== "Hypno") problems.push(`${a} shows My people, and tapping one would leave for a house`);
     }
     document.documentElement.classList.toggle("stacked", was.wasStacked); save.people = was.people; save.editing = was.editing; world = "town"; area = "Town"; tab = ""; render();
   } catch (e) { problems.push(`galleries: ${e.message}`); }
@@ -1417,6 +1419,28 @@ if (location.search.includes("check")) (async () => {
     area = "Wizard"; tab = "Magic look"; save.pick.hair = "none"; pick("hairc", "rainbow"); if (worn(save.pick).hair === "none") problems.push("rainbow hair doesn't show on somebody bald");
     Object.assign(save.pick, keep);
   } catch (e) { problems.push(`tower looks: ${e.message}`); }
+  // The neighbourhood (houses.js): every outside draws in its limits, each house has its own rooms and look, people and pets choose where
+  // they live or don't, the houses are named after them, and people are only made in the houses.
+  try {
+    const keys = ["people", "pets", "home", "houses", "houseAt", "homeRoom", "editing", "pick", "town", "star", "draft"], was = JSON.stringify(keys.map(k => save[k] ?? null)), bad = s => /undefined|NaN/.test(s);
+    for (const k in HO_ROWS) for (const v in HO_ROWS[k][1] || BCOLOURS) { const s = houseArt({ ...hoLook("house"), [k]: HO_ROWS[k][1] ? v : BCOLOURS[v] }); if (bad(s)) problems.push(`a house with ${k} ${v} isn't drawn properly`); }
+    for (const [k, o] of Object.entries(HO_STYLE)) if (o[1][0] > 160 || o[1][3] < -330) problems.push(`the ${k} house is too big for its plot`);
+    save.people = [{ id: 1, name: "Mik", pick: lookOf(DEFAULT, PERSON) }, { id: 2, name: "Beauty", pick: lookOf(DEFAULT, PERSON) }]; save.pets = [{ id: 3, name: "Rex", pick: lookOf(DEFAULT, PETSLOTS) }]; save.editing = -1; save.town.b = {};
+    const nm = () => houseName("house2"), empty = nm(); if (!/^\d+ \w/.test(empty)) problems.push("an empty house has no address");
+    enterBuilding("house2"); tab = "Who lives here"; render(); const tap = k => $("options").querySelector(`[data-live="${k}"]`).click();
+    tap("petid:3"); if (nm() !== "Rex's House") problems.push(`a pet's house is called ${nm()}`); tap("pid:1"); if (nm() !== "Mik's House") problems.push(`Mik's house is called ${nm()}`); tap("pid:2"); if (nm() !== "Mik and Beauty's House") problems.push(`two people's house is called ${nm()}`);
+    if (!$("areas").textContent.includes("Beauty") || save.houses.house2.living.items.length !== 3) problems.push("whoever moves in isn't in the living room, or on the sign");
+    tab = "Kind of house"; render(); $("options").querySelector('[data-ho="style:castle"]').click(); if (hoLook("house2").style !== "castle" || hoLook("house3").style === "castle" || BSHAPE.house2 !== HO_STYLE.castle[1] || !$("room").innerHTML.includes("svg")) problems.push("changing a house's outside doesn't work, or changes another's");
+    tab = "Living room"; render(); pick("wall", "navy"); if (save.houses.house2.living.wall !== "navy" || save.home.living.wall === "navy" && JSON.parse(was)[2].living.wall !== "navy") problems.push("painting a room paints another house's");
+    enterBuilding("house3"); tab = "Who lives here"; render(); tap("pid:1"); if (nm() !== "Beauty's House" || save.houses.house2.living.items.some(it => it.pid === 1) || everyRoom().flatMap(R => R.items).filter(it => it.pid === 1).length !== 1) problems.push("somebody who moves is in two houses");
+    tap("pid:1"); tap("petid:3"); tap("petid:3"); if (houseName("house3") !== houseOf("house3").at) problems.push("a house everybody has left keeps their name");
+    // A new person chooses in the box where they're named; "Nowhere yet" is a choice too.
+    for (const [where, want] of [["house4", "house4"], ["", undefined]]) { area = "People"; tab = ""; render(); $("saveBtn").click(); if ($("nameHome").querySelectorAll("[data-hopick]").length !== HOUSES.length + 1) problems.push("the naming box doesn't offer every house"); $("nameHome").querySelector(`[data-hopick="${where}"]`).click(); $("nameIn").value = "New" + where; $("nameBox").close("ok"); await new Promise(r => setTimeout(r, 30)); if (save.people.at(-1).house !== want) problems.push("a new person doesn't live where they were put"); }
+    // Half a new person is kept while you dress somebody else, and is there when you're back in a house.
+    pick("hair", "mohawk"); enterBuilding("castle"); if (save.editing < 0 || save.pick.hair === "mohawk" || $("newBtn").offsetWidth) problems.push("the Castle doesn't bring out somebody already made"); const n = save.people.length, at = save.editing; pick("helm", "great"); $("saveBtn").click(); if (save.people.length !== n || save.editing !== at || save.people[at].pick.fits.Castle?.helm !== "great") problems.push("saving at the Castle doesn't save who's there");
+    enterBuilding("house"); if (save.pick.hair !== "mohawk" || save.editing >= 0) problems.push("a half-made person is lost by going to the Castle");
+    JSON.parse(was).forEach((v, i) => { if (v === null) delete save[keys[i]]; else save[keys[i]] = v; });
+  } catch (e) { problems.push(`the neighbourhood: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // Outfits: each place has its own, they change by themselves, it can be worn everywhere or taken off, and old saves' suits come across.
   try {
     const was = JSON.stringify([save.pick, save.people, save.editing, save.wedding, save.rocket, save.ocean]), go = (a, t) => { area = a; tab = t || ""; render(); }, at = (a, k) => { go(a); return worn(save.pick)[k]; };
@@ -1428,16 +1452,16 @@ if (location.search.includes("check")) (async () => {
     if (at("People", "helm") !== "none" || at("Cinema", "skin") === "ice" || save.pick.helm !== "none" || at("Goblins", "helm") !== "great") problems.push("outfits get worn in the wrong places");
     if (at("Rocket", "suit") !== "space" || at("Bakery", "topper") !== "chefhat") problems.push("no spacesuit or apron to start with");
     go("Castle"); $("options").querySelector("[data-fitwear]").click(); if (at("Cinema", "helm") !== "great" || at("Hero", "back") !== "cape" || at("Hero", "helm") !== "none" || at("People", "helm") !== "none") problems.push("wearing an outfit everywhere doesn't work");
-    go("People"); $("options").querySelector("[data-fitwear]")?.click(); if (at("Cinema", "helm") !== "none") problems.push("the People Shop can't put their own clothes back on");
+    go("People"); $("options").querySelector("[data-fitwear]")?.click(); if (at("Cinema", "helm") !== "none") problems.push("they can't put their own clothes back on at home");
     go("Castle"); $("options").querySelector("[data-fitoff]").click(); if (at("Castle", "helm") !== "none" || at("Hero", "back") !== "cape") problems.push("taking an outfit off doesn't work");
     go("Wizard"); pick("skin", save.pick.skin); if (save.pick.fits.Wizard) problems.push("an outfit that's back to everyday clothes doesn't go");
     // Saving keeps the outfits, the next new person starts without any, and choosing them again brings them back.
     { const p = { ...DEFAULT, helm: "knight", chest: "plate", skin: "alien", fits: {}, wear: "" }; if (fitWorn(p).join() !== "Castle,Wizard" && fitWorn(p).join() !== "Wizard,Castle") problems.push(`armour every day isn't spotted (${fitWorn(p)})`); fitMoveTo(p, "Castle"); if (p.helm !== "none" || p.chest !== "none" || p.skin !== "alien" || worn(p, "Castle").chest !== "plate") problems.push("everyday armour can't be kept for the Castle"); }
     if (worn(fitSetLook(save.pick, "Harbour", "Brass helmet")).hat !== "divehelm") problems.push("the brass helmet outfit has no helmet");
-    go("Hero"); $("saveBtn").click(); $("nameIn").value = "Tester"; $("nameBox").close("ok"); await new Promise(r => setTimeout(r, 30)); const one = save.people.at(-1); if (one?.pick.fits.Hero?.back !== "cape" || Object.keys(save.pick.fits).length) problems.push("saving somebody doesn't keep their outfits, or the next person starts with them");
+    go("Hero"); if ($("newBtn").offsetWidth) problems.push("the HQ can make new people"); go("People"); $("saveBtn").click(); $("nameIn").value = "Tester"; $("nameBox").close("ok"); await new Promise(r => setTimeout(r, 30)); const one = save.people.at(-1); if (one?.pick.fits.Hero?.back !== "cape" || Object.keys(save.pick.fits).length) problems.push("saving somebody doesn't keep their outfits, or the next person starts with them");
     Object.assign(save.pick, lookOf(one.pick, PERSON)); save.pick.fits.Hero.back = "jetpack"; if (one.pick.fits.Hero.back !== "cape") problems.push("changing an outfit changes the saved one before Save");
-    // The People Shop has nothing special in it; the Clothes Shop has everything that's been won.
-    for (const k of slotsOf("People")) if (k !== "magicc") for (const v of valuesIn("People", k)) if (isSpecial(k, v)) problems.push(`the People Shop has ${k}:${v}`);
+    // Making a person at home has nothing special in it; the Clothes Shop has everything that's been won.
+    for (const k of slotsOf("People")) if (k !== "magicc") for (const v of valuesIn("People", k)) if (isSpecial(k, v)) problems.push(`making a person at home has ${k}:${v}`);
     for (const k of PERSON) if (k !== "scene") for (const v of valuesIn("Clothes", k)) if (![...slotsOf("Clothes"), ...Object.values(ALL_IN).flat()].includes(k)) problems.push(`the Clothes Shop has no ${k}`);
     go("Clothes", "Head"); $("options").querySelector('[data-k="helm"][data-v="horned"]').click(); if (save.pick.helm !== "horned" || $("options").querySelectorAll(".opts")[0].querySelectorAll(".on").length !== 1) problems.push("the Clothes Shop's hats don't work");
     $("options").querySelector('[data-k="topper"][data-v="veil"]').click(); if (save.pick.topper !== "veil" || save.pick.helm !== "none") problems.push("a helmet stays on under a veil"); go("Clothes", "Outfits"); $("options").querySelector('[data-clcopy="Bakery"]').click(); if (save.pick.suit !== "apron") problems.push("an outfit can't be made their everyday clothes");
@@ -1446,7 +1470,7 @@ if (location.search.includes("check")) (async () => {
     if (F.Wedding?.suit !== "tux" || F.Wedding.topper !== "wedhat" || F.Rocket?.suitc !== "red" || F.Rocket.topper !== "visorhelm" || F.Rocket.back !== "spacejets" || F.Harbour?.hat !== "divehelm" || save.ocean.divers[71] !== "yes") problems.push("an old save's suits don't come across");
     const once = JSON.stringify(save); fitMove(save); if (JSON.stringify(save) !== once) problems.push("an old save changes again when it's opened twice");
     // Grouped tabs: every tab is in one group, LB and RB reach them all, and a group remembers its tab.
-    for (const a in AREAS) if (AREAS[a].groups) { const T = Object.keys(AREAS[a].tabs), G = Object.values(AREAS[a].groups).flat(); if (G.length !== T.length || T.some(t => !G.includes(t))) problems.push(`${a}'s groups don't have every tab`); }
+    for (const a in AREAS) if (AREAS[a].groups) { const T = isHouse(a) ? [...Object.keys(AREAS.People.tabs), ...Object.keys(AREAS.Home.tabs)] : Object.keys(AREAS[a].tabs), G = Object.values(AREAS[a].groups).flat(); if (G.length !== T.length || T.some(t => !G.includes(t))) problems.push(`${a}'s groups don't have every tab`); }
     go("Hero", "Suit"); const seenT = new Set(); for (let i = 0; i < 6; i++) { seenT.add(tab); padTab(1); } if (seenT.size !== Object.keys(AREAS.Hero.tabs).length) problems.push("a controller can't reach every tab of the HQ");
     go("Hero", "Gear"); $("tabs").querySelectorAll(".tabgroup")[2].click(); if (tab !== "Battle") problems.push("a group's button doesn't open its tab"); $("tabs").querySelectorAll(".tabgroup")[0].click(); if (tab !== "Gear") problems.push("a group forgets which tab you were on");
     const old = JSON.parse(was); ["pick", "people", "editing", "wedding", "rocket", "ocean"].forEach((k, i) => save[k] = old[i]);

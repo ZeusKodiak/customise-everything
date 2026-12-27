@@ -122,7 +122,7 @@ function questExplored(id) {
   toast("🏰 Go back to the Castle to complete your quest!", 3400);
 }
 // Back to the Castle's Quests tab, from a quest's own place.
-function toCastle() { world = "town"; lastBuilding = "castle"; area = "Castle"; tab = "Quests"; render(); scrollTo(0, 0); }
+function toCastle() { world = "town"; lastBuilding = "castle"; area = "Castle"; tab = "Quests"; dressWho(); render(); scrollTo(0, 0); }
 function completeQuest() {
   if (!quest?.explored) return;
   const { q, name, id } = quest, first = !save.castle.done[q], [slot, val, prize] = QUEST_PRIZES[q];

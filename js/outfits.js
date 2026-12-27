@@ -7,7 +7,7 @@ const FIT_WHERE = { Castle: "Castle", Goblins: "Castle", Lair: "Castle", Rampage
 const FIT_ARMOUR = { helm: "none", chest: "none", greaves: "none", weapon: "none", cshield: "none" };
 // Places nobody goes in their own clothes: what they wear there until they're given an outfit.
 const FIT_START = { Rocket: { ...FIT_ARMOUR, suit: "space", suitc: "white", topper: "bubble", back: "airtanks" }, Bakery: { ...FIT_ARMOUR, held: "none", suit: "apron", topper: "chefhat" } };
-// Where the game is now, for clothes: a key of FIT_PLACES, "own" (the shops where everyday clothes are chosen) or "" (anywhere else).
+// Where the game is now, for clothes: a key of FIT_PLACES, "own" (the houses and the Clothes Shop, where everyday clothes are chosen) or "" (anywhere else).
 const fitPlace = () => FIT_WHERE[area] || (world === "ocean" ? "Harbour" : "");
 const fitHas = (p, at) => !!p.fits?.[at] && Object.keys(p.fits[at]).length > 0;
 function worn(p, at = fitPlace()) {
@@ -42,7 +42,7 @@ const fitClone = p => ({ fits: JSON.parse(JSON.stringify(p?.fits || {})), wear: 
 const FIT_SETS = {
   Hero: { Classic: { suit: "hclassic", suitc: "blue", magicc: "red", back: "cape", emblem: "star", extra: "mask" }, Shadow: { suit: "hstealth", suitc: "black", magicc: "purple", topper: "cowl", back: "ragged", emblem: "paw", held: "grapple" }, Storm: { suit: "hzigzag", suitc: "navy", magicc: "yellow", topper: "winghelm", emblem: "bolt", held: "boltheld" },
     Cosmic: { suit: "hcosmic", suitc: "purple", magicc: "blue", extra: "goggles", back: "lightwings", emblem: "moon", held: "orb" }, Rocketeer: { suit: "hpanel", suitc: "red", magicc: "gold", extra: "visor", back: "jetwings", emblem: "flame" }, Gadgets: { shirt: "armour", belt: "utility", extra: "visor", back: "jetpack", held: "shield", shoes: "rocket", sleeves: "long", legs: "long", suit: "none" } },
-  Wizard: { Wizard: { suit: "robe", suitc: "purple", hat: "wizard", magicc: "purple", extra: "longbeard", held: "staff" }, Witch: { suit: "robe", suitc: "black", hat: "wizard", magicc: "black", held: "broom", shoes: "curly" }, Fairy: { suit: "none", back: "butterfly", hat: "antennae", magicc: "yellow", held: "wand" }, Alien: { skin: "alien", eyes: "cat", hat: "antennae", magicc: "green", extra: "thirdeye" }, Vampire: { suit: "robe", suitc: "red", magicc: "black", mouth: "fangs", back: "bat" }, "Fortune teller": { suit: "robe", suitc: "teal", magicc: "blue", hat: "halo", held: "crystalball" } },
+  Wizard: { Wizard: { suit: "robe", suitc: "purple", hat: "wizard", magicc: "purple", extra: "longbeard", held: "staff" }, Witch: { suit: "robe", suitc: "black", hat: "wizard", magicc: "black", held: "broom", shoes: "curly" }, Fairy: { suit: "none", back: "butterfly", hat: "antennae", magicc: "yellow", held: "wand" }, Vampire: { suit: "robe", suitc: "red", magicc: "black", mouth: "fangs", back: "bat" }, "Fortune teller": { suit: "robe", suitc: "teal", magicc: "blue", hat: "halo", held: "crystalball" } },
   Castle: { Knight: { helm: "knight", chest: "plate", greaves: "plate", weapon: "sword", cshield: "heater", metalc: "steel" }, Royal: { helm: "kinghelm", chest: "royal", greaves: "plate", weapon: "greatsword", cshield: "none", metalc: "gold" }, Viking: { helm: "horned", chest: "leather", greaves: "leather", weapon: "axe", cshield: "round" }, Archer: { helm: "none", chest: "leather", greaves: "leather", weapon: "bow", cshield: "none" }, Crusader: { helm: "great", chest: "crusader", greaves: "mail", weapon: "sword", cshield: "kite" } },
   Rocket: { Astronaut: { suit: "space", suitc: "white", topper: "visorhelm", back: "airtanks", held: "spaceflag" }, Explorer: { suit: "space", suitc: "orange", topper: "bubble", back: "spacejets", held: "none" }, Pilot: { suit: "flight", suitc: "green", topper: "none", extra: "goggles", back: "none", held: "none" }, "Space cat": { suit: "space", suitc: "pink", topper: "cathelm", magicc: "purple", back: "airtanks", held: "blaster" }, "Old movie": { suit: "space", suitc: "silver", topper: "retro", back: "spacejets", held: "blaster" } },
   Wedding: { "Wedding dress": { suit: "dress", topper: "veil", held: "bouquet", gloves: "silk" }, "Smart suit": { suit: "tux", topper: "wedhat", held: "rose" }, "White suit": { suit: "whitesuit", topper: "none", held: "rose" }, "Ball gown": { suit: "gown", suitc: "pink", topper: "tiara", held: "bouquet" }, Sparkles: { suit: "sparkle", suitc: "purple", magicc: "gold", topper: "flowers", held: "weddingcake" } },
@@ -86,9 +86,11 @@ const FIT_ROWS = {
   Harbour: { suit: "Outfit", suitc: "Outfit's colour", topper: "Hats", hat: "Diving helmet", extra: "Face", shirt: "Top", back: "On their back", shoes: "Feet", held: "In their hand", gloves: "Hands", magicc: "Other colour" },
   Bakery: { suit: "Apron", suitc: "Apron's colour", topper: "Hats", held: "In their hand", gloves: "Hands", extra: "Messy face", magicc: "Other colour" },
 };
-function fitPanel(one, at, id = one.id) {
+// Each building's outfits are split over four tabs: the whole outfits ("sets"), then these rows.
+const FIT_PARTS = { body: ["suit", "suitc", "magicc", "shirt", "shoes"], head: ["topper", "hat", "extra"], hands: ["held", "gloves", "back"] };
+function fitPanel(one, at, part, id = one.id) {
   const p = one.pick, look = worn(p, at); p.fits ||= {};
-  return `${fitBar(p, at, id)}${fitSets(p, at, id)}` + Object.entries(FIT_ROWS[at]).map(([k, label]) => `<h3>${label}</h3><div class="opts">${valuesIn(at, k, p).map(v => `<button class="opt${look[k] === v ? " on" : ""}" data-fitk="${id}|${at}|${k}|${v}">${v === "none" ? `<span style="font-size:13px">None</span>` : personThumb(k, v, look)}</button>`).join("")}</div>`).join("");
+  return fitBar(p, at, id) + (part === "sets" ? fitSets(p, at, id) : "") + Object.entries(FIT_ROWS[at]).filter(([k]) => FIT_PARTS[part]?.includes(k)).map(([k, label]) => `<h3>${label}</h3><div class="opts">${valuesIn(at, k, p).map(v => `<button class="opt${look[k] === v ? " on" : ""}" data-fitk="${id}|${at}|${k}|${v}">${v === "none" ? `<span style="font-size:13px">None</span>` : personThumb(k, v, look)}</button>`).join("")}</div>`).join("");
 }
 // Taps on any of that, in every building; true if it was one.
 function fitClick(e) {
