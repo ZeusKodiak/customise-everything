@@ -14,7 +14,7 @@ const BUILDINGS = [
   { id: "chapel", name: "Wedding Chapel", icon: "💒", area: "Wedding", x: 3550, y: 2050 },  // High Street, by the square
   { id: "hypno", name: "Hypnosis Academy", icon: "🌀", area: "Hypno", x: 1700, y: 1500 },   // the edge of Misty Woods
   { id: "wizard", name: "Wizard's Tower", icon: "🧙", area: "Wizard", x: 800, y: 960 },     // deep in Misty Woods
-  { id: "hero", name: "Superhero HQ", icon: "🦸", area: "Hero", x: 5320, y: 1450 },         // Downtown, among the towers
+  { id: "hero", get name() { return hqName(); }, icon: "🦸", area: "Hero", x: 5320, y: 1450 },         // Downtown, among the towers
   { id: "lab", name: "Biomedical Research Institute", icon: "🧬", area: "Lab", x: 5800, y: 2050 },  // Downtown, High Street
   { id: "troll", name: "Troll Hole", icon: "👹", area: "Trolls", x: 5850, y: 3800 },        // Boggy Marsh
   { id: "cinema", name: "Cinema", icon: "🎬", area: "Cinema", x: 5180, y: 2050 },            // Downtown, High Street (cinema.js)
@@ -268,7 +268,7 @@ function enterBuilding(id) {
   if (b.soon) return remark(`${b.icon} The ${b.name} is still being built. Coming soon!`, 2600);
   if (SPACE_BUILDINGS.includes(b)) lastSpace = id; else if (MONSTER_BUILDINGS.includes(b)) lastMonster = id; else if (POLE_BUILDINGS.includes(b)) lastPole = id; else if (OCEAN_BUILDINGS.includes(b)) lastOcean = id; else lastBuilding = id;
   area = b.area; tab = "";
-  if (b.area === "Home") { save.houseAt = id; roomSel = null; backToNew(); area = "People"; } else dressWho();   // game.js
+  if (b.area === "Home") { save.houseAt = id; roomSel = null; backToNew(); area = save.people.length ? "Home" : "People"; tab = save.people.length ? "Who lives here" : ""; } else dressWho();   // game.js
   render();
   scrollTo(0, 0);
 }

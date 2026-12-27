@@ -9,16 +9,21 @@ const whoName = one => asHero(one) ? one.hero : one?.name;
 const hqStageName = () => { const one = save.people[save.editing]; return !one ? "New person" : !hqSecret && one.hero && isHero(save.pick) ? one.hero : one.name; };
 const HERO_NAME_A = ["Captain", "Doctor", "Super", "Mega", "Turbo", "Night", "Thunder", "Cosmic", "Iron", "Shadow", "Golden", "Atomic", "Professor", "Lightning", "Laser", "Silver"], HERO_NAME_B = ["Falcon", "Comet", "Panther", "Pickle", "Whirlwind", "Phantom", "Crumpet", "Rocket", "Badger", "Blaze", "Octopus", "Marvel", "Trousers", "Cobra", "Storm", "Hamster", "Meteor", "Fox"];
 // The bar over the choices at the HQ: a switch between the two sides of them, and what can be done with the outfit while it's showing.
+// Their superhero name, on every one of the Your hero tabs.
+function hqNameBit(p) {
+  const one = save.people[save.editing]; if (!one) return "";
+  return `<div class="hqname"><span>🏷️ Superhero name: <b>${one.hero ? esc(one.hero) : "none yet"}</b>${one.hero && !isHero(p) ? "<i>They'll use it once they've got a superhero outfit.</i>" : ""}</span><button class="tbtn" data-hq="name">✏️ ${one.hero ? "Change it" : "Choose one"}</button><button class="tbtn" data-hq="dice" title="Make one up">🎲</button>${one.hero ? `<button class="tbtn" data-hq="noname" title="No superhero name">✕</button>` : ""}</div>`;
+}
 const HQ_NOSECRET = `<button class="tbtn" data-fitmove="now|Hero">🕶️ Give them a secret identity</button>`;
 function hqBar(p, back, b) {
-  if (!fitHas(p, "Hero")) return isHero(p) ? `<div class="fitbar"><span>🦸 They wear their superhero outfit <b>every day</b>, so everybody knows who they are!</span>${HQ_NOSECRET}${back}</div>` : `<div class="fitbar"><span>🦸 They haven't got a <b>superhero outfit</b> yet. Choose anything here to start one.</span>${back}</div>`;
-  return `<div class="fitbar hqbar"><div class="hqswitch"><button data-hq="hero" class="${hqSecret ? "" : "on"}">🦸 Superhero</button><button data-hq="secret" class="${hqSecret ? "on" : ""}">🕶️ Secret identity</button></div>${hqSecret ? "<span>Their everyday clothes. Change them in a house or the Clothes Shop.</span>" : `<span></span>${b("data-fitwear", p.wear === "Hero", p.wear === "Hero" ? "🌍 Wearing it everywhere" : "🌍 Wear it everywhere")}${b("data-fitoff", false, "🗑️ Throw this outfit away")}`}</div>`;
+  const name = hqNameBit(p);
+  if (!fitHas(p, "Hero")) return isHero(p) ? `<div class="fitbar"><span>🦸 They wear their superhero outfit <b>every day</b>, so everybody knows who they are!</span>${HQ_NOSECRET}${back}${name}</div>` : `<div class="fitbar"><span>🦸 They haven't got a <b>superhero outfit</b> yet. Choose anything here to start one.</span>${back}${name}</div>`;
+  return `<div class="fitbar hqbar"><div class="hqswitch"><button data-hq="hero" class="${hqSecret ? "" : "on"}">🦸 Superhero</button><button data-hq="secret" class="${hqSecret ? "on" : ""}">🕶️ Secret identity</button></div>${hqSecret ? "<span>Their everyday clothes. Change them in a house or the Clothes Shop.</span>" : `<span></span>${b("data-fitwear", p.wear === "Hero", p.wear === "Hero" ? "🌍 Wearing it everywhere" : "🌍 Wear it everywhere")}${b("data-fitoff", false, "🗑️ Throw this outfit away")}`}${name}</div>`;
 }
 function hqWhoPanel() {
   const one = save.people[save.editing], p = save.pick, suit = fitHas(p, "Hero"); if (!one) return `<div class="empty">Tap somebody in My people first. (New people are made in the houses.)</div>`;
   const card = (secret, look, title, name, more) => `<div class="clfit${hqSecret === secret ? " on" : ""}"><b>${title}</b>${look ? `<button class="hqid" data-hq="${secret ? "secret" : "hero"}" title="Show them like this"><span class="fitpic">${fitPic(look)}</span></button>` : `<span class="fitpic hqask">?</span>`}${name ? `<strong>${name}</strong>` : ""}${more}</div>`;
-  const names = `<button class="tbtn" data-hq="name">✏️ ${one.hero ? "Change their name" : "Give them a superhero name"}</button><button class="tbtn" data-hq="dice">🎲 Make one up</button>${one.hero ? `<button class="tbtn" data-hq="noname">✕ No superhero name</button>` : ""}`;
-  return fitBar(p, "Hero") + `<div class="clfits hqids">${isHero(p) ? card(false, worn(p, "Hero"), "🦸 Superhero", esc(one.hero || one.name), names) : card(false, null, "🦸 Superhero", "", `<button class="tbtn" data-hq="suit">Choose a superhero outfit</button>`)}
+  return fitBar(p, "Hero") + `<div class="clfits hqids">${isHero(p) ? card(false, worn(p, "Hero"), "🦸 Superhero", esc(one.hero || one.name), `<span class="clnote">${one.hero ? "Their superhero outfit and superhero name" : "Give them a superhero name, up above"}</span>`) : card(false, null, "🦸 Superhero", "", `<button class="tbtn" data-hq="suit">Choose a superhero outfit</button>`)}
     ${isHero(p) && !suit ? card(true, null, "🕶️ Secret identity", "", `<span class="clnote">They haven't got one! They're dressed as a superhero all day long.</span>${HQ_NOSECRET}`) : card(true, worn(p, "own"), "🕶️ Secret identity", esc(one.name), `<span class="clnote">Their everyday clothes and their own name</span>`)}</div><p class="ptip">${one.hero ? "They're called by their superhero name whenever they've got their superhero outfit on." : "A superhero can have a second name, so nobody guesses who they are."}</p>`;
 }
 
@@ -46,6 +51,9 @@ const HQ_TOP = {
   dish: ["Satellite dish", () => `<g transform="scale(1.3)">${HO_TOP.dish[1]()}</g>`], copter: ["Helicopter", r => hqR(-64, -8, 128, 12, "#5a6480", 3) + `<path d="M-26,-14 Q-34,-50 6,-50 Q34,-48 36,-26 Q36,-14 20,-14Z" fill="${r}" ${ol()}/><path d="M8,-46 Q30,-44 32,-28 H8Z" fill="#bdeaff" ${ol(undefined, 3)}/><path d="M-28,-36 L-74,-44 L-78,-58 L-68,-54 L-28,-46Z" fill="${shade(r, .8)}" ${ol(undefined, 3)}/><path d="M4,-50 V-62 M-54,-62 H62" ${ol(undefined, 5)}/>`],
   duck: ["Giant duck in a cape", r => `<path d="M-20,-34 L-62,-4 L-24,4Z" fill="${r}" ${ol()}/>${HO_TOP.duck[1]()}<path d="M4,-52 H38 V-42 H4Z" fill="${r}" opacity=".9"/><circle cx="20" cy="-48" r="4" fill="#fff"/>`],
 };
+// The Flag extra: on a pole from the roof itself, behind whatever's up there and tall enough to fly over it. The signal's beam goes right, so there it blows left.
+const HQ_POLE = { none: 84, badge: 142, logo: 176, light: 150, jet: 128, fist: 170, dish: 170, copter: 146, duck: 150 };
+const hqFlag = (L, c) => { const h = HQ_POLE[L.top], s = L.top === "light" ? -1 : 1; return `<g transform="scale(${s} 1)" data-hqflag><path d="M0,14 V${-h}" stroke="#2a2550" stroke-width="7" stroke-linecap="round"/><path d="M3,${-h + 2} q30,-12 60,4 q-6,16 0,34 q-30,-14 -60,-4Z" fill="${c}" ${ol("#2a2550", 3)}/><circle cy="${-h - 3}" r="6" fill="#ffd54a" ${ol("#2a2550", 2)}/></g>`; };
 // By the door, on both sides or one (its middle at x 0 is the door).
 const HQ_BY = { none: ["Nothing", () => ""],
   car: ["Hero car", r => `<g transform="translate(112 12)"><path d="M-62,-14 Q-60,-30 -34,-32 L-16,-48 Q10,-52 24,-32 L52,-28 Q64,-24 60,-12Z" fill="${r}" ${ol()}/><path d="M-10,-44 Q8,-46 16,-32 H-22Z" fill="#bdeaff" ${ol(undefined, 3)}/><path d="M-58,-30 L-76,-54 L-44,-34Z" fill="${shade(r, .75)}" ${ol(undefined, 3)}/>${[-36, 34].map(x => `<circle cx="${x}" cy="-10" r="13" fill="#2a2550"/><circle cx="${x}" cy="-10" r="5" fill="#ffd54a"/>`).join("")}</g>`],
@@ -98,8 +106,12 @@ const HQ_GEAR = { none: ["Nothing", () => ""],
 const HQ_ROWS = { style: ["What sort of building?", HQ_STYLE], wall: ["Walls' colour"], roof: ["Second colour"], top: ["On the roof", HQ_TOP], by: ["By the door", HQ_BY], room: ["Walls", HQ_WALL], floor: ["Floor", HQ_FLOOR], light: ["Lights", HQ_LIGHT], left: ["Left screen", HQ_SCREEN], right: ["Right screen", HQ_SCREEN], gear: ["On the left", HQ_GEAR], gear2: ["On the right", HQ_GEAR], extra: ["Extra", null] };
 const HQ_START = { style: "tower", top: "badge", by: "none", room: "steel", floor: "metal", light: "teal", left: "radar", right: "graph", gear: "desk", gear2: "desk" };
 save.hq = { ...HQ_START, ...save.hq }; for (const k in HQ_START) if (!HQ_ROWS[k][1][save.hq[k]]) save.hq[k] = HQ_START[k];
+// The HQ's own name, wherever the game mentions it.
+const hqName = () => save.hq?.bname || "Superhero HQ";
+const HQ_NAME_A = ["Fort", "Castle", "Tower", "Camp", "Base", "Mount", "Planet", "Palace"], HQ_NAME_B = ["Awesome", "Thunder", "Justice", "Biscuit", "Lightning", "Danger", "Victory", "Marvellous", "Cape", "Kaboom", "Secret", "Pants"];
+const hqNamePanel = () => `<h3>What's your HQ called?</h3><div class="brow"><button class="big" data-hq="hqname">✏️ ${esc(hqName())}</button><button class="big" data-hq="hqdice" title="Make up a name">🎲</button>${save.hq.bname ? `<button class="big" data-hq="hqplain">↩️ Superhero HQ</button>` : ""}</div><p class="ptip">It's on the sign in the town, too.</p>`;
 const hqCols = () => [bc("hero", "wall", "#2b3a7a"), bc("hero", "roof", "#e04848")];
-const hqOutArt = (L = save.hq) => { const [w, r] = hqCols(), S = HQ_STYLE[L.style]; return `<g transform="translate(0 ${S[4]})">${HQ_TOP[L.top][1](r)}</g>${S[1](w, r)}${HQ_BY[L.by][1](r)}`; };
+const hqOutArt = (L = save.hq) => { const [w, r] = hqCols(), S = HQ_STYLE[L.style]; return `<g transform="translate(0 ${S[4]})">${save.town.b.hero?.extra === "flag" ? hqFlag(L, r) : ""}${HQ_TOP[L.top][1](r)}</g>${S[1](w, r)}${HQ_BY[L.by][1](r)}`; };
 // For the town (towncustom.js's BSHAPE): half its width, the top of its walls, and the top of everything.
 const hqShape = () => { const S = HQ_STYLE[save.hq.style]; return [S[2], S[3], 0, S[4] - (save.hq.top === "none" ? 4 : 64)]; };
 // Walls and lights shared with the Underwater HQ (seahq.js). o.mid: leave the wall clear in the middle and low down, for a team.
@@ -114,13 +126,13 @@ function hqBackdrop() {
 }
 
 // --- The HQ tabs ----------------------------------------------------------------------------------------------------------------------------------------
-const HQ_OUT = ["Outside", "Roof and door"], HQ_IN = ["Control room", "Gadgets"];
+const HQ_OUT = ["Outside", "Roof and door", "HQ's name"], HQ_IN = ["Control room", "Gadgets"];
 const hqOutside = () => area === "Hero" && HQ_OUT.includes(tab), hqDeco = () => area === "Hero" && (HQ_OUT.includes(tab) || HQ_IN.includes(tab));
 const hqScene = () => { const T = SEASONS[save.town.season], night = save.town.time === "night"; return `<svg viewBox="0 0 560 480" width="560" height="480" style="position:absolute;inset:0"><rect width="560" height="480" fill="${night ? "#1c2668" : save.town.time === "sunset" ? "#ffb27a" : "#a9dcf6"}"/>
   ${bits(12, i => { const h = 120 + srnd(i + 31) * 150, x = i * 48 - 6; return `<rect x="${x}" y="${(400 - h).toFixed(0)}" width="44" height="${h.toFixed(0)}" fill="${night ? "#141c50" : "#7aa8d4"}"/>${bits(8, j => `<rect x="${x + 9 + j % 2 * 17}" y="${(414 - h + (j / 2 | 0) * 28).toFixed(0)}" width="9" height="12" fill="${night && srnd(i * 9 + j) > .4 ? "#ffd27a" : "#ffffff40"}"/>`)}`; })}
   <path d="M0,392 H560 V480 H0Z" fill="${T.ground}"/><path d="M0,424 H560 V470 H0Z" fill="#8a90a8"/><path d="M0,447 H560" stroke="#fff" stroke-width="4" stroke-dasharray="26 20"/><path d="M236,408 H324 L336,424 H224Z" fill="#c4cad8"/>
   <g transform="translate(280 410)"><ellipse cy="4" rx="180" ry="16" fill="#0002"/>${hqOutArt()}${extraArt("hero")}</g></svg>`; };
-function drawHqPad() { $("stage").style.background = "#16265a"; $("nametag").textContent = hqOutside() ? "🏢 Superhero HQ" : tmSaved() ? "🦸 Superhero Team" : "🦸 New team"; $("hqpad").innerHTML = hqOutside() ? hqScene() : teamArt(); }
+function drawHqPad() { $("stage").style.background = "#16265a"; $("nametag").textContent = hqOutside() ? "🏢 " + hqName() : tmSaved() ? "🦸 Superhero Team" : "🦸 New team"; $("hqpad").innerHTML = hqOutside() ? hqScene() : teamArt(); }
 function hqThumb(k, v) {
   const L = { ...save.hq, [k]: v }, sv = (vb, a) => `<svg viewBox="${vb}">${a}</svg>`, [, r] = hqCols(), g = HQ_LIGHT[L.light][1]; if (v === "none") return "🚫";
   if (k === "light") return `<i style="display:block;width:100%;height:100%;border-radius:6px;background:${g}"></i>`; if (k === "style") return sv("-180 -350 360 360", hqOutArt({ ...L, by: "none" }));
@@ -135,6 +147,9 @@ const hqPanel = keys => keys.map(k => { const [label, T] = HQ_ROWS[k], mine = sa
 function hqClick(e) {
   const t = e.target.closest("[data-hq], [data-hqset], [data-tm], [data-tmset], [data-tmwho]"); if (!t) return false; const d = t.dataset; if (d.tm || d.tmset || d.tmwho) { tmClick(t); return true; }
   if (d.hqset) { const [k, v] = d.hqset.split(":"), mine = save.town.b.hero ||= {}; if (["wall", "roof", "extra"].includes(k)) { if (v && v !== "none") mine[k] = v; else delete mine[k]; } else save.hq[k] = v; store(); render(); return true; }
+  const called = n => { if (n && n !== "Superhero HQ") save.hq.bname = n; else delete save.hq.bname; store(); render(); };
+  if (d.hq === "hqdice") return called(randomName("hq")), true; if (d.hq === "hqplain") return called(""), true;
+  if (d.hq === "hqname") { ask("What's your HQ called?", "💾 Save", "Cancel", hqName(), NAME_MAX, () => randomName("hq")).then(n => { if (n !== null && n.trim()) called(n.trim()); }); return true; }
   const one = save.people[save.editing], named = n => { one.hero = n; hqSecret = false; store(); render(); hqPuff(); };
   if (d.hq === "suit") { tab = "Whole outfits"; render(); } else if (["secret", "hero"].includes(d.hq)) { if (d.hq === "hero" && !fitHas(save.pick, "Hero")) return true; const was = hqSecret; hqSecret = d.hq === "secret"; if (was !== hqSecret) { render(); hqPuff(); } }
   else if (one && d.hq === "noname") { delete one.hero; store(); render(); } else if (one && d.hq === "dice") named(randomName("hero")); else if (one && d.hq === "name") ask(`What's ${one.name}'s superhero name?`, "💾 Save", "Cancel", one.hero || "", NAME_MAX, () => randomName("hero")).then(n => { if (n !== null && n.trim()) named(n.trim()); });
@@ -142,6 +157,7 @@ function hqClick(e) {
 }
 const hqPuff = () => { foAgain($("rig"), "hqspin"); tune([[330, .6], [494, .6], [659, .6], [988, 1.6]], .09, "square", .04); };
 function hqSurprise() {
+  if (tab === "HQ's name") { save.hq.bname = randomName("hq"); store(); return render(); }
   const mine = save.town.b.hero ||= {}; for (const k of hqOutside() ? ["style", "top", "by"] : ["room", "floor", "light", "left", "right", "gear", "gear2"]) save.hq[k] = lbAny(Object.keys(HQ_ROWS[k][1]));
   if (hqOutside()) { mine.wall = lbAny(Object.keys(BCOLOURS)); do mine.roof = lbAny(Object.keys(BCOLOURS)); while (mine.roof === mine.wall); } store(); render();
 }

@@ -35,6 +35,16 @@ function fitTry(look, k, v) {
   if (k === "suitc" && !wears(p, "suit")) p.suit = { Hero: "hclassic", Rocket: "space", Bakery: "aprons", Wedding: "sparkle", Harbour: "sailor", Wizard: "robe" }[fitPlace()] || "hclassic";
   return p;
 }
+// Whether a row of choices would change anything on this look: a colour only shows once something in that colour is worn, and nothing under a suit or
+// armour does. slots: the rows in the same tab, so the colour of a wand isn't offered beside the hats.
+const FIT_TINT = ["suitc", "magicc", "metalc", "trimc", "scalec", "shirtc", "pantsc", "shoesc", "hairc"], FIT_UNDER = ["shirtc", "sleeves", "pantsc", "shoesc"], FIT_ON = ["hat", "helm", "topper", "chest", "suit", "greaves", "back", "tail", "held", "weapon", "cshield", "gloves", "extra", "emblem"];
+function fitRowOn(k, look, slots) {
+  if ((k === "suitc" && !wears(look, "suit")) || (k === "scalec" && look.chest !== "dragon")) return false;
+  if (FIT_UNDER.includes(k)) { const q = armourOff({ ...look }, k); if (Object.keys(q).some(s => q[s] !== look[s])) return false; }
+  if (!FIT_TINT.includes(k) || (k === "hairc" && area === "Wizard")) return true;   // the Tower's magic hair grows on anybody
+  const p = { ...look }, on = slots?.flatMap(s => area === "Clothes" && ALL_IN[s] || [s]); if (on) for (const s of FIT_ON) if (!on.includes(s)) p[s] = "none";
+  const [a, b] = SLOTS[k][0].map(v => personArt({ ...p, [k]: v }).replace(/\bp\d+/g, "")).filter((x, i) => i < 2); return a !== b;
+}
 const fitClone = p => ({ fits: JSON.parse(JSON.stringify(p?.fits || {})), wear: p?.wear || "" });
 
 // --- Sets of clothes that go together: { place: { name: the look } }. Choosing one starts the outfit again. ----------------------------------------
@@ -93,7 +103,7 @@ const FIT_ROWS = {
 const FIT_PARTS = { body: ["suit", "suitc", "magicc", "shirt", "shoes"], head: ["topper", "hat", "extra"], hands: ["held", "gloves", "back"] };
 function fitPanel(one, at, part, id = one.id) {
   const p = one.pick, look = worn(p, at); p.fits ||= {};
-  return fitBar(p, at, id) + (part === "sets" ? fitSets(p, at, id) : "") + Object.entries(FIT_ROWS[at]).filter(([k]) => FIT_PARTS[part]?.includes(k)).map(([k, label]) => `<h3>${label}</h3><div class="opts">${valuesIn(at, k, p).map(v => `<button class="opt${look[k] === v ? " on" : ""}" data-fitk="${id}|${at}|${k}|${v}">${v === "none" ? `<span style="font-size:13px">None</span>` : personThumb(k, v, look)}</button>`).join("")}</div>`).join("");
+  return fitBar(p, at, id) + (part === "sets" ? fitSets(p, at, id) : "") + Object.entries(FIT_ROWS[at]).filter(([k]) => FIT_PARTS[part]?.includes(k) && fitRowOn(k, look)).map(([k, label]) => `<h3>${label}</h3><div class="opts">${valuesIn(at, k, p).map(v => `<button class="opt${look[k] === v ? " on" : ""}" data-fitk="${id}|${at}|${k}|${v}">${v === "none" ? `<span style="font-size:13px">None</span>` : personThumb(k, v, look)}</button>`).join("")}</div>`).join("");
 }
 // Taps on any of that, in every building; true if it was one.
 function fitClick(e) {
@@ -102,8 +112,8 @@ function fitClick(e) {
   if ("fitwear" in d) {
     p.wear = p.wear === at ? "" : at; toast(p.wear ? `${FIT_PLACES[at][1]} They'll wear that everywhere, except where they've got another outfit.` : at === "Hero" ? "🕶️ Everywhere else, they're back in their secret identity." : "👕 Back to their everyday clothes.", 2800);
   } else if ("fitmove" in d) { fitMoveTo(p, at); toast(at === "Hero" ? "🕶️ Now they've got a secret identity: ordinary clothes everywhere else." : `${FIT_PLACES[at][1]} That's their ${FIT_PLACES[at][0]} outfit now. They'll change into it when they go there.`, 3000); }
-  else if ("fitback" in d) { if (fitGoneHere(id, at)) { p.fits[at] = fitGone.F; p.wear = fitGone.wear; fitGone = null; } }
-  else if ("fitoff" in d) { fitGone = { who: id === "now" ? save.people[save.editing]?.id : one.id, at, F: p.fits[at], wear: p.wear }; delete p.fits[at]; if (p.wear === at) p.wear = ""; }
+  else if ("fitback" in d) { if (fitGoneHere(id, at)) { p.fits[at] = fitGone.F; p.wear = fitGone.wear; if (fitGone.dive && ocDivers().length < OC_DIVERS) save.ocean.divers[one.id] = "yes"; fitGone = null; } }
+  else if ("fitoff" in d) { fitGone = { who: id === "now" ? save.people[save.editing]?.id : one.id, at, F: p.fits[at], wear: p.wear, dive: at === "Harbour" && !!save.ocean.divers[one.id] }; delete p.fits[at]; if (fitGone.dive) { delete save.ocean.divers[one.id]; toast(`🏊 ${whoName(one)} got out of the water and changed.`, 2600); } if (p.wear === at) p.wear = ""; }
   else if ("fitset" in d) fitSet(p, at, k); else fitPick(p, at, k, v);
   fitDone(id); return true;
 }

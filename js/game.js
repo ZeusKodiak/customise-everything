@@ -54,7 +54,7 @@ function draw() {
   moStop();        // and any power let loose in the Crown Monolith
   whRest();        // and any smashing of the Wall of Horror
   kfRest();        // and any battle with the King of the Monsters
-  spRest(); peRest();   // or the sea serpent, or an underwater peril
+  spRest(); peRest();   // or the sea serpent, or an underwater mission
   foRest();        // and any attack on the Doom Fortress
   sbStop();        // and any space battle
   bkStop();        // and anything in the Bakery's oven
@@ -201,7 +201,8 @@ function render() {
   const GR = AREAS[area].groups, group = tabGroup(area, tab), shown = GR ? GR[group] || Object.keys(TABS) : Object.keys(TABS); if (GR) tabWas[groupKey(group)] = tab;
   $("tabs").innerHTML = (GR ? `<div class="tabgroups">${Object.keys(GR).map(g => `<button class="tabgroup${g === group ? " on" : ""}" data-group="${g}">${g}</button>`).join("")}</div>` : "") + (GR && shown.length < 2 ? "" : shown.map(t => `<button class="tab${t === tab ? " on" : ""}" data-tab="${t}">${t}</button>`).join(""));
   const look = worn(save.pick), top = area === "Clothes" && (s => (ALL_IN[s] || [s]).findLast(x => wears(look, x)));   // the Clothes Shop's rows: which is on the outside
-  $("options").innerHTML = typeof TABS[tab] === "string" ? PANELS[TABS[tab]]() : (PERSON_AREAS.includes(area) ? fitBar(save.pick, fitPlace()) : "") + Object.entries(TABS[tab]).filter(([k]) => k !== "scalec" || !notWon("chest", "dragon")).map(([k, label]) =>
+  const rows = typeof TABS[tab] === "object" ? Object.entries(TABS[tab]).filter(([k]) => !PERSON.includes(k) || fitRowOn(k, look, Object.keys(TABS[tab]))) : [];   // a colour waits until there's something to colour (outfits.js)
+  $("options").innerHTML = typeof TABS[tab] === "string" ? PANELS[TABS[tab]]() : (PERSON_AREAS.includes(area) ? fitBar(save.pick, fitPlace()) : "") + (rows.length ? "" : `<div class="empty">There's nothing on to colour yet. Put some armour on first!</div>`) + rows.map(([k, label]) =>
     `<h3>${label}</h3><div class="opts">` + (top && ALL_IN[k] ? ALL_IN[k].flatMap(s => valuesIn(area, s).filter(v => s === k || v !== "none").map(v => `<button class="opt${(top(k) || k) === s && look[s] === v ? " on" : ""}" data-k="${s}" data-v="${v}">${thumb(s, v)}</button>`)) : valuesIn(area, k).map(v =>
       `<button class="opt${CRITSLOTS.includes(k) || ALIENSLOTS.includes(k) || DROIDSLOTS.includes(k) || FLAGSLOTS.includes(k) ? " crit" : ""}${(k === "alextra" ? (v === "none" ? !alExtras(chosen(k)).length : alExtras(chosen(k)).includes(v)) : chosen(k) === v) && !FURN_SLOTS.includes(k) ? " on" : ""}" data-k="${k}" data-v="${v}">${thumb(k, v)}</button>`)).join("") + "</div>").join("");
   $("galleryTitle").textContent = "My " + K.many;
@@ -239,7 +240,7 @@ const PANELS = { fitsets: () => fitBar(save.pick, area) + fitSets(save.pick, are
  recstyle: () => recPanel(["style", "mood", "tempo"]), recins: () => recPanel(["lead", "back", "bass", "drums", "beat"]), rectune: () => recTunePanel(), recfx: () => recPanel(["fx", "extra"]), reccover: () => recPanel(["art", "pic", "a", "b", "disc"]), reclisten: () => recListenPanel(),
   icscoops: () => icScoops(), icbase: () => icPanel(["base"]), icsauce: () => icPanel(["sauce", "much"]), ictops: () => icPanel(["bits", "top", "stick", "face"]), iceat: () => icEatPanel(),
   odbody: () => odPanel(["body", "skin", "lines"]), odeyes: () => odPanel(["eyes", "specs", "brows"]), odface: () => odPanel(["nose", "mouth", "fuzz"]), odhair: () => odPanel(["hair", "hairc", "hat"]), odtop: () => odPanel(["top", "topc", "topc2"]), odlegs: () => odPanel(["legs", "legc", "feet", "feetc"]), odaids: () => odPanel(["aid", "aidc", "hold"]), odninja: () => ninjaPanel(),
-  hqwho: () => hqWhoPanel(), hqout: () => hqPanel(["style", "wall", "roof"]), hqtop: () => hqPanel(["top", "by", "extra"]), hqroom: () => hqPanel(["room", "floor", "light", "left", "right"]), hqgear: () => hqPanel(["gear", "gear2"]), tmwho: () => tmWhoPanel(), tmlogo: () => tmLogoPanel(),
+  hqwho: () => hqWhoPanel(), hqout: () => hqPanel(["style", "wall", "roof"]), hqtop: () => hqPanel(["top", "by", "extra"]), hqroom: () => hqPanel(["room", "floor", "light", "left", "right"]), hqname: () => hqNamePanel(), hqgear: () => hqPanel(["gear", "gear2"]), tmwho: () => tmWhoPanel(), tmlogo: () => tmLogoPanel(),
   uhbase: () => uhPanel(["style", "col", "col2"]), uhtop: () => uhPanel(["top", "light"]), uhround: () => uhPanel(["by", "pal", "water"]), uhname: () => uhNamePanel(), uhroom: () => uhPanel(["room", "floor", "view", "left", "right"]), uhgear: () => uhPanel(["gear", "gear2"]), uhduty: () => uhDutyPanel(), uhperil: () => pePanel(),
   rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel() };
 // The picture on a saved person's, pet's or monster's card (also used in the Visitors tab).

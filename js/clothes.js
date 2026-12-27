@@ -21,7 +21,7 @@ BACKDROPS.Clothes = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="h
 function clFitsPanel() {
   const p = save.pick, card = (at, look, name, on) => `<div class="clfit${on ? " on" : ""}"><span class="fitpic">${fitPic(look)}</span><b>${name}</b>${at ? `<button class="tbtn${p.wear === at ? " on" : ""}" data-fitwear="now|${at}">${p.wear === at ? "🌍 Wearing it everywhere" : "🌍 Wear it everywhere"}</button><button class="tbtn" data-clcopy="${at}">🧥 Make it their everyday clothes</button>` : `<span class="clnote">Worn anywhere they haven't got an outfit</span>`}</div>`;
   const L = Object.keys(FIT_PLACES).filter(at => fitHas(p, at));
-  return `${fitBar(p, "own")}<p class="ptip">They change into these by themselves when they go to each place. Make more in the Castle, Superhero HQ, Wizard's Tower, Rocket Ship, Wedding Chapel, Harbour and Bakery.</p><div class="clfits">${card("", worn(p, "own"), "👕 Everyday clothes", !p.wear)}${L.map(at => card(at, worn(p, at), `${FIT_PLACES[at][1]} ${FIT_PLACES[at][0][0].toUpperCase()}${FIT_PLACES[at][0].slice(1)} outfit`, p.wear === at)).join("")}</div>`;
+  return `${fitBar(p, "own")}<p class="ptip">They change into these by themselves when they go to each place. Make more in the Castle, ${esc(hqName())}, Wizard's Tower, Rocket Ship, Wedding Chapel, Harbour and Bakery.</p><div class="clfits">${card("", worn(p, "own"), "👕 Everyday clothes", !p.wear)}${L.map(at => card(at, worn(p, at), `${FIT_PLACES[at][1]} ${FIT_PLACES[at][0][0].toUpperCase()}${FIT_PLACES[at][0].slice(1)} outfit`, p.wear === at)).join("")}</div>`;
 }
 function clothesClick(e) {
   const at = e.target.closest("[data-clcopy]")?.dataset.clcopy; if (!at) return false;

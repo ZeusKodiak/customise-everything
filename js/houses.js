@@ -51,7 +51,7 @@ function moveIn(key, one, id) {
 function livesPanel() {
   const id = save.houseAt, card = (key, word) => p => `<button class="card${p.house === id ? " on" : ""}" data-live="${key}:${p.id}">${cardPic(word, p.pick)}<div class="nm">${esc(p.name)}</div><div class="hoat">${p.house === id ? "Lives here" : houseOf(p.house) ? "At " + houseOf(p.house).at : "&nbsp;"}</div></button>`;
   return `<p class="ptip">Tap somebody to move them in, or out again. The house is named after the people in it, and nobody has to live anywhere.</p>
-    <h3>People</h3>` + (save.people.length ? `<div class="gallery">${save.people.map(card("pid", "person")).join("")}</div>` : `<div class="empty">Nobody yet. Make somebody in the Make a person tabs, and press Save!</div>`) +
+    <h3>People</h3>` + `<div class="gallery"><button class="card newcard" data-honew><span class="honew">✨</span><div class="nm">New person</div><div class="hoat">Make somebody</div></button>${save.people.map(card("pid", "person")).join("")}</div>` +
     (save.pets.length ? `<h3>Pets</h3><div class="gallery">${save.pets.map(card("petid", "pet")).join("")}</div>` : "");
 }
 // The row of houses in the box where somebody new is named (game.js). hoPick: the one chosen.
@@ -194,6 +194,7 @@ function outsideArt() {
     ${who.map(([p, pet], i) => `<g transform="translate(${280 + AT[i]} ${pet ? 462 : 468})">${pet ? nest(animalArt(p.pick.pet, p.pick.pcolour), -36, -66, 72, 72) : nest(personArt(p.pick), -58, -134, 116, 139)}</g>`).join("")}</svg>`;
 }
 function hoClick(e) {
+  if (e.target.closest("[data-honew]")) { $("newBtn").onclick(); return true; }
   const o = e.target.closest("[data-ho]"), l = e.target.closest("[data-live]"); if (!o && !l) return false;
   if (o) { const [k, v] = o.dataset.ho.split(":"), mine = save.town.b[save.houseAt] ||= {}; if (v && !(k === "extra" && v === "none")) mine[k] = v; else delete mine[k]; }
   else { const [key, i] = l.dataset.live.split(":"), one = (key === "pid" ? save.people : save.pets).find(p => p.id === +i), id = save.houseAt, there = one.house === id;

@@ -64,9 +64,9 @@ function uhInside(more = "") {
     <clipPath id="uhwin"><rect x="236" y="44" width="388" height="150" rx="70"/></clipPath><g clip-path="url(#uhwin)"><g transform="translate(236 44) scale(.4512 .32)">${uhSea(L, 0)}</g><g transform="translate(430 122)"><g class="uhpast">${UH_PAL[L.view][1]()}</g></g>${bits(5, i => `<circle cx="${270 + i * 78}" cy="${80 + i * 37 % 90}" r="${4 + i % 3 * 2}" fill="none" stroke="#e8faff" stroke-width="2"/>`)}</g><rect x="236" y="44" width="388" height="150" rx="70" fill="none" ${btO(17)}/><rect x="236" y="44" width="388" height="150" rx="70" fill="none" stroke="#a8b2c4" stroke-width="9"/>
     ${hqScreen(L.left, 30, 60, g, 1.1)}${hqScreen(L.right, 654, 60, g, 1.1)}<g transform="translate(88 414) scale(1.15)">${HQ_GEAR[L.gear][1](g)}</g><g transform="translate(772 414) scale(1.15)">${HQ_GEAR[L.gear2][1](g)}</g>
     ${peMedals()}${D.map((p, i) => `<g class="tmhero" data-tmhop="${p.id}"><ellipse cx="${X(i)}" cy="462" rx="38" ry="8" fill="#0005"/>${nest(personArt(p.pick), X(i) - 300 * k, 464 - 690 * k, 600 * k, 720 * k)}</g>`).join("")}
-    ${n ? "" : `<text x="430" y="350" text-anchor="middle" font-size="24" font-weight="700" fill="#fff" stroke="#1a1640" stroke-width="7" paint-order="stroke">Nobody's on duty. Give somebody a superhero outfit at Superhero HQ!</text>`}${more}</svg>`;
+    ${n ? "" : `<text x="430" y="350" text-anchor="middle" font-size="24" font-weight="700" fill="#fff" stroke="#1a1640" stroke-width="7" paint-order="stroke">Nobody's on duty. Give somebody a superhero outfit at ${esc(hqName())}!</text>`}${more}</svg>`;
 }
-const uhInHere = () => ["Control room", "Gadgets", "On duty", "Underwater perils"].includes(tab);
+const uhInHere = () => ["Control room", "Gadgets", "On duty", "Missions"].includes(tab);
 function drawSeaHQ() {
   $("stage").style.background = "#0f3f7a"; $("nametag").textContent = uhSaved()?.name || save.seahq.bname || (uhInHere() ? "Underwater HQ" : "New base");
   if (pe) return peBack(); $("uhart").innerHTML = uhInHere() ? uhInside() : uhScene(save.seahq, uhName());
@@ -85,8 +85,8 @@ function uhThumb(k, v) {
 const uhPanel = keys => uhGo() + keys.map(k => `<h3>${UH_ROWS[k][0]}</h3><div class="strow">${Object.entries(UH_ROWS[k][1]).map(([v, o]) => btBtn(`data-uh="${k}:${v}"`, save.seahq[k] === v, uhThumb(k, v), o[0])).join("")}</div>`).join("");
 const uhNamePanel = () => uhGo() + `<h3>What's your base called?</h3><div class="brow"><button class="big" data-uhown>✏️ ${esc(uhName())}</button><button class="big" data-uhdice title="Make up a name">🎲</button></div>`;
 function uhDutyPanel() {
-  const H = heroes(), D = uhDuty(), T = uhTeam(); if (!H.length) return uhGo() + `<div class="empty">There aren't any heroes yet. Go to Superhero HQ in the town, give somebody a superhero outfit and press Save. Then they can come down here!</div>`;
-  return uhGo() + (save.teams.length ? `<h3>Send a whole team</h3><div class="strow">${save.teams.map(t => btBtn(`data-uhteam="${t.id}"`, T === t, tmSvg(t.pick, t.name), esc(t.name))).join("")}</div>` : "") + `<h3>Who's on duty? (up to ${UH_MOST})</h3><div class="gallery">${H.map(p => `<button class="card${D.includes(p) ? " on" : ""}" data-uhduty="${p.id}">${cardPic("person", p.pick)}<div class="nm">${esc(whoName(p))}</div></button>`).join("")}</div><p class="ptip">New heroes and teams are made at Superhero HQ, in the town.</p>`;
+  const H = heroes(), D = uhDuty(), T = uhTeam(); if (!H.length) return uhGo() + `<div class="empty">There aren't any heroes yet. Go to ${esc(hqName())} in the town, give somebody a superhero outfit and press Save. Then they can come down here!</div>`;
+  return uhGo() + (save.teams.length ? `<h3>Send a whole team</h3><div class="strow">${save.teams.map(t => btBtn(`data-uhteam="${t.id}"`, T === t, tmSvg(t.pick, t.name), esc(t.name))).join("")}</div>` : "") + `<h3>Who's on duty? (up to ${UH_MOST})</h3><div class="gallery">${H.map(p => `<button class="card${D.includes(p) ? " on" : ""}" data-uhduty="${p.id}">${cardPic("person", p.pick)}<div class="nm">${esc(whoName(p))}</div></button>`).join("")}</div><p class="ptip">New heroes and teams are made at ${esc(hqName())}, in the town.</p>`;
 }
 async function uhClick(e) {
   const h = e.target.closest("[data-tmhop]"), b = e.target.closest("[data-uhbase]"), t = e.target.closest("button"), L = save.seahq; if (!t) { if (peLive()) return; if (h) { foAgain(h, "tmjump"); tune([[523, 1], [784, 2]], .09, "square", .04); } else if (b) { foAgain(b, "atlhop"); tune([[196, .8], [294, .8], [392, 2]], .13, "sine", .07); } return; }

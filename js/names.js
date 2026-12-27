@@ -96,6 +96,7 @@ function randomName(word = "person") {
       : word === "sea creature" ? fromBag("fish", () => FS_NAME_A.flatMap(a => FS_NAME_B.map(b => a + " " + b)))
       : word === "hero" ? fromBag("hero", () => HERO_NAME_A.flatMap(a => HERO_NAME_B.map(b => a + " " + b)))
       : word === "team" ? fromBag("team", () => TM_NAME_A.flatMap(a => TM_NAME_B.map(b => a + " " + b)))
+      : word === "hq" ? fromBag("hq", () => HQ_NAME_A.flatMap(a => HQ_NAME_B.map(b => a + " " + b)))
       : word === "base" ? fromBag("base", () => UH_NAME_A.flatMap(a => UH_NAME_B.map(b => a + " " + b)))
       : word === "city" ? fromBag("city", () => ATL_NAME_A.flatMap(a => ATL_NAME_B.map(b => a + b)))
       : word === "classroom" ? fromBag("classroom", () => SC_NAME_A.flatMap(a => SC_NAME_B.map(b => a.replace("*", b))))
@@ -111,7 +112,7 @@ function randomName(word = "person") {
       : word === "food" ? fromBag("food", () => NAME_YUM.flatMap(a => NAME_MUNCH.map(b => a + " " + b)))
       : word === "pet" && r < .5 ? fromBag("pet", () => [...NAME_PET])
       : r < (word === "pet" ? .75 : word === "troll" ? .3 : .6) ? fromBag("first", () => [...NAME_FIRST]) : fromBag("titled", titled);
-    if (name.length <= (["monster", "resident", "ice cream", "artefact", "fortress", "wall", "toy", "record", "king", "classroom", "boat", "sea creature", "city", "hero", "team", "base"].includes(word) ? NAME_MAX : 14) && !taken.has(name.toLowerCase())) return name;   // made-up names stay short, though a typed one can be longer
+    if (name.length <= (["monster", "resident", "ice cream", "artefact", "fortress", "wall", "toy", "record", "king", "classroom", "boat", "sea creature", "city", "hero", "team", "base", "hq"].includes(word) ? NAME_MAX : 14) && !taken.has(name.toLowerCase())) return name;   // made-up names stay short, though a typed one can be longer
   }
   return fromBag("first", () => [...NAME_FIRST]);
 }

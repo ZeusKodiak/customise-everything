@@ -286,13 +286,15 @@ function personThumb(k, v, look = worn(save.pick)) {   // look: who's wearing it
   if (k === "scalec") p.weapon = p.cshield = "none";
   if (k === "emblem" || k === "suitc") p.weapon = p.cshield = "none";
   if (k === "back" && v !== "none") p.held = p.cshield = p.weapon = "none";
-  if (k === "metalc" || k === "trimc") if (!wears(p, "helm")) p.helm = "knight";   // a colour of armour shows on a helmet
+  if (k === "metalc" || k === "trimc") {   // a colour of armour shows on what they've got on from this tab, or on a helmet
+    const T = AREAS[area]?.tabs[tab], on = ["helm", "chest", "greaves", "cshield", "weapon"].find(s => (T?.[s] || (s === "helm" && T?.hat) || (s === "chest" && T?.shirt)) && wears(p, s)); if (on) return `<span class="pthumb">${fitPic(p, PART_VIEW[on])}</span>`; if (!wears(p, "helm")) p.helm = "knight"; }
   // The colour buttons show the colour on something from the tab they are in: a backpack in the shop's Dress-up, a
   // cape at Superhero HQ, a wand in the tower's Wands tab, otherwise a hat this building offers (a cap in the People
   // Shop, a wizard hat in the tower).
   const where = typeof tab !== "undefined" ? tab : "", dyed = k === "magicc" && !panel && (wears(p, "suit") || wears(p, "topper") || wears(p, "gloves")), wand = k === "magicc" && where === "Wands";
   const capes = k === "magicc" && (where === "Dress-up" || where === "Mask & cape");
   if (k === "magicc" && (panel || dyed)) return `<span class="pthumb">${fitPic(p, "60 -50 480 760")}</span>`;   // the whole costume, in that colour
+  const own = k === "magicc" && ["hat", "held", "back", "tail"].find(s => AREAS[area]?.tabs[tab]?.[s] && wears(p, s)); if (own) { p.helm = p.cshield = "none"; return `<span class="pthumb">${fitPic(p, PART_VIEW[own])}</span>`; }   // on what they've really got
   if (k === "magicc") p.helm = p.cshield = "none";   // they would hide the hat, balloon or wand showing the colour
   if (capes && where === "Dress-up") p.held = "balloon";   // the backpack hardly shows from the front
   else if (capes) p.back = "cape";

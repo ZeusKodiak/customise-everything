@@ -72,6 +72,7 @@ function extraArt(id) {
     return `<path d="M${-w},${top + 8} Q0,${top + 44} ${w},${top + 8}" fill="none" stroke="#2a2550" stroke-width="3"/>` +
       Array.from({ length: n + 1 }, (_, i) => { const x = -w + 2 * w * i / n, y = top + 8 + sag(i) * 1.0;
         return `<circle cx="${x.toFixed(0)}" cy="${(y + 9).toFixed(0)}" r="7" fill="${C[i % 5]}" stroke="#2a2550" stroke-width="2"/><circle cx="${x.toFixed(0)}" cy="${(y + 9).toFixed(0)}" r="14" fill="${C[i % 5]}" opacity=".3"/>`; }).join(""); }
+  if (ex === "flag" && id === "hero") return "";   // it flies from the roof, behind whatever's on it (heroes.js)
   if (ex === "flag") { const c = bc(id, "roof", "#e04848");
     return `<path d="M${px},${py} v-80" stroke="#2a2550" stroke-width="6" stroke-linecap="round"/><path d="M${px + 3},${py - 80} q30,-12 60,4 q-6,16 0,32 q-30,-14 -60,-4Z" fill="${c}" ${ol("#2a2550", 3)}/>` +
       `<circle cx="${px}" cy="${py - 84}" r="6" fill="#ffd54a" ${ol("#2a2550", 2)}/>`; }
@@ -136,7 +137,7 @@ function buildingPopup(id) {
     Object.entries(BCOLOURS).map(([k, c]) => tbtn(`data-tb="${part}:${k}" title="${k}"`, mine[part] === k, "", "tsw", "background:" + c)).join("") + `</div>`;
   const roof = id === "hero" ? "Second colour" : id === "pets" ? "Awning" : "Roof";
   return `<div id="bpop" style="left:${popupLeft(b)}px;top:${b.y - 480}px;width:${POP_W}px">` +
-    `<div class="tp-head"><b>${b.icon} ${b.name}</b><button class="tbtn" data-tclose title="Close">✕</button></div>` +
+    `<div class="tp-head"><b>${b.icon} ${esc(b.name)}</b><button class="tbtn" data-tclose title="Close">✕</button></div>` +
     colours("wall", "Walls") + colours("roof", roof) +
     `<h3>Extra</h3><div class="tp-row">` + Object.entries(EXTRAS).map(([k, e]) => tbtn(`data-tb="extra:${k === "none" ? "" : k}"`, (mine.extra || "none") === k, `<span class="tpic">${e.icon}</span>${e.name}`, "tbig tsmall")).join("") + `</div></div>`;
 }
