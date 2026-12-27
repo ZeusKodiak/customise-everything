@@ -8,7 +8,7 @@ const SLOTS = {
              "cat", "star", "heart", "robot", "closed"], null],
   brows:   [range(1, 3), null],
   mouth:   [["happy", "glad", "oh", "straight", "teethupper", "teethlower", "sad", "tongue", "fangs"], null],
-  extra:   [["none", "glasses", "sunglasses", "freckles", "blush", "moustache", "beard", "eyepatch", "mask", "visor", "snorkel", "divemask"], null],
+  extra:   [["none", "glasses", "sunglasses", "freckles", "blush", "moustache", "beard", "eyepatch", "mask", "visor", "snorkel", "divemask", "goggles", "bandit", "longbeard", "thirdeye", "flour", "chocface"], null],
   hair:    [["crop", "side", "spiky", "long", "bob", "none", "buzz", "ponytail", "quiff", "bun", "afro", "bunches", "mohawk", "curly", "swept"], null],
   hairc:   [[...Object.keys(PC.hair), "rainbow"], null],
   shirt:   [["tee", "stripes", "collar", "hoodie", "star", "jacket", "armour", "superhero", "wetsuit"], null],
@@ -17,13 +17,19 @@ const SLOTS = {
   legs:    [["long", "short", "shorter", "skirt"], null],
   pantsc:  [Object.keys(PC.pants), null],
   belt:    [["none", "brown", "black", "gold", "utility"], null],
-  shoes:   [["trainers", "boots", "smart", "wellies", "rocket", "flippers"], null],
+  shoes:   [["trainers", "boots", "smart", "wellies", "rocket", "flippers", "heroboots", "curly"], null],
   shoesc:  [Object.keys(PC.shoe), null],
   hat:     [["none", "cap", "beanie", "crown", "wizard", "party", "tophat", "horns", "halo", "antennae", "bunny", "cat", "flower", "divehelm"], null],
-  back:    [["none", "backpack", "cape", "angel", "bat", "butterfly", "dragon", "jetpack", "scuba"], null],
+  back:    [["none", "backpack", "cape", "angel", "bat", "butterfly", "dragon", "jetpack", "scuba", "airtanks", "spacejets", "ragged", "lightwings", "jetwings"], null],
   tail:    [["none", "cat", "fox", "dragon", "devil", "lightning"], null],
-  held:    [["none", "balloon", "wand", "icecream", "shield", "fishnet"], null],
+  held:    [["none", "balloon", "wand", "icecream", "shield", "fishnet", ...Object.keys(MORE_CLOTHES.held)], null],
   magicc:  [Object.keys(PC.magic), null],
+  // Costumes (costumes.js): a whole suit and its colour, something on the head, gloves, and a hero's emblem.
+  suit:    [["none", ...Object.keys(COS_SUIT)], null],
+  suitc:   [Object.keys(SUIT_COL), null],
+  topper:  [["none", ...Object.keys(COS_TOP)], null],
+  gloves:  [["none", ...Object.keys(COS_GLOVE)], null],
+  emblem:  [["none", ...Object.keys(COS_EMBLEM)], null],
   // Armour and medieval weapons, from the Castle (armour.js draws them).
   helm:    [["none", "knight", "great", "barbute", "horned", "kinghelm", "coif"], null],
   chest:   [["none", "plate", "mail", "crusader", "leather", "royal", "dragon"], null],
@@ -108,19 +114,28 @@ const SLOTS = {
 };
 const AREAS = {
   // The People Shop: the everyday look. The magical choices (MAGIC, below) are in the Wizard's Tower instead.
-  People: { tabs: { Body: { skin: "Skin", nose: "Nose" }, Face: { eyes: "Eyes", brows: "Eyebrows", mouth: "Mouth", extra: "Extras" },
+  People: { groups: { "🙂 Person": ["Body", "Face", "Hair"], "👕 Clothes": ["Top", "Bottoms", "Shoes", "Hats", "Dress-up"] },
+            tabs: { Body: { skin: "Skin", nose: "Nose" }, Face: { eyes: "Eyes", brows: "Eyebrows", mouth: "Mouth", extra: "Extras" },
                Hair: { hair: "Style", hairc: "Colour" }, Top: { shirt: "Style", shirtc: "Colour", sleeves: "Sleeves" },
                Bottoms: { legs: "Length", pantsc: "Colour", belt: "Belt" }, Shoes: { shoes: "Style", shoesc: "Colour" },
                Hats: { hat: "Hats", magicc: "Colour" }, "Dress-up": { back: "On your back", held: "In your hand", magicc: "Colour" } } },
+  // The Clothes Shop (clothes.js): everything there is to wear, from every building, for their everyday look. A row shows all of ALL_IN.
+  Clothes: { groups: { "🧥 Clothes": ["Head", "Body", "Legs and feet", "Hands", "Back and tail"], "🙂 Body": ["Face", "Hair", "Skin"], "🧺 Outfits": ["Outfits"] },
+             tabs: { Head: { hat: "Hats, helmets and crowns", magicc: "Colour", metalc: "Metal", trimc: "Plumes" }, Body: { shirt: "Tops, suits and armour", shirtc: "Top's colour", sleeves: "Sleeves", suitc: "Suit's colour", magicc: "Second colour", emblem: "Emblem", scalec: "Dragon scales" },
+               "Legs and feet": { legs: "Bottoms", pantsc: "Colour", belt: "Belt", greaves: "Leg armour", shoes: "Shoes", shoesc: "Shoes' colour" }, Hands: { held: "In your hand", weapon: "Weapons", cshield: "Shields", gloves: "Gloves", magicc: "Colour" }, "Back and tail": { back: "On your back", tail: "Tails", magicc: "Colour" },
+               Face: { extra: "On your face", eyes: "Eyes", brows: "Eyebrows", nose: "Nose", mouth: "Mouth" }, Hair: { hair: "Style", hairc: "Colour" }, Skin: { skin: "Skin" }, Outfits: "clfits" } },
   // The Wizard's Tower: the same person, made magical, and spells to cast on them (spells.js).
-  Wizard: { tabs: { "Magic look": { skin: "Magic skin", eyes: "Magic eyes", mouth: "Magic mouth", hairc: "Magic hair" },
-               "Magic hats": { hat: "Magic hats", magicc: "Colour" }, "Wings & tails": { back: "Wings", tail: "Tails" },
-               Wands: { held: "In your hand", magicc: "Colour" }, Spells: "spells" } },
+  Wizard: { groups: { "🧍 Your wizard": ["Whole outfits", "Magic look", "Robes and hats", "Wings & tails", "In your hand"], "🪄 Spells": ["Spells"] },
+            tabs: { "Whole outfits": "fitsets", "Magic look": { skin: "Magic skin", eyes: "Magic eyes", mouth: "Magic mouth", hairc: "Magic hair", extra: "On your face" },
+               "Robes and hats": { suit: "Robe", suitc: "Robe's colour", hat: "Magic hats", magicc: "Hat's colour", shoes: "Shoes" }, "Wings & tails": { back: "Wings", tail: "Tails", magicc: "Colour" },
+               "In your hand": { held: "In your hand", magicc: "Colour" }, Spells: "spells" } },
   // Superhero HQ: the same person as a superhero, and powers to use (also spells.js).
-  Hero: { tabs: { Suit: { shirt: "Suit", shirtc: "Colour", belt: "Belt" }, "Mask & cape": { extra: "Mask", back: "On your back", magicc: "Colour" },
-               Gear: { held: "In your hand", shoes: "Boots", shoesc: "Colour" }, Powers: "powers", Battle: "battle" } },
+  Hero: { groups: { "🧍 Your hero": ["Whole outfits", "Suit", "Mask & cape", "Gear"], "💥 Powers": ["Powers"], "⚔️ Battle": ["Battle"] },
+          tabs: { "Whole outfits": "fitsets", Suit: { suit: "Suit", suitc: "Suit's colour", magicc: "Second colour", emblem: "Emblem", shirt: "Just the top", shirtc: "Top's colour", belt: "Belt" }, "Mask & cape": { extra: "Mask", topper: "On your head", back: "On your back", magicc: "Colour" },
+               Gear: { held: "In your hand", gloves: "Gloves", shoes: "Boots", shoesc: "Boots' colour" }, Powers: "powers", Battle: "battle" } },
   // The Castle (castle.js): armour and weapons for the same person, and quests to go on.
-  Castle: { tabs: { Armour: { helm: "Helmet", chest: "Body armour", greaves: "Leg armour" }, Weapons: { weapon: "Weapon", cshield: "Shield" },
+  Castle: { groups: { "🧍 Your knight": ["Whole outfits", "Armour", "Weapons", "Colours"], "📜 Quests": ["Quests"] },
+            tabs: { "Whole outfits": "fitsets", Armour: { helm: "Helmet", chest: "Body armour", greaves: "Leg armour", hat: "Crown" }, Weapons: { weapon: "Weapon", cshield: "Shield" },
                Colours: { metalc: "Metal", trimc: "Plumes, cloth and shield", scalec: "Dragon scales" }, Quests: "quests" } },
   // Where quests lead (questgames.js): only on the map during their quest.
   Goblins: { tabs: { "Bandit Camp": "goblins" } },
@@ -130,17 +145,24 @@ const AREAS = {
   Library: { tabs: { Bookshelf: "books", "Adventure book": "lbadv", "Make a comic": "cmmake", Decorate: "lbdeco" } },
   // The Bakery (bakery.js): recipes from the Bakery Takery board game.
   // The Old People's Home (oldies.js, oldninja.js).
-  Oldies: { tabs: { Body: "odbody", Face: "odface", Hair: "odhair", Clothes: "odclothes", "Walking aids": "odaids", "Ninja class": "odninja" } },
+  Oldies: { groups: { "🧓 Old person": ["Body", "Face", "Hair", "Clothes", "Walking aids"], "🥷 Ninja class": ["Ninja class"] },
+    tabs: { Body: "odbody", Face: "odface", Hair: "odhair", Clothes: "odclothes", "Walking aids": "odaids", "Ninja class": "odninja" } },
   // The Ice Cream Parlour (icecream.js).
-  Ices: { tabs: { Scoops: "icscoops", "Cones and tubs": "icbase", Sauces: "icsauce", Toppings: "ictops", "Eat it!": "iceat" } },
+  Ices: { groups: { "🍦 Ice cream": ["Scoops", "Cones and tubs", "Sauces", "Toppings"], "😋 Eat it!": ["Eat it!"] },
+    tabs: { Scoops: "icscoops", "Cones and tubs": "icbase", Sauces: "icsauce", Toppings: "ictops", "Eat it!": "iceat" } },
   // The Boat (boat.js), and out to the Ocean (ocean.js).
-  Boat: { tabs: { "Which boat?": "btkind", Paint: "btpaint", "Sail and flag": "btsails", "On board": "btboard", Divers: "ocdivers", "Bits and bobs": "btbits" } },
-  Fish: { tabs: { "Sea creature": "fskind", Colours: "fscol", Face: "fsface", "Dressing up": "fsdress", "The tank": "fstank", "In the Ocean": "fsout", Chips: "chips", "Eat them": "cheat" } },
-  Atlantis: { tabs: { Buildings: "atlhomes", "Middle and top": "atlmid", "Round about": "atlround", "Sea and lights": "atlwater", Name: "atlname", "Sea serpent": "atlsea" } },
+  Boat: { groups: { "⛵ Boat": ["Which boat?", "Paint", "Sail and flag", "On board", "Bits and bobs"], "🤿 Divers and outfits": ["Divers"] },
+    tabs: { "Which boat?": "btkind", Paint: "btpaint", "Sail and flag": "btsails", "On board": "btboard", Divers: "ocdivers", "Bits and bobs": "btbits" } },
+  Fish: { groups: { "🐟 Sea creature": ["Sea creature", "Colours", "Face", "Dressing up"], "🌊 Tank and Ocean": ["The tank", "In the Ocean"], "🍟 Chips": ["Chips", "Eat them"] },
+    tabs: { "Sea creature": "fskind", Colours: "fscol", Face: "fsface", "Dressing up": "fsdress", "The tank": "fstank", "In the Ocean": "fsout", Chips: "chips", "Eat them": "cheat" } },
+  Atlantis: { groups: { "🏛️ City": ["Buildings", "Middle and top", "Round about", "Sea and lights", "Name"], "🐉 Sea serpent": ["Sea serpent"] },
+    tabs: { Buildings: "atlhomes", "Middle and top": "atlmid", "Round about": "atlround", "Sea and lights": "atlwater", Name: "atlname", "Sea serpent": "atlsea" } },
   // The School (school.js, schoolquiz.js).
-  School: { tabs: { Room: "sclooks", "Desks and things": "scthings", "Teacher and class": "scclass", Maths: "scmaths", English: "scenglish", Science: "scscience" } },
+  School: { groups: { "🏫 Classroom": ["Room", "Desks and things", "Teacher and class"], "✏️ Lessons": ["Maths", "English", "Science"] },
+    tabs: { Room: "sclooks", "Desks and things": "scthings", "Teacher and class": "scclass", Maths: "scmaths", English: "scenglish", Science: "scscience" } },
   // The Record Store (records.js).
-  Records: { tabs: { Style: "recstyle", Instruments: "recins", "Write the tune": "rectune", "Special effects": "recfx", Cover: "reccover", Listen: "reclisten" } },
+  Records: { groups: { "🎵 Music": ["Style", "Instruments", "Write the tune", "Special effects"], "💿 Cover": ["Cover"], "🎧 Listen": ["Listen"] },
+    tabs: { Style: "recstyle", Instruments: "recins", "Write the tune": "rectune", "Special effects": "recfx", Cover: "reccover", Listen: "reclisten" } },
   // The Toy Shop (toyshop.js). While the Jolly Man quest is on it has one more tab (northpole.js's poleTabs).
   Toys: { get tabs() { return { "Make a toy": "toymake", Colours: "toycol", Face: "toyface", Extras: "toyext", "What it does": "toydoes", ...(poleOn() ? { "Travel to the North Pole": "pole" } : {}) }; } },
   // The North Pole (northpole.js): Santa's Grotto (grotto.js), the Elves' Workshop (elfwork.js), the Reindeer Barn (reindeer.js).
@@ -149,7 +171,8 @@ const AREAS = {
   Barn: { tabs: { Reindeer: "rdpick", Looks: "rdlook", Powers: "rdpow" } },
   // The Dark Portal (portal.js), on both sides: in the town while its quest is on, and in the Monster Dimension.
   Portal: { tabs: { "Go through": "ptgo", "The portal": "ptcol", "The trip": "pttrip" } },
-  Bakery: { tabs: { Recipes: "bkrecipes", "Create a recipe": "bkown", Bake: "bkbake", "The Spitooty": "bkspit", "My Bakery": "bkshow" } },
+  Bakery: { groups: { "🥣 Baking": ["Recipes", "Create a recipe", "Bake", "The Spitooty"], "🧑‍🍳 Baker": ["The baker"], "🏪 My Bakery": ["My Bakery"] },
+    tabs: { Recipes: "bkrecipes", "Create a recipe": "bkown", Bake: "bkbake", "The Spitooty": "bkspit", "The baker": "bkwho", "My Bakery": "bkshow" } },
   // The Party Zone (party.js): every tab is a panel of its own.
   Party: { tabs: { Scene: "pscene", Guests: "guests", "Party effects": "pfx" } },
   // The home: one tab per room (furniture.js ROOMS), each with its own furniture and paint, then the visitors.
@@ -167,19 +190,25 @@ const AREAS = {
   // The Wedding Chapel (wedding.js): pick two saved characters and marry them; the album keeps every wedding.
   Wedding: { tabs: { Couple: "couple", Outfits: "outfits", "Wedding album": "album" } },
   // The Rocket Ship (rocket.js): customise the rocket, pick a crew, put them in spacesuits and blast off.
-  Rocket: { tabs: { Rocket: "rshape", Paint: "rpaint", Crew: "crew", Spacesuits: "suits" } },
+  Rocket: { groups: { "🚀 Rocket": ["Rocket", "Paint"], "🧑‍🚀 Crew": ["Crew", "Spacesuits"] },
+    tabs: { Rocket: "rshape", Paint: "rpaint", Crew: "crew", Spacesuits: "suits" } },
   // The Galactic Shipyard (shipyard.js), on the space map: build a spacecraft and fire its weapons.
-  Shipyard: { tabs: { Ships: "sship", Hull: "shull", Trim: "strim", Engines: "sglow", Decals: "sdecal", Weapons: "sweapon" } },
+  Shipyard: { groups: { "🛸 Ship": ["Ships", "Hull", "Trim", "Engines", "Decals"], "💥 Weapons": ["Weapons"] },
+    tabs: { Ships: "sship", Hull: "shull", Trim: "strim", Engines: "sglow", Decals: "sdecal", Weapons: "sweapon" } },
   // The Space Beast (beast.js), on the space map: a giant beast hatched from a moon.
-  Beast: { tabs: { Body: "bbody", Face: "bface", "Horns & wings": "bhorns", Pattern: "bpattern", Colours: "bcolour", Attack: "battack", "Space Battle": "sbattle" } },
+  Beast: { groups: { "🐲 Beast": ["Body", "Face", "Horns & wings", "Pattern", "Colours", "Attack"], "⚔️ Space Battle": ["Space Battle"] },
+    tabs: { Body: "bbody", Face: "bface", "Horns & wings": "bhorns", Pattern: "bpattern", Colours: "bcolour", Attack: "battack", "Space Battle": "sbattle" } },
   // The Monster Pit (gribbly.js), in the Monster Dimension: make a huge monster with far too many heads.
   Pit: { tabs: { Body: "gbody", Heads: "gheads", Legs: "glegs", "Back & tail": "gback", Colours: "gcolour", Breath: "gbreath" } },
   // The Doom Fortress (fortress.js), in the Monster Dimension: build it, defend it, then let them attack.
-  Fortress: { tabs: { Fortress: "fokeep", Details: "fodetail", "Moat & traps": "fodig", Towers: "foarm", "Attack!": "fowar" } },
+  Fortress: { groups: { "🏰 Fortress": ["Fortress", "Details"], "🛡️ Defences": ["Moat & traps", "Towers"], "⚔️ Attack!": ["Attack!"] },
+    tabs: { Fortress: "fokeep", Details: "fodetail", "Moat & traps": "fodig", Towers: "foarm", "Attack!": "fowar" } },
   // The Obsidian Throne (throne.js, kingfight.js), in the Monster Dimension: the King of the Monsters, and the battle with him.
-  Throne: { tabs: { Body: "kgbody", Face: "kgface", "Throne room": "kghall", Powers: "kgpow", "Name and title": "kgname", "Battle!": "kfbattle" } },
+  Throne: { groups: { "👑 King": ["Body", "Face", "Name and title"], "🏰 Throne room": ["Throne room"], "⚔️ Battle": ["Powers", "Battle!"] },
+    tabs: { Body: "kgbody", Face: "kgface", "Throne room": "kghall", Powers: "kgpow", "Name and title": "kgname", "Battle!": "kfbattle" } },
   // The Wall of Horror (horrorwall.js), in the Monster Dimension: make it horrible, then smash it down.
-  Horror: { tabs: { Wall: "whwalls", Face: "whfaces", "Nasty bits": "whbits", "Out here": "whout", "Smash!": "whsmash" } },
+  Horror: { groups: { "🧱 Wall": ["Wall", "Face", "Nasty bits", "Out here"], "💥 Smash!": ["Smash!"] },
+    tabs: { Wall: "whwalls", Face: "whfaces", "Nasty bits": "whbits", "Out here": "whout", "Smash!": "whsmash" } },
   // The Crown Monolith (monolith.js), in the Monster Dimension: make a crown or another artefact and fill it with crystals.
   Monolith: { tabs: { Artefact: "mokind", Crystals: "mogems", Looks: "molook", Powers: "mopow", "Try it on": "mowear" } },
   // The Shadow Labyrinth (labyrinth.js), in the Monster Dimension: a maze whose walls move, and doppelgangers to run from.
@@ -205,35 +234,43 @@ const AREAS = {
                Face: { meyes: "Eyes", meyen: "How many eyes", mbrows: "Eyebrows", mmouth: "Mouth", mnose: "Nose" },
                "Arms & legs": { marms: "Arms", mlegs: "Legs", mlimbc: "Colour" }, Head: { mtop: "On top", mtopc: "Colour" } } },
 };
+// Buildings with a lot of tabs sort them into groups: { group: [its tabs] }, shown as a row above them (tabGroup: the one a tab is in).
+const tabGroup = (a, t) => AREAS[a].groups && Object.keys(AREAS[a].groups).find(g => AREAS[a].groups[g].includes(t));
 // A tab is either slots or, as a string, a panel drawn by its own file ("people": room.js).
 const slotsOf = a => [...new Set(Object.values(AREAS[a].tabs).filter(t => typeof t === "object").flatMap(Object.keys))];
 // Which room each Home tab shows.
 const ROOM_OF_TAB = Object.fromEntries(Object.entries(ROOMS).map(([r, R]) => [R.name, r]));
 // The buildings where a person is made: the People Shop, the Wizard's Tower and Superhero HQ.
-const PERSON_AREAS = ["People", "Wizard", "Hero", "Castle"];
+const PERSON_AREAS = ["People", "Clothes", "Wizard", "Hero", "Castle"];
 // The slots a saved person, pet or monster keeps. A person keeps what all three buildings offer, and the scene
 // from before scenes moved out (the Party Zone will use them).
-const PERSON = [...new Set([...PERSON_AREAS.flatMap(slotsOf), "scene"])], PETSLOTS = slotsOf("Pets"), MONSTER = slotsOf("Trolls"), FOODSLOTS = slotsOf("Food"), CRITSLOTS = slotsOf("Lab"), ALIENSLOTS = slotsOf("Aliens"), DROIDSLOTS = slotsOf("Droids"), FLAGSLOTS = slotsOf("Hall");
-// The special choices of the Wizard's Tower (MAGIC) and Superhero HQ (HERO): shown in their own building and not in
-// the People Shop. Those buildings also show each slot's first, everyday choice ("none", or the ordinary skin), so it
-// can be taken off again. Where that isn't "none" (eyes, skin, a shirt…) it's the player's own everyday one (plainOf).
-const MAGIC = { skin: ["alien", "ice", "violet", "gold"], eyes: ["cat", "star", "heart", "robot"], mouth: ["fangs"], hairc: ["rainbow"],
-  hat: ["wizard", "halo", "horns", "antennae", "bunny", "cat"], back: ["angel", "bat", "butterfly", "dragon"],
-  tail: SLOTS.tail[0].filter(v => v !== "none"), held: ["wand"] };
-const HERO = { shirt: ["armour", "superhero"], belt: ["utility"], extra: ["mask", "visor"], back: ["cape", "jetpack"], held: ["shield"], shoes: ["rocket"] };
-const KNIGHT = Object.fromEntries(slotsOf("Castle").map(k => [k, SLOTS[k][0].slice(1)]));
-const SPECIAL = { Wizard: MAGIC, Hero: HERO, Castle: KNIGHT };
+const PERSON = [...new Set([...PERSON_AREAS.flatMap(slotsOf), "suit", "suitc", "topper", "gloves", "emblem", "helm", "chest", "weapon", "scene"])], PETSLOTS = slotsOf("Pets"), MONSTER = slotsOf("Trolls"), FOODSLOTS = slotsOf("Food"), CRITSLOTS = slotsOf("Lab"), ALIENSLOTS = slotsOf("Aliens"), DROIDSLOTS = slotsOf("Droids"), FLAGSLOTS = slotsOf("Hall");
+// The special choices of each building that has outfits: shown there (and in the Clothes Shop), and not in the People Shop. Those
+// buildings also show what the person has on every day, so it can go back to that.
+const MAGIC = { skin: ["alien", "ice", "violet", "gold"], eyes: ["cat", "star", "heart", "robot"], mouth: ["fangs"], hairc: ["rainbow"], extra: ["longbeard", "thirdeye"],
+  suit: ["robe"], hat: ["wizard", "halo", "horns", "antennae", "bunny", "cat"], back: ["angel", "bat", "butterfly", "dragon"], shoes: ["curly"],
+  tail: SLOTS.tail[0].filter(v => v !== "none"), held: ["wand", "staff", "broom", "spellbook", "crystalball"] };
+const HERO = { suit: ["hclassic", "hpanel", "hzigzag", "hstealth", "hcosmic"], shirt: ["armour", "superhero"], belt: ["utility"], extra: ["mask", "visor", "goggles", "bandit"], topper: ["cowl", "winghelm", "hood"], back: ["cape", "ragged", "jetpack", "jetwings", "lightwings"],
+  held: ["shield", "orb", "boltheld", "grapple"], gloves: ["gauntlets"], shoes: ["rocket", "heroboots"], emblem: Object.keys(COS_EMBLEM) };
+const KNIGHT = { ...Object.fromEntries(["helm", "chest", "greaves", "weapon", "cshield"].map(k => [k, SLOTS[k][0].slice(1)])), hat: ["crown"] };
+const SPACE_WEAR = { suit: ["space", "flight"], topper: ["bubble", "visorhelm", "retro", "cathelm"], back: ["airtanks", "spacejets"], held: ["blaster", "spaceflag"] };
+const WED_WEAR = { suit: ["dress", "gown", "tux", "whitesuit", "sparkle"], topper: ["veil", "wedhat", "flowers", "tiara", "bigbow"], held: ["bouquet", "rose", "weddingcake"], gloves: ["silk"] };
+const SEA_WEAR = { suit: ["sailor", "pirate", "lifejacket", "ring", "mermaid"], topper: ["captain", "sailorhat", "piratehat"], hat: ["divehelm"], extra: ["snorkel", "divemask", "eyepatch"], shirt: ["wetsuit"], back: ["scuba"], shoes: ["flippers"], held: ["fishnet", "trident", "spyglass"], gloves: ["hook"] };
+const BAKE_WEAR = { suit: ["apron", "aprons", "apronc", "chefcoat"], topper: ["chefhat", "bakercap", "kerchief", "cupcake"], held: ["rollingpin", "whisk", "woodspoon", "cakeheld"], gloves: ["mitts"], extra: ["flour", "chocface"] };
+const SPECIAL = { Wizard: MAGIC, Hero: HERO, Castle: KNIGHT, Rocket: SPACE_WEAR, Wedding: WED_WEAR, Harbour: SEA_WEAR, Bakery: BAKE_WEAR };
+// The Clothes Shop puts these together in one row: whichever is on the outside is the one that's lit.
+const ALL_IN = { hat: ["hat", "helm", "topper"], shirt: ["shirt", "chest", "suit"] };
 // What the first time through each quest wins: a slot and its value, shown in the Castle only once it's won.
 const QUEST_PRIZES = { goblins: ["weapon", "smasher", "Goblin Smasher"], lair: ["chest", "dragon", "Dragon Scale armour"], portal: ["weapon", "shadow", "Shadow Sword"], jolly: ["weapon", "candy", "Candy Cane Sword"], rampage: ["weapon", "slayer", "Magic Slayer"] };
 const notWon = (k, v) => Object.entries(QUEST_PRIZES).some(([q, [slot, val]]) => slot === k && val === v && !save.castle?.done?.[q]);
-// The everyday choice somebody has for slot k: what they're wearing or, under something special, the last one they had
-// (save.plain, by person; kept by keepPlain, called before a choice changes).
 const isSpecial = (k, v) => Object.values(SPECIAL).some(L => (L[k] || []).includes(v));
-const plainWho = () => save.people[save.editing]?.id ?? "new";
-const keepPlain = k => { if (SLOTS[k] && SLOTS[k][0][0] !== "none" && (MAGIC[k] || HERO[k]) && !isSpecial(k, save.pick[k])) ((save.plain ||= {})[plainWho()] ||= {})[k] = save.pick[k]; };
-const plainOf = k => { const all = SLOTS[k][0], now = save.pick[k], was = save.plain?.[plainWho()]?.[k] ?? save.plain?.new?.[k]; return all[0] === "none" ? "none" : all.includes(now) && !isSpecial(k, now) ? now : all.includes(was) ? was : all[0]; };
-// The choices of slot k shown in area a.
-const valuesIn = (a, k) => SPECIAL[a] && SPECIAL[a][k] ? (a === "Castle" ? SLOTS[k][0] : [plainOf(k), ...SLOTS[k][0].filter(v => SPECIAL[a][k].includes(v))]).filter((v, i) => (SPECIAL[a][k].includes(v) || i === 0) && !(a === "Castle" && notWon(k, v)))
-  : SPECIAL[a] ? SLOTS[k][0] : SLOTS[k][0].filter(v => !Object.values(SPECIAL).some(L => (L[k] || []).includes(v)));
+// The choices of slot k shown in area (or for the outfit of) a; p is who it's for. The special ones come after what they have on every day.
+const valuesIn = (a, k, p = save.pick) => {
+  const all = SLOTS[k][0], L = SPECIAL[a];
+  if (a === "Clothes") return all.filter(v => !notWon(k, v));
+  if (!L) return PERSON.includes(k) ? all.filter(v => !isSpecial(k, v) || k === "magicc") : all;
+  if (!L[k]) return all;   // colours
+  return [...new Set([...(all[0] === "none" ? ["none"] : []), p[k], ...all.filter(v => L[k].includes(v))])].filter(v => !notWon(k, v));
+};
 
 // Everything is open from the start. (The challenges that used to unlock things are kept in parked/, for later.)

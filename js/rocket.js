@@ -77,56 +77,8 @@ function rocketArt(L, opts = {}, viewBox = "0 0 240 480") {
   </svg>`;
 }
 
-// --- Spacesuits. People get a suit, helmet and backpack put onto personArt's drawing by person.js's
-// dressUp, as wedding clothes are. Pets and trolls get a glass bubble round them.
-const SUIT = {
-  colour: { none: "Own clothes", white: "White", orange: "Orange", blue: "Blue", silver: "Silver", pink: "Pink", gold: "Gold", green: "Green", black: "Black" },
-  helmet: { none: "No helmet", bubble: "Bubble", visor: "Gold visor", retro: "Retro" },
-  pack: { none: "Nothing", tanks: "Air tanks", jets: "Jet pack" },
-};
-const SUIT_TAB = { colour: "Suit", helmet: "Helmet", pack: "Backpack" };
-const SUIT_COL = { white: "#eef0f4", orange: "#ff8a3c", blue: "#4a86e8", silver: "#b8c0cc", pink: "#ff8fb8", gold: "#f2c84b", green: "#4fbf6a", black: "#3a3a48" };
+// --- Spacesuits. People have space outfits (outfits.js). Pets and trolls get a glass bubble round them.
 const PET_SUIT = { helmet: { none: "No helmet", bubble: "Space bubble" } };
-const suitOf = key => ({ colour: "white", helmet: "bubble", pack: "tanks", ...save.rocket.suit[key] });
-function suitArt(pick, fit = {}, viewBox) {
-  const q = { ...pick }, on = fit.colour && fit.colour !== "none";
-  if (fit.helmet && fit.helmet !== "none") q.hat = "none";
-  if (fit.pack && fit.pack !== "none") q.back = "none";
-  if (fit.helmet && fit.helmet !== "none") q.hairfit = "space";
-  if (fit.helmet === "visor") q.ears = false;   // a closed helmet covers them
-  if (on) q.legs = "long";   // a skirt would stick out of it
-  if (on) q.chest = q.greaves = q.weapon = q.cshield = "none";   // a spacesuit goes on instead of armour
-  if (on || q.hat === "none" && fit.helmet && fit.helmet !== "none") q.helm = "none";
-  const c = SUIT_COL[fit.colour] || SUIT_COL.white, d = shade(c, .72), sl = `stroke="${d}" stroke-width="3" stroke-linejoin="round"`, metal = `fill="#dfe3ea" stroke="#7d8694" stroke-width="3"`;
-  const pack = {
-    tanks: both(`<rect x="150" y="300" width="60" height="190" rx="28" fill="#c9ced8" stroke="#7d8694" stroke-width="3"/><rect x="162" y="286" width="36" height="22" rx="6" fill="#ff8a3c" stroke="#7d8694" stroke-width="3"/><path d="M180,300 Q200,300 210,330" stroke="#7d8694" stroke-width="6" fill="none"/><rect x="158" y="360" width="44" height="10" fill="#ff8a3c"/>`),
-    jets: both(`<path d="M120,470 Q144,570 168,470Z" fill="#ff9a3c"/><path d="M132,470 Q144,530 156,470Z" fill="#fde28a"/><path d="M160,350 L210,370" stroke="#7d8694" stroke-width="12"/><rect x="112" y="320" width="64" height="150" rx="22" fill="#b8c0cc" stroke="#7d8694" stroke-width="3"/><path d="M112,346 Q144,300 176,346Z" fill="#e04848" stroke="#7d8694" stroke-width="3"/><rect x="112" y="420" width="64" height="12" fill="#e04848"/>`),
-  }[fit.pack] || "";
-  const suit = on ? both(`<rect x="226" y="488" width="72" height="168" rx="30" fill="${c}" ${sl}/><rect x="236" y="566" width="52" height="20" rx="8" fill="${shade(c, .86)}"/>`) +
-    both(`<path d="M220,690 L224,628 Q262,618 302,628 L306,690Z" ${metal}/><rect x="218" y="680" width="90" height="10" rx="4" fill="#7d8694"/>`) +
-    `<rect x="222" y="484" width="156" height="60" rx="24" fill="${c}" ${sl}/>
-     <path d="M196,380 Q196,338 238,332 L362,332 Q404,338 404,380 L398,514 L202,514Z" fill="${c}" ${sl}/>
-     <rect x="204" y="490" width="192" height="18" rx="6" fill="${shade(c, .8)}" ${sl}/>
-     <rect x="258" y="388" width="84" height="62" rx="10" fill="#2c3550" stroke="#1b2138" stroke-width="3"/><rect x="268" y="398" width="38" height="24" rx="4" fill="#4ee6c5"/>
-     <path d="M272,412 l6,-6 6,8 6,-10 6,6" stroke="#1b6b5c" stroke-width="2.5" fill="none"/>
-     <circle cx="324" cy="404" r="6" fill="#ff5c5c"/><circle cx="324" cy="424" r="6" fill="#ffd23f"/><circle cx="278" cy="436" r="5" fill="#4fbf6a"/><circle cx="296" cy="436" r="5" fill="#7ab8ff"/>
-     <circle cx="236" cy="384" r="16" fill="#3f7be0" stroke="#fff" stroke-width="3"/>${star(236, 385, 9, "#fff")}` : "";
-  const sleeves = on ? both(`<path d="M224,364 L198,480" stroke="${d}" stroke-width="62" stroke-linecap="round"/><path d="M224,364 L198,480" stroke="${c}" stroke-width="56" stroke-linecap="round"/><path d="M184,470 L214,476" stroke="${shade(c, .8)}" stroke-width="10" stroke-linecap="round"/>`) : "";
-  const gloves = on ? both(`<circle cx="197" cy="502" r="27" ${metal}/><path d="M184,494 q12,-8 26,0" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/>`) : "";
-  const glass = `<circle cx="300" cy="200" r="158" fill="#bfe6ff" fill-opacity=".16" stroke="#e8f6ff" stroke-width="7"/><circle cx="300" cy="200" r="161" fill="none" stroke="#7d8694" stroke-width="2.5" opacity=".7"/>
-    <path d="M186,124 A132,132 0 0 1 296,64" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none" opacity=".75"/><circle cx="184" cy="164" r="8" fill="#fff" opacity=".8"/>`;
-  const collar = `<ellipse cx="300" cy="350" rx="104" ry="22" fill="#c9ced8" stroke="#7d8694" stroke-width="4"/><path d="M214,346 q86,20 172,0" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/>`;
-  const helmet = {
-    bubble: glass + collar,
-    retro: `<path d="M300,44 V8" stroke="#7d8694" stroke-width="6"/><circle cx="300" cy="4" r="12" fill="#ff5c5c" stroke="#2a2550" stroke-width="3"/>` + glass + collar +
-      [140, 460].map(x => `<circle cx="${x}" cy="206" r="14" fill="#ffd23f" stroke="#2a2550" stroke-width="3"/>`).join(""),
-    visor: `<path d="M142,200 a158,158 0 1,0 316,0 a158,158 0 1,0 -316,0Z M184,222 a116,104 0 1,1 232,0 a116,104 0 1,1 -232,0Z" fill-rule="evenodd" fill="#eef0f4" stroke="#7d8694" stroke-width="4"/>
-      <ellipse cx="300" cy="222" rx="116" ry="104" fill="#ffcf4a" fill-opacity=".3" stroke="#c99a1f" stroke-width="6"/>
-      <path d="M212,186 A96,86 0 0 1 280,128" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" opacity=".7"/>
-      <rect x="270" y="48" width="60" height="16" rx="8" fill="#3f7be0"/>` + collar,
-  }[fit.helmet] || "";
-  return dressUp(personArt(q, viewBox), { behind: pack, clothes: suit, sleeves, gloves, hat: helmet });
-}
 // A pet's or troll's picture (any html holding its one <svg>) inside a space bubble.
 function bubbleUp(k, pick, fit, html) {
   if (fit.helmet !== "bubble") return html;
@@ -145,8 +97,8 @@ function bubbleUp(k, pick, fit, html) {
 }
 // A crew member's face for a window: an <svg> showing their head (in its helmet) or the whole pet or troll.
 function faceOf({ k, one }) {
-  const fit = k === "pid" ? suitOf(`pid:${one.id}`) : { helmet: "bubble", ...save.rocket.suit[`${k}:${one.id}`] };
-  if (k === "pid") return suitArt(one.pick, fit, "130 30 340 340").replace(/<svg([^>]*)>/, (m, a) => `<svg${a.replace(/\s(width|height|style)="[^"]*"/g, "")} width="1" height="1">`);
+  const fit = { helmet: "bubble", ...save.rocket.suit[`${k}:${one.id}`] };
+  if (k === "pid") return personArt(one.pick, "130 30 340 340").replace(/<svg([^>]*)>/, (m, a) => `<svg${a.replace(/\s(width|height|style)="[^"]*"/g, "")} width="1" height="1">`);
   if (k === "petid") return bubbleUp(k, one.pick, fit, animalArt(one.pick.pet, one.pick.pcolour)).replace(/<svg([^>]*)>/, (m, a) => `<svg${a.replace(/\s(width|height|style)="[^"]*"/g, "")} width="1" height="1">`);
   const [, bh] = M_BODY[one.pick.mbody] || M_BODY.A, top = M_GROUND - (M_LEGH[one.pick.mlegs] || 120) + 22 - bh;
   return monsterArt(one.pick).replace(/<svg([^>]*)>/, (m, a) => `<svg${a.replace(/\s(width|height|style|viewBox)="[^"]*"/g, "")} viewBox="${M_MID - bh * .75} ${top - 40} ${bh * 1.5} ${bh * 1.5}" width="1" height="1">`);
@@ -172,7 +124,7 @@ const CREW_X = [66, 488, 168], CREW_FEET = 456;
 function crewHTML({ k, one }, i) {
   const x = CREW_X[i], key = `${k}:${one.id}`;
   if (k === "pid") return `<div class="crew" style="left:${x - 108}px;top:${CREW_FEET - 248}px;width:216px;height:259px;--dx:${308 - x}px">` +
-    `<div style="width:600px;height:720px;transform:scale(.36);transform-origin:0 0">${suitArt(one.pick, suitOf(key))}</div></div>`;
+    `<div style="width:600px;height:720px;transform:scale(.36);transform-origin:0 0">${personArt(one.pick)}</div></div>`;
   const z = k === "petid" ? .38 : .34, fit = { helmet: "bubble", ...save.rocket.suit[key] }, inner = bubbleUp(k, one.pick, fit, k === "petid" ? petStage(one.pick) : monsterStage(one.pick));
   const flip = k === "petid" && x > 308 ? "transform:scaleX(-1);transform-origin:200px 0;" : "";
   return `<div class="crew" style="left:${x - 200 * z}px;top:${CREW_FEET - 690 * z}px;width:${400 * z}px;height:${720 * z}px;--dx:${308 - x}px">` +
@@ -266,7 +218,6 @@ function crewPanel() {
   return blastButton() + `<p class="ptip">Who's going to space? Tap up to ${CREW_MAX}, one for each window.${trips ? ` Trips to space so far: ${trips}.` : ""}</p>` +
     part("People", "pid") + part("Pets", "petid") + part("Trolls", "monid");
 }
-const SUIT_VIEW = { colour: "110 300 380 400", helmet: "120 -10 360 380", pack: "70 250 460 360" };
 function suitsPanel() {
   const C = crew();
   if (!C.length) return `<div class="empty">Pick who's flying in the Crew tab first.</div>`;
@@ -275,9 +226,7 @@ function suitsPanel() {
     if (k !== "pid") { const fit = { helmet: "bubble", ...save.rocket.suit[key] };
       return `<h3>${esc(one.name)}</h3><div class="wfitrow"><span>Helmet</span><div class="wopts">` + Object.entries(PET_SUIT.helmet).map(([v, name]) =>
         `<button class="opt${fit.helmet === v ? " on" : ""}" data-suit="${key}|helmet|${v}" title="${name}"><span class="pthumb wpet">${bubbleUp(k, one.pick, { helmet: v }, k === "petid" ? petMini(one.pick) : monsterMini(one.pick))}</span></button>`).join("") + `</div></div>`; }
-    const fit = suitOf(key);
-    return `<h3>${esc(one.name)}</h3>` + Object.keys(SUIT).map(part => `<div class="wfitrow"><span>${SUIT_TAB[part]}</span><div class="wopts">` +
-      Object.entries(SUIT[part]).map(([v, name]) => `<button class="opt${fit[part] === v ? " on" : ""}" data-suit="${key}|${part}|${v}" title="${name}"><span class="pthumb">${suitArt(one.pick, { ...fit, [part]: v }, SUIT_VIEW[part]).replace('width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible"', 'width="100%" height="100%"')}</span></button>`).join("") + `</div></div>`).join("");
+    return `<h2 class="fitname">${esc(one.name)}</h2>` + fitPanel(one, "Rocket");
   }).join("");
 }
 function rocketClick(e) {
@@ -297,7 +246,6 @@ function rocketSurprise() {
   while (save.rocket.look.trim === save.rocket.look.body) save.rocket.look.trim = any(RCOL);
   if (!crew().length) { const all = SUIT_KINDS.flatMap(k => WED_KINDS[k][1]().map(s => `${k}:${s.id}`)).sort(() => Math.random() - .5);
     save.rocket.crew = all.slice(0, CREW_MAX); }
-  for (const key of save.rocket.crew) save.rocket.suit[key] = key.startsWith("pid:") ? { colour: any(SUIT.colour), helmet: any(SUIT.helmet), pack: any(SUIT.pack) } : { helmet: "bubble" };
-  for (const key of save.rocket.crew) if (save.rocket.suit[key].colour === "none") save.rocket.suit[key].colour = "white";
+  for (const key of save.rocket.crew) { const one = key.startsWith("pid:") && fitWho(key.slice(4)); if (one) { const L = Object.keys(FIT_SETS.Rocket); fitSet(one.pick, "Rocket", any(FIT_SETS.Rocket)); one.pick.fits.Rocket.suitc = any(SUIT_COL); fitDone(String(one.id)); } else save.rocket.suit[key] = { helmet: "bubble" }; }
   store(); render();
 }

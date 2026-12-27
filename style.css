@@ -2339,3 +2339,16 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 .spdome em { display: flex; gap: 4px; height: 11px; border-radius: 6px; background: #fff3; overflow: hidden; } .spdome u { display: block; height: 100%; border-radius: 6px; transition: width .2s; } .spdome em.three { background: none; } .spdome s { flex: 1; background: #fff3; border-radius: 6px; overflow: hidden; } .spdome s u { background: #ff8a5a; }
 .spcall { position: relative; pointer-events: auto; width: 190px; height: 42px; border-radius: 12px; border: 3px solid #14081c; background: #4a3f7aee; color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; } .spcall b { position: absolute; left: 0; top: 0; bottom: 0; background: #2f9a8a; border-radius: 8px; } .spcall i { position: relative; font-style: normal; } .spcall.full { border-color: #ffd54a; } .spcall.full b { background: #e08a1a; } .spcall.foempty { animation: foempty .3s; }
 .sphelp { animation: sphelp 2.5s linear both; } @keyframes sphelp { from { transform: translateX(0); } to { transform: translateX(1650px); } }
+
+/* Outfits (outfits.js), the Clothes Shop (clothes.js) and grouped tabs */
+.fitbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#ffffff14;border:2px solid #ffffff2e;border-radius:14px;padding:8px 12px;margin:0 0 10px}
+.fitbar span{flex:1 1 200px}
+.fitpic{display:block;width:84px;height:104px;margin:0 auto}
+.fitname{margin:0 0 8px}
+.clfits{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.clfit{display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:center;background:#ffffff10;border:3px solid #ffffff2e;border-radius:16px;padding:10px}
+.clfit.on{border-color:#ffd54a}.clfit .fitpic{width:120px;height:150px}.clnote{font-size:13px;opacity:.85}
+.tabgroups{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%}
+.tabgroup{font-family:inherit;font-weight:700;font-size:15px;color:inherit;background:#ffffff12;border:2px solid #ffffff33;border-radius:12px;padding:7px 13px;cursor:pointer}
+.tabgroup.on{background:#ffd54a;border-color:#ffd54a;color:#1b1848}
+.brow + .fitbar, .strow + .fitbar { margin-top: 10px; }

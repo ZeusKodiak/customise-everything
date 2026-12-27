@@ -147,11 +147,9 @@ function showNext() {
 }
 // Paint belongs to the room on the stage; every other choice is part of the look being made.
 const PAINT = ["wall", "floor"];
-const chosen = k => PAINT.includes(k) ? here()[k] : save.pick[k];
+const chosen = k => PAINT.includes(k) ? here()[k] : PERSON.includes(k) ? worn(save.pick)[k] : save.pick[k];
 function pick(k, v) {
-  keepPlain(k);   // their everyday eyes, shirt… to go back to (options.js)
-  if (k === "scalec") save.pick.chest = "dragon";   // a colour of dragon scales puts the armour on
-  if (area !== "Castle") hairFor(armourOff(save.pick, k), k);   // new clothes come out from under the armour (armour.js)
+  if (PERSON.includes(k) && k !== "scene") { fitPick(save.pick, fitPlace(), k, v); store(); return render(); }   // into their everyday clothes, or this building's outfit (outfits.js)
   if (FURN_SLOTS.includes(k)) addFurniture(v); else if (PAINT.includes(k)) here()[k] = v; else save.pick[k] = k === "alextra" ? alExtraToggle(save.pick[k], v) : v;   // alien extras: several at once (alien.js)
   store(); render();
 }
@@ -194,10 +192,12 @@ function render() {
   if (area === "Home" && !TABS[tab]) tab = ROOMS[save.homeRoom].name;   // back into the room you were last in
   if (!TABS[tab]) tab = Object.keys(TABS)[0];
   if (area === "Home" && ROOM_OF_TAB[tab] && ROOM_OF_TAB[tab] !== save.homeRoom) { save.homeRoom = ROOM_OF_TAB[tab]; roomSel = null; store(); }
-  $("tabs").innerHTML = Object.keys(TABS).map(t => `<button class="tab${t === tab ? " on" : ""}" data-tab="${t}">${t}</button>`).join("");
-  $("options").innerHTML = typeof TABS[tab] === "string" ? PANELS[TABS[tab]]() : Object.entries(TABS[tab]).filter(([k]) => k !== "scalec" || !notWon("chest", "dragon")).map(([k, label]) =>
-    `<h3>${label}</h3><div class="opts">` + valuesIn(area, k).map(v =>
-      `<button class="opt${CRITSLOTS.includes(k) || ALIENSLOTS.includes(k) || DROIDSLOTS.includes(k) || FLAGSLOTS.includes(k) ? " crit" : ""}${(k === "alextra" ? (v === "none" ? !alExtras(chosen(k)).length : alExtras(chosen(k)).includes(v)) : chosen(k) === v) && !FURN_SLOTS.includes(k) ? " on" : ""}" data-k="${k}" data-v="${v}">${thumb(k, v)}</button>`).join("") + "</div>").join("");
+  const GR = AREAS[area].groups, group = tabGroup(area, tab), shown = GR ? GR[group] || Object.keys(TABS) : Object.keys(TABS); if (GR) tabWas[area + group] = tab;
+  $("tabs").innerHTML = (GR ? `<div class="tabgroups">${Object.keys(GR).map(g => `<button class="tabgroup${g === group ? " on" : ""}" data-group="${g}">${g}</button>`).join("")}</div>` : "") + (GR && shown.length < 2 ? "" : shown.map(t => `<button class="tab${t === tab ? " on" : ""}" data-tab="${t}">${t}</button>`).join(""));
+  const look = worn(save.pick), top = area === "Clothes" && (s => (ALL_IN[s] || [s]).findLast(x => wears(look, x)));   // the Clothes Shop's rows: which is on the outside
+  $("options").innerHTML = typeof TABS[tab] === "string" ? PANELS[TABS[tab]]() : (PERSON_AREAS.includes(area) ? fitBar(save.pick, fitPlace()) : "") + Object.entries(TABS[tab]).filter(([k]) => k !== "scalec" || !notWon("chest", "dragon")).map(([k, label]) =>
+    `<h3>${label}</h3><div class="opts">` + (top && ALL_IN[k] ? ALL_IN[k].flatMap(s => valuesIn(area, s).filter(v => s === k || v !== "none").map(v => `<button class="opt${(top(k) || k) === s && look[s] === v ? " on" : ""}" data-k="${s}" data-v="${v}">${thumb(s, v)}</button>`)) : valuesIn(area, k).map(v =>
+      `<button class="opt${CRITSLOTS.includes(k) || ALIENSLOTS.includes(k) || DROIDSLOTS.includes(k) || FLAGSLOTS.includes(k) ? " crit" : ""}${(k === "alextra" ? (v === "none" ? !alExtras(chosen(k)).length : alExtras(chosen(k)).includes(v)) : chosen(k) === v) && !FURN_SLOTS.includes(k) ? " on" : ""}" data-k="${k}" data-v="${v}">${thumb(k, v)}</button>`)).join("") + "</div>").join("");
   $("galleryTitle").textContent = "My " + K.many;
   $("newBtn").textContent = "✨ New " + K.word;
   $("gallery").innerHTML = K.list.map((pp, i) =>
@@ -208,7 +208,7 @@ function render() {
   fitMonsters();   // monster cards (here and in the Visitors tab) are cropped once they are on the page
 }
 // Tabs that are a panel of their own instead of option buttons: the Visitors (room.js), the Spells and Powers (spells.js).
-const PANELS = { people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, "Tap a spell to cast it"), powers: () => spellsPanel(POWERS, "Tap a power to use it"),
+const PANELS = { fitsets: () => fitBar(save.pick, area) + fitSets(save.pick, area), clfits: () => clFitsPanel(), bkwho: () => bakerPanel(), people: () => peoplePanel(), spells: () => spellsPanel(SPELLS, "Tap a spell to cast it"), powers: () => spellsPanel(POWERS, "Tap a power to use it"),
   pscene: () => partyScenes(), guests: () => partyGuests(), pfx: () => partyEffects(), battle: () => battlePanel(), feed: () => feedPanel(),
   hypno: () => hypnoPanel(), swirls: () => swirlPanel(), couple: () => couplePanel(), outfits: () => outfitPanel(), album: () => albumPanel(),
   mgenre: () => genrePanel(), mstart: storyPanel("start"), mmiddle: storyPanel("middle"), mend: storyPanel("end"), mstars: () => starsPanel(),
@@ -269,21 +269,21 @@ const kind = () => area === "Pets" ? { list: save.pets, ed: "editingPet", slots:
   : area === "Horror" ? { list: save.walls, ed: "editingWall", own: save.wall, start: WH_START, word: "wall", many: "walls", key: "wallid" }
   : area === "Fortress" ? { list: save.forts, ed: "editingFort", own: save.fort, start: FO_START, word: "fortress", many: "fortresses", key: "fortid" }
   : { list: save.people, ed: "editing", slots: PERSON, word: "person", many: "people", key: "pid" };
-const lookOf = (p, slots) => Object.fromEntries(slots.map(k => [k, p[k]]));
-const isDefault = K => K.own ? Object.keys(K.start).every(k => K.own[k] === K.start[k]) : K.slots.every(k => save.pick[k] === DEFAULT[k]);
+const lookOf = (p, slots) => ({ ...Object.fromEntries(slots.map(k => [k, p[k]])), ...(slots === PERSON ? fitClone(p) : {}) });   // a person brings their outfits
+const isDefault = K => K.own ? Object.keys(K.start).every(k => K.own[k] === K.start[k]) : K.slots.every(k => save.pick[k] === DEFAULT[k]) && !(K.slots === PERSON && Object.keys(save.pick.fits).length);
 // Who the title screen shows: whoever is being made; but if that's still a blank new one (Save goes straight on to
 // one), the last saved one worked on (save.star, by list; else the first). The same for the troll beside them.
 function titleLook() {
   const look = { ...save.pick };
   for (const [list, ed, slots] of [["people", "editing", PERSON], ["monsters", "editingMonster", MONSTER]]) {
     const L = save[list], one = L.find(x => x.id === save.star?.[list]) || L[0];
-    if (one && save[ed] < 0 && slots.every(k => save.pick[k] === DEFAULT[k])) for (const k of slots) if (SLOTS[k][0].includes(one.pick[k])) look[k] = one.pick[k];
+    if (one && save[ed] < 0 && slots.every(k => save.pick[k] === DEFAULT[k])) for (const k of slots) { if (SLOTS[k][0].includes(one.pick[k])) look[k] = one.pick[k]; if (slots === PERSON) Object.assign(look, fitClone(one.pick)); }
   }
   return look;
 }
 const starred = K => { const one = K.list[save[K.ed]]; if (one && (K.word === "person" || K.word === "troll")) (save.star ||= {})[K.word === "person" ? "people" : "monsters"] = one.id; };
 const lookNow = K => K.own ? lookOf(K.own, Object.keys(K.start)) : lookOf(save.pick, K.slots);
-const freshLook = K => K.own ? Object.assign(K.own, K.start) : K.slots.forEach(k => save.pick[k] = DEFAULT[k]);
+const freshLook = K => K.own ? Object.assign(K.own, K.start) : (K.slots.forEach(k => save.pick[k] = DEFAULT[k]), K.slots === PERSON && Object.assign(save.pick, fitClone()));
 $("saveBtn").onclick = () => {
   const K = kind();
   if (save[K.ed] < 0 && K.list.length >= 40) return toast(`That's a lot of ${K.many}! Remove one to make room.`, 3000);
@@ -331,16 +331,20 @@ $("gallery").onclick = async e => {
     tab = "";
     if (K.word === "person" && !PERSON_AREAS.includes(area) && area !== "Hypno") area = "People";   // the academy just picks who
     for (const k of K.slots) { const v = K.list[i].pick[k]; save.pick[k] = SLOTS[k][0].includes(v) ? v : DEFAULT[k]; }
+    if (K.slots === PERSON) Object.assign(save.pick, fitClone(K.list[i].pick));
   } else return;
   store(); render();
 };
 
 // Back out to the map the building stands on: the town, or space (space.js).
 $("areas").onclick = e => { if (e.target.closest("[data-town]")) { const b = buildingOf(area); world = SPACE_BUILDINGS.includes(b) ? "space" : MONSTER_BUILDINGS.includes(b) || b === RAMP_PLACE ? "monster" : POLE_BUILDINGS.includes(b) ? "pole" : OCEAN_BUILDINGS.includes(b) ? "ocean" : "town"; area = "Town"; render(); } };
-$("tabs").onclick = e => { const t = e.target.closest(".tab"); if (t) { tab = t.dataset.tab; render(); } };
+const tabWas = {};   // the tab you were last on in each group
+$("tabs").onclick = e => { const g = e.target.closest(".tabgroup")?.dataset.group; if (g) { const L = AREAS[area].groups[g], was = tabWas[area + g]; tab = L.includes(was) ? was : L[0]; return render(); } const t = e.target.closest(".tab"); if (t) { tab = t.dataset.tab; render(); } };
 $("options").onclick = e => {
   const b = e.target.closest(".opt"), guest = e.target.closest("[data-pid]"), pet = e.target.closest("[data-petid]"), mon = e.target.closest("[data-monid]");
   const spell = e.target.closest("[data-spell]");
+  if (fitClick(e)) return;
+  if (area === "Clothes" && clothesClick(e)) return;
   if (area === "Party" && partyClick(e)) return;
   if (inBattle() && battleClick(e)) return;
   if (area === "Food" && foodClick(e)) return;
@@ -403,7 +407,7 @@ $("who").textContent = (profile.test ? "🧪 " : "👤 ") + profile.name;
 $("who").onclick = () => location.replace(location.pathname + "?intro=title");
 $("surprise").onclick = () => {
   // A random look from what this building offers (the People Shop never picks magic, the tower only picks magic).
-  const any = k => { keepPlain(k); if (area !== "Castle") armourOff(save.pick, k); const vs = valuesIn(area, k); save.pick[k] = vs[Math.floor(Math.random() * vs.length)]; };
+  const any = k => { const vs = valuesIn(area, k), v = vs[Math.floor(Math.random() * vs.length)]; if (PERSON.includes(k)) fitPick(save.pick, fitPlace(), k, v); else save.pick[k] = v; };
   if (area === "Library") return librarySurprise();
   if (area === "Bakery") return bakerySurprise();
   if (area === "Toys") return toySurprise();
@@ -435,7 +439,9 @@ $("surprise").onclick = () => {
   if (area === "Party") partySurprise();
   else if (inBattle()) battleSurprise();
   else if (area === "Home") PAINT.forEach(k => { any(k); here()[k] = save.pick[k]; });
-  else { const K = kind(); slotsOf(area).forEach(any); save[K.ed] = -1;
+  else if (SPECIAL[area]) { const L = Object.keys(FIT_SETS[area]); fitSet(save.pick, area, L[Math.floor(Math.random() * L.length)]); for (const k of slotsOf(area)) if (/c$/.test(k) && k !== "hairc" || Math.random() < .3) any(k); }   // an outfit, with a few things changed
+  else { const K = kind(); slotsOf(area).filter(k => area !== "Clothes" || !FIT_ARMOUR[k] || Math.random() < .3).forEach(any); save[K.ed] = -1;
+    if (area === "Clothes") { const r = Math.random(); if (r < .5) any("topper"); if (r > .4) any("suit"); }
     while (area === "Lab" && save.pick.ccol2 === save.pick.ccol) any("ccol2");
     while (area === "Aliens" && save.pick.alcol2 === save.pick.alcol) any("alcol2");
     if (area === "Droids" && Math.random() < .6) save.pick.drextra = "none";

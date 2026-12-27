@@ -31,7 +31,7 @@ const njTeam = () => { const L = save.ninja.team.filter(partnerOf); return L.len
 // A figure with its feet at (x, y): whoever it is, about 200 high.
 const njAt = (x, y, bw, bh, feet, z, inner, cls, id = "") => `<div class="njat ${cls}" style="left:${x}px;top:${y}px"><i class="njsh"></i><div class="njfig"${id} style="left:${(-bw / 2 * z).toFixed(1)}px;top:${(-feet * z).toFixed(1)}px;width:${(bw * z).toFixed(1)}px;height:${(bh * z).toFixed(1)}px"><div style="width:${bw}px;height:${bh}px;transform:scale(${z});transform-origin:0 0">${inner}</div></div></div>`;
 function njFigure(key, x, y, k = 1) {
-  const P = partnerOf(key), look = pick => ({ ...pick, held: "none", weapon: "none", cshield: "none" });   // hands free: weapons stay by the door
+  const P = partnerOf(key), look = pick => ({ ...worn(pick), held: "none", weapon: "none", cshield: "none" });   // hands free: weapons stay by the door
   if (!P || P.k === "pid") return njAt(x, y, 600, 720, 690, .3 * k, personArt(look(P ? P.one.pick : lookOf(save.pick, PERSON))), "njyou");
   if (P.k === "oldid") return njAt(x, y, 400, 480, 450, .58 * k, odArt(P.one.pick, undefined, { bare: true }), "njyou");
   if (P.k === "petid") return njAt(x, y, 200, 200, 190, .66 * k * (PSIZES[P.one.pick.psize] || 1), animalArt(P.one.pick.pet, P.one.pick.pcolour, true), "njyou");

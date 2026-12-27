@@ -27,65 +27,11 @@ const couple = () => save.wedding.pick.map(partnerOf).filter(Boolean);
 // Wedding clothes, for people only, put onto personArt's drawing (600 × 720 board) by person.js's dressUp:
 // the back of the veil behind everything, the dress or suit under the arms, suit sleeves and the flowers under the
 // hands, and the headwear on top.
-const WED_FIT = {
-  head: { none: "Own hat", veil: "Veil", tophat: "Top hat", flowers: "Flower crown", tiara: "Tiara" },
-  body: { none: "Own clothes", dress: "Wedding dress", suit: "Black suit", whitesuit: "White suit" },
-  held: { none: "Nothing", bouquet: "Bouquet", rose: "Rose" },
-};
-const WED_TAB = { head: "Head", body: "Outfit", held: "Holding" };
+// What pets, trolls and the rest wear (people's wedding outfits are in outfits.js).
 const fitOf = key => ({ head: "none", body: "none", held: "none", ...(save.wedding.outfit || {})[key] });
 const flower = (x, y, r, c) => [0, 72, 144, 216, 288].map(a => `<circle cx="${(x + Math.cos(a * Math.PI / 180) * r).toFixed(1)}" cy="${(y + Math.sin(a * Math.PI / 180) * r).toFixed(1)}" r="${r * .85}" fill="${c}" stroke="${shade(c, .8)}" stroke-width="1.5"/>`).join("") + `<circle cx="${x}" cy="${y}" r="${r * .55}" fill="#ffd54a"/>`;
-function wedArt(pick, fit = {}, viewBox) {
-  const q = { ...pick };
-  if (fit.head && fit.head !== "none") q.hat = "none";
-  if (fit.head === "tophat") q.hairfit = "tophat";
-  if (fit.held && fit.held !== "none") q.held = "none";
-  if (fit.body === "dress") q.sleeves = "none";
-  if (fit.body && fit.body !== "none") q.legs = "long";   // no skirt sticking out from under it
-  if (fit.head && fit.head !== "none") q.helm = "none";   // wedding clothes go on instead of armour
-  if (fit.body && fit.body !== "none") q.chest = q.greaves = "none";
-  if (fit.held && fit.held !== "none") q.weapon = q.cshield = "none";
-  const skin = PC.skin[q.skin] || PC.skin[1];
-  const suit = (c, trim, tie) => `<rect x="230" y="494" width="140" height="44" rx="14" fill="${c}"/>` + both(`<rect x="232" y="494" width="62" height="156" rx="20" fill="${c}" stroke="${shade(c, .7)}" stroke-width="3"/>`) +
-    `<path d="M204,374 Q204,344 236,340 L364,340 Q396,344 396,374 L390,512 L210,512Z" fill="${c}" stroke="${shade(c, .7)}" stroke-width="3"/>
-     <path d="M270,341 L330,341 L300,452Z" fill="${trim}"/>` + both(`<path d="M268,341 L300,452 L250,396 L262,380 L250,366Z" fill="${shade(c, .82)}" stroke="${shade(c, .65)}" stroke-width="2"/>`) +
-    `<path d="M300,358 L276,344 L276,374Z M300,358 L324,344 L324,374Z" fill="${tie}"/><circle cx="300" cy="358" r="7" fill="${shade(tie, .8)}"/>
-     <circle cx="300" cy="470" r="5" fill="${shade(c, .6)}"/><circle cx="300" cy="494" r="5" fill="${shade(c, .6)}"/>${flower(356, 392, 7, "#ff8fb8")}`;
-  const body = {
-    dress: `<path d="M238,336 L362,336 L362,372 L238,372Z" fill="${skin}"/>
-      <path d="M220,490 L380,490 L444,662 Q300,694 156,662Z" fill="#fdfcff" stroke="#c9cbe0" stroke-width="3"/>
-      <path d="M262,500 L226,670 M300,500 L300,680 M338,500 L374,670" stroke="#e4e6f2" stroke-width="4"/>
-      <path d="M160,656 Q300,690 440,656" stroke="#ffd1e3" stroke-width="7" fill="none"/>
-      <path d="M206,378 Q206,350 234,348 Q300,382 366,348 Q394,350 394,378 L388,500 L212,500Z" fill="#fdfcff" stroke="#c9cbe0" stroke-width="3"/>
-      <rect x="212" y="482" width="176" height="18" rx="7" fill="#ffd1e3" stroke="#f2a8c4" stroke-width="2"/>${flower(300, 491, 9, "#ff8fb8")}
-      ${[[250, 420], [350, 420], [300, 440], [270, 580], [330, 600], [220, 620], [380, 620]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#e8d9ff"/>`).join("")}`,
-    suit: suit("#25262e", "#fff", "#25262e"),
-    whitesuit: suit("#f4f4f6", "#ffd1e3", "#e8457a"),
-  }[fit.body];
-  const sleeve = c => both(`<path d="M224,364 L198,478" stroke="${shade(c, .7)}" stroke-width="56" stroke-linecap="round"/><path d="M224,364 L198,478" stroke="${c}" stroke-width="50" stroke-linecap="round"/><path d="M190,470 L212,474" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`);
-  const sleeves = { suit: sleeve("#25262e"), whitesuit: sleeve("#f4f4f6") }[fit.body] || "";
-  const held = {
-    bouquet: `<path d="M396,520 L412,450 M404,522 L414,452 M412,520 L418,454" stroke="#4f9a3e" stroke-width="5"/>
-      ${[[396, 446, "#fff"], [428, 446, "#ff8fb8"], [412, 424, "#ffd1e3"], [386, 420, "#ff8fb8"], [438, 420, "#fff"], [412, 398, "#ff6b8a"]].map(([x, y, c]) => flower(x, y, 11, c)).join("")}
-      <path d="M396,500 L428,500 L420,516 L404,516Z" fill="#ff8fb8"/>`,
-    rose: `<path d="M402,530 Q414,470 420,410" stroke="#4f9a3e" stroke-width="6" fill="none"/><path d="M414,470 q18,-6 20,8 q-14,4 -20,-8Z" fill="#4f9a3e"/>
-      <circle cx="421" cy="400" r="17" fill="#d6304a" stroke="#9a1f33" stroke-width="2.5"/><path d="M412,398 q9,-12 18,0 q-9,8 -18,0Z" fill="#9a1f33"/>`,
-  }[fit.held] || "";
-  const head = {
-    veil: `<path d="M206,148 Q300,92 394,148" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/>
-      ${[0, 1, 2, 3, 4, 5, 6].map(i => { const t = i / 6, x = 206 + 188 * t, y = 148 - 4 * 56 * t * (1 - t) * 1.0; return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="7" fill="#f6f0ff" stroke="#c9cbe0" stroke-width="1.5"/>`; }).join("")}
-      ${flower(214, 148, 12, "#ffd1e3")}${flower(386, 148, 12, "#ffd1e3")}`,
-    tophat: `<rect x="228" y="8" width="144" height="120" rx="8" fill="#1d1d24" stroke="#000" stroke-width="3"/><rect x="228" y="96" width="144" height="22" fill="#fff"/>
-      <ellipse cx="300" cy="130" rx="130" ry="20" fill="#1d1d24" stroke="#000" stroke-width="3"/><rect x="242" y="18" width="14" height="70" rx="7" fill="#fff" opacity=".15"/>`,
-    flowers: `<path d="M196,172 Q300,80 404,172" stroke="#4f9a3e" stroke-width="8" fill="none"/>` +
-      [[200, 168], [226, 134], [262, 112], [300, 104], [338, 112], [374, 134], [400, 168]].map(([x, y], i) => flower(x, y, 13, ["#ff8fb8", "#fff", "#ffb877", "#ff6b8a", "#ffb877", "#fff", "#ff8fb8"][i])).join(""),
-    tiara: `<path d="M226,134 Q300,108 374,134 L366,104 L344,118 L322,80 L300,104 L278,80 L256,118 L234,104Z" fill="#e6e9f2" stroke="#8c94a8" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="300" cy="112" r="10" fill="#ff5c8a" stroke="#b52c58" stroke-width="2"/><circle cx="278" cy="92" r="5" fill="#7ec8f2"/><circle cx="322" cy="92" r="5" fill="#7ec8f2"/>
-      <circle cx="244" cy="116" r="4" fill="#fff"/><circle cx="356" cy="116" r="4" fill="#fff"/>`,
-  }[fit.head] || "";
-  const behind = fit.head === "veil" ? `<path d="M204,150 Q176,400 136,640 Q300,668 464,640 Q424,400 396,150Z" fill="#fff" opacity=".6" stroke="#dfe2f0" stroke-width="3"/>` : "";
-  return dressUp(personArt(q, viewBox), { behind, clothes: body, sleeves: sleeves + held, hat: head });
-}
+// Somebody in an album page: older pages keep their wedding clothes in fit, newer ones have them on already.
+const wedArt = (pick, fit, viewBox) => personArt({ ...worn(pick, "own"), ...fitFromWed(fit) }, viewBox);
 
 // Pets and trolls can wear a veil and a bow tie. They are laid into the animal's or troll's own <svg>:
 // the veil's see-through back behind everything, its band of pearls and the bow tie in front.
@@ -126,7 +72,7 @@ const WED_FEET = 452, WED_X = [178, 382];
 function partnerHTML({ k, one }, side) {
   const x = WED_X[side];
   if (k === "pid") return `<div class="partner p${side}" style="left:${x - 150}px;top:${WED_FEET - 345}px;width:300px;height:360px">` +
-    `<div class="pbody"><div style="width:600px;height:720px;transform:scale(.5);transform-origin:0 0">${wedArt(one.pick, fitOf(`pid:${one.id}`))}</div></div></div>`;
+    `<div class="pbody"><div style="width:600px;height:720px;transform:scale(.5);transform-origin:0 0">${personArt(one.pick)}</div></div></div>`;
   const z = .58, inner = dressed(k, one.pick, fitOf(`${k}:${one.id}`), stageOf(k, one.pick)), flip = k === "petid" && side ? "transform:scaleX(-1);transform-origin:200px 0;" : "";
   return `<div class="partner p${side}" style="left:${x - 200 * z}px;top:${WED_FEET - 690 * z}px;width:${400 * z}px;height:${720 * z}px">` +
     `<div class="pbody"><div style="position:absolute;width:400px;height:720px;transform:scale(${z});transform-origin:0 0"><div style="position:absolute;inset:0;${flip}">${inner}</div></div></div></div>`;
@@ -177,7 +123,7 @@ function marry() {
   wedTimers.push(setTimeout(kissSound, 6700), setTimeout(() => { bellSound(); addToAlbum(C); }, 7600));
 }
 function addToAlbum(C) {
-  const page = p => ({ k: p.k, id: p.one.id, name: p.one.name, pick: { ...p.one.pick }, fit: fitOf(`${p.k}:${p.one.id}`) });
+  const page = p => ({ k: p.k, id: p.one.id, name: p.one.name, pick: { ...(p.k === "pid" ? worn(p.one.pick, "Wedding") : p.one.pick) }, fit: p.k === "pid" ? {} : fitOf(`${p.k}:${p.one.id}`) });
   const w = { a: page(C[0]), b: page(C[1]), when: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) };
   // A couple married again gets a fresh page at the front instead of a second one.
   save.wedding.album = save.wedding.album.filter(o => coupleKey(o) !== coupleKey(w));
@@ -217,16 +163,14 @@ function couplePanel() {
 }
 const albumPic = s => s.k === "pid" ? `<div class="pic" style="background:${BACKDROPS.People}"><div>${wedArt(s.pick, s.fit)}</div></div>` : dressed(s.k, s.pick, s.fit || {}, cardPic(WED_KINDS[s.k][0], s.pick));
 // The Outfits tab: for each of the couple, a row of buttons per part, each showing them in it.
-// People choose from WED_FIT; pets and trolls from PET_FIT (a veil and a bow tie).
-const FIT_VIEW = { head: "150 -10 300 300", body: "110 300 380 400", held: "300 330 200 220" };
+// People have wedding outfits (outfits.js); pets and trolls choose from PET_FIT (a veil and a bow tie).
 function outfitPanel() {
   if (!couple().length) return `<div class="empty">Pick who's getting married in the Couple tab first.</div>`;
   return `<p class="ptip">Dress them up for the big day!</p>` + couple().map(({ k, one }) => {
     const key = `${k}:${one.id}`, fit = fitOf(key);
     if (k !== "pid") return `<h3>${esc(one.name)}</h3>` + Object.keys(PET_FIT).map(part => `<div class="wfitrow"><span>${part === "head" ? "Veil" : "Bow tie"}</span><div class="wopts">` +
       Object.entries(PET_FIT[part]).map(([v, name]) => `<button class="opt${fit[part] === v ? " on" : ""}" data-fit="${key}|${part}|${v}" title="${name}"><span class="pthumb wpet">${dressed(k, one.pick, { ...fit, [part]: v }, k === "petid" ? petMini(one.pick) : k === "monid" ? monsterMini(one.pick) : folkMini(k, one.pick))}</span></button>`).join("") + `</div></div>`).join("");
-    return `<h3>${esc(one.name)}</h3>` + Object.keys(WED_FIT).map(part => `<div class="wfitrow"><span>${WED_TAB[part]}</span><div class="wopts">` +
-      Object.entries(WED_FIT[part]).map(([v, name]) => `<button class="opt${fit[part] === v ? " on" : ""}" data-fit="${key}|${part}|${v}" title="${name}"><span class="pthumb">${wedArt(one.pick, { ...fit, [part]: v }, FIT_VIEW[part]).replace('width="600" height="720" style="position:absolute;left:0;top:0;overflow:visible"', 'width="100%" height="100%"')}</span></button>`).join("") + `</div></div>`).join("");
+    return `<h2 class="fitname">${esc(one.name)}</h2>` + fitPanel(one, "Wedding");
   }).join("");
 }
 function albumPanel() {
@@ -260,7 +204,6 @@ function weddingSurprise() {
   if (all.length < 2) return toast("Save at least two characters first");
   const a = all.splice(Math.floor(Math.random() * all.length), 1)[0], b = all[Math.floor(Math.random() * all.length)];
   save.wedding.pick = [a, b];
-  const any = o => { const v = Object.keys(o); return v[1 + Math.floor(Math.random() * (v.length - 1))]; };   // never "none"
-  for (const key of [a, b]) (save.wedding.outfit ||= {})[key] = key.startsWith("pid:") ? { head: any(WED_FIT.head), body: any(WED_FIT.body), held: any(WED_FIT.held) } : { head: Math.random() < .5 ? "veil" : "none", body: "bowtie" };
+  for (const key of [a, b]) { const one = key.startsWith("pid:") && fitWho(key.slice(4)); if (one) { fitSet(one.pick, "Wedding", Object.keys(FIT_SETS.Wedding)[Math.floor(Math.random() * 5)]); fitDone(String(one.id)); } else (save.wedding.outfit ||= {})[key] = { head: Math.random() < .5 ? "veil" : "none", body: "bowtie" }; }
   store(); tab = "Couple"; render(); marry();
 }

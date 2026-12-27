@@ -161,7 +161,7 @@ const MO_STAND = `<svg viewBox="0 0 560 480" width="560" height="480"><ellipse c
 const moWho = () => save.people.find(p => p.id === save.monolith.who);
 // Somebody wearing or holding it.
 function moWorn(p, R = save.relic) {   // R: which artefact (kingfight.js's is another)
-  const K = MO_KINDS[R.kind], look = { ...p.pick, held: "none", weapon: "none", cshield: "none", ...(R.kind === "crown" ? { hat: "none", helm: "none" } : {}) }, skin = PC.skin[look.skin] || PC.skin[1];
+  const K = MO_KINDS[R.kind], look = { ...worn(p.pick), held: "none", weapon: "none", cshield: "none", ...(R.kind === "crown" ? { hat: "none", helm: "none", topper: "none" } : {}) }, skin = PC.skin[look.skin] || PC.skin[1];
   return `${personArt(look)}<svg viewBox="0 0 600 720"><g transform="${moShape(R).on || K.on}">${moInner(R, R === save.relic && tab === "Crystals" ? moSel : -1, false, K.hand === 197 ? .62 : 1)}</g>${K.hand ? `<circle cx="${K.hand}" cy="500" r="25" fill="${skin}" stroke="${shade(skin, .7)}" stroke-width="3"/>` : ""}</svg>`;
 }
 function drawMonolith() {

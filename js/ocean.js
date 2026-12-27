@@ -132,31 +132,20 @@ function oceanTrip(word, then) {
 function oceanGo() { BT_HORN[save.boat.horn][1](); oceanTrip("Anchors aweigh!", () => { world = "ocean"; lastOcean = "oceanhome"; area = "Town"; tab = ""; render(); scrollTo(0, 0); }); }
 function oceanHome() { oceanTrip("Home again!", () => { world = "town"; lastBuilding = "boat"; area = "Boat"; tab = ""; render(); scrollTo(0, 0); }); }
 
-// --- Divers: people you've made, in the water by the boat. save.ocean.divers is {their id: what they're wearing}. ---------------------------
+// --- Divers: people you've made, in the water by the boat, in their Harbour outfits (outfits.js). save.ocean.divers has {id: "yes"} for each. ---------------------------
 if (!save.ocean.divers || typeof save.ocean.divers !== "object") save.ocean.divers = {};
-const OC_BARE = { helm: "none", chest: "none", greaves: "none", cshield: "none", weapon: "none" };
-const OC_KIT = {
-  own: ["As they are", () => ({})],
-  snorkel: ["Snorkel", () => ({ extra: "snorkel", shoes: "flippers", hat: "none", back: "none" })],
-  scuba: ["Scuba", () => ({ extra: "divemask", shirt: "wetsuit", sleeves: "long", legs: "long", back: "scuba", shoes: "flippers", hat: "none" })],
-  brass: ["Brass helmet", () => ({ hat: "divehelm", extra: "none", back: "none", shoes: "boots", sleeves: "long", legs: "long" })],
-  mermaid: ["Mermaid tail", () => ({ tail: "none", back: "none", legs: "shorter", hat: "none" })],
-};
-const ocTail = c => `<path d="M206,488 Q300,512 394,488 Q412,580 372,652 Q430,666 474,724 Q370,732 300,700 Q230,732 126,724 Q170,666 228,652 Q188,580 206,488Z" fill="${c}" stroke="${shade(c, .58)}" stroke-width="6" stroke-linejoin="round"/>${bits(9, i => `<path d="M${238 + i % 3 * 42 + (i / 3 | 0) % 2 * 16},${530 + (i / 3 | 0) * 34} q14,14 28,0" fill="none" stroke="${shade(c, .7)}" stroke-width="5" stroke-linecap="round"/>`)}`;
-const diverArt = (pick, kit) => { const [, wear] = OC_KIT[kit] || OC_KIT.own, p = { ...pick, ...(kit === "own" ? {} : OC_BARE), ...wear() }, svg = personArt(p); return kit === "mermaid" ? svg.replace(/<\/svg>$/, ocTail(PC.magic[p.magicc] || "#2ab0a8") + "</svg>") : svg; };
 const OC_DIVE_AT = [[880, 1210], [1290, 1130], [1480, 1640], [720, 1560], [1600, 2130], [880, 2010]], OC_DIVERS = OC_DIVE_AT.length;
 const ocDivers = () => save.people.filter(p => save.ocean.divers[p.id]).slice(-OC_DIVERS);
-const diversArt = () => ocDivers().map((p, i) => { const [x, y] = OC_DIVE_AT[i]; return `<g transform="translate(${x} ${y})"><g class="ocm-${i % 2 ? "bob" : "swim"}" style="animation-delay:-${i * 1.7}s"><g class="sdecor" data-sp="diver-${p.id}"><g class="ocdiver${save.ocean.divers[p.id] === "mermaid" ? " mer" : ""}${p.pick.held && p.pick.held !== "none" ? " hold" : ""}" transform="rotate(${[34, -30, 38, -36, 28, -34][i]})">${nest(diverArt(p.pick, save.ocean.divers[p.id]), -100, -120, 200, 240)}</g></g><g class="ocbub">${bits(3, j => `<circle cx="${40 + j * 12}" cy="${-90 - j * 26}" r="${6 + j * 3}" fill="none" stroke="#e8faff" stroke-width="3" opacity=".8"/>`)}</g></g></g>`; }).join("");
+const diversArt = () => ocDivers().map((p, i) => { const [x, y] = OC_DIVE_AT[i]; return `<g transform="translate(${x} ${y})"><g class="ocm-${i % 2 ? "bob" : "swim"}" style="animation-delay:-${i * 1.7}s"><g class="sdecor" data-sp="diver-${p.id}"><g class="ocdiver${worn(p.pick, "Harbour").suit === "mermaid" ? " mer" : ""}${wears(worn(p.pick, "Harbour"), "held") ? " hold" : ""}" transform="rotate(${[34, -30, 38, -36, 28, -34][i]})">${nest(personArt(p.pick), -100, -120, 200, 240)}</g></g><g class="ocbub">${bits(3, j => `<circle cx="${40 + j * 12}" cy="${-90 - j * 26}" r="${6 + j * 3}" fill="none" stroke="#e8faff" stroke-width="3" opacity=".8"/>`)}</g></g></g>`; }).join("");
 function diverSays(id) { const p = save.people.find(p => p.id == id); remark(`🤿 ${p ? p.name : "A diver"}: "${lbAny(["Blub blub blub!", "I can see your house from here! No, wait, that's a rock.", "Something just tickled my foot.", "It's lovely once you're in!", "A fish winked at me.", "Is it lunchtime up there?"])}"`, 3600); tune([[392, .6], [523, 1]], .1, "sine", .06); }
 let ocPick = null;
 function diversPanel() {
   const D = save.ocean.divers, P = save.people, who = P.find(p => p.id === ocPick) || P.at(-1); if (!P.length) return btGo() + `<div class="empty">Make somebody in the People Shop and save them. Then they can go diving!</div>`;
   return btGo() + `<h3>Who's going diving?</h3><p class="ptip">Up to ${OC_DIVERS} people. They swim about under your boat in the Ocean.</p><div class="strow">${P.map(p => btBtn(`data-ocdiver="${p.id}"`, who === p, `<svg viewBox="110 10 380 330">${nest(personArt(p.pick), 0, 0, 600, 720)}</svg>`, esc(p.name) + (D[p.id] ? " 🤿" : ""))).join("")}</div>
-    <h3>What will ${esc(who.name)} wear?</h3><div class="strow">${btBtn(`data-ockit="none"`, !D[who.id], "🚫", "Not diving")}${Object.entries(OC_KIT).map(([k, [n]]) => btBtn(`data-ockit="${k}"`, D[who.id] === k, `<svg viewBox="${k === "mermaid" ? "60 440 480 310" : k === "own" ? "110 10 380 330" : "100 20 420 380"}">${nest(diverArt(who.pick, k), 0, 0, 600, 720)}</svg>`, n)).join("")}</div>`;
+    <div class="brow">${btBtn(`data-ocgo="${who.id}"`, !!D[who.id], "🤿", D[who.id] ? "Diving! Tap to come out" : `Send ${esc(who.name)} diving`)}</div><h3>What will ${esc(who.name)} wear?</h3>` + fitPanel(who, "Harbour");
 }
 function diverClick(d) {
   const D = save.ocean.divers, P = save.people; if (d.ocdiver) { ocPick = P.find(p => p.id == d.ocdiver)?.id; return render(); }
-  const who = P.find(p => p.id === ocPick) || P.at(-1); if (d.ockit === "none") delete D[who.id];
-  else { if (!D[who.id] && ocDivers().length >= OC_DIVERS) return toast(`That's enough divers! Only ${OC_DIVERS} at once.`, 2400); D[who.id] = d.ockit; tune([[330, 1], [262, 1], [196, 2]], .1, "sine", .07); }
+  const id = d.ocgo; if (D[id]) delete D[id]; else { if (ocDivers().length >= OC_DIVERS) return toast(`That's enough divers! Only ${OC_DIVERS} at once.`, 2400); D[id] = "yes"; tune([[330, 1], [262, 1], [196, 2]], .1, "sine", .07); }
   store(); render();
 }

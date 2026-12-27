@@ -8,11 +8,15 @@ const TRIM = { red: "#d23b3b", blue: "#2f62cf", green: "#2f8f4c", yellow: "#f2c2
 const SCALES = { red: ["#c63a2c", "#f0b64a"], orange: ["#e0742a", "#ffe0a0"], gold: ["#dba622", "#fff0c0"], green: ["#2f9a52", "#f0d060"], blue: ["#2f6fd0", "#bfe4ff"], purple: ["#7a42c0", "#f0b8ff"], black: ["#3a3a4a", "#d24a3a"], white: ["#dfe6f2", "#9ac8f0"] };
 // Which armour hides a piece of clothing. Choosing clothes in another building takes that armour off, so you can see
 // what you picked (game.js's pick and Surprise me!), and the option buttons leave it off too (personThumb).
-const ARMOUR_COVERS = { shirt: "chest", shirtc: "chest", sleeves: "chest", belt: "chest", legs: "greaves", pantsc: "greaves", shoes: "greaves", shoesc: "greaves",
-  skin: "helm", hat: "helm", hair: "helm", hairc: "helm", eyes: "helm", brows: "helm", nose: "helm", mouth: "helm", extra: "helm", held: "cshield" };
-const EYES_HIDDEN = ["mask", "visor", "sunglasses"];   // Extras that cover the eyes: they come off too, or every choice of eyes would look the same
+const HEADS = ["helm", "topper"], BODY = ["chest", "suit"], LEGS = ["greaves", "suit"];   // and costumes (costumes.js) hide things too
+const ARMOUR_COVERS = { shirt: BODY, shirtc: BODY, sleeves: BODY, belt: BODY, legs: LEGS, pantsc: LEGS, shoes: LEGS, shoesc: LEGS, chest: ["suit"], greaves: ["suit"], helm: ["topper"], metalc: ["topper"], trimc: ["topper"],
+  skin: HEADS, hat: HEADS, hair: HEADS, hairc: HEADS, eyes: HEADS, brows: HEADS, nose: HEADS, mouth: HEADS, extra: HEADS, held: ["cshield"], topper: ["helm"], suit: ["chest", "greaves"] };
+const TOPPER_HIDES = { hat: () => true, helm: () => true, metalc: () => true, trimc: () => true, hair: t => COS_TOP[t][2] || COS_TOP[t][3]?.bald, hairc: t => COS_TOP[t][3]?.bald, eyes: t => t === "cowl", brows: t => t === "cowl", extra: t => t === "cowl", skin: t => t === "cowl" };   // which of them a topper really hides
+const SUIT_SHOWS = { legs: 1, pantsc: 1, shoes: 1, shoesc: 1, sleeves: 1 };   // what still shows round an apron, a coat or a life jacket
+const suitHides = (s, k) => !(k in SUIT_SHOWS && (COS_SUIT[s][2]?.over && s !== "mermaid" || s.startsWith("apron"))) && !(["shoes", "shoesc"].includes(k) && ["tux", "whitesuit", "sparkle", "robe", "sailor", "chefcoat"].includes(s));
+const EYES_HIDDEN = ["mask", "visor", "sunglasses", "goggles"];   // Extras that cover the eyes: they come off too, or every choice of eyes would look the same
 const armourOff = (p, k) => {
-  if (ARMOUR_COVERS[k]) p[ARMOUR_COVERS[k]] = "none";
+  for (const s of ARMOUR_COVERS[k] || []) if (wears(p, s) && !(s === "topper" && !TOPPER_HIDES[k]?.(p.topper)) && !(s === "suit" && !suitHides(p.suit, k))) p[s] = "none";
   if (k === "eyes" && EYES_HIDDEN.includes(p.extra)) p.extra = "none";
   return p;
 };

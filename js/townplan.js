@@ -49,7 +49,7 @@ const HILLS = [[5100, 700, 520, 300], [5800, 560, 640, 360], [6250, 900, 380, 26
 // The buildings you can't go into. Each is drawn by DECOR_ART[kind] with its front door at (0, 0), like the others;
 // w is half its width and h its height (for keeping trees and lamps off it), and a tap on it says one of its lines.
 const DECOR = [
-  { id: "cafe", kind: "cafe", x: 3980, y: 2050 },
+  { id: "cafe", kind: "cafe", x: 6130, y: 2050 },
   { id: "h1", kind: "house", x: 800, y: 3350, seed: 1 }, { id: "h2", kind: "house", x: 1220, y: 3350, seed: 2 },
   { id: "h3", kind: "house", x: 2100, y: 3350, seed: 3 },
   { id: "h5", kind: "house", x: 760, y: 3950, seed: 5 }, { id: "h6", kind: "house", x: 1170, y: 3950, seed: 6 },

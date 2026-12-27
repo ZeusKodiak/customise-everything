@@ -174,9 +174,9 @@ function padBack() {
 function padTab(step) {
   if (reading) return turnPage(step);   // LB and RB turn a book's pages (library.js)
   if (world === "ocean" && document.body.classList.contains("intown") && !document.querySelector("dialog[open]")) return ocLevel(step);
-  const T = [...document.querySelectorAll("#tabs .tab")]; if (!T.length || document.body.classList.contains("intown")) return;
-  const i = T.findIndex(t => t.classList.contains("on")), next = T[(i + step + T.length) % T.length];
-  next.click(); padShow(null);
+  if (document.body.classList.contains("intown") || !AREAS[area]) return;
+  const GR = AREAS[area].groups, T = GR ? Object.values(GR).flat() : Object.keys(AREAS[area].tabs); if (!T.length) return;   // on through every group
+  tab = T[(T.indexOf(tab) + step + T.length) % T.length]; render(); padShow(null);
 }
 const padVisible = id => { const el = $(id); return el && el.offsetParent !== null && !el.closest("dialog:not([open])") ? el : null; };
 // 🎨 Customise, on the town's map and the Monster Dimension's (space has none): the highlight goes to its panel.

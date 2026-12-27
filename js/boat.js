@@ -185,7 +185,7 @@ function btToot() { const el = $("boatpad").querySelector("[data-btboat]"); foAg
 function boatClick(e) {
   const t = e.target.closest("button"), L = save.boat; if (!t) { if (e.target.closest("[data-btboat]")) btToot(); return; } const d = t.dataset;
   if ("btset" in d) return world === "ocean" ? oceanHome() : oceanGo();
-  if (d.ocdiver || d.ockit) return diverClick(d);
+  if (d.ocdiver || d.ocgo) return diverClick(d);
   if (d.bt) { const [k, v] = d.bt.split(":"); if (k === "kind" && L.col === (BT_OWN[L.kind] || "red")) L.col = BT_OWN[v] || "red"; L[k] = v; store(); render(); if (k === "horn") btToot(); else if (k === "kind") foAgain($("boatpad").querySelector("[data-btboat]"), "bthop"); return; }
   if (d.btcap) { L.cap = d.btcap; store(); render(); return; }
   if (d.btdeck) { const on = L.deck.split(",").filter(Boolean), k = d.btdeck; L.deck = (on.includes(k) ? on.filter(x => x !== k) : [...on, k].slice(-3)).join(","); store(); render(); }

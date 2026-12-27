@@ -39,7 +39,7 @@ if (location.search.includes("check")) (async () => {
   // (The scene is kept in saved people for the Party Zone, so it has no tab until then.)
   for (const k in SLOTS) if (!shown.has(k) && k !== "scene") problems.push(`${k} is not in any tab`);
   // Every choice can be picked somewhere: magic ones in the tower, the rest in the shop.
-  for (const k in SLOTS) for (const v of SLOTS[k][0]) if (k !== "scene" && !Object.keys(AREAS).some(a => slotsOf(a).includes(k) && valuesIn(a, k).includes(v)) && !Object.values(QUEST_PRIZES).some(([s, p]) => s === k && p === v)) problems.push(`${k}:${v} can't be picked anywhere`);
+  for (const k in SLOTS) for (const v of SLOTS[k][0]) if (k !== "scene" && !Object.keys(AREAS).some(a => [...slotsOf(a), ...(a === "Clothes" ? Object.values(ALL_IN).flat() : [])].includes(k) && valuesIn(a, k).includes(v)) && !Object.values(QUEST_PRIZES).some(([s, p]) => s === k && p === v)) problems.push(`${k}:${v} can't be picked anywhere`);
   for (const s in SCENES) if (!SCENE_NAME[s]) problems.push(`the scene ${s} has no name`);
   // Every tab of every area, with every button drawn.
   let buttons = 0;
@@ -226,12 +226,9 @@ if (location.search.includes("check")) (async () => {
     // Every animal and troll can wear the veil and bow tie (each animal's eye is found, so they go on its head).
     for (const n of PETS) { const a = animalArt(n); if (!/fill="#1d1b26"/.test(a) || dressPet(a, n, { head: "veil", body: "bowtie" }).length < a.length + 400) problems.push(`the ${n} can't wear a veil and bow tie`); }
     { const m = lookOf(DEFAULT, MONSTER), a = monsterArt(m); if (dressTroll(a, m, { head: "veil", body: "bowtie" }).length < a.length + 400) problems.push("trolls can't wear a veil and bow tie"); }
-    // Every wedding outfit draws, and the Outfits tab shows a button for each.
-    const plain = personArt(lookOf(DEFAULT, PERSON)).length;
-    for (const part in WED_FIT) for (const v in WED_FIT[part]) if (v !== "none" && wedArt(lookOf(DEFAULT, PERSON), { [part]: v }).length <= plain) problems.push(`the wedding ${WED_FIT[part][v]} doesn't draw`);
     save.wedding.pick = ["pid:9901", "monid:9903"]; tab = "Outfits"; render();
     const nFit = o => Object.values(o).reduce((n, v) => n + Object.keys(v).length, 0);
-    if ($("options").querySelectorAll("[data-fit]").length !== nFit(WED_FIT) + nFit(PET_FIT)) problems.push("the Outfits tab doesn't show every outfit");
+    if ($("options").querySelectorAll("[data-fit]").length !== nFit(PET_FIT) || $("options").querySelectorAll("[data-fitset]").length !== Object.keys(FIT_SETS.Wedding).length || Object.entries(WED_WEAR).some(([k, L]) => L.some(v => !$("options").querySelector(`[data-fitk="9901|Wedding|${k}|${v}"]`)))) problems.push("the Outfits tab doesn't show every outfit");
     tab = "Wedding album"; render();
     if ($("options").querySelectorAll(".wpage").length !== 2) problems.push("the wedding album doesn't show the weddings");
     marry(); area = "People"; render();
@@ -254,10 +251,7 @@ if (location.search.includes("check")) (async () => {
     if (save.rocket.crew.join() !== "petid:9902,monid:9903") problems.push("tapping the crew doesn't pick and unpick them");
     save.rocket.crew = ["pid:9901", "petid:9902", "monid:9903"]; tab = "Spacesuits"; render();
     if ($("rocketpad").querySelectorAll(".crew svg").length !== 3) problems.push("the launch pad doesn't show the whole crew");
-    const n = Object.values(SUIT).reduce((a, o) => a + Object.keys(o).length, 0) + 2 * Object.keys(PET_SUIT.helmet).length;
-    if ($("options").querySelectorAll("[data-suit]").length !== n) problems.push("the Spacesuits tab doesn't show every suit");
-    const plain = personArt(lookOf(DEFAULT, PERSON)).length;
-    for (const part in SUIT) for (const v in SUIT[part]) if (v !== "none" && suitArt(lookOf(DEFAULT, PERSON), { [part]: v }).length <= plain) problems.push(`the spacesuit's ${SUIT[part][v]} doesn't draw`);
+    if ($("options").querySelectorAll("[data-suit]").length !== 2 * Object.keys(PET_SUIT.helmet).length || Object.entries(SPACE_WEAR).some(([k, L]) => L.some(v => !$("options").querySelector(`[data-fitk="9901|Rocket|${k}|${v}"]`)))) problems.push("the Spacesuits tab doesn't show every suit");
     for (const p of PETS) bubbleUp("petid", { ...lookOf(DEFAULT, PETSLOTS), pet: p }, { helmet: "bubble" }, petStage({ ...lookOf(DEFAULT, PETSLOTS), pet: p }));
     blastOff();
     if (!$("rocketpad").classList.contains("launch") || $("rfx").querySelectorAll(".rcount").length !== 4) problems.push("blasting off doesn't start the countdown");
@@ -1053,7 +1047,8 @@ if (location.search.includes("check")) (async () => {
     for (const [id, K] of Object.entries(BT_KIND)) if (!K.sails && K.flag[1] + (K.pole || 60) < -140) problems.push(`the ${id} boat's flag is floating`);
     if (mergeSaves({ ocean: { seen: ["a", "b"] } }, { ocean: { seen: ["b", "c"] } }, { ocean: { seen: ["b"] } }).ocean.seen.length !== 3) problems.push("two devices' spotter's books aren't joined");
     { save.people = [{ id: 71, name: "Test Diver", pick: lookOf(DEFAULT, PERSON) }]; enterBuilding("oceanhome"); if (world !== "ocean" || area !== "Boat" || !$("areas").textContent.includes("Ocean")) problems.push("your boat in the Ocean doesn't open");
-      tab = "Divers"; render(); for (const k of [...Object.keys(OC_KIT), "none", "scuba"]) { $("options").querySelector(`[data-ockit="${k}"]`).click(); if ((save.ocean.divers[71] || "none") !== k || bad()) problems.push(`diving gear ${k} doesn't work`); }
+      tab = "Divers"; render(); $("options").querySelector('[data-ocgo="71"]').click(); if (!save.ocean.divers[71]) problems.push("nobody can be sent diving");
+      for (const k in FIT_SETS.Harbour) { $("options").querySelector(`[data-fitset="71|Harbour|${k}"]`).click(); if (!fitHas(save.people[0].pick, "Harbour") || bad()) problems.push(`the ${k} outfit doesn't work`); }
       $("areas").querySelector("[data-town]").click(); if (world !== "ocean" || area !== "Town" || !$("townmap").querySelector('[data-sp="diver-71"]')) problems.push("a diver isn't in the Ocean, or leaving the boat there doesn't go back to it"); spaceTap("diver-71"); flashScan("the Ocean with a diver");
       if ($("townmap").scrollWidth < 2300 || $("ocgauge").offsetWidth > $("townmap").clientWidth) problems.push("the Ocean isn't wider than the screen, or its gauge is off it"); }
     enterBuilding("oceanhome"); $("options").querySelector("[data-btset]").click(); if (world !== "town" || area !== "Boat") problems.push("the boat doesn't sail home"); $("areas").querySelector("[data-town]").click(); if (world !== "town" || area !== "Town" || $("town").classList.contains("inocean")) problems.push("leaving the Boat doesn't go back to the town");
@@ -1354,10 +1349,10 @@ if (location.search.includes("check")) (async () => {
   { const ear = '<circle cx="194" cy="226" r="22"', all = { ...DEFAULT, helm: "knight", weapon: "hammer", cshield: "kite", chest: "plate" }, art = personArt(all), at = art.indexOf('class="pfront"');
     if (!personArt(DEFAULT).includes(ear)) problems.push("the ears have gone");
     for (const p of [DEFAULT, all]) for (const k of DRESS_PLACES) if (personArt(p).split(`<!--@${k}-->`).length !== 2) problems.push(`personArt has no one place for ${k}`);
-    { const bare = { colour: "none", helmet: "none", pack: "none" }, shows = (what, art, plain) => { if (art.length < plain.length + 60) problems.push(`${what} doesn't show on a person`); };
-      for (const k in WED_FIT) for (const v in WED_FIT[k]) if (v !== "none") shows(`the wedding ${v}`, wedArt(DEFAULT, { [k]: v }), personArt({ ...DEFAULT, hairfit: v }));
-      for (const k in SUIT) for (const v in SUIT[k]) if (v !== "none") shows(`the spacesuit's ${k} ${v}`, suitArt(DEFAULT, { ...bare, [k]: v }), personArt({ ...DEFAULT, hairfit: k === "helmet" ? "space" : "" }));
-      shows("the baker's hat", bakerArt(DEFAULT), personArt({ ...DEFAULT, hairfit: "chef" })); }
+    { const base = personArt(DEFAULT), seen = { [base.replace(/p\d+\w*/g, "")]: "nothing" };   // every costume and new thing to wear shows, and looks different from the rest
+      for (const k of ["suit", "topper", "gloves", "emblem", "back", "held", "extra", "shoes"]) for (const v of SLOTS[k][0].slice(1)) { const a = personArt({ ...DEFAULT, [k]: v }), b = a.replace(/p\d+\w*/g, "");
+        if (/undefined|NaN/.test(a)) problems.push(`${k}:${v} isn't drawn properly`); if (seen[b]) problems.push(`${k}:${v} looks the same as ${seen[b]}`); seen[b] = `${k}:${v}`; }
+      for (const v of SLOTS.suit[0].slice(1)) if (personArt({ ...DEFAULT, suit: v, suitc: "red" }) === personArt({ ...DEFAULT, suit: v, suitc: "blue" })) problems.push(`the ${v} suit ignores its colour`); }
     { const a = personArt({ ...DEFAULT, legs: "skirt", shoes: "wellies" }); if (a.indexOf("M216,494 L384,494") < a.indexOf("M228,690 L230,588")) problems.push("tall boots are drawn over a skirt"); }
     if (personArt({ ...DEFAULT, hair: "mohawk", hat: "crown" }).includes(HAIR.mohawk.front)) problems.push("a mohawk pokes through the crown");
     for (const t in TOYS) if (/undefined|NaN/.test(["wings", "spikes"].map(back => toyArt({ ...TOY_START, toy: t, back })).join(""))) problems.push(`the ${t}'s wings or spikes aren't drawn properly`);
@@ -1406,7 +1401,7 @@ if (location.search.includes("check")) (async () => {
     for (const extra of ["none", "mask", "visor", "sunglasses"]) for (const helm of SLOTS.helm[0]) {
       Object.assign(save.pick, { extra, helm, hair: "none", eyes: "black_large" });
       for (const k of ["skin", "eyes", "mouth", "hairc"]) { const vs = valuesIn("Wizard", k), pics = new Set(vs.map(v => personThumb(k, v).replace(/p\d+/g, ""))); if (pics.size !== vs.length) problems.push(`the tower's choices of ${k} look the same with ${extra} and ${helm}`); }
-      pick("eyes", "star"); if (save.pick.extra !== "none" || save.pick.helm !== "none") problems.push("something still hides the magic eyes");
+      pick("eyes", "star"); if (worn(save.pick).extra !== "none" || worn(save.pick).helm !== "none" || worn(save.pick).eyes !== "star") problems.push("something still hides the magic eyes");
     }
     { // The title screen never shows a blank new person when somebody is saved: Save goes straight on to a new one.
       const was = JSON.stringify([save.pick, save.people, save.editing, save.star]), fresh = lookOf(DEFAULT, PERSON); save.people = [{ id: 71, name: "A", pick: { ...fresh, hat: "wizard" } }, { id: 72, name: "B", pick: { ...fresh, hat: "bunny" } }]; save.editing = -1; Object.assign(save.pick, fresh); save.star = {};
@@ -1417,11 +1412,45 @@ if (location.search.includes("check")) (async () => {
     // Whichever everyday look somebody has, it has a lit button of its own in the tower and at the HQ, and it's there to go back to.
     for (const [a, t, k] of [["Wizard", "Magic look", "eyes"], ["Wizard", "Magic look", "skin"], ["Wizard", "Magic look", "mouth"], ["Wizard", "Magic look", "hairc"], ["Hero", "Suit", "shirt"], ["Hero", "Gear", "shoes"]]) for (const v of valuesIn("People", k)) {
       area = a; tab = t; save.pick[k] = v; save.pick.helm = "none"; const L = valuesIn(a, k); if (!L.includes(v)) { problems.push(`${a} has no button for the ${k} ${v}`); continue; }
-      pick(k, L.at(-1)); if (!valuesIn(a, k).includes(v)) problems.push(`after magic, ${a} can't go back to the ${k} ${v}`); pick(k, v);
+      save.pick.fits = {}; pick(k, L.at(-1)); if (save.pick[k] !== v) problems.push(`choosing ${k} in ${a} changes their everyday clothes`); if (!valuesIn(a, k).includes(v)) problems.push(`after magic, ${a} can't go back to the ${k} ${v}`); pick(k, v);
     }
-    area = "Wizard"; tab = "Magic look"; save.pick.hair = "none"; pick("hairc", "rainbow"); if (save.pick.hair === "none") problems.push("rainbow hair doesn't show on somebody bald");
+    area = "Wizard"; tab = "Magic look"; save.pick.hair = "none"; pick("hairc", "rainbow"); if (worn(save.pick).hair === "none") problems.push("rainbow hair doesn't show on somebody bald");
     Object.assign(save.pick, keep);
   } catch (e) { problems.push(`tower looks: ${e.message}`); }
+  // Outfits: each place has its own, they change by themselves, it can be worn everywhere or taken off, and old saves' suits come across.
+  try {
+    const was = JSON.stringify([save.pick, save.people, save.editing, save.wedding, save.rocket, save.ocean]), go = (a, t) => { area = a; tab = t || ""; render(); }, at = (a, k) => { go(a); return worn(save.pick)[k]; };
+    save.people = []; save.editing = -1; Object.assign(save.pick, lookOf(DEFAULT, PERSON)); const suit0 = save.pick.shirt;
+    for (const a of ["Castle", "Hero", "Wizard"]) for (const n in FIT_SETS[a]) { go(a, "Whole outfits"); $("options").querySelector(`[data-fitset="now|${a}|${n}"]`).click(); for (const [k, v] of Object.entries(FIT_SETS[a][n])) if (worn(save.pick)[k] !== v) problems.push(`the ${n} outfit's ${k} isn't ${v}`); }
+    for (const a in FIT_SETS) for (const n in FIT_SETS[a]) for (const [k, v] of Object.entries(FIT_SETS[a][n])) if (!SLOTS[k]?.[0].includes(v)) problems.push(`the ${n} outfit has a ${k} called ${v}`); else if (/undefined|NaN/.test(personArt(fitSetLook(save.pick, a, n)))) problems.push(`the ${n} outfit isn't drawn properly`);
+    save.pick.fits = {}; go("Castle"); pick("helm", "great"); go("Hero"); pick("back", "cape"); go("Wizard"); pick("skin", "ice");
+    if (at("Castle", "helm") !== "great" || at("Castle", "back") === "cape" || at("Hero", "back") !== "cape" || at("Hero", "helm") !== "none" || at("Wizard", "skin") !== "ice") problems.push("they don't change into each place's outfit");
+    if (at("People", "helm") !== "none" || at("Cinema", "skin") === "ice" || save.pick.helm !== "none" || at("Goblins", "helm") !== "great") problems.push("outfits get worn in the wrong places");
+    if (at("Rocket", "suit") !== "space" || at("Bakery", "topper") !== "chefhat") problems.push("no spacesuit or apron to start with");
+    go("Castle"); $("options").querySelector("[data-fitwear]").click(); if (at("Cinema", "helm") !== "great" || at("Hero", "back") !== "cape" || at("Hero", "helm") !== "none" || at("People", "helm") !== "none") problems.push("wearing an outfit everywhere doesn't work");
+    go("People"); $("options").querySelector("[data-fitwear]")?.click(); if (at("Cinema", "helm") !== "none") problems.push("the People Shop can't put their own clothes back on");
+    go("Castle"); $("options").querySelector("[data-fitoff]").click(); if (at("Castle", "helm") !== "none" || at("Hero", "back") !== "cape") problems.push("taking an outfit off doesn't work");
+    go("Wizard"); pick("skin", save.pick.skin); if (save.pick.fits.Wizard) problems.push("an outfit that's back to everyday clothes doesn't go");
+    // Saving keeps the outfits, the next new person starts without any, and choosing them again brings them back.
+    { const p = { ...DEFAULT, helm: "knight", chest: "plate", skin: "alien", fits: {}, wear: "" }; if (fitWorn(p).join() !== "Castle,Wizard" && fitWorn(p).join() !== "Wizard,Castle") problems.push(`armour every day isn't spotted (${fitWorn(p)})`); fitMoveTo(p, "Castle"); if (p.helm !== "none" || p.chest !== "none" || p.skin !== "alien" || worn(p, "Castle").chest !== "plate") problems.push("everyday armour can't be kept for the Castle"); }
+    if (worn(fitSetLook(save.pick, "Harbour", "Brass helmet")).hat !== "divehelm") problems.push("the brass helmet outfit has no helmet");
+    go("Hero"); $("saveBtn").click(); $("nameIn").value = "Tester"; $("nameBox").close("ok"); await new Promise(r => setTimeout(r, 30)); const one = save.people.at(-1); if (one?.pick.fits.Hero?.back !== "cape" || Object.keys(save.pick.fits).length) problems.push("saving somebody doesn't keep their outfits, or the next person starts with them");
+    Object.assign(save.pick, lookOf(one.pick, PERSON)); save.pick.fits.Hero.back = "jetpack"; if (one.pick.fits.Hero.back !== "cape") problems.push("changing an outfit changes the saved one before Save");
+    // The People Shop has nothing special in it; the Clothes Shop has everything that's been won.
+    for (const k of slotsOf("People")) if (k !== "magicc") for (const v of valuesIn("People", k)) if (isSpecial(k, v)) problems.push(`the People Shop has ${k}:${v}`);
+    for (const k of PERSON) if (k !== "scene") for (const v of valuesIn("Clothes", k)) if (![...slotsOf("Clothes"), ...Object.values(ALL_IN).flat()].includes(k)) problems.push(`the Clothes Shop has no ${k}`);
+    go("Clothes", "Head"); $("options").querySelector('[data-k="helm"][data-v="horned"]').click(); if (save.pick.helm !== "horned" || $("options").querySelectorAll(".opts")[0].querySelectorAll(".on").length !== 1) problems.push("the Clothes Shop's hats don't work");
+    $("options").querySelector('[data-k="topper"][data-v="veil"]').click(); if (save.pick.topper !== "veil" || save.pick.helm !== "none") problems.push("a helmet stays on under a veil"); go("Clothes", "Outfits"); $("options").querySelector('[data-clcopy="Bakery"]').click(); if (save.pick.suit !== "apron") problems.push("an outfit can't be made their everyday clothes");
+    // Old saves.
+    save.people = [{ id: 71, name: "Old", pick: Object.fromEntries(Object.entries(DEFAULT).filter(([k]) => k !== "suit")) }]; save.wedding.outfit = { "pid:71": { head: "tophat", body: "suit", held: "rose" } }; save.rocket.suit = { "pid:71": { colour: "red", helmet: "visor", pack: "jets" } }; save.ocean.divers = { 71: "brass" }; fitMove(save); const F = save.people[0].pick.fits;
+    if (F.Wedding?.suit !== "tux" || F.Wedding.topper !== "wedhat" || F.Rocket?.suitc !== "red" || F.Rocket.topper !== "visorhelm" || F.Rocket.back !== "spacejets" || F.Harbour?.hat !== "divehelm" || save.ocean.divers[71] !== "yes") problems.push("an old save's suits don't come across");
+    const once = JSON.stringify(save); fitMove(save); if (JSON.stringify(save) !== once) problems.push("an old save changes again when it's opened twice");
+    // Grouped tabs: every tab is in one group, LB and RB reach them all, and a group remembers its tab.
+    for (const a in AREAS) if (AREAS[a].groups) { const T = Object.keys(AREAS[a].tabs), G = Object.values(AREAS[a].groups).flat(); if (G.length !== T.length || T.some(t => !G.includes(t))) problems.push(`${a}'s groups don't have every tab`); }
+    go("Hero", "Suit"); const seenT = new Set(); for (let i = 0; i < 6; i++) { seenT.add(tab); padTab(1); } if (seenT.size !== Object.keys(AREAS.Hero.tabs).length) problems.push("a controller can't reach every tab of the HQ");
+    go("Hero", "Gear"); $("tabs").querySelectorAll(".tabgroup")[2].click(); if (tab !== "Battle") problems.push("a group's button doesn't open its tab"); $("tabs").querySelectorAll(".tabgroup")[0].click(); if (tab !== "Gear") problems.push("a group forgets which tab you were on");
+    const old = JSON.parse(was); ["pick", "people", "editing", "wedding", "rocket", "ocean"].forEach((k, i) => save[k] = old[i]);
+  } catch (e) { problems.push(`outfits: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`); }
   // Every spell casts without an error (in the tower, with its own timers stopped afterwards).
   area = "Wizard"; tab = "Spells"; render();
   for (const s of [...SPELLS, ...POWERS]) try { castSpell(s.id); flashScan(`the ${s.name} spell`); if (s.swap) $("rig").innerHTML = s.swap(); } catch (e) { problems.push(`spell ${s.id}: ${e.message}`); }

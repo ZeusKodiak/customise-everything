@@ -9,6 +9,7 @@ const BUILDINGS = [
   { id: "house", name: "My House", icon: "🏠", area: "Home", x: 1650, y: 3350 },          // Maple Lane, among the houses
   { id: "market", name: "Supermarket", icon: "🛒", area: "Food", x: 2350, y: 2050 },        // High Street
   { id: "people", name: "People Shop", icon: "🧑", area: "People", x: 3550, y: 2050 },      // High Street, by the square
+  { id: "clothes", name: "Clothes Shop", icon: "🧥", area: "Clothes", x: 3920, y: 2050 },    // High Street, next to the People Shop (clothes.js)
   { id: "pets", name: "Pet Shop", icon: "🐾", area: "Pets", x: 2300, y: 2750 },             // Market Street
   { id: "party", name: "Party Zone", icon: "🪩", area: "Party", x: 3400, y: 2750 },         // Market Street
   { id: "chapel", name: "Wedding Chapel", icon: "💒", area: "Wedding", x: 1600, y: 3950 },  // Elm Road, by the park

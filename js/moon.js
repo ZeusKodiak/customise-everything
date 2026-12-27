@@ -115,7 +115,7 @@ function luSurface() {
 function luSuit(c, x, feet, z, cls = "", style = "") {
   const k = c?.k || "pid", key = c ? `${k}:${c.one.id}` : "", pick = c?.one.pick || lookOf(DEFAULT, PERSON);
   if (k === "pid") return `<div class="lucrew ${cls}" style="left:${(x - 300 * z).toFixed(1)}px;top:${(feet - 690 * z).toFixed(1)}px;width:${(600 * z).toFixed(1)}px;height:${(720 * z).toFixed(1)}px;${style}">` +
-    `<div style="width:600px;height:720px;transform:scale(${z});transform-origin:0 0">${suitArt(pick, suitOf(key))}</div></div>`;
+    `<div style="width:600px;height:720px;transform:scale(${z});transform-origin:0 0">${personArt(pick)}</div></div>`;
   const s = z * (k === "petid" ? 1.05 : .95), fit = { helmet: "bubble", ...save.rocket.suit[key] };
   const inner = bubbleUp(k, pick, fit, k === "petid" ? petStage(pick) : monsterStage(pick));
   return `<div class="lucrew ${cls}" style="left:${(x - 200 * s).toFixed(1)}px;top:${(feet - 690 * s).toFixed(1)}px;width:${(400 * s).toFixed(1)}px;height:${(720 * s).toFixed(1)}px;${style}">` +

@@ -41,7 +41,7 @@ function kfStart() {
 function kfDemo(p) { if (kfLive()) return; kfStop(); kf = kfNew({ demo: true, phase: 0, over: true, arms: [], hearts: 1 }); $("kingpad").classList.add("kfdemo"); kf.hero.x = 200 + Math.random() * 460; KF_DO[p](kf); kfPop(430, 90, `${KG_POW[p][1]} ${KG_POW[p][0]}!`, "big"); if (recSilent) kfStep(.02); else kf.raf = requestAnimationFrame(kfLoop); }
 // You, carrying the artefact in use.
 function kfWield(i, quiet) {
-  const G = kf, n = G.arms.length; G.arm = (i + n) % n; const A = G.arms[G.arm], p = kfHero(), bare = { ...p, pick: { ...p.pick, held: "none", weapon: "none", cshield: "none" } };
+  const G = kf, n = G.arms.length; G.arm = (i + n) % n; const A = G.arms[G.arm], p = kfHero(), bare = { ...p, pick: { ...worn(p.pick), held: "none", weapon: "none", cshield: "none" } };
   $("kfhero").innerHTML = `<div class="kfman">${foBox(A.spoon ? `${personArt(bare.pick)}<svg viewBox="0 0 600 720"><g transform="translate(180 470) rotate(-24) scale(2.6)">${kfSpoon()}</g></svg>` : moWorn(p, A.L), 600, 720, .155, 690)}${kfChicken()}</div>`;
   $("kftray").innerHTML = G.arms.map((a, j) => `<button data-kfarm="${j}" class="${j === G.arm ? "on" : ""}" title="${esc(a.name)}">${a.spoon ? `<svg viewBox="-60 -60 120 120">${kfSpoon()}</svg>` : moArt({ ...a.L, aura: "none" })}<em>${a.els.map(e => MO_EL[e][1]).join("")}</em><kbd>${j + 1}</kbd>${kfKbd(j)}</button>`).join("") + `<button class="kfpow" data-kfpow><b></b><span></span>${padHere() ? `<kbd class="kfpad">${padName("rt")}</kbd>` : ""}</button>`;
   if (!quiet) kfPop(G.hero.x, 320, A.spoon ? "A spoon?!" : A.els.map(e => MO_EL[e][1]).join(" ")); G.hud = "";

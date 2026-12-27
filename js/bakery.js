@@ -4,7 +4,7 @@
 // save.bakery: n {a recipe's number in BAKES: how many times it's been baked}, r (the recipe chosen, or -1 to mix anything),
 // own (the player's own recipes: their ids are used in n and r like a number in BAKES), wall and roof (what's in the frame and
 // on top of the building: a recipe, "" for the usual, or "cupcake").
-save.bakery = { n: {}, r: -1, own: [], wall: "", roof: "", ...save.bakery };
+save.bakery = { n: {}, r: -1, own: [], wall: "", roof: "", who: null, ...save.bakery };
 const BAKE_ZONES = [["#4f9fe8", ["milk", "butter", "strawberries", "cream"]], ["#e02f4c", ["eggs", "apples", "lemons", "blueberries"]],
   ["#f0c81e", ["flour", "oats", "carrots", "honey"]], ["#9b74ec", ["chocolate", "sprinkles", "icing", "gummies"]],
   ["#ff8f1f", ["sugar", "cinnamon", "vanilla", "ginger"]]];
@@ -182,12 +182,9 @@ function ownClick(at, d) {
   return false;
 }
 
-// The person on the stage as a baker: a tall white hat and an apron, and no armour.
-function bakerArt(pick) {
-  return dressUp(personArt({ ...pick, hat: "none", helm: "none", held: "none", weapon: "none", cshield: "none", chest: "none", hairfit: "chef" }), {
-    clothes: `<path d="M250,346 V390 Q222,400 220,420 V620 Q300,640 380,620 V420 Q378,400 350,390 V346" fill="#fff" stroke="#b9bfcc" stroke-width="4" stroke-linejoin="round"/><path d="M262,346 h76 v40 h-76Z" fill="#fff"/><path d="M300,478 l-20,-18 a13,13 0 0 1 20,-16 a13,13 0 0 1 20,16Z" fill="#ff5d9e"/>`,
-    hat: `<path d="M212,140 Q206,88 196,74 Q160,18 222,2 Q246,-46 300,-34 Q354,-46 378,2 Q440,18 404,74 Q394,88 388,140Z" fill="#fff" stroke="#b9bfcc" stroke-width="4" stroke-linejoin="round"/><path d="M250,96 Q244,50 252,26 M300,96 V16 M350,96 Q356,50 348,26" stroke="#d6dae4" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M206,104 Q300,86 394,104 L392,146 Q300,126 208,146Z" fill="#fff" stroke="#b9bfcc" stroke-width="4" stroke-linejoin="round"/>` });
-}
+// Who's baking (save.bakery.who, a person's id; else whoever was made last), in their baking outfit (outfits.js).
+const bkBaker = () => save.people.find(p => p.id === save.bakery.who) || save.people[save.editing] || save.people.at(-1) || { id: "now", pick: save.pick };
+const bakerPanel = () => { const one = bkBaker(); return `<h3>Who's baking?</h3><div class="strow">${save.people.map(p => btBtn(`data-bkwho="${p.id}"`, one === p, `<svg viewBox="110 -40 380 380">${nest(personArt(p.pick), 0, 0, 600, 720)}</svg>`, esc(p.name))).join("")}</div>` + fitPanel(one, "Bakery"); };
 
 // --- The stage ------------------------------------------------------------------------------------------------------
 const BAKE_OVEN = `<g class="bkoven"><rect x="408" y="196" width="146" height="250" rx="12" fill="#4a5470" stroke="#1d2233" stroke-width="5"/><rect x="408" y="196" width="146" height="44" rx="12" fill="#5d6988" stroke="#1d2233" stroke-width="5"/>${[432, 462, 492, 522].map(x => `<circle cx="${x}" cy="218" r="8" fill="#ffd54a" stroke="#1d2233" stroke-width="3"/>`).join("")}<path d="M422,262 H540" stroke="#cfd6e6" stroke-width="9" stroke-linecap="round"/><rect x="424" y="278" width="114" height="96" rx="10" fill="#14121c" stroke="#1d2233" stroke-width="5"/><g class="bkfire"><rect x="427" y="281" width="108" height="90" rx="8" fill="#b8431a"/><ellipse class="bkheat" cx="481" cy="334" rx="46" ry="34" fill="#ff9a3a"/><path d="M448,346 h66 l-7,-26 h-52Z" fill="#3a2230"/><path d="M452,322 q2,-20 29,-20 q27,0 29,20Z" fill="#f0b565" stroke="#3a2230" stroke-width="3"/>${[0, 1, 2, 3, 4, 5].map(i => `<path class="bkflame" style="animation-delay:-${(i * .37 % 1).toFixed(2)}s" d="M${430 + i * 17},371 q-1,-11 8,-20 q10,9 9,20Z" fill="${i % 2 ? "#ffd54a" : "#ffb02e"}"/>`).join("")}</g><path d="M436,290 L460,290 L438,322Z" fill="#fff" opacity=".2"/><rect x="424" y="388" width="114" height="44" rx="8" fill="#3c4560" stroke="#1d2233" stroke-width="4"/></g>`;
@@ -224,7 +221,7 @@ function drawBakery() {
     : D !== null && D !== "mush" && bk.bites < bkBitesIn(D) ? `<button class="big go" data-bite>${isDrink(D) ? "🥤 Take a slurp!" : "😋 Take a bite!"}</button><button class="big" data-again>🥣 Bake something else</button>`
     : D !== null ? `<button class="big go" data-again>🥣 ${D === "mush" ? "Try again" : "Bake something else"}</button>${D === "mush" && bk.mush.length >= 2 ? `<button class="big" data-ownmush>📝 Make it my recipe</button>` : ""}` : bk.bowl.length ? `<button class="big go" data-bake${full ? "" : " disabled"}>🔥 Bake it!</button><button class="big" data-empty>↺ Empty</button>` : "";
   $("bakerypad").className = (bk.busy ? "bk-" + bk.busy : "") + (spit ? " bk-spit" + (bk.bites ? " bk-bitten" : "") : "");
-  $("bakerypad").innerHTML = `${bakeryBg()}${shelf}<div class="bkbaker">${bakerArt(save.pick)}</div>${bakeryFront()}<div class="bkdark"></div>${bowl}${dish}${bk.say ? `<div id="bksay">${esc(bk.say)}</div>` : ""}<div class="bkbtns">${btns}</div><div id="bkfx"></div>`;
+  $("bakerypad").innerHTML = `${bakeryBg()}${shelf}<div class="bkbaker">${personArt(bkBaker().pick)}</div>${bakeryFront()}<div class="bkdark"></div>${bowl}${dish}${bk.say ? `<div id="bksay">${esc(bk.say)}</div>` : ""}<div class="bkbtns">${btns}</div><div id="bkfx"></div>`;
 }
 
 // --- The panel ------------------------------------------------------------------------------------------------------
@@ -356,6 +353,7 @@ function bakeryClick(e) {
     if (at("recipe").disabled) return;
     save.bakery.r = d("recipe")[0] === "o" ? d("recipe") : +d("recipe"); store(); Object.assign(bk, { bowl: [], done: null, bites: 0, say: "" }); return bkGo("Bake");
   }
+  if (at("bkwho")) { save.bakery.who = save.people.find(p => String(p.id) === d("bkwho"))?.id ?? null; store(); return render(); }
   if (at("free")) { save.bakery.r = -1; store(); return render(); }
   if (at("ing")) return bkAdd(d("ing"));
   if (at("out")) { bk.bowl = bk.bowl.filter(k => k !== d("out")); bk.say = ""; return render(); }

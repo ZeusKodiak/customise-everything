@@ -138,8 +138,8 @@ function completeQuest() {
     if (!yes) return toast(`🎁 The ${prize} is in the ${["weapon", "cshield"].includes(slot) ? "Weapons" : "Armour"} tab.`, 3000);
     // Onto the hero: the saved one too, so they still have it next time.
     const i = save.people.findIndex(p => p.id === id);
-    if (i >= 0) { save.people[i].pick[slot] = val; if (save.editing !== i) { save.editing = i; Object.assign(save.pick, save.people[i].pick); } }
-    save.pick[slot] = val; store(); render();
+    if (i >= 0) { fitPick(save.people[i].pick, "Castle", slot, val); if (save.editing !== i) { save.editing = i; Object.assign(save.pick, lookOf(save.people[i].pick, PERSON)); return store(), render(); } }
+    fitPick(save.pick, "Castle", slot, val); store(); render();
   });
 }
 function castleClick(e) {
