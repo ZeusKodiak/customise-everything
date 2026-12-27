@@ -1,5 +1,6 @@
-// The Supermarket: make a food (what it is, its colour or flavour, toppings, size), save it like a person or pet,
-// and in the Feed tab give it to a saved person, pet or troll, who eats it bite by bite.
+// The Café: make a food or a drink (what it is, its colour or flavour, toppings, size), save it like a person or pet, and in the Serve it tab give it
+// to a saved person, pet or troll, who eats it bite by bite or drinks it. The drinks are in drinks.js. (It was the Supermarket until December 2026,
+// so its area is still "Food" and its part of the stage #market; the Supermarket is market.js now.)
 // Foods are drawn in SVG here, in a 200 x 200 drawing space; the picture shows the part from (14, 18) to (186, 190), with the plate's bottom at y = 188.
 save.foods = save.foods || [];
 // Ice creams used to be a food here. Any that were saved now belong to the Ice Cream Parlour (icecream.js), with their names.
@@ -83,12 +84,12 @@ const TOPS = {
   cream: s => [s[1], s[Math.floor(s.length / 2)], s[s.length - 2]].map(([x, y]) => `<path d="M${x - 12},${y + 2} q0,-10 12,-10 q-6,-6 0,-12 q6,6 0,12 q12,0 12,10Z" fill="#fff" ${L("#2a2550", 2.5)}/>`).join(""),
 };
 // A whole food, with its plate (an ice cream gets a holder instead), as an <svg>.
-function foodArt(p, size = "100%") {
+function foodArt(p, size = "100%", full = 1) {
   const F = FOODS[p.food] || FOODS.cake, id = "fg" + (++foodSvgN);
   const c = p.fcolour === "rainbow" ? `url(#${id})` : FCOL[p.fcolour]?.[0] || null;
   const grad = p.fcolour === "rainbow" ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${RAINBOW.map((r, i) => `<stop offset="${i / (RAINBOW.length - 1)}" stop-color="${r}"/>`).join("")}</linearGradient></defs>` : "";
   const plate = `<ellipse cx="100" cy="174" rx="84" ry="14" fill="#fff" ${L()}/><ellipse cx="100" cy="172" rx="60" ry="8" fill="#e8eef8"/>`;
-  return `<svg viewBox="14 18 172 172" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${grad}${plate}<g transform="translate(0 ${F.dy || 0})">${F.draw(c)}${p.ftop !== "none" && TOPS[p.ftop] ? `<g class="ftop">${TOPS[p.ftop](F.top)}</g>` : ""}</g></svg>`;
+  return `<svg viewBox="14 18 172 172" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${grad}${F.sip && full < 1 ? "" : plate}<g transform="${F.sip === "cold" ? "translate(16 27.8) scale(.84)" : `translate(0 ${F.dy || 0})`}">${F.draw(c, full)}${p.ftop !== "none" && TOPS[p.ftop] ? `<g class="ftop">${TOPS[p.ftop](F.top)}</g>` : ""}</g></svg>`;
 }
 // The option buttons show the food on the stage with that one choice changed.
 function foodThumb(k, v) {
@@ -97,22 +98,19 @@ function foodThumb(k, v) {
 }
 const foodWord = p => (p.fcolour !== "natural" ? FCOL[p.fcolour][1].toLowerCase() + " " : "") + FOOD_NAME[p.food].toLowerCase();
 
-// The shop behind: shelves of tins, boxes and bottles, and the counter at the front the food stands on.
-const MARKET_ART = (() => {
-  const C = ["#ff6b8a", "#ffd54a", "#2ee6c5", "#a78bfa", "#ff9a3c", "#7ec8f2", "#6cc04a", "#e04848"];
-  const shelf = y => `<rect x="0" y="${y}" width="560" height="12" fill="#c9a26e" stroke="#8a6a3e" stroke-width="2"/>` +
-    bits(22, i => { const x = 8 + i * 25 + (i % 3) * 2, k = (i * 5 + y) % 8, kind = (i + y / 10) % 3 | 0, h = [34, 44, 52][kind];
-      return kind === 0 ? `<rect x="${x}" y="${y - h}" width="18" height="${h}" rx="4" fill="${C[k]}" stroke="#2a2550" stroke-width="2"/><rect x="${x}" y="${y - h + 10}" width="18" height="10" fill="#fff" opacity=".7"/>`
-        : kind === 1 ? `<rect x="${x}" y="${y - h}" width="20" height="${h}" fill="${C[k]}" stroke="#2a2550" stroke-width="2"/><circle cx="${x + 10}" cy="${y - h / 2}" r="5" fill="#fff" opacity=".8"/>`
-        : `<path d="M${x + 5},${y - h} h8 v8 q6,4 6,12 v${h - 20} h-20 v${20 - h} q0,-8 6,-12Z" fill="${C[k]}" stroke="#2a2550" stroke-width="2"/>`; });
-  return `<rect width="560" height="480" fill="#eaf4ef"/><rect width="560" height="40" fill="#3fb95a"/>
-    <text x="280" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#fff" letter-spacing="3">🛒 SUPERMARKET</text>
-    ${shelf(130)}${shelf(222)}${shelf(314)}
-    <rect y="330" width="560" height="150" fill="#d6dde8"/>${bits(14, i => `<path d="M${i * 40},330 v150" stroke="#c2cad8" stroke-width="2"/>`)}
-    <rect x="230" y="398" width="340" height="84" fill="#f4efe6" stroke="#2a2550" stroke-width="3"/><rect x="222" y="388" width="350" height="14" rx="4" fill="#3a3f8f" stroke="#2a2550" stroke-width="3"/>
-    <rect x="250" y="424" width="300" height="10" fill="#3fb95a"/>`;
+// The café behind: a menu board, a window onto the street, cups on a shelf, the coffee machine, and the counter the food stands on.
+const CAFE_ART = (() => {
+  const cup = (x, y, c) => `<path d="M${x + 24},${y - 18} q12,0 10,8 q-2,7 -12,6" fill="none" stroke="#2a2550" stroke-width="3"/><path d="M${x},${y - 22} h26 v14 q0,8 -8,8 h-10 q-8,0 -8,-8Z" fill="${c}" stroke="#2a2550" stroke-width="2.500"/>`, C = ["#ff8fb8", "#ffd54a", "#2ec4b6", "#a78bfa", "#fff"];
+  return `<rect width="560" height="480" fill="#fbe6cf"/>${bits(14, i => `<rect x="${i * 40}" width="20" height="330" fill="#f6d9ba"/>`)}<rect y="236" width="560" height="94" fill="#2ec4b6"/>${bits(8, i => `<rect x="${8 + i * 70}" y="248" width="56" height="72" rx="6" fill="none" stroke="#1d8a80" stroke-width="4"/>`)}<path d="M0,236 H560" stroke="#1d8a80" stroke-width="8"/>
+    <path d="M0,16 Q280,60 560,16" fill="none" stroke="#2a2550" stroke-width="3"/>${bits(11, i => { const x = 22 + i * 49, y = 18 + Math.sin((i + .5) / 11 * Math.PI) * 21; return `<path d="M${x},${y} h32 l-16,28Z" fill="${C[i % 5]}" stroke="#2a2550" stroke-width="2.500" stroke-linejoin="round"/>`; })}
+    <rect x="28" y="82" width="150" height="122" rx="8" fill="#bfe8fa" stroke="#8a5a36" stroke-width="9"/><path d="M34,176 q34,-26 66,-6 t72,-8 v38 H34Z" fill="#7ccf6a"/><path d="M103,84 V202 M30,142 H176" stroke="#8a5a36" stroke-width="6"/>
+    <rect x="212" y="78" width="136" height="136" rx="8" fill="#2a3a36" stroke="#8a5a36" stroke-width="8"/><text x="280" y="106" text-anchor="middle" font-size="20" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="#fff">TODAY</text>${["🍰 Cake", "☕ Hot drinks", "🥤 Cold drinks", "🍕 Pizza"].map((t, i) => `<text x="226" y="${132 + i * 22}" font-size="15" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="${C[i]}">${t}</text>`).join("")}
+    <rect x="378" y="136" width="164" height="10" rx="3" fill="#8a5a36" stroke="#2a2550" stroke-width="2.500"/>${bits(4, i => cup(386 + i * 39, 136, C[i]))}<rect x="378" y="204" width="164" height="10" rx="3" fill="#8a5a36" stroke="#2a2550" stroke-width="2.500"/>${bits(4, i => cup(386 + i * 39, 204, C[(i + 2) % 5]))}
+    <rect y="330" width="560" height="150" fill="#c98a5a"/>${bits(8, i => `<path d="M${i * 80},330 v150" stroke="#a86f44" stroke-width="3"/>`)}
+    <g transform="translate(500 388)"><rect x="-44" y="-104" width="98" height="104" rx="8" fill="#d8dee8" stroke="#2a2550" stroke-width="3.500"/><rect x="-44" y="-104" width="98" height="26" rx="8" fill="#e0485a" stroke="#2a2550" stroke-width="3.500"/><circle cx="-24" cy="-91" r="5" fill="#fff"/><circle cx="-8" cy="-91" r="5" fill="#ffd54a"/><path d="M-20,-66 h50 v12 h-16 v10 h-18 v-10 h-16Z" fill="#5a6478" stroke="#2a2550" stroke-width="3"/>${cup(-9, -8, "#fff")}</g>
+    <rect x="230" y="398" width="340" height="84" fill="#fff4e0" stroke="#2a2550" stroke-width="3"/><rect x="222" y="388" width="350" height="14" rx="4" fill="#8a5a36" stroke="#2a2550" stroke-width="3"/>${bits(6, i => `<path d="M${262 + i * 56},404 V478" stroke="#ff7ab8" stroke-width="18" opacity=".55"/>`)}`;
 })();
-const MARKET_BG = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" width="560" height="480">${MARKET_ART}</svg>`)}') center / cover no-repeat`;
+const CAFE_BG = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" width="560" height="480">${CAFE_ART}</svg>`)}') center / cover no-repeat`;
 
 // Who can be fed: saved people, pets and trolls (with nobody saved, the person being made in the shops).
 const EAT_KINDS = { pid: () => save.people, petid: () => save.pets, monid: () => save.monsters, alienid: () => save.aliens || [], droidid: () => save.droids || [], oldid: () => save.oldies || [] };
@@ -145,9 +143,9 @@ const feeding = () => area === "Food" && AREAS.Food.tabs[tab] === "feed";
 let eatTimers = [], eating = false;
 function drawFood() {
   const p = save.pick, k = FSIZE_K[p.fsize] || 1;
-  $("stage").style.background = MARKET_BG;
+  $("stage").style.background = CAFE_BG;
   const K = kind();
-  $("nametag").textContent = save[K.ed] >= 0 ? K.list[save[K.ed]].name : "New food";
+  $("nametag").textContent = save[K.ed] >= 0 ? K.list[save[K.ed]].name : sipping() ? "New drink" : "New food";
   // The plate stands on the counter top (y = 392).
   const S = (feeding() ? 190 : 260) * k, x = feeding() ? 430 : 378, base = 394;
   $("market").innerHTML = (feeding() ? eaterHTML(eaterOf()) : "") +
@@ -167,8 +165,8 @@ function eaterCards(E) {
 }
 function feedPanel() {
   const E = eaterOf(), any = anyoneMade();
-  return `<div class="brow"><button class="big go" data-feed>😋 Feed ${esc(whoName(E.one))}!</button></div>` +
-    (any ? `<p class="ptip">Who's hungry? Tap someone, then feed them the ${esc(foodWord(save.pick))}.</p>` : `<div class="empty">Save some people, pets or trolls first, and you can feed them here. Until then you can feed the person you're making.</div>`) + eaterCards(E);
+  return `<div class="brow"><button class="big go" data-feed>${sipping() ? `🥤 Give ${esc(whoName(E.one))} a drink` : `😋 Feed ${esc(whoName(E.one))}`}!</button></div>` +
+    (any ? `<p class="ptip">${sipping() ? "Who's thirsty? Tap someone, then give them" : "Who's hungry? Tap someone, then feed them"} the ${esc(foodWord(save.pick))}.</p>` : `<div class="empty">Save some people, pets or trolls first, and you can feed them here. Until then you can feed the person you're making.</div>`) + eaterCards(E);
 }
 function foodClick(e) {
   const t = e.target.closest("[data-eat],[data-feed]"); if (!t) return false;
@@ -182,23 +180,24 @@ function feedNow() {
   if (eating || !feeding()) return;
   const dish = $("dish"), E = eaterOf(), [mx, my] = mouthOf(E), r = dish.getBoundingClientRect(), s = $("stage").getBoundingClientRect(), z = 560 / s.width;
   const cx = (r.left - s.left + r.width / 2) * z, cy = (r.top - s.top + r.height / 2) * z, n = BITES[save.pick.fsize] || 3;
-  eating = true;
+  eating = true; const sip = sipping(), tip = i => `translate(${mx - cx + 62}px, ${my - cy - 6}px) scale(.55) rotate(${-24 - i * 9}deg)`;
   dish.style.transition = "transform .6s cubic-bezier(.4, 0, .3, 1.4)";
-  dish.style.transform = `translate(${mx - cx + 40}px, ${my - cy}px) scale(.55)`;
+  dish.style.transform = sip ? tip(0) : `translate(${mx - cx + 40}px, ${my - cy}px) scale(.55)`;
   for (let i = 0; i < n; i++) soon(700 + i * 480, () => {
     dish.querySelector(".ftop")?.remove();   // the first bite takes the topping
-    const art = dish.querySelector("svg"); if (art) art.style.clipPath = biteClip("%", i + 1, n + 1, -5, 105, 4, 84);
+    if (sip) { dish.innerHTML = foodArt({ ...save.pick, ftop: "none" }, "100%", 1 - (i + 1) / n); dish.style.transform = tip(i + 1); }
+    const art = !sip && dish.querySelector("svg"); if (art) art.style.clipPath = biteClip("%", i + 1, n + 1, -5, 105, 4, 84);
     const chew = $("market").querySelector(".chewer"); if (chew) { chew.classList.remove("chew"); void chew.offsetWidth; chew.classList.add("chew"); }
-    eatFx(bits(6, j => `<i class="crumb" style="left:${mx + 20 + (rnd(i * 9 + j) - .5) * 50}px;top:${my + 10}px;animation-delay:${j * .03}s"></i>`) +
-      `<b class="nom" style="left:${mx + 30}px;top:${my - 70 - i * 6}px">${["NOM!", "MUNCH!", "CHOMP!", "YUM!", "GULP!"][i % 5]}</b>`, 900);
+    eatFx(bits(sip ? 0 : 6, j => `<i class="crumb" style="left:${mx + 20 + (rnd(i * 9 + j) - .5) * 50}px;top:${my + 10}px;animation-delay:${j * .03}s"></i>`) +
+      `<b class="nom" style="left:${mx + 30}px;top:${my - 70 - i * 6}px">${(sip ? DK_WORDS : ["NOM!", "MUNCH!", "CHOMP!", "YUM!", "GULP!"])[i % 5]}</b>`, 900);
     chompSound(i);
   });
   soon(700 + n * 480, () => {
     dish.style.transition = "none"; dish.style.opacity = "0";
-    const word = E.k === "monid" ? "BURP!" : E.k === "petid" ? "YUM YUM!" : E.k === "alienid" ? "ZORPTASTIC!" : E.k === "droidid" ? "BEEP! TASTY!" : E.k === "oldid" ? "JUST LIKE MOTHER MADE!" : "DELICIOUS!";
+    const word = sip ? DK_AFTER[E.k] : E.k === "monid" ? "BURP!" : E.k === "petid" ? "YUM YUM!" : E.k === "alienid" ? "ZORPTASTIC!" : E.k === "droidid" ? "BEEP! TASTY!" : E.k === "oldid" ? "JUST LIKE MOTHER MADE!" : "DELICIOUS!";
     eatFx(`<b class="nom big" style="left:${mx - 20}px;top:${my - 190}px">${word}</b>` + bits(8, j => `<i class="heart" style="left:${mx + 40 + rnd(j + 3) * 90}px;top:${my - 30}px;animation-delay:${j * .1}s">💖</i>`), 1800);
     const happy = $("market").querySelector(".chewer"); if (happy) { happy.classList.remove("chew"); void happy.offsetWidth; happy.classList.add("happy"); }
-    toast(`😋 ${whoName(E.one)} ate the ${foodWord(save.pick)}!`, 2200);
+    toast(`😋 ${whoName(E.one)} ${sip ? "drank" : "ate"} the ${foodWord(save.pick)}!`, 2200);
   });
   // Then a fresh one appears on the counter.
   soon(700 + n * 480 + 1800, () => { stopEating(); if (feeding()) { drawFood(); $("dish")?.classList.add("fresh"); } });

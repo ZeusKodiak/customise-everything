@@ -7,7 +7,8 @@ const TOWN_W = 6400, TOWN_H = 5000;
 const BUILDINGS = [
 // Each stands in the part of town it belongs to (townplan.js has the layout). The houses are named after who lives in them (houses.js).
   ...HOUSES.map(h => ({ id: h.id, icon: "🏠", area: "Home", x: h.x, y: h.y, get name() { return houseName(h.id); } })),
-  { id: "market", name: "Supermarket", icon: "🛒", area: "Food", x: 2350, y: 2050 },        // High Street
+  { id: "market", name: "Supermarket", icon: "🛒", area: "Market", x: 2350, y: 2050 },      // High Street (market.js)
+  { id: "cafe", name: "Café", icon: "☕", area: "Food", x: 6190, y: 2050 },                 // the far end of the High Street (food.js, drinks.js)
   { id: "clothes", name: "Clothes Shop", icon: "🧥", area: "Clothes", x: 3920, y: 2050 },    // High Street, by the Wedding Chapel (clothes.js)
   { id: "pets", name: "Pet Shop", icon: "🐾", area: "Pets", x: 2300, y: 2750 },             // Market Street
   { id: "party", name: "Party Zone", icon: "🪩", area: "Party", x: 3400, y: 2750 },         // Market Street

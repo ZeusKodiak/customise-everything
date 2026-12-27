@@ -161,7 +161,7 @@ if (location.search.includes("check")) (async () => {
   for (const el of $("party").querySelectorAll(".guest .hit")) { const r = el.getBoundingClientRect(), s = $("stage").getBoundingClientRect();
     if (r.left < s.left - 1 || r.right > s.right + 1 || r.bottom > s.bottom + 1) problems.push("a party guest is off the edge"); }
   partyMusic(false);
-  // The Supermarket: every food in every colour with every topping draws; a food saves; the Feed tab shows who's fed
+  // The Café: every food and drink in every colour with every topping draws; a food saves; the Serve it tab shows who's fed
   // beside the food, feeding starts, and leaving stops it.
   try { for (const f of SLOTS.food[0]) for (const c of SLOTS.fcolour[0]) for (const t of SLOTS.ftop[0]) foodArt({ food: f, fcolour: c, ftop: t }); }
   catch (e) { problems.push(`food drawing: ${e.message}`); }
@@ -169,11 +169,11 @@ if (location.search.includes("check")) (async () => {
     area = "Food"; tab = "Food"; save.foods = [{ name: randomName("food"), pick: lookOf(DEFAULT, FOODSLOTS), id: 21 }]; render();
     if (!$("gallery").querySelector(".foodpic svg")) problems.push("a saved food has no picture on its card");
     if (!$("market").querySelector("#dish svg")) problems.push("the food isn't on the counter");
-    save.feed = "pid:11"; tab = "Feed"; render();
-    if (!$("market").querySelector(".eater") || !$("options").querySelector("[data-feed]")) problems.push("the Feed tab doesn't show who's being fed");
+    save.feed = "pid:11"; tab = Object.keys(AREAS.Food.tabs).find(t => AREAS.Food.tabs[t] === "feed"); render();
+    if (!$("market").querySelector(".eater") || !$("options").querySelector("[data-feed]")) problems.push("the Serve it tab doesn't show who's being fed");
     feedNow(); if (!eating) problems.push("feeding didn't start");
-    area = "Pets"; render(); if (eating) problems.push("leaving the Supermarket doesn't stop the eating");
-  } catch (e) { problems.push(`supermarket: ${e.message}`); }
+    area = "Pets"; render(); if (eating) problems.push("leaving the Café doesn't stop the eating");
+  } catch (e) { problems.push(`café: ${e.message}`); }
   stopEating();
   // The lab: every part on every body draws, a creature saves with a picture on its card, and the stage shows it.
   try {
@@ -1214,6 +1214,29 @@ if (location.search.includes("check")) (async () => {
     odStop(); for (let i = 0; i < 20; i++) { tab = "Body"; oldiesSurprise(); if (/undefined|NaN/.test($("odbig").innerHTML)) problems.push("the dice makes a broken old person"); }
     [save.oldies, save.people] = [JSON.parse(was)[0], JSON.parse(was)[4]]; Object.assign(save.oldie, JSON.parse(was)[1]); save.editingOldie = JSON.parse(was)[2]; save.ninja = JSON.parse(was)[3]; save.editing = JSON.parse(was)[5]; world = "town"; area = "Town"; tab = ""; lastBuilding = lb; queue.splice(0); clearTimeout(toastTimer); render();
   }
+  // The Café's drinks: hot and cold on their own tabs, and every one can be drunk. Then the Supermarket: every product drawn, one designed and saved
+  // onto its shelf, and the Trolley Dash won at every size of shop by a pretend player who sticks to the middle aisle.
+  try {
+    const KEYS = ["foods", "editingFood", "feed", "people", "products", "product", "editingProduct", "trolley"], old = Object.fromEntries(KEYS.map(k => [k, structuredClone(save[k])])), food0 = save.pick.food, lb = lastBuilding, tap = q => { const b = $("options").querySelector(q); if (!b) problems.push(`the Supermarket has no ${q}`); else b.click(); }, bad = s => /undefined|NaN/.test(s);
+    const go = (a, t) => { area = a; tab = t; render(); }; save.people = [{ id: 5, name: "Shopper", pick: lookOf(DEFAULT, PERSON) }]; world = "town"; go("Town", ""); enterBuilding("cafe"); if (area !== "Food") problems.push("the Café doesn't open");
+    for (const [t, how] of [["Hot drinks", "hot"], ["Cold drinks", "cold"], ["Food", undefined]]) { tab = t; render(); const vs = [...$("options").querySelectorAll('[data-k="food"]')].map(b => b.dataset.v); if (vs.length < 5 || vs.some(v => FOODS[v].sip !== how)) problems.push(`the Café's ${t} tab has the wrong things on it`); }
+    save.feed = "pid:5"; tab = Object.keys(AREAS.Food.tabs).find(t => AREAS.Food.tabs[t] === "feed"); for (const v of SLOTS.food[0]) if (FOODS[v].sip) { save.pick.food = v; render(); if (bad($("market").innerHTML)) problems.push(`the drink ${v} isn't drawn properly`); feedNow(); if (!eating) problems.push(`nobody drinks the ${v}`); stopEating(); }
+    save.products = []; save.editingProduct = -1; Object.assign(save.product, MK_START); go("Town", ""); enterBuilding("market"); if (area !== "Market" || !$("mkart").querySelector("[data-mkbig]")) problems.push("the Supermarket doesn't open");
+    for (const t in AREAS.Market.tabs) { tab = t; render(); if (!$("options").querySelector("button")) problems.push(`the Supermarket's ${t} tab is empty`); if (bad($("options").innerHTML + $("mkpad").innerHTML)) problems.push(`the Supermarket's ${t} tab isn't drawn properly`); }
+    for (const a of MK_AISLES) { if (bad(mkScene(mkPlain(a, Object.keys(MK_AISLE[a][4])[0]), ""))) problems.push(`aisle ${a} isn't drawn properly`); for (const w in MK_AISLE[a][4]) { const p = mkPlain(a, w); if (JSON.stringify(mkTidy({ ...p })) !== JSON.stringify(p) || bad(mkArt(p) + mkArt(p, "", 1))) problems.push(`the product ${w} isn't right`); } }
+    { const base = { ...MK_START, aisle: "cereal", what: "monster", pat: "stripes" }, plain = s => s.replace(/mk\d+/g, ""); for (const pack in MK_PACK) for (const k in MK_ROWS) if (!["aisle", "what", "pack", "size", "price"].includes(k)) for (const v in MK_ROWS[k][1]) { const p = { ...base, pack, [k]: v }, art = mkArt(p, "Bo's Best"); if (bad(art)) problems.push(`a ${pack} with ${k} ${v} isn't drawn properly`); if (v !== base[k] && !(k === "lab" && MK_PACK[pack].pile) && plain(art) === plain(mkArt({ ...p, [k]: base[k] }, "Bo's Best"))) problems.push(`choosing ${k} ${v} on a ${pack} changes nothing`); } }
+    go("Market", "What it is"); tap('[data-mk="aisle:sweets"]'); tap('[data-mk="what:cake"]'); if (save.product.pack !== "box") problems.push("a cake doesn't come in its box"); tab = "Name and price"; render(); tap("[data-mkdice]"); const nm = save.product.pname; if (!nm) problems.push("the dice doesn't name a product"); $("saveBtn").click(); if ($("nameIn").value !== nm) problems.push("saving a product forgets its name"); $("nameBox").close("ok"); await new Promise(r => setTimeout(r, 30));
+    const mine = save.products[0]; if (save.products.length !== 1 || mine.pick.what !== "cake" || mkShelf("sweets")[6].name !== nm) problems.push("a saved product isn't on its shelf"); for (let i = 0; i < 15; i++) { mkSurprise(); if (bad($("mkart").innerHTML)) problems.push("the dice makes a broken product"); }
+    go("Market", "Trolley Dash"); save.trolley = { col: "red", extra: "none", who: 5, level: "big", best: {} }; for (const c in BT_COL) for (const x in TD_EXTRA) if (bad(tdTrolley({ ...save.trolley, col: c, extra: x }))) problems.push(`the trolley with ${x} isn't drawn properly`);
+    for (const lev in TD_LEVEL) {
+      save.trolley.level = lev; render(); tdStart(); const G = td; if (G.list.length !== TD_LEVEL[lev][2] || new Set(G.list).size !== G.list.length || !G.list.some(o => o.id === mine.id)) problems.push(`the ${lev} shopping list isn't right`); if (lev === "party") { for (let i = 0; i < 20; i++) tdStep(1 / 30); if (bad($("mkpad").innerHTML)) problems.push("the Trolley Dash isn't drawn properly"); flashScan("the Trolley Dash"); }
+      G.blind = true; while (!G.over && G.t < 260) { const o = G.list.find(q => !q.got), to = o ? tdSlot(o.a, o.i) : { x: 850, y: 1060 }, far = Math.abs(to.y - G.y) > 24, X = far ? 850 : to.x, dx = X - G.x, up = far && Math.abs(dx) < 26; tdIn.pad = { vx: Math.max(-1, Math.min(1, dx / 60)), vy: up || !far ? Math.max(-1, Math.min(1, (to.y - G.y) / 40)) : 0 }; tdStep(1 / 30); }
+      if (!G.over) problems.push(`the ${lev} shop can't be finished`); else if (!(save.trolley.best[lev] > 0) || !$("tdcard").querySelector("[data-tdgo]")) problems.push(`finishing the ${lev} shop isn't kept`);
+    }
+    tdStart(); { const x = td.x, y = td.y; for (let i = 0; i < 30; i++) tdStep(1 / 30); if (Math.hypot(td.x - x, td.y - y) > 1 || td.clock) problems.push("the trolley goes off by itself"); } go("Market", "Colours"); if (td) problems.push("the Trolley Dash carries on after leaving its tab");
+    const m = mergeSaves?.({ trolley: { best: { big: 90 } } }, { trolley: { best: { big: 60 } } }); if (m && m.trolley.best.big !== 60) problems.push("trolley records from two devices aren't put together");
+    for (const k of KEYS) save[k] = old[k]; save.pick.food = food0; lastBuilding = lb; queue.splice(0); clearTimeout(toastTimer); go("Town", "");
+  } catch (e) { problems.push(`shops: ${e.message} ${e.stack?.split("\n")[1]}`); }
   // The Ice Cream Parlour: every flavour and topping drawn, one saved and eaten to the end, and old ice creams from the Supermarket and Bakery kept.
   {
     const was = JSON.stringify([save.icecreams, save.icecream, save.editingIce, save.people, save.feed]), lb = lastBuilding, tap = q => { const b = $("options").querySelector(q); if (!b) problems.push(`the parlour has no ${q}`); else b.click(); };
@@ -1228,7 +1251,7 @@ if (location.search.includes("check")) (async () => {
     save.people = [{ id: 5, name: "Taster", pick: lookOf(DEFAULT, PERSON) }]; save.feed = "pid:5"; tab = "Eat it!"; render();
     for (const f in IC_DO) { const el = $("icpad").querySelector(".eater"); el.className = "eater icdo-" + f; if (f !== "yum" && !el.getAnimations().length) problems.push(`the ${f} flavour doesn't do anything to anyone`); flashScan(`the ${f} ice cream`); } render();
     { const real = icSoon, run = []; icSoon = (ms, f) => run.push([ms, f]); tap("[data-iceat]"); run.sort((a, b) => a[0] - b[0]); let fewest = 9, crunch = 0; for (const [, f] of run) { f(); const n = $("iccone")?.querySelectorAll("[data-icscoop]").length; if (icEating) fewest = Math.min(fewest, n); if ($("icfx")?.textContent.includes("CRUNCH")) crunch = 1; } icSoon = real; if (fewest !== 0 || !crunch) problems.push("the ice cream isn't all eaten"); if (icEating || $("iccone").querySelectorAll("[data-icscoop]").length !== +save.icecream.count) problems.push("there isn't a fresh ice cream after eating one"); }
-    if (SLOTS.food[0].includes("icecream") || DECOR.some(d => d.kind === "icecream")) problems.push("ice creams are still in the Supermarket or the old kiosk is still there");
+    if (SLOTS.food[0].includes("icecream") || DECOR.some(d => d.kind === "icecream")) problems.push("ice creams are still in the Café or the old kiosk is still there");
     if (!ownArt({ ...OWN_START, shape: "sundae" }).includes("circle")) problems.push("an ice cream recipe saved before the parlour opened isn't drawn");
     for (let i = 0; i < 20; i++) { icesSurprise(); if (/undefined|NaN/.test($("iccone").innerHTML)) problems.push("the dice makes a broken ice cream"); }
     icStop(); const W = JSON.parse(was); save.icecreams = W[0]; Object.assign(save.icecream, W[1]); save.editingIce = W[2]; save.people = W[3]; save.feed = W[4]; area = "Town"; tab = ""; lastBuilding = lb; queue.splice(0); clearTimeout(toastTimer); render();

@@ -49,7 +49,6 @@ const HILLS = [[5100, 700, 520, 300], [5800, 560, 640, 360], [6250, 900, 380, 26
 // The buildings you can't go into. Each is drawn by DECOR_ART[kind] with its front door at (0, 0), like the others;
 // w is half its width and h its height (for keeping trees and lamps off it), and a tap on it says one of its lines.
 const DECOR = [
-  { id: "cafe", kind: "cafe", x: 6130, y: 2050 },
   { id: "barn", kind: "barn", x: 3150, y: 1200 },
   { id: "mill", kind: "windmill", x: 3720, y: 1200 },
   { id: "o1", kind: "office", x: 5000, y: 1450, seed: 1 }, { id: "o2", kind: "office", x: 5680, y: 1450, seed: 2 },
@@ -65,12 +64,11 @@ const DECOR = [
   { id: "s-beach", kind: "sign", x: 4240, y: 3010, text: "Beach", dir: -1 },
   { id: "s-maple", kind: "sign", x: 1600, y: 2990, text: "Maple Lane", dir: -1 },
 ];
-const DECOR_SIZE = { townhall: [190, 360], cafe: [125, 250],
+const DECOR_SIZE = { townhall: [190, 360],
   barn: [165, 280], windmill: [130, 400], office: [95, 560], cinema: [155, 290], lighthouse: [80, 460], hut: [120, 260],
   playground: [200, 220], stones: [180, 120], sign: [80, 150] };
 const DECOR_SAYS = {
   townhall: ["The mayor is out to lunch.", "The town clock says it's playtime."],
-  cafe: ["Hot chocolate, anyone? ☕", "Two marshmallows, please!"],
   barn: ["Moo! 🐄", "Cluck cluck! 🐔", "Oink! 🐖"],
   windmill: ["Whoosh! The sails go round and round."],
   office: ["Busy, busy, busy. 💼", "Someone's waving from the top floor! 👋"],
@@ -463,11 +461,6 @@ const DECOR_ART = {
     ${signBoard(-224, 200, "TOWN HALL", "#3a3f8f", "#fff", 20)}
     <path d="M-60,0 v-110 a60,50 0 0,1 120,0 v110Z" fill="#8a5a36" ${ol()}/><path d="M0,-160 V0" stroke="#2a2550" stroke-width="3"/>
     <rect x="-180" y="-14" width="360" height="16" fill="#d9cdb2" ${ol(undefined, 3)}/>`,
-  cafe: () => `<rect x="-110" y="-190" width="220" height="190" fill="#2ec4b6" ${ol()}/><rect x="-120" y="-214" width="240" height="26" rx="5" fill="#1d8a80" ${ol()}/>
-    ${signBoard(-250, 150, "CAFÉ", "#fff", "#1d8a80", 24)}
-    ${win(-96, -150, 70, 70, "#cfeefa")}${win(26, -150, 70, 70, "#cfeefa")}${doorArt(44, 96, "#fff4e0")}
-    <g transform="translate(-90 0)"><path d="M0,0 v-56" stroke="#6b7080" stroke-width="4"/><path d="M-36,-56 q36,-34 72,0Z" fill="#ff7ab8" ${ol(undefined, 3)}/><rect x="-20" y="-24" width="40" height="6" fill="#fff" ${ol(undefined, 2)}/></g>
-    <text x="70" y="-8" font-size="30">☕</text>`,
   barn: () => `<path d="M-150,0 V-170 L-110,-230 H110 L150,-170 V0Z" fill="#c0392b" ${ol()}/><path d="M-110,-230 L0,-280 L110,-230Z" fill="#8a2a20" ${ol()}/>
     <rect x="-30" y="-210" width="60" height="44" fill="#fff4e0" ${ol(undefined, 3)}/><path d="M-30,-210 l60,44 M30,-210 l-60,44" stroke="#c0392b" stroke-width="4"/>
     <rect x="-60" y="-130" width="120" height="130" fill="#fff4e0" ${ol()}/><path d="M-60,-130 l120,130 M60,-130 l-120,130 M0,-130 v130" stroke="#c0392b" stroke-width="6"/>
@@ -537,7 +530,7 @@ const DECOR_ART = {
     <text x="${d.dir * -2}" y="-100" text-anchor="middle" font-size="${d.text.length > 10 ? 15 : 17}" font-weight="900" fill="#3a2416">${d.text}</text>`,
 };
 // Where each everyday building's windows light up at night.
-const DECOR_LIGHT = { townhall: [[0, -120]], cafe: [[0, -110]],
+const DECOR_LIGHT = { townhall: [[0, -120]],
   cinema: [[0, -230]], lighthouse: [[0, -347]], hut: [[-50, -90]], office: [[0, -240]], barn: [], windmill: [[0, -180]], playground: [], stones: [[0, -60]], sign: [] };
 function decorArt(d) {
   return `<g transform="translate(${d.x} ${d.y})"><g class="dec" data-d="${d.id}">${d.kind === "sign" || d.kind === "stones" || d.kind === "playground" ? "" : `<ellipse cx="0" cy="4" rx="${DECOR_SIZE[d.kind][0]}" ry="20" fill="#0002"/>`}${DECOR_ART[d.kind](d.seed, d)}</g></g>`;

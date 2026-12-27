@@ -60,10 +60,10 @@ const SLOTS = {
   pet:     [PETS, null],
   pcolour: [PCOLOURS, null],
   psize:   [Object.keys(PSIZES), null],
-  // The Supermarket's food (food.js draws it): what it is, its colour or flavour ("natural" is its own), toppings, size.
-  food:    [["cake", "cupcake", "doughnut", "pizza", "burger", "hotdog", "pancakes", "fruit"], null],
+  // The Café's food (food.js draws it) and drinks (drinks.js): what it is, its colour or flavour ("natural" is its own), toppings, size.
+  food:    [["cake", "cupcake", "doughnut", "pizza", "burger", "hotdog", "pancakes", "fruit", "tea", "coffee", "cappuccino", "hotchoc", "berry", "milkshake", "smoothie", "lemonade", "cola", "juice", "slushy", "bubbletea", "potion"], null],
   fcolour: [["natural", "pink", "chocolate", "vanilla", "mint", "blue", "lemon", "purple", "rainbow"], null],
-  ftop:    [["none", "sprinkles", "cherries", "strawberries", "chocchips", "sweets", "candles", "stars", "cream"], null],
+  ftop:    [["none", "sprinkles", "cherries", "strawberries", "chocchips", "sweets", "candles", "stars", "cream", "marshmallows", "umbrella", "lemon", "choccystick", "gummyworm"], null],
   fsize:   [["normal", "small", "big"], null],
   // The Biomedical Research Institute's creatures (critters.js draws them): a part for each place, a pattern and two colours.
   chead:   [["axolotl", "platypus", "angler", "owl", "chameleon", "shark", "eyeball", "alien"], null],
@@ -188,8 +188,11 @@ const AREAS = {
                Bedroom: { fbed: "Furniture", fdesk: "Desk", wall: "Walls", floor: "Floor" },
                Kitchen: { fkitchen: "Furniture", wall: "Walls", floor: "Floor" }, Bathroom: { fbath: "Furniture", wall: "Walls", floor: "Floor" },
                Visitors: "people", "Who lives here": "lives", "Kind of house": "hokind", "Doors and windows": "hodoors", "Garden": "hogarden", "Roof and extras": "horoof" } },
-  // The Supermarket (food.js): make a food, then feed it to someone in the Feed tab.
-  Food: { tabs: { Food: { food: "Food", fsize: "Size" }, Colour: { fcolour: "Colour or flavour" }, Toppings: { ftop: "Toppings" }, Feed: "feed" } },
+  // The Supermarket (market.js): products for its eight aisles, and the Trolley Dash (trolley.js).
+  Market: { groups: { "🥫 Products": ["What it is", "Packet", "Colours", "Faces and extras", "Name and price"], "🛒 Shopping": ["Trolley Dash", "Your trolley"] },
+    tabs: { "What it is": "mkwhat", Packet: "mkpack", Colours: "mkcol", "Faces and extras": "mkface", "Name and price": "mkname", "Trolley Dash": "tdgame", "Your trolley": "tdlook" } },
+  // The Café (food.js, drinks.js): make a food or a drink, then serve it to someone. FOOD_TABS says which are in which tab.
+  Food: { tabs: { Food: { food: "Food", fsize: "Size" }, "Hot drinks": { food: "Hot drinks", fsize: "Size" }, "Cold drinks": { food: "Cold drinks", fsize: "Size" }, Colour: { fcolour: "Colour or flavour" }, "On top": { ftop: "On top" }, "Serve it": "feed" } },
   // The Biomedical Research Institute (critters.js): weird creatures made by joining body parts.
   Lab: { tabs: { Head: { chead: "Head", ctop: "On top" }, Body: { cbody: "Body", cpattern: "Pattern" }, Legs: { clegs: "Legs" },
                "Tail & wings": { ctail: "Tail", cwings: "Wings" }, Colours: { ccol: "Main colour", ccol2: "Second colour" } } },
@@ -275,8 +278,9 @@ const QUEST_PRIZES = { goblins: ["weapon", "smasher", "Goblin Smasher"], lair: [
 const notWon = (k, v) => Object.entries(QUEST_PRIZES).some(([q, [slot, val]]) => slot === k && val === v && !save.castle?.done?.[q]);
 const isSpecial = (k, v) => Object.values(SPECIAL).some(L => (L[k] || []).includes(v));
 // The choices of slot k shown in area (or for the outfit of) a; p is who it's for. The special ones come after what they have on every day.
+const FOOD_TABS = { Food: SLOTS.food[0].slice(0, 8), "Hot drinks": SLOTS.food[0].slice(8, 13), "Cold drinks": SLOTS.food[0].slice(13) };
 const valuesIn = (a, k, p = save.pick) => {
-  const all = SLOTS[k][0], L = SPECIAL[a];
+  const all = SLOTS[k][0], L = SPECIAL[a]; if (k === "food" && a === "Food") return FOOD_TABS[tab] || all;
   if (a === "Clothes") return all.filter(v => !notWon(k, v));
   if (!L) return PERSON.includes(k) ? all.filter(v => !isSpecial(k, v) || k === "magicc") : all;
   if (!L[k]) return all;   // colours
