@@ -5,6 +5,7 @@
 // On the map (town or space) the sticks and D-pad scroll it instead, under a ring in the middle (#padaim): whatever is
 // under the ring (or nearest it) glows, and A goes in or taps it; Y (or Select) opens 🎨 Customise town. While customising,
 // the highlight jumps between things as elsewhere.
+// In the Playground's Playtime a hand moves over the stage instead (padHand).
 // On the stage, A picks up a thing in a room or a guest at a party (padGrab: a pretend pointer, so room.js and
 // party.js drag it as they would a finger), the stick or D-pad moves it, and A or B puts it down.
 // Settings are for this computer, not the save: localStorage PAD_KEY = { on, swap } (swap: A and B change places,
@@ -24,13 +25,15 @@ let padEl = null, padShown = false, padWas = {}, padRepeat = {}, padLoop = 0;
 function padScope() {
   return [...document.querySelectorAll("dialog[open]")].pop() || (document.documentElement.classList.contains("intro") && $("intro")) || document.body;
 }
-const PAD_ITEMS = "button:not([disabled]), a[href], input:not([type=hidden]), select, .card, [data-b], [data-d], [data-sp], #stage .it, [data-go], [data-act], [data-g], [data-gx], #pgpad [data-py], #pgpad [data-pgspot]";
+// In Playtime the whole stage is one thing to go to: a hand takes over there (padHand).
+const PAD_ITEMS = "button:not([disabled]), a[href], input:not([type=hidden]), select, .card, [data-b], [data-d], [data-sp], #stage .it, [data-go], [data-act], [data-g], [data-gx], #pgpad, #pgpad [data-pgspot]";
 function padItems() {
   const sc = padScope(), town = document.body.classList.contains("intown");
   return [...sc.querySelectorAll(PAD_ITEMS)].filter(el => {
     if (sc === document.body && (el.closest("dialog") || el.closest("#intro"))) return false;
     if (town ? el.closest("main") : el.closest("#town")) return false;
     if (townEdit && world === "monster" && el.closest("#townmap")) return false;   // only the town's buildings can be picked
+    if (el.id === "pgpad" ? !pyLive() : el.closest("#pgpad") && (pyLive() || !el.dataset.pgspot)) return false;
     const r = el.getBoundingClientRect();
     return r.width > 2 && r.height > 2 && getComputedStyle(el).visibility !== "hidden";
   });
@@ -39,10 +42,9 @@ function padItems() {
 const padMid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; };
 function padShow(el) {
   document.querySelectorAll(".padfocus").forEach(e => e.classList.remove("padfocus"));
-  padEl = el; padShown = !!el;
-  if (!el) return;
+  padHandOff(); padEl = el; padShown = !!el;
+  if (!el) return; if (el.id === "pgpad") return padHandOn();
   el.classList.add("padfocus");
-  if (el.matches("#pgpad [data-py], #pgpad [data-pgspot]")) { const a = padMid(el); padPointer("pointerdown", el, a.x, a.y); return padPointer("pointerup", $("stage"), a.x, a.y); }   // the Playground
   if (el.closest("#townmap")) { const m = $("townmap"), a = padMid(el), b = m.getBoundingClientRect(), z = +document.documentElement.style.zoom || 1;
     m.scrollBy({ left: (a.x - (b.left + b.width / 2)) / z, top: (a.y - (b.top + b.height / 2)) / z, behavior: "smooth" }); }
   else el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
@@ -138,6 +140,32 @@ function padCarry(dx, dy) {
   padHold.x = Math.min(r.right - 4, Math.max(r.left + 4, padHold.x + dx)); padHold.y = Math.min(r.bottom - 4, Math.max(r.top + 4, padHold.y + dy));
   padPointer("pointermove", $("stage"), padHold.x, padHold.y);
 }
+// The hand in the Playground's Playtime (playtime.js), in stage pixels: the stick moves it, and A is a finger: a tap, or held down and moved, a drag.
+// Somebody standing about stays picked up when A's let go, till it's pressed again, as in a room. Pushing on past the right or the bottom, or B, goes
+// back to the buttons.
+let padHand = null;
+const padHandOn = () => { document.activeElement?.blur?.(); padHand = { x: 430, y: 330, edge: 0, down: false, stuck: false }; const h = document.createElement("div"); h.id = "pyhand"; h.innerHTML = "<i></i>"; $("pyhand")?.remove(); $("pgpad").append(h); padHandAim(); };
+function padHandOff() { if (!padHand) return; const H = padHand; padHand = null; if (H.down || H.stuck) padPointer("pointerup", $("stage"), ...padHandAt(H)); $("pyhand")?.remove(); document.querySelectorAll(".padfocus").forEach(e => e.classList.remove("padfocus")); }
+const padHandAt = H => { const r = $("stage").getBoundingClientRect(), z = r.width / PARTY_W; return [r.left + H.x * z, r.top + H.y * z]; };
+// What the hand's on: somebody or something right under it or close by, or else a ride.
+function padHandAim() {
+  const H = padHand, [x, y] = padHandAt(H), under = document.elementFromPoint(x, y)?.closest("#pgpad [data-g], #pgpad [data-py], #pgpad [data-pgspot]"); let el = under;
+  if (!under || under.dataset.pgspot) { let best = 62 * $("stage").getBoundingClientRect().width / PARTY_W; for (const c of $("pgpad").querySelectorAll("[data-g], [data-py]")) { if (pyKids.some(k => k.el === c && k.do.n === "hide")) continue; const m = padMid(c), d = Math.hypot(m.x - x, m.y - y); if (d < best) { best = d; el = c; } } }
+  if (H.down || H.stuck) el = null; if (el !== H.el) { document.querySelectorAll(".padfocus").forEach(e => e.classList.remove("padfocus")); H.el = el; el?.classList.add("padfocus"); }
+  const h = $("pyhand"); h.firstElementChild.style.cssText = `left:${H.x.toFixed(1)}px;top:${H.y.toFixed(1)}px`; h.className = H.down || H.stuck ? "grab" : ""; h.dataset.say = H.stuck ? "A: put down" : `A: tap or pick up   B: buttons${pyGame?.n === "dance" ? `   ${padName("y")}: music` : ""}`;
+}
+function padHandTick(held, vx, vy) {
+  const H = padHand, now = k => held[k] && !padWas[k];
+  if (now("lb") || now("rb")) { padHandOff(); return PAD_DO[now("lb") ? "lb" : "rb"](); } if (now("start")) PAD_DO.start(); if (now("y") && pyGame?.n === "dance") { pyMusic(); $("options").innerHTML = pgPlayPanel(); }
+  const out = () => padShow(padItems().find(el => el.matches("#options .spell.on")) || padStart(padItems().filter(el => el.id !== "pgpad")));
+  if (now("b")) { if (H.stuck || H.down) { padPointer("pointerup", $("stage"), ...padHandAt(H)); H.stuck = H.down = false; } else return out(); }
+  const x = H.x + vx * 10, y = H.y + vy * 10; H.x = Math.max(12, Math.min(PARTY_W - 12, x)); H.y = Math.max(12, Math.min(468, y));
+  H.edge = !H.stuck && !H.down && ((x > H.x && vx > .5) || (y > H.y && vy > .5)) ? H.edge + 1 : 0; if (H.edge > 14) return y > H.y && vy > .5 ? padShow(padVisible("saveBtn") || padStart(padItems())) : out();
+  if ((vx || vy) && (H.down || H.stuck)) padPointer("pointermove", $("stage"), ...padHandAt(H));
+  if (now("a")) { if (H.stuck) { H.stuck = false; padPointer("pointerup", $("stage"), ...padHandAt(H)); } else if (H.el?.isConnected) { padPointer("pointerdown", H.el, ...padHandAt(H)); H.down = !!pyHold; } }
+  else if (!held.a && H.down) { H.down = false; const k = pyHold?.k; if (k && !pyHold.moved && ["stand", "walk", "trick"].includes(k.do.n)) H.stuck = true; else padPointer("pointerup", $("stage"), ...padHandAt(H)); }
+  if (H.stuck && !pyHold) H.stuck = false; padHandAim();
+}
 // Press the highlighted thing: a click, or on the map the same as a tap (town.js).
 function padPress() {
   if (padHold) return padDrop();
@@ -156,8 +184,10 @@ function padPress() {
     if (el.dataset.sp) return spaceTap(el.dataset.sp);
     if (el.dataset.d) return tapDecor(el.dataset.d);
   }
+  if (el.matches("#pgpad [data-pgspot]")) { const a = padMid(el), key = padKey(el); padPointer("pointerdown", el, a.x, a.y); return padShow(padItems().find(x => padKey(x) === key) || null); }   // a ride at the Playground
   if (el.matches("input:not([type=checkbox])")) return el.focus();
-  el.click();
+  if (el.click) el.click(); else el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));   // drawings have no click()
+  if (el.matches("[data-pgall], [data-pygame]") && (pgAll || pyGame)) return padShow($("pgpad"));   // off to play
   // What was pressed may have been redrawn: the highlight moves to its new copy (same id and data-…), if there is one.
   const key = padKey(el);
   setTimeout(() => { if (!el.isConnected && padShown) padShow(padItems().find(x => padKey(x) === key) || null); }, 60);
@@ -342,6 +372,11 @@ function padTick(gp) {
   // The same while landing on the moon (moon.js): the stick or D-pad steers, up or A fires the engine.
   if (padSet.on && luOn() && luLive()) { luIn.pad = { x: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, up: held.up || held.a || ly < -.4 }; padWas = held; return; }
   luIn.pad = null;
+  // The hand at the Playground.
+  if (padHand && !pyLive()) padHandOff();
+  if (padSet.on && padHand && !document.querySelector("dialog[open]")) {
+    padHandTick(held, Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, Math.abs(ly) > .2 ? ly : held.up ? -1 : held.down ? 1 : 0); padWas = held; return;
+  }
   // Moving on the map scrolls it, and moving while holding something on the stage carries it: no jumping about.
   const glide = padSet.on && (padHold || padMapMode());
   if (glide) {
@@ -362,12 +397,17 @@ function padTick(gp) {
     if (map && padMapMode()) padAim();
   }
 }
+// Something went wrong with a press: put everything down and carry on. What's still held doesn't count again until it's let go.
+function padOops(gp, e) {
+  console.error("controller:", e); padWas = Object.fromEntries(Object.entries(PAD_B).map(([k, i]) => [k, !!gp.buttons[i]?.pressed])); padHold = null; document.body.classList.remove("padholding");
+  try { padShow(null); } catch (err) { padHand = padEl = null; padShown = false; }
+}
 function padRun() {
   padLoop = 0;
   const gp = [...(navigator.getGamepads?.() || [])].find(g => g && g.connected);
   if (!gp) return;
-  padTick(gp);
-  padLoop = requestAnimationFrame(padRun);
+  padLoop = requestAnimationFrame(padRun);   // first, so nothing that goes wrong below can ever stop the controller
+  try { padTick(gp); } catch (e) { padOops(gp, e); }
 }
 addEventListener("gamepadconnected", e => {
   if (!padLoop) padLoop = requestAnimationFrame(padRun);
@@ -376,7 +416,7 @@ addEventListener("gamepadconnected", e => {
 });
 addEventListener("gamepaddisconnected", () => { padSetupDraw(); padShow(null); });
 // A tap or click puts the controller's highlight away.
-addEventListener("pointerdown", e => { if (e.isTrusted && (padShown || padHold)) { padHold = null; document.body.classList.remove("padholding"); padShow(null); padAimOff(); } }, true);
+addEventListener("pointerdown", e => { if (e.isTrusted && (padShown || padHold || padHand)) { padHold = null; document.body.classList.remove("padholding"); padShow(null); padAimOff(); } }, true);
 
 // --- The setup box: is a controller found, which buttons are being pressed, on/off, swap A and B, what each does.
 const PAD_HELP = [["Stick / D-pad", "move the highlight; on the map, look around"], ["A", "press, go in, pick up and put down"], ["B", "go back"], ["X", "Save (clothes save by themselves)"], ["Y", "Surprise me!; on the map, customise it"],
@@ -388,7 +428,7 @@ function padSetup() {
     <div class="padpic">${["lb", "rb", "up", "down", "left", "right", "x", "y", "a", "b", "back", "start"].map(k => `<span data-k="${k}">${{ up: "▲", down: "▼", left: "◀", right: "▶", back: "Select", start: "Start" }[k] || k.toUpperCase()}</span>`).join("")}</div>
     <div class="row padopts"><button class="big" data-padon></button><button class="big" data-padswap></button></div>
     <table class="padhelp">${PAD_HELP.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>
-    <p class="padnote">On the map a ring sits in the middle: move the map until a building glows under it, then press A. In a room or at a party, press A on a thing to pick it up, move it, and press A again to put it down.</p>
+    <p class="padnote">On the map a ring sits in the middle: move the map until a building glows under it, then press A. In a room or at a party, press A on a thing to pick it up, move it, and press A again to put it down. In the Playground, move the hand with the stick and press A to tap; press B to get back to the buttons.</p>
     <div class="row"><button class="big go" data-padclose>Done</button></div>`;
   d.onclick = e => {
     if (e.target.closest("[data-padon]")) { padSet.on = !padSet.on; padStore(); padSetupDraw(); }
