@@ -32,7 +32,7 @@ function padItems() {
   return [...sc.querySelectorAll(PAD_ITEMS)].filter(el => {
     if (sc === document.body && (el.closest("dialog") || el.closest("#intro"))) return false;
     if (town ? el.closest("main") : el.closest("#town")) return false;
-    if (townEdit && world === "monster" && el.closest("#townmap")) return false;   // only the town's buildings can be picked
+    if (townEdit && ["monster", "ocean"].includes(world) && el.closest("#townmap")) return false;   // only the town's buildings can be picked
     if (el.id === "pgpad" ? !pyLive() : el.closest("#pgpad") && (pyLive() || !el.dataset.pgspot)) return false;
     if (el.closest("#pyhud")) return false;   // B and Y do those
     const r = el.getBoundingClientRect();
@@ -213,11 +213,11 @@ function padTab(step) {
 }
 const padVisible = id => { const el = $(id); return el && el.offsetParent !== null && !el.closest("dialog:not([open])") ? el : null; };
 // 🎨 Customise, on the town's map and the Monster Dimension's (space has none): the highlight goes to its panel.
-function padCustom() { if (document.body.classList.contains("intown") && world === "ocean") return ocBook();   // its spotter's book
+function padCustom() {
   if (!document.body.classList.contains("intown") || world === "space" || world === "pole" || townEdit) return; $("townEditBtn").click(); padAimOff(); padShow(padStart(padItems())); }
 const PAD_DO = {
   a: () => padPress(), b: () => padBack(), lb: () => padTab(-1), rb: () => padTab(1),
-  x: () => padVisible("selfsave") ? toast("💾 Clothes save by themselves now!", 2000) : padVisible("saveBtn")?.click(), y: () => document.body.classList.contains("intown") ? padCustom() : padVisible("surprise")?.click(), start: () => $("fullBtn")?.click(),
+  x: () => document.body.classList.contains("intown") && world === "ocean" && !townEdit && !document.querySelector("dialog[open]") ? ocBook() : padVisible("selfsave") ? toast("💾 Clothes save by themselves now!", 2000) : padVisible("saveBtn")?.click(), y: () => document.body.classList.contains("intown") ? padCustom() : padVisible("surprise")?.click(), start: () => $("fullBtn")?.click(),
   back: () => padCustom(),
   up: () => padMove(0, -1), down: () => padMove(0, 1), left: () => padMove(-1, 0), right: () => padMove(1, 0),
 };

@@ -892,7 +892,7 @@ html body.atwed #saveBtn, html body.atwed #newBtn, html body.atwed #people { dis
 .card .pic.alienpic svg { position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; }
 
 /* The space map (space.js): stars twinkle, shooting stars fly, and the town's badges step aside */
-#town.inspace #secrets, #town.inspace:not(.inmonster) #townEditBtn { display: none; }
+#town.inspace #secrets, #town.inspace:not(.inmonster, .inocean) #townEditBtn { display: none; }
 #townmap .tw { animation: stw 2.4s ease-in-out infinite alternate; }
 #townmap .shoot { animation: sshoot 6s linear infinite; opacity: 0; }
 #townmap .sdecor { cursor: pointer; }
@@ -2407,3 +2407,8 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 .sqwave, .sqturn, .sqhop > * { transform-box: fill-box; transform-origin: center; } .sqwave { animation: sqwave 3.4s ease-in-out infinite alternate; } @keyframes sqwave { from { transform: scale(.95, 1); } to { transform: scale(1.04, .94); } } .sqturn { animation: sqturn 14s linear infinite; } .sqturn.back { animation-direction: reverse; animation-duration: 11s; } @keyframes sqturn { to { transform: rotate(360deg); } }
 .sqrise { opacity: 0; animation: sqrise 9s linear infinite; } @keyframes sqrise { 0% { opacity: 0; transform: translateY(0); } 15%, 60% { opacity: .9; } 100% { opacity: 0; transform: translateY(-190px); } } .sqdrift { animation: sqdrift 4s ease-in-out infinite; } @keyframes sqdrift { 0% { opacity: 0; transform: translateY(12px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-18px); } } .opt :is(.sqglow, .sqzap, .sqbob, .sqwave, .sqturn, .sqrise, .sqdrift), .pic :is(.sqglow, .sqzap, .sqbob, .sqwave, .sqturn, .sqrise, .sqdrift) { animation: none; } .opt .sqrise, .pic .sqrise { opacity: .9; }
 .sqhop { animation: sqhop .9s ease-out; } @keyframes sqhop { 0%, 100% { translate: 0 0; } 25% { translate: 0 -16px; } 55% { translate: 0 0; } 72% { translate: 0 -6px; } }
+/* The Ocean's 🎨 panel (oceancustom.js): its zones from top to bottom. */
+.ozlist { display: flex; flex-direction: column; gap: 5px; margin: 10px 0; } .tbtn.ozz { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 12px 4px 5px; text-align: left; } .ozz i { width: 46px; height: 32px; flex: none; border-radius: 8px; display: grid; place-items: center; font-style: normal; font-size: 19px; } .ozz b { flex: 1; min-width: 0; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ozz span { flex: none; font-size: 12px; color: var(--dim); }
+.tpic.ozbig { width: 66px; height: 52px; border: 0; } .ozbig svg { width: 66px; height: 52px; } #townpanel small { display: block; font-size: 11px; color: var(--dim); font-weight: 600; } #townpanel .tbig { overflow-wrap: anywhere; } #townpanel .big:disabled { opacity: .4; cursor: default; } .tpic .ocweed, .tpic .ocspark { animation: none; }
+#town.inocean.editing #ocgauge { justify-content: flex-start; padding-left: 14px; } #town.inocean.editing #ocgauge button { display: none; } #townpanel .tp-tip + .tp-row { margin-top: 8px; }
+@media (max-width: 1300px) { #town.inocean #townEditBtn { top: auto; bottom: 16px; } }

@@ -47,6 +47,9 @@ const FS_EXTRA = { none: ["Nothing", () => ""], bow: ["Bow tie", () => `<path d=
 const FS_FX = { none: ["Nothing", () => ""], bubbles: ["Bubbles", () => bits(4, i => `<circle class="fsbub" style="animation-delay:${-i * .8}s" cx="${150 + i % 2 * 14}" cy="0" r="${7 + i * 3}" fill="none" stroke="#e8faff" stroke-width="4"/>`)], glow: ["Glows in the dark", () => ""], sparks: ["Sparkles", () => bits(6, i => `<g class="ocspark" style="animation-delay:${-i * 1.1}s">${star([-150, -90, 0, 100, 150, 30][i], [-60, 90, -130, -100, 60, 116][i], 14, "#ffe07a", btO(2))}</g>`)], stink: ["Very smelly", () => bits(3, i => `<path class="fsstink" style="animation-delay:${-i * .9}s" d="M${-60 + i * 60},-90 q-14,-16 0,-32 t0,-32" fill="none" stroke="#a8e03a" stroke-width="7" stroke-linecap="round"/>`)], notes: ["Hums a tune", () => bits(3, i => `<text class="fsbub" style="animation-delay:${-i}s" x="${140 + i * 10}" y="0" font-size="40">🎵</text>`)], hearts: ["Hearts", () => bits(3, i => `<path class="fsbub" style="animation-delay:${-i}s" d="M150,14 q-20,-14 -14,-24 q8,-8 14,3 q6,-11 14,-3 q6,10 -14,24Z" fill="#ff5a88" ${btO(3)}/>`)] };
 const FS_SIZE = { tiny: ["Tiny", .3], small: ["Small", .55], normal: ["Middling", .8], big: ["Big", 1.15], giant: ["Gigantic", 1.7] };
 const FS_ZONE = Object.fromEntries([["oz-sun", "Sunlight", "🌞"], ["oz-twi", "Twilight", "🌆"], ["oz-mid", "Midnight", "🌑"], ["oz-aby", "The Abyss", "🥶"], ["oz-tre", "The Trench", "🕳️"]].map(([k, n, i]) => [k, [n, i]]));   // keys are ocean.js's OC_ZONES
+// …and the zones you've made yourself (oceancustom.js), in the order you'd swim through them.
+function fsZones() { const real = { ...FS_ZONE }; for (const k in FS_ZONE) delete FS_ZONE[k]; for (const z of ocAll()) FS_ZONE[z.id] = z.extra ? [esc(z.name), z.icon] : real[z.id]; }
+fsZones();
 const FS_LOW = { fish: 100, angel: 170, shark: 92, puffer: 122, seahorse: 165, jelly: 150, octopus: 114, squid: 74, crab: 106, lobster: 80, turtle: 112, whale: 92, ray: 100, eel: 79, star: 104, sword: 72, angler: 84, cat: 75, dino: 122, sofa: 89 };   // how far down each one reaches, for its name in the Ocean (measured with getBBox)
 let fsIds = 0;
 function fishArt(L0) {
@@ -92,9 +95,9 @@ function fsAdd(id = save.fishes[save.editingFish]?.id) {
 }
 // Each keeps to the layer it was given, in a gap between everything else. Where depends on its id, so it's always about the same place.
 function fsPlaces() {
-  const taken = [...Object.values(OL_LIFE).map(l => [l[2], l[3], 1]), ...OCEAN_BUILDINGS.map(b => [b.x, b.y - 160, 1.7]), ...OC_DIVE_AT.map(p => [...p, .9])], out = {};
+  const taken = [...Object.values(OL_LIFE).map(l => [l[2], ocY(l[3]), 1]), ...OCEAN_BUILDINGS.map(b => [b.x, b.y - 160, 1.7]), ...OC_DIVE_AT.map(p => [...p, .9]), ...ocAll().filter(z => z.extra).map(z => [1200, z.y + (z.end - z.y) * .8 - 130, z.extra.big === "none" ? .8 : 1.7])], all = ocAll(), out = {};
   for (const f of fsOut()) {
-    const i = OC_ZONES.findIndex(z => z.id === f.pick.zone), a = OC_ZONES[i].y + (i ? 130 : 260), b = (OC_ZONES[i + 1]?.y || OCEAN_H - 260) - 130, big = Math.max(0, FS_SIZE[f.pick.size][1] - .8); let best = null;
+    const i = Math.max(0, all.findIndex(z => z.id === f.pick.zone)), a = all[i].y + (i ? 130 : 260), b = all[i].end - (all[i].floor ? 390 : 130), big = Math.max(0, FS_SIZE[f.pick.size][1] - .8); let best = null;
     for (let n = 0; n < 90; n++) { const x = 260 + big * 170 + srnd(f.id % 9973 + n * 17 + 3) * (OCEAN_W - 520 - big * 340), y = a + big * 90 + srnd(f.id % 9973 + n * 29 + 11) * (b - a - big * 180), room = Math.min(...taken.map(([tx, ty, s]) => Math.max(Math.abs(x - tx) / (250 * s + big * 130), Math.abs(y - ty) / (190 * s + big * 110)))); if (!best || room > best[2]) best = [x, y, room]; if (room > 1) break; }
     out[f.id] = [Math.round(best[0]), Math.round(best[1])]; taken.push([...best.slice(0, 2), .8 + big * .6]);
   }

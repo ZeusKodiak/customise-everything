@@ -124,6 +124,7 @@ $("townpanel").onclick = e => {
   const t = e.target.closest("button"); if (!t) return;
   if ("tdone" in t.dataset) { townEdit = false; townSel = null; }
   else if (world === "monster") return monsterWorldClick(t);   // monstercustom.js
+  else if (world === "ocean") return oceanPanelClick(t);   // oceancustom.js
   else if (t.dataset.ts) { const [k, v] = t.dataset.ts.split(":"); if (k === "season" && v === "christmas" && save.town.season !== v) save.square.mid = "xmas"; save.town[k] = v; store(); }   // Christmas puts up the tree; it can still be changed
   else if (t.dataset.tf) { const [k, v] = t.dataset.tf.split(":"); save.town.f[k] = v; store(); }
   drawTown(true);

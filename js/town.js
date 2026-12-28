@@ -261,7 +261,7 @@ function drawTown(keep) {
 addEventListener("resize", () => { if (area === "Town") drawTown(); });
 // Inside a building: the way back to town, and where you are.
 const townNav = () => { const b = buildingOf(area);
-  return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : MONSTER_BUILDINGS.includes(b) || b === RAMP_PLACE ? "👹 " + esc(mwName()) : POLE_BUILDINGS.includes(b) ? "🎄 North Pole" : OCEAN_BUILDINGS.includes(b) ? "🌊 Ocean" : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + esc(b.name) : area}</span>`; };
+  return `<button class="area tohome${townLocked() ? " locked" : ""}" data-town="1">${SPACE_BUILDINGS.includes(b) ? "🌌 Space" : MONSTER_BUILDINGS.includes(b) || b === RAMP_PLACE ? "👹 " + esc(mwName()) : POLE_BUILDINGS.includes(b) ? "🎄 North Pole" : OCEAN_BUILDINGS.includes(b) ? "🌊 " + esc(save.ocean.name || "Ocean") : townLocked() ? "🔒 Town" : "🗺️ Town"}</button><span class="bldname">${b ? b.icon + " " + esc(b.name) : area}</span>`; };
 function enterBuilding(id) {
   const b = allBuildings().find(b => b.id === id);
   if (id === "poledoor") return poleHome();   // from the North Pole back to the Toy Shop (northpole.js)
@@ -288,10 +288,11 @@ $("townmap").addEventListener("pointermove", e => {
   if (Math.hypot(dx, dy) > 6) townDrag.moved = true;
   if (townDrag.moved) { el.scrollLeft = townDrag.sl - dx; el.scrollTop = townDrag.st - dy; el.classList.add("dragging"); }
 });
-$("townmap").addEventListener("pointerup", () => {
+$("townmap").addEventListener("pointerup", e => {
   const d = townDrag; townDrag = null; $("townmap").classList.remove("dragging");
   // While customising the town, a tap on a building opens its pop-up instead of going in; a tap elsewhere closes it.
-  if (d && !d.moved && townEdit) pickBuilding(d.b || null);
+  if (d && !d.moved && townEdit && world === "ocean") ozTapMap(e);   // oceancustom.js
+  else if (d && !d.moved && townEdit) pickBuilding(d.b || null);
   else if (d && !d.moved && d.b) enterBuilding(d.b);
   else if (d && !d.moved && d.s) findSecret(d.s);       // a secret (townplan.js)
   else if (d && !d.moved && d.sp) spaceTap(d.sp);       // a planet, a comet... (space.js)
