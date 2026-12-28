@@ -60,13 +60,13 @@ const BSHAPE = { pets: [140, -226, 0, -226], troll: [140, -250, 18, -276],
   wizard: [60, -300, 0, -460], get hero() { return hqShape(); }, party: [160, -120, 0, -310], market: [180, -200, 0, -252], cafe: [150, -190, 0, -292], lab: [170, -232, 0, -328], hypno: [170, -218, 0, -322], chapel: [136, -200, 0, -440],
   rocket: [150, -92, -134, -580], cinema: [150, -210, 0, -290], hall: [190, -230, 0, -410],
   castle: [270, -150, 0, -420], library: [145, -230, 0, -292],
-  bakery: [152, -190, 0, -378], toys: [145, -220, 0, -290], oldies: [160, -180, 0, -290], ices: [150, -186, 0, -344], records: [148, -210, 0, -338], school: [205, -190, 0, -385], boat: [112, -126, 0, -206], clothes: [152, -226, 0, -336], playground: [190, -200, 0, -244], square: [186, -150, 0, -236] };
+  bakery: [152, -190, 0, -378], toys: [145, -220, 0, -290], oldies: [160, -180, 0, -290], ices: [150, -186, 0, -344], records: [148, -210, 0, -338], school: [205, -190, 0, -385], boat: [112, -126, 0, -206], clothes: [152, -226, 0, -336], playground: [190, -200, 0, -244], square: [186, -150, 0, -236], farm: [172, -170, 0, -324] };
 for (const h of HOUSES) Object.defineProperty(BSHAPE, h.id, { enumerable: true, get: () => hoShape(h.id) });   // a house's shape goes with the kind of house chosen (houses.js)
 
 function extraArt(id) {
   const ex = save.town.b[id]?.extra, [w, top, px, py] = BSHAPE[id];
   const C = ["#ff6b8a", "#ffd54a", "#2ee6c5", "#a78bfa", "#ff9a3c"];
-  if (id === "square") return "";
+  if (id === "square" || id === "farm") return "";
   if (ex === "flowers") return [-1, 1].map(s => `<g transform="translate(${s * (w - 26)} 0)"><rect x="-26" y="-22" width="52" height="24" rx="4" fill="#a0522d" ${ol("#2a2550", 3)}/>` +
     [-14, 0, 14].map((x, i) => `<path d="M${x},-22 v-18" stroke="#3f9a4a" stroke-width="4"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${(x + Math.cos(a * Math.PI / 180) * 6).toFixed(1)}" cy="${(-44 + Math.sin(a * Math.PI / 180) * 6).toFixed(1)}" r="5" fill="${C[(i + (s > 0 ? 2 : 0)) % 5]}"/>`).join("")}<circle cx="${x}" cy="-44" r="3.5" fill="#fff3b0"/>`).join("") + `</g>`).join("");
   if (ex === "lights") { const n = Math.max(6, Math.round(w / 22)), sag = i => Math.sin(i / n * Math.PI) * 18;
@@ -147,6 +147,7 @@ function buildingPopup(id) {
 function pickBuilding(id) {
   if (houseOf(id)) { remark(`🏡 To change how ${houseName(id)} looks, go in and choose Outside.`, 3200); id = null; }
   if (id === "square") { remark(`⛲ To change ${tqName()}, press Done, then go in.`, 3200); id = null; }
+  if (id === "farm") { remark(`🚜 To change ${fmName()}, press Done, then go in.`, 3200); id = null; }
   if (!BUILDINGS.some(b => b.id === id)) id = null;   // a quest's building can't be customised
   townSel = id;
   drawTown(true);

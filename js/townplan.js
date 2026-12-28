@@ -43,13 +43,12 @@ const SEA = [...SHORE, [6480, 5120], [-80, 5120]];
 const inSea = (x, y, m = 0) => y > 3900 && inPoly(x, y + m, SEA);
 const PARK = [[1880, 3560], [1960, 3530], [2560, 3530], [2650, 3570], [2760, 3720], [3010, 3860], [3010, 3920], [2840, 3975], [2430, 4030], [2300, 4022], [1960, 3985], [1880, 3950]];   // between the roads, all the way round
 const POND = [2670, 3862, 180, 78];
-const FIELDS = [[2520, 260, 3200, 820, "wheat"], [3260, 260, 4150, 820, "green"], [2520, 880, 2940, 1180, "plough"], [3420, 1420, 4080, 1720, "green"]];
+const FIELDS = [[2520, 260, 3200, 820, "wheat"], [3260, 260, 4150, 820, "green"], [2520, 880, 2940, 1180, "plough"], [3420, 1420, 4080, 1720, "pen"]];   // the farm's (farm.js): its three crops, and where the animals are
 const HILLS = [[5100, 700, 520, 300], [5800, 560, 640, 360], [6250, 900, 380, 260]];
 
 // The buildings you can't go into. Each is drawn by DECOR_ART[kind] with its front door at (0, 0), like the others;
 // w is half its width and h its height (for keeping trees and lamps off it), and a tap on it says one of its lines.
 const DECOR = [
-  { id: "barn", kind: "barn", x: 3150, y: 1200 },
   { id: "mill", kind: "windmill", x: 3720, y: 1200 },
   { id: "o1", kind: "office", x: 5000, y: 1450, seed: 1 }, { id: "o2", kind: "office", x: 5680, y: 1450, seed: 2 },
   { id: "o3", kind: "office", x: 6060, y: 1450, seed: 3 },
@@ -57,18 +56,17 @@ const DECOR = [
   { id: "hut", kind: "hut", x: 470, y: 1560 },
   { id: "stones", kind: "stones", x: 380, y: 960 },
   { id: "s-woods", kind: "sign", x: 1580, y: 2060, text: "Misty Woods", dir: -1 },
-  { id: "s-farm", kind: "sign", x: 2580, y: 1650, text: "Sunny Farm", dir: 1 },
+  { id: "s-farm", kind: "sign", x: 2580, y: 1650, text: "The Farm", dir: 1 },
   { id: "s-down", kind: "sign", x: 4720, y: 2060, text: "Downtown", dir: 1 },
   { id: "s-marsh", kind: "sign", x: 5000, y: 2830, text: "Boggy Marsh", dir: 1 },
   { id: "s-beach", kind: "sign", x: 4240, y: 3010, text: "Beach", dir: -1 },
   { id: "s-maple", kind: "sign", x: 1600, y: 2990, text: "Maple Lane", dir: -1 },
 ];
 const DECOR_SIZE = { townhall: [190, 360],
-  barn: [165, 280], windmill: [130, 400], office: [95, 560], cinema: [155, 290], lighthouse: [80, 460], hut: [120, 260],
+  windmill: [130, 400], office: [95, 560], cinema: [155, 290], lighthouse: [80, 460], hut: [120, 260],
   stones: [180, 120], sign: [80, 150] };
 const DECOR_SAYS = {
   townhall: ["The mayor is out to lunch.", "The town clock says it's playtime."],
-  barn: ["Moo! 🐄", "Cluck cluck! 🐔", "Oink! 🐖"],
   windmill: ["Whoosh! The sails go round and round."],
   office: ["Busy, busy, busy. 💼", "Someone's waving from the top floor! 👋"],
   cinema: ["Now showing: Revenge of the Trolls 🍿", "Now showing: The Wizard Who Sneezed 🎬"],
@@ -248,10 +246,9 @@ function townLayout() {
 // --- The ground: the parts of town, fields, water. ---------------------------------------------------------------
 function groundArt(T) {
   const L = townLayout(), dark = shade(T.ground, .74), F = save.town.f;
-  const FIELD = T.snow ? { wheat: ["#f4f8fc", "#dfe8f2"], green: ["#eef4fa", "#d8e4ee"], plough: ["#e6eef6", "#cddae6"] }
-    : { wheat: ["#e8c65a", "#cfa43a"], green: ["#74c25e", "#5ea84c"], plough: ["#a8794a", "#8c5f38"] };
-  const fields = FIELDS.map(([l, t, r, b, k]) => `<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" rx="18" fill="${FIELD[k][0]}" stroke="${shade(T.ground, .7)}" stroke-width="16" stroke-dasharray="26 10"/>` +
-    `<path d="${Array.from({ length: Math.floor((b - t - 30) / 34) }, (_, i) => `M${l + 24},${t + 30 + i * 34} H${r - 24}`).join(" ")}" stroke="${FIELD[k][1]}" stroke-width="10" stroke-linecap="round"/>`).join("");
+  const crops = [save.farm.c0, save.farm.c1, save.farm.c2], FIELD = i => i === 3 ? T.snow ? ["#eef4fa", "#d8e4ee"] : ["#74c25e", "#5ea84c"] : T.snow ? ["#f4f8fc", "#dfe8f2"] : FM_CROP[crops[i]][2];
+  const fields = FIELDS.map(([l, t, r, b], f) => `<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" rx="18" fill="${FIELD(f)[0]}" stroke="${shade(T.ground, .7)}" stroke-width="16" stroke-dasharray="26 10"/>` +
+    `<path d="${Array.from({ length: Math.floor((b - t - 30) / 34) }, (_, i) => `M${l + 24},${t + 30 + i * 34} H${r - 24}`).join(" ")}" stroke="${FIELD(f)[1]}" stroke-width="10" stroke-linecap="round"/>` + (f === 3 ? fmPenArt([l, t, r, b]) : fmFieldArt([l, t, r, b], crops[f]))).join("");
   const hills = HILLS.map(([x, y, rx, ry]) => `<path d="M${x - rx},${y + ry * .5} Q${x - rx * .4},${y - ry * 1.3} ${x},${y - ry * 1.2} Q${x + rx * .5},${y - ry * 1.3} ${x + rx},${y + ry * .5}Z" fill="${shade(T.ground, .82)}" stroke="${shade(T.ground, .7)}" stroke-width="8"/>` +
     `<path d="M${x - rx * .5},${y - ry * .2} q${rx * .25},${-ry * .5} ${rx * .5},${-ry * .3}" stroke="${shade(T.ground, .7)}" stroke-width="6" fill="none" stroke-linecap="round"/>` +
     [[-.6, .1], [.3, -.4], [.7, .2], [-.1, .25]].map(([a, b]) => `<path d="M${x + a * rx - 30},${y + b * ry + 10} l14,-34 l24,-8 l20,30 l-8,12Z" fill="#9aa0ac" stroke="#6b7080" stroke-width="4" stroke-linejoin="round"/>`).join("")).join("");
@@ -489,10 +486,6 @@ const DECOR_ART = {
     ${signBoard(-224, 200, "TOWN HALL", "#3a3f8f", "#fff", 20)}
     <path d="M-60,0 v-110 a60,50 0 0,1 120,0 v110Z" fill="#8a5a36" ${ol()}/><path d="M0,-160 V0" stroke="#2a2550" stroke-width="3"/>
     <rect x="-180" y="-14" width="360" height="16" fill="#d9cdb2" ${ol(undefined, 3)}/>`,
-  barn: () => `<path d="M-150,0 V-170 L-110,-230 H110 L150,-170 V0Z" fill="#c0392b" ${ol()}/><path d="M-110,-230 L0,-280 L110,-230Z" fill="#8a2a20" ${ol()}/>
-    <rect x="-30" y="-210" width="60" height="44" fill="#fff4e0" ${ol(undefined, 3)}/><path d="M-30,-210 l60,44 M30,-210 l-60,44" stroke="#c0392b" stroke-width="4"/>
-    <rect x="-60" y="-130" width="120" height="130" fill="#fff4e0" ${ol()}/><path d="M-60,-130 l120,130 M60,-130 l-120,130 M0,-130 v130" stroke="#c0392b" stroke-width="6"/>
-    <rect x="110" y="-40" width="70" height="40" rx="6" fill="#e8c65a" ${ol(undefined, 3)}/><path d="M118,-30 h54 M118,-18 h54" stroke="#c9a23a" stroke-width="3"/>`,
   windmill: () => `<path d="M-60,0 L-36,-260 H36 L60,0Z" fill="#f4efe6" ${ol()}/><path d="M-44,-260 L0,-310 L44,-260Z" fill="#8a5a36" ${ol()}/>
     ${win(-16, -200, 32, 36)}<path d="M-22,0 v-50 a22,22 0 0,1 44,0 v50Z" fill="#8a5a36" ${ol()}/>
     <g class="tspin slow" style="transform-origin:0px -270px">${[0, 90, 180, 270].map(a => `<g transform="rotate(${a} 0 -270)"><rect x="-6" y="-390" width="12" height="120" fill="#8a5a36"/><rect x="6" y="-386" width="34" height="100" fill="#fff" ${ol(undefined, 3)}/><path d="M6,-360 h34 M6,-330 h34 M6,-300 h34" stroke="#2a2550" stroke-width="2"/></g>`).join("")}</g>
@@ -541,7 +534,7 @@ const DECOR_ART = {
 };
 // Where each everyday building's windows light up at night.
 const DECOR_LIGHT = { townhall: [[0, -120]],
-  cinema: [[0, -230]], lighthouse: [[0, -347]], hut: [[-50, -90]], office: [[0, -240]], barn: [], windmill: [[0, -180]], stones: [[0, -60]], sign: [] };
+  cinema: [[0, -230]], lighthouse: [[0, -347]], hut: [[-50, -90]], office: [[0, -240]], windmill: [[0, -180]], stones: [[0, -60]], sign: [] };
 function decorArt(d) {
   return `<g transform="translate(${d.x} ${d.y})"><g class="dec" data-d="${d.id}">${d.kind === "sign" || d.kind === "stones" ? "" : `<ellipse cx="0" cy="4" rx="${DECOR_SIZE[d.kind][0]}" ry="20" fill="#0002"/>`}${DECOR_ART[d.kind](d.seed, d)}</g></g>`;
 }

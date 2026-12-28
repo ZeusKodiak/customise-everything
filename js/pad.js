@@ -332,6 +332,19 @@ function padTick(gp) {
     if (!busy && go && !go.disabled) { td.padLock = false; padShow(go); }
     padWas = held; return;
   }
+  // The Farm's jobs (farmwork.js): the stick or D-pad moves, A does it, LB and RB milk each side, Y is "That'll do!".
+  if (padSet.on && area === "Farm" && fjLive()) {
+    fjIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, vy: Math.abs(ly) > .2 ? ly : held.up ? -1 : held.down ? 1 : 0 }; const down = k => held[k] && !padWas[k];
+    if (fj.job === "milk") { if (down("lb") || down("left")) fjIn.press = "l"; else if (down("rb") || down("right")) fjIn.press = "r"; else if (down("a")) fjIn.press = "go"; } else if (down("a") && fj.job !== "shear") fjIn.press = "go"; else if (down("y") && fj.job === "shear") fjIn.press = "enough";
+    if (down("b")) { fjStop(); render(); const go = $("fjcard").querySelector(".go"); if (go) padShow(go); }
+    padWas = held; return;
+  }
+  fjIn.pad = null;
+  if (padSet.on && area === "Farm" && fj?.padLock) {
+    const go = $("fjcard")?.querySelector(".go"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
+    if (!busy && go && !go.disabled) { fj.padLock = false; padShow(go); }
+    padWas = held; return;
+  }
   // The King of the Monsters (kingfight.js): the stick or D-pad runs, each artefact fires with its own button held (KF_PAD), LT or RT is the power.
   if (padSet.on && area === "Throne" && kfLive()) {
     kfIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, fire: false };

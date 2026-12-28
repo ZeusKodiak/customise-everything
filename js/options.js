@@ -196,6 +196,9 @@ const AREAS = {
     tabs: { "Things to play on": "pgkit", "Colours and extras": "pglook", "The place": "pgplace", Playtime: "pgplay", "Who's coming?": "pgwho" } },
   // The Town Square (square.js).
   Square: { tabs: { "In the middle": "tqmid", "The town's power": "tqheart", "Round the edge": "tqplace", "Name and ground": "tqname" } },
+  // The Farm (farm.js), and the jobs to do there (farmwork.js).
+  Farm: { groups: { "🏡 The farm": ["Farm", "Crops"], "🐄 Animals": ["Cows", "Sheep", "Hens", "Friends"], "👩‍🌾 Jobs": ["Grow crops", "Milk the cows", "Shear the sheep", "Collect the eggs"] },
+    tabs: { Farm: "fmfarm", Crops: "fmcrops", Cows: "fmcow", Sheep: "fmsheep", Hens: "fmhen", Friends: "fmpals", "Grow crops": "fjcrop", "Milk the cows": "fjmilk", "Shear the sheep": "fjshear", "Collect the eggs": "fjegg" } },
   // The Café (food.js, drinks.js): make a food or a drink, then serve it to someone. FOOD_TABS says which are in which tab.
   Food: { tabs: { Food: { food: "Food", fsize: "Size" }, "Hot drinks": { food: "Hot drinks", fsize: "Size" }, "Cold drinks": { food: "Cold drinks", fsize: "Size" }, Colour: { fcolour: "Colour or flavour" }, "On top": { ftop: "On top" }, "Serve it": "feed" } },
   // The Biomedical Research Institute (critters.js): weird creatures made by joining body parts.
