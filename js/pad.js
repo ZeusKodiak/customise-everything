@@ -24,7 +24,7 @@ let padEl = null, padShown = false, padWas = {}, padRepeat = {}, padLoop = 0;
 function padScope() {
   return [...document.querySelectorAll("dialog[open]")].pop() || (document.documentElement.classList.contains("intro") && $("intro")) || document.body;
 }
-const PAD_ITEMS = "button:not([disabled]), a[href], input:not([type=hidden]), select, .card, [data-b], [data-d], [data-sp], #stage .it, [data-go], [data-act], [data-g], [data-gx]";
+const PAD_ITEMS = "button:not([disabled]), a[href], input:not([type=hidden]), select, .card, [data-b], [data-d], [data-sp], #stage .it, [data-go], [data-act], [data-g], [data-gx], #pgpad [data-py], #pgpad [data-pgspot]";
 function padItems() {
   const sc = padScope(), town = document.body.classList.contains("intown");
   return [...sc.querySelectorAll(PAD_ITEMS)].filter(el => {
@@ -42,6 +42,7 @@ function padShow(el) {
   padEl = el; padShown = !!el;
   if (!el) return;
   el.classList.add("padfocus");
+  if (el.matches("#pgpad [data-py], #pgpad [data-pgspot]")) { const a = padMid(el); padPointer("pointerdown", el, a.x, a.y); return padPointer("pointerup", $("stage"), a.x, a.y); }   // the Playground
   if (el.closest("#townmap")) { const m = $("townmap"), a = padMid(el), b = m.getBoundingClientRect(), z = +document.documentElement.style.zoom || 1;
     m.scrollBy({ left: (a.x - (b.left + b.width / 2)) / z, top: (a.y - (b.top + b.height / 2)) / z, behavior: "smooth" }); }
   else el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
@@ -297,17 +298,6 @@ function padTick(gp) {
   if (padSet.on && area === "Market" && td?.padLock) {
     const go = $("tdcard")?.querySelector(".go"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
     if (!busy && go && !go.disabled) { td.padLock = false; padShow(go); }
-    padWas = held; return;
-  }
-  // Sky High, at the Playground (skyjump.js): A stops the arrow, the stick or D-pad steers.
-  if (padSet.on && area === "Playground" && sjLive()) {
-    sjIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0 }; if (!sjIn.pad.vx) sjIn.pad = null; if (held.a && !padWas.a) sjPress();
-    padWas = held; return;
-  }
-  sjIn.pad = null;
-  if (padSet.on && area === "Playground" && sj?.padLock) {
-    const go = $("sjcard")?.querySelector(".go"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
-    if (!busy && go && !go.disabled) { sj.padLock = false; padShow(go); }
     padWas = held; return;
   }
   // The King of the Monsters (kingfight.js): the stick or D-pad runs, each artefact fires with its own button held (KF_PAD), LT or RT is the power.

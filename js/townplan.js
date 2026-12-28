@@ -41,8 +41,8 @@ const MARSH = [[5300, 3080], [6460, 2960], [6460, 4460], [5250, 4460], [5450, 41
 const SHORE = [[-80, 4600], [500, 4560], [1200, 4600], [2000, 4545], [2800, 4580], [3300, 4500], [3560, 4470], [3950, 4500], [4250, 4420], [4400, 4260], [4460, 4050], [4750, 3950], [5050, 4050], [5090, 4260], [5230, 4420], [5600, 4550], [6000, 4590], [6480, 4560]];
 const SEA = [...SHORE, [6480, 5120], [-80, 5120]];
 const inSea = (x, y, m = 0) => y > 3900 && inPoly(x, y + m, SEA);
-const PARK = [2020, 3505, 2860, 4240];          // a rectangle: left, top, right, bottom
-const POND = [2470, 3820, 190, 90];
+const PARK = [[1880, 3560], [1960, 3530], [2560, 3530], [2650, 3570], [2760, 3720], [3010, 3860], [3010, 3920], [2840, 3975], [2430, 4030], [2300, 4022], [1960, 3985], [1880, 3950]];   // between the roads, all the way round
+const POND = [2670, 3862, 180, 78];
 const FIELDS = [[2520, 260, 3200, 820, "wheat"], [3260, 260, 4150, 820, "green"], [2520, 880, 2940, 1180, "plough"], [3420, 1420, 4080, 1720, "green"]];
 const HILLS = [[5100, 700, 520, 300], [5800, 560, 640, 360], [6250, 900, 380, 260]];
 
@@ -110,11 +110,11 @@ const SPOTS = [
   [300, 520, "woods"], [1560, 720, "woods"], [1000, 400, "woods"], [1900, 300, "woods"], [200, 1300, "woods"], [850, 1450, "woods"],
   [1400, 1000, "woods"], [2000, 850, "woods"],
   [2860, 540, "field"], [3700, 540, "field"], [2730, 1030, "field"], [3750, 1570, "field"],
-  [4470, 460, "water"], [4500, 1000, "water"], [4530, 1750, "water"], [4900, 3900, "water"], [4480, 3720, "water"], [5150, 3760, "water"], [2470, 3840, "water"],
+  [4470, 460, "water"], [4500, 1000, "water"], [4530, 1750, "water"], [4900, 3900, "water"], [4480, 3720, "water"], [5150, 3760, "water"], [2670, 3880, "water"],
   [4990, 1050, "roof", 1460], [5640, 930, "roof", 1460], [6060, 990, "roof", 1460], [6130, 1830, "roof", 2060], [3150, 930, "roof", 1210],
   [6170, 3480, "swamp"], [5950, 4150, "swamp"], [6300, 4250, "swamp"], [5500, 4300, "swamp"], [6250, 3200, "swamp"],
   [4190, 4330, "beach"], [4080, 4060, "beach"], [5250, 4220, "beach"], [4000, 3900, "beach"],
-  [2150, 4200, "park"], [2700, 3640, "park"], [2760, 3880, "park"],
+  [2150, 4200, "park"], [2640, 3680, "park"], [2470, 3960, "park"],
   [130, 3090, "meadow"], [300, 2400, "meadow"], [420, 2820, "meadow"], [1250, 2860, "meadow"], [2760, 3130, "meadow"], [5300, 2560, "meadow"],
   [6100, 2700, "meadow"], [4250, 1760, "meadow"], [2450, 1450, "meadow"],
   [6060, 420, "hills"], [5380, 700, "hills"], [5600, 520, "hills"], [6280, 860, "hills"],
@@ -209,7 +209,7 @@ function townLayout() {
   }
   // Trees: how thick they grow depends on the part of town.
   const where = (x, y) => inPoly(x, y, woods) ? "woods" : inPoly(x, y, marsh) ? "marsh" : FIELDS.some(f => inRect(x, y, f, 30)) ? "field"
-    : inRect(x, y, PARK) ? "park" : inEllipse(x, y, [LAKE[0], LAKE[1] + 20, LAKE[2] + 110, LAKE[3] + 120]) || y > 4390 ? "beach"
+    : inPoly(x, y, PARK) ? "park" : inEllipse(x, y, [LAKE[0], LAKE[1] + 20, LAKE[2] + 110, LAKE[3] + 120]) || y > 4390 ? "beach"
     : HILLS.some(h => inEllipse(x, y, h, 1.1)) ? "hills" : x > 4650 && y < 2500 ? "downtown" : x > 1700 && x < 4400 && y > 1700 && y < 3000 ? "centre" : "meadow";
   const THICK = { woods: .8, marsh: .32, field: 0, park: .18, beach: 0, hills: .2, downtown: .04, centre: .03, meadow: .22 };
   const special = [...SPOTS.map(([x, y]) => ({ x, y })), ...DECOR.filter(d => d.kind === "sign")];
@@ -218,7 +218,7 @@ function townLayout() {
     const x = gx * 62 + seeded(i, 1) * 50, y = gy * 62 + seeded(i, 2) * 50 + 40, part = where(x, y);
     if (x < 30 || x > TOWN_W - 30 || y > TOWN_H - 10 || seeded(i, 3) > THICK[part]) continue;
     if (onRoad(x, y, 26) || wet(x, y, 30) || built(x, y, 30, 130) || near(x, y, drivePts, 40) || near(x, y, lamps, 50) || near(x, y, special.map(s => [s.x, s.y]), 90)
-      || inEllipse(x, y, POND, 1.35) || inRect(x, y, [2000, 3480, 2440, 3760]) || Math.hypot(x - SQUARE[0], y - SQUARE[1]) < SQUARE[2] + 90) continue;
+      || inEllipse(x, y, POND, 1.35) || inRect(x, y, [1950, 3500, 2450, 3900]) || Math.hypot(x - SQUARE[0], y - SQUARE[1]) < SQUARE[2] + 90) continue;
     trees.push([Math.round(x), Math.round(y), seeded(i, 4), part]);
   }
   // In the woods: spots for glowing mushrooms and fireflies.
@@ -247,7 +247,7 @@ function groundArt(T) {
     ${hills}${fields}
     <rect x="4700" y="1250" width="1720" height="1020" rx="40" fill="${T.snow ? "#e4e9f0" : "#c3c7d1"}" stroke="#9aa0ac" stroke-width="8"/>
     <path d="${Array.from({ length: 13 }, (_, i) => `M${4760 + i * 130},1258 V2262`).join(" ")} ${Array.from({ length: 7 }, (_, i) => `M4708,${1320 + i * 130} H6412`).join(" ")}" stroke="#adb2bd" stroke-width="3"/>
-    <rect x="${PARK[0]}" y="${PARK[1]}" width="${PARK[2] - PARK[0]}" height="${PARK[3] - PARK[1]}" rx="60" fill="${shade(T.ground, 1.08)}" stroke="${shade(T.ground, .72)}" stroke-width="18" stroke-dasharray="30 12"/>
+    <path d="M${PARK.join(" L")}Z" stroke-linejoin="round" fill="${shade(T.ground, 1.08)}" stroke="${shade(T.ground, .72)}" stroke-width="18" stroke-dasharray="30 12"/>
     <ellipse cx="${POND[0]}" cy="${POND[1]}" rx="${POND[2]}" ry="${POND[3]}" fill="${T.lake[0]}" stroke="${T.lake[1]}" stroke-width="8"/>
     <ellipse cx="${POND[0] - 50}" cy="${POND[1] - 20}" rx="60" ry="16" fill="#fff" opacity=".35"/>
     <ellipse cx="${LAKE[0]}" cy="${LAKE[1] + 20}" rx="${LAKE[2] + 110}" ry="${LAKE[3] + 120}" fill="${sand}" stroke="${shade(sand, .85)}" stroke-width="6"/>
@@ -280,10 +280,10 @@ const seaWaves = () => `${bits(46, i => { const x = seeded(i, 31) * TOWN_W, y = 
 // What's on the lake (and the river, and the pond): a town feature.
 function lakeArt(k) {
   const duck = (x, y, s = 1, c = "#ffd54a") => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="26" ry="14" fill="${c}" stroke="#2a2550" stroke-width="3"/><circle cx="18" cy="-16" r="11" fill="${c}" stroke="#2a2550" stroke-width="3"/><path d="M28,-16 l12,3 l-12,3Z" fill="#ff9a3c" stroke="#2a2550" stroke-width="2"/><circle cx="21" cy="-19" r="2.5" fill="#2a2550"/></g>`;
-  if (k === "ducks") return [[4400, 3760], [4480, 3800], [4440, 3830], [5000, 3640], [2420, 3800], [2500, 3850]].map(([x, y], i) => duck(x, y, i % 3 ? .8 : 1, "#f4f1ea")).join("");
-  if (k === "swans") return [[4500, 3720], [4620, 3800], [5050, 3900], [2480, 3820]].map(([x, y]) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="40" ry="18" fill="#fff" stroke="#2a2550" stroke-width="3"/><path d="M28,-4 q18,-10 6,-40 q-4,-14 10,-14" stroke="#2a2550" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M28,-4 q18,-10 6,-40 q-4,-14 10,-14" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M44,-58 l14,4 l-12,4Z" fill="#ff9a3c"/><path d="M-30,-6 q14,-24 40,-8" fill="#fff" stroke="#2a2550" stroke-width="3"/></g>`).join("");
+  if (k === "ducks") return [[4400, 3760], [4480, 3800], [4440, 3830], [5000, 3640], [2620, 3842], [2710, 3888]].map(([x, y], i) => duck(x, y, i % 3 ? .8 : 1, "#f4f1ea")).join("");
+  if (k === "swans") return [[4500, 3720], [4620, 3800], [5050, 3900], [2670, 3862]].map(([x, y]) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="40" ry="18" fill="#fff" stroke="#2a2550" stroke-width="3"/><path d="M28,-4 q18,-10 6,-40 q-4,-14 10,-14" stroke="#2a2550" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M28,-4 q18,-10 6,-40 q-4,-14 10,-14" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M44,-58 l14,4 l-12,4Z" fill="#ff9a3c"/><path d="M-30,-6 q14,-24 40,-8" fill="#fff" stroke="#2a2550" stroke-width="3"/></g>`).join("");
   if (k === "boats") return [[4450, 3740, "#e04848"], [4900, 3640, "#3f7be0"], [5150, 3920, "#ffd54a"]].map(([x, y, c]) => `<g transform="translate(${x} ${y})"><path d="M-50,0 h100 l-18,22 h-64Z" fill="#8a5a36" stroke="#2a2550" stroke-width="4" stroke-linejoin="round"/><path d="M0,0 v-96" stroke="#2a2550" stroke-width="5"/><path d="M4,-92 l52,80 h-52Z" fill="${c}" stroke="#2a2550" stroke-width="3"/><path d="M-4,-80 l-36,66 h36Z" fill="#fff" stroke="#2a2550" stroke-width="3"/></g>`).join("");
-  if (k === "lilies") return [...Array.from({ length: 14 }, (_, i) => [4150 + seeded(i, 21) * 1200, 3560 + seeded(i, 22) * 520]).filter(([x, y]) => inEllipse(x, y, LAKE, .9)), [2400, 3800], [2540, 3850], [2460, 3870]].map(([x, y], i) =>
+  if (k === "lilies") return [...Array.from({ length: 14 }, (_, i) => [4150 + seeded(i, 21) * 1200, 3560 + seeded(i, 22) * 520]).filter(([x, y]) => inEllipse(x, y, LAKE, .9)), [2600, 3842], [2740, 3888], [2650, 3905]].map(([x, y], i) =>
     `<g transform="translate(${Math.round(x)} ${Math.round(y)})"><path d="M0,0 m-30,0 a30,16 0 1,0 60,0 a30,16 0 1,0 -60,0 M0,0 l30,-4 l-6,10Z" fill="#3f9a4a" stroke="#2a6a34" stroke-width="3"/>${i % 2 ? `<circle cx="-6" cy="-6" r="9" fill="#ff9ac0"/><circle cx="-6" cy="-6" r="4" fill="#ffd54a"/>` : ""}</g>`).join("");
   return "";
 }

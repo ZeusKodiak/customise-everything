@@ -69,7 +69,7 @@ function draw() {
   if (area !== "Workshop") ewStop(true);   // and a shift in the Elves' Workshop, once you leave it
   qgStop();        // and any quest game
   lbStop();        // and any run through the Shadow Labyrinth
-  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Portal" || area === "Home" || chOn() || tdOn() || pgSky() || odNinja() || hqDeco());   // no Save, New or gallery: picking a card would leave for a house
+  document.body.classList.toggle("atwed", area === "Wedding" || area === "Rocket" || area === "Cinema" || area === "BlackHole" || area === "Moon" || area === "Library" || area === "Bakery" || area === "Grotto" || area === "Workshop" || area === "Barn" || area === "Portal" || area === "Home" || chOn() || tdOn() || odNinja() || hqDeco());   // no Save, New or gallery: picking a card would leave for a house
   document.body.classList.toggle("atquest", qgOn());
   document.body.classList.toggle("atsb", area === "Beast" && tab === "Space Battle");   // the gallery stays, to pick a beast
   stopHypno();   // any redraw ends a hypnosis (hypnotise draws first, then starts one)
@@ -77,7 +77,7 @@ function draw() {
   document.body.classList.toggle("atparty", area === "Party" || inBattle() || qgOn() || lbOn() || area === "Playground" || area === "Market" || area === "Fortress" || area === "Horror" || area === "Throne" || area === "School" || area === "Boat" || area === "Fish" || area === "Atlantis" || area === "SeaHQ");
   document.body.classList.toggle("atfort", area === "Playground" || area === "Market" || area === "Fortress" || area === "Horror" || area === "Throne" || area === "School" || area === "Boat" || area === "Fish" || area === "Atlantis" || area === "SeaHQ");   // wide, but with Save, New and the gallery
   fit();   // the wide stage needs a different zoom on a small screen (index.html)
-  if (area !== "Party") partyMusic(false);
+  if (area !== "Party" && !(pyGame?.n === "dance" && pyGame.go)) partyMusic(false);
   recRest();       // a record stops when you leave it (records.js)
   sqRest();        // and a lesson (schoolquiz.js)
   if (!inBattle() && fight) stopBattle();   // leaving the arena ends the fight
@@ -197,7 +197,7 @@ function render() {
   }
   // The town map is the way into everything (town.js); inside a building, the top row leads back to it.
   document.body.classList.toggle("intown", area === "Town");
-  if (area === "Town") { stopMovie(); partyMusic(false); recStop(); sqRest(); bhStop(); toyStop(); ewStop(true); beastAway(); luAway(); bkStop(); lbStop(); foStop(); whStop(); kfStop(); spStop(); peStop(); tdStop(); sjStop(); pgStop(); return drawTown(); }
+  if (area === "Town") { stopMovie(); partyMusic(false); recStop(); sqRest(); bhStop(); toyStop(); ewStop(true); beastAway(); luAway(); bkStop(); lbStop(); foStop(); whStop(); kfStop(); spStop(); peStop(); tdStop(); pgStop(); return drawTown(); }
   $("areas").innerHTML = townNav();
   if (isHouse(area)) area = AREAS.People.tabs[tab] ? "People" : AREAS.Home.tabs[tab] ? "Home" : area;   // a house's tabs are two areas
   const TABS = AREAS[area].tabs, K = kind();
@@ -246,7 +246,7 @@ const PANELS = { fitsets: () => fitBar(save.pick, area) + fitSets(save.pick, are
  recstyle: () => recPanel(["style", "mood", "tempo"]), recins: () => recPanel(["lead", "back", "bass", "drums", "beat"]), rectune: () => recTunePanel(), recfx: () => recPanel(["fx", "extra"]), reccover: () => recPanel(["art", "pic", "a", "b", "disc"]), reclisten: () => recListenPanel(),
   icscoops: () => icScoops(), icbase: () => icPanel(["base"]), icsauce: () => icPanel(["sauce", "much"]), ictops: () => icPanel(["bits", "top", "stick", "face"]), iceat: () => icEatPanel(),
   odbody: () => odPanel(["body", "skin", "lines"]), odeyes: () => odPanel(["eyes", "specs", "brows"]), odface: () => odPanel(["nose", "mouth", "fuzz"]), odhair: () => odPanel(["hair", "hairc", "hat"]), odtop: () => odPanel(["top", "topc", "topc2"]), odlegs: () => odPanel(["legs", "legc", "feet", "feetc"]), odaids: () => odPanel(["aid", "aidc", "hold"]), odninja: () => ninjaPanel(),
-  mkwhat: () => mkPanel(["aisle", "what", "size"]) + mkTip(), mkpack: () => mkPanel(["pack", "pat", "lab"]), mkcol: () => mkPanel(["col", "col2"]), mkface: () => mkPanel(["face", "extra"]), mkname: () => mkNamePanel(), tdgame: () => tdPanel(), tdlook: () => tdLookPanel(), pgkit: () => pgKitPanel(), pglook: () => pgLookPanel(), pgplace: () => pgPlacePanel(), pgplay: () => pgPlayPanel(), sjgame: () => sjPanel(),
+  mkwhat: () => mkPanel(["aisle", "what", "size"]) + mkTip(), mkpack: () => mkPanel(["pack", "pat", "lab"]), mkcol: () => mkPanel(["col", "col2"]), mkface: () => mkPanel(["face", "extra"]), mkname: () => mkNamePanel(), tdgame: () => tdPanel(), tdlook: () => tdLookPanel(), pgkit: () => pgKitPanel(), pglook: () => pgLookPanel(), pgplace: () => pgPlacePanel(), pgplay: () => pgPlayPanel(), pgwho: () => pgWhoPanel(),
   hqwho: () => hqWhoPanel(), hqout: () => hqPanel(["style", "wall", "roof"]), hqtop: () => hqPanel(["top", "by", "extra"]), hqroom: () => hqPanel(["room", "floor", "light", "left", "right"]), hqname: () => hqNamePanel(), hqgear: () => hqPanel(["gear", "gear2"]), tmwho: () => tmWhoPanel(), tmlogo: () => tmLogoPanel(),
   uhbase: () => uhPanel(["style", "col", "col2"]), uhtop: () => uhPanel(["top", "light"]), uhround: () => uhPanel(["by", "pal", "water"]), uhname: () => uhNamePanel(), uhroom: () => uhPanel(["room", "floor", "view", "left", "right"]), uhgear: () => uhPanel(["gear", "gear2"]), uhduty: () => uhDutyPanel(), uhperil: () => pePanel(),
   rshape: () => rshapePanel(), rpaint: () => rpaintPanel(), crew: () => crewPanel() };
