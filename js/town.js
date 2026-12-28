@@ -26,6 +26,7 @@ const BUILDINGS = [
   { id: "oldies", name: "Old People's Home", icon: "🧓", area: "Oldies", x: 2480, y: 3350 },     // Maple Lane, by the park (oldies.js)
   { id: "ices", name: "Ice Cream Parlour", icon: "🍦", area: "Ices", x: 3640, y: 3640 },       // on the beach (icecream.js)
   { id: "toys", name: "Toy Shop", icon: "🧸", area: "Toys", x: 2700, y: 2750 },              // Market Street (toyshop.js)
+  { id: "playground", name: "Playground", icon: "🛝", area: "Playground", x: 2165, y: 3740 },     // in the park (playground.js)
   { id: "school", name: "School", icon: "🏫", area: "School", x: 3240, y: 3330 },     // School Lane (school.js)
   { id: "boat", name: "Harbour", icon: "⛵", area: "Boat", x: 3560, y: 4390 },           // at the harbour (boat.js)
   { id: "records", name: "Record Store", icon: "🎸", area: "Records", x: 1960, y: 2750 },     // Market Street (records.js)

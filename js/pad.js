@@ -299,6 +299,17 @@ function padTick(gp) {
     if (!busy && go && !go.disabled) { td.padLock = false; padShow(go); }
     padWas = held; return;
   }
+  // Sky High, at the Playground (skyjump.js): A stops the arrow, the stick or D-pad steers.
+  if (padSet.on && area === "Playground" && sjLive()) {
+    sjIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0 }; if (!sjIn.pad.vx) sjIn.pad = null; if (held.a && !padWas.a) sjPress();
+    padWas = held; return;
+  }
+  sjIn.pad = null;
+  if (padSet.on && area === "Playground" && sj?.padLock) {
+    const go = $("sjcard")?.querySelector(".go"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
+    if (!busy && go && !go.disabled) { sj.padLock = false; padShow(go); }
+    padWas = held; return;
+  }
   // The King of the Monsters (kingfight.js): the stick or D-pad runs, each artefact fires with its own button held (KF_PAD), LT or RT is the power.
   if (padSet.on && area === "Throne" && kfLive()) {
     kfIn.pad = { vx: Math.abs(lx) > .2 ? lx : held.left ? -1 : held.right ? 1 : 0, fire: false };

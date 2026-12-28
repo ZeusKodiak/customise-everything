@@ -98,16 +98,16 @@ function foodThumb(k, v) {
 }
 const foodWord = p => (p.fcolour !== "natural" ? FCOL[p.fcolour][1].toLowerCase() + " " : "") + FOOD_NAME[p.food].toLowerCase();
 
-// The café behind: a menu board, a window onto the street, cups on a shelf, the coffee machine, and the counter the food stands on.
+// The café behind: a menu board, a window onto the street, the coffee machine up on its shelf (out of the food's way), and the counter the food stands on.
 const CAFE_ART = (() => {
   const cup = (x, y, c) => `<path d="M${x + 24},${y - 18} q12,0 10,8 q-2,7 -12,6" fill="none" stroke="#2a2550" stroke-width="3"/><path d="M${x},${y - 22} h26 v14 q0,8 -8,8 h-10 q-8,0 -8,-8Z" fill="${c}" stroke="#2a2550" stroke-width="2.500"/>`, C = ["#ff8fb8", "#ffd54a", "#2ec4b6", "#a78bfa", "#fff"];
   return `<rect width="560" height="480" fill="#fbe6cf"/>${bits(14, i => `<rect x="${i * 40}" width="20" height="330" fill="#f6d9ba"/>`)}<rect y="236" width="560" height="94" fill="#2ec4b6"/>${bits(8, i => `<rect x="${8 + i * 70}" y="248" width="56" height="72" rx="6" fill="none" stroke="#1d8a80" stroke-width="4"/>`)}<path d="M0,236 H560" stroke="#1d8a80" stroke-width="8"/>
     <path d="M0,16 Q280,60 560,16" fill="none" stroke="#2a2550" stroke-width="3"/>${bits(11, i => { const x = 22 + i * 49, y = 18 + Math.sin((i + .5) / 11 * Math.PI) * 21; return `<path d="M${x},${y} h32 l-16,28Z" fill="${C[i % 5]}" stroke="#2a2550" stroke-width="2.500" stroke-linejoin="round"/>`; })}
     <rect x="28" y="82" width="150" height="122" rx="8" fill="#bfe8fa" stroke="#8a5a36" stroke-width="9"/><path d="M34,176 q34,-26 66,-6 t72,-8 v38 H34Z" fill="#7ccf6a"/><path d="M103,84 V202 M30,142 H176" stroke="#8a5a36" stroke-width="6"/>
     <rect x="212" y="78" width="136" height="136" rx="8" fill="#2a3a36" stroke="#8a5a36" stroke-width="8"/><text x="280" y="106" text-anchor="middle" font-size="20" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="#fff">TODAY</text>${["🍰 Cake", "☕ Hot drinks", "🥤 Cold drinks", "🍕 Pizza"].map((t, i) => `<text x="226" y="${132 + i * 22}" font-size="15" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="${C[i]}">${t}</text>`).join("")}
-    <rect x="378" y="136" width="164" height="10" rx="3" fill="#8a5a36" stroke="#2a2550" stroke-width="2.500"/>${bits(4, i => cup(386 + i * 39, 136, C[i]))}<rect x="378" y="204" width="164" height="10" rx="3" fill="#8a5a36" stroke="#2a2550" stroke-width="2.500"/>${bits(4, i => cup(386 + i * 39, 204, C[(i + 2) % 5]))}
+    ${bits(2, i => cup(372 + i * 39, 228, C[i]))}<rect x="362" y="228" width="190" height="12" rx="3" fill="#8a5a36" stroke="#2a2550" stroke-width="3"/>
     <rect y="330" width="560" height="150" fill="#c98a5a"/>${bits(8, i => `<path d="M${i * 80},330 v150" stroke="#a86f44" stroke-width="3"/>`)}
-    <g transform="translate(500 388)"><rect x="-44" y="-104" width="98" height="104" rx="8" fill="#d8dee8" stroke="#2a2550" stroke-width="3.500"/><rect x="-44" y="-104" width="98" height="26" rx="8" fill="#e0485a" stroke="#2a2550" stroke-width="3.500"/><circle cx="-24" cy="-91" r="5" fill="#fff"/><circle cx="-8" cy="-91" r="5" fill="#ffd54a"/><path d="M-20,-66 h50 v12 h-16 v10 h-18 v-10 h-16Z" fill="#5a6478" stroke="#2a2550" stroke-width="3"/>${cup(-9, -8, "#fff")}</g>
+    <g transform="translate(494 228)"><rect x="-44" y="-104" width="98" height="104" rx="8" fill="#d8dee8" stroke="#2a2550" stroke-width="3.500"/><rect x="-44" y="-104" width="98" height="26" rx="8" fill="#e0485a" stroke="#2a2550" stroke-width="3.500"/><circle cx="-24" cy="-91" r="5" fill="#fff"/><circle cx="-8" cy="-91" r="5" fill="#ffd54a"/><path d="M-20,-66 h50 v12 h-16 v10 h-18 v-10 h-16Z" fill="#5a6478" stroke="#2a2550" stroke-width="3"/>${cup(-9, -8, "#fff")}</g>
     <rect x="230" y="398" width="340" height="84" fill="#fff4e0" stroke="#2a2550" stroke-width="3"/><rect x="222" y="388" width="350" height="14" rx="4" fill="#8a5a36" stroke="#2a2550" stroke-width="3"/>${bits(6, i => `<path d="M${262 + i * 56},404 V478" stroke="#ff7ab8" stroke-width="18" opacity=".55"/>`)}`;
 })();
 const CAFE_BG = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" width="560" height="480">${CAFE_ART}</svg>`)}') center / cover no-repeat`;
@@ -146,8 +146,8 @@ function drawFood() {
   $("stage").style.background = CAFE_BG;
   const K = kind();
   $("nametag").textContent = save[K.ed] >= 0 ? K.list[save[K.ed]].name : sipping() ? "New drink" : "New food";
-  // The plate stands on the counter top (y = 392).
-  const S = (feeding() ? 190 : 260) * k, x = feeding() ? 430 : 378, base = 394;
+  // The plate stands on the counter top (y = 392), in the same place on every tab, clear of whoever's being fed.
+  const S = 230 * k, x = 397, base = 394;
   $("market").innerHTML = (feeding() ? eaterHTML(eaterOf()) : "") +
     `<div id="dish" style="left:${x - S / 2}px;top:${base - S * .99}px;width:${S}px;height:${S}px">${foodArt(p)}</div><div id="eatfx"></div>`;
 }
@@ -180,9 +180,9 @@ function feedNow() {
   if (eating || !feeding()) return;
   const dish = $("dish"), E = eaterOf(), [mx, my] = mouthOf(E), r = dish.getBoundingClientRect(), s = $("stage").getBoundingClientRect(), z = 560 / s.width;
   const cx = (r.left - s.left + r.width / 2) * z, cy = (r.top - s.top + r.height / 2) * z, n = BITES[save.pick.fsize] || 3;
-  eating = true; const sip = sipping(), tip = i => `translate(${mx - cx + 62}px, ${my - cy - 6}px) scale(.55) rotate(${-24 - i * 9}deg)`;
+  eating = true; const sip = sipping(), tip = i => `translate(${mx - cx + 62}px, ${my - cy - 6}px) scale(.45) rotate(${-24 - i * 9}deg)`;
   dish.style.transition = "transform .6s cubic-bezier(.4, 0, .3, 1.4)";
-  dish.style.transform = sip ? tip(0) : `translate(${mx - cx + 40}px, ${my - cy}px) scale(.55)`;
+  dish.style.transform = sip ? tip(0) : `translate(${mx - cx + 40}px, ${my - cy}px) scale(.45)`;
   for (let i = 0; i < n; i++) soon(700 + i * 480, () => {
     dish.querySelector(".ftop")?.remove();   // the first bite takes the topping
     if (sip) { dish.innerHTML = foodArt({ ...save.pick, ftop: "none" }, "100%", 1 - (i + 1) / n); dish.style.transform = tip(i + 1); }

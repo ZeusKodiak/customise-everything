@@ -191,6 +191,9 @@ const AREAS = {
   // The Supermarket (market.js): products for its eight aisles, and the Trolley Dash (trolley.js).
   Market: { groups: { "🥫 Products": ["What it is", "Packet", "Colours", "Faces and extras", "Name and price"], "🛒 Shopping": ["Trolley Dash", "Your trolley"] },
     tabs: { "What it is": "mkwhat", Packet: "mkpack", Colours: "mkcol", "Faces and extras": "mkface", "Name and price": "mkname", "Trolley Dash": "tdgame", "Your trolley": "tdlook" } },
+  // The Playground (playground.js, playkit.js), and its game Sky High (skyjump.js).
+  Playground: { groups: { "🛝 Playground": ["Things to play on", "Colours and extras", "The place"], "🎉 Play": ["Playtime", "Sky High"] },
+    tabs: { "Things to play on": "pgkit", "Colours and extras": "pglook", "The place": "pgplace", Playtime: "pgplay", "Sky High": "sjgame" } },
   // The Café (food.js, drinks.js): make a food or a drink, then serve it to someone. FOOD_TABS says which are in which tab.
   Food: { tabs: { Food: { food: "Food", fsize: "Size" }, "Hot drinks": { food: "Hot drinks", fsize: "Size" }, "Cold drinks": { food: "Cold drinks", fsize: "Size" }, Colour: { fcolour: "Colour or flavour" }, "On top": { ftop: "On top" }, "Serve it": "feed" } },
   // The Biomedical Research Institute (critters.js): weird creatures made by joining body parts.

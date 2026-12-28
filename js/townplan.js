@@ -55,7 +55,6 @@ const DECOR = [
   { id: "o3", kind: "office", x: 6060, y: 1450, seed: 3 },
   { id: "lighthouse", kind: "lighthouse", x: 4120, y: 3480 },
   { id: "hut", kind: "hut", x: 470, y: 1560 },
-  { id: "playground", kind: "playground", x: 2200, y: 3720 },
   { id: "stones", kind: "stones", x: 380, y: 960 },
   { id: "s-woods", kind: "sign", x: 1580, y: 2060, text: "Misty Woods", dir: -1 },
   { id: "s-farm", kind: "sign", x: 2580, y: 1650, text: "Sunny Farm", dir: 1 },
@@ -66,7 +65,7 @@ const DECOR = [
 ];
 const DECOR_SIZE = { townhall: [190, 360],
   barn: [165, 280], windmill: [130, 400], office: [95, 560], cinema: [155, 290], lighthouse: [80, 460], hut: [120, 260],
-  playground: [200, 220], stones: [180, 120], sign: [80, 150] };
+  stones: [180, 120], sign: [80, 150] };
 const DECOR_SAYS = {
   townhall: ["The mayor is out to lunch.", "The town clock says it's playtime."],
   barn: ["Moo! 🐄", "Cluck cluck! 🐔", "Oink! 🐖"],
@@ -75,7 +74,7 @@ const DECOR_SAYS = {
   cinema: ["Now showing: Revenge of the Trolls 🍿", "Now showing: The Wizard Who Sneezed 🎬"],
   lighthouse: ["Its light keeps the boats safe at night. 🚢"],
   hut: ["Hmm… it smells of potions in here. 🧪", "Something in the cauldron goes BLOOP."],
-  playground: ["Wheee! 🛝"], stones: ["The old stones hum with magic. ✨"], sign: ["This way!"],
+  stones: ["The old stones hum with magic. ✨"], sign: ["This way!"],
 };
 
 // Secrets: little things tucked away round the town, for whoever looks. Each time the game opens it hides a fresh
@@ -181,7 +180,7 @@ function townLayout() {
   // What stands on the map, as boxes: every building (with its name tag below) and everything else.
   const things = [...BUILDINGS.map(b => { const [w, , , top] = BSHAPE[b.id]; return { x: b.x, y: b.y, w: Math.max(w, 150) + 20, h: (b.area === "Home" ? 330 : -top) + 20 }; }),
     ...QUEST_BUILDINGS.map(b => { const [w, h] = QUEST_SIZE[b.id]; return { x: b.x, y: b.y + 130, w: w + 10, h: h + 130, open: true }; }),   // a clearing, kept even when the quest isn't on
-    ...DECOR.map(d => { const [w, h] = DECOR_SIZE[d.kind]; return { x: d.x, y: d.y, w, h, open: ["sign", "stones", "playground"].includes(d.kind) }; })];
+    ...DECOR.map(d => { const [w, h] = DECOR_SIZE[d.kind]; return { x: d.x, y: d.y, w, h, open: ["sign", "stones"].includes(d.kind) }; })];
   // A driveway from each door down to the nearest point of a road.
   const drives = things.filter(t => !t.open).map(t => {
     let best = null, bd = 1e9;
@@ -505,24 +504,6 @@ const DECOR_ART = {
     <circle cx="-50" cy="-90" r="22" fill="#ffcf6b" ${ol(undefined, 3)}/><path d="M-50,-112 v44 M-72,-90 h44" stroke="#2a2550" stroke-width="3"/>
     <path d="M10,0 v-80 q24,-20 48,0 v80Z" fill="#8a4fd6" ${ol()}/><circle cx="48" cy="-40" r="4" fill="#ffd23f"/>
     <g transform="translate(-150 0)"><path d="M-30,-40 q0,44 30,44 q30,0 30,-44Z" fill="#2a2a33" ${ol(undefined, 3)}/><ellipse cx="0" cy="-40" rx="32" ry="8" fill="#8aff9a" ${ol(undefined, 3)}/><circle cx="-8" cy="-50" r="5" fill="#8aff9a"/><circle cx="8" cy="-58" r="4" fill="#8aff9a"/></g>`,
-  // A swing set (one swing swinging, CSS .swing) and a slide with a ladder, a little roof and a sandpit.
-  playground: () => {
-    const frame = x => `<path d="M${x - 26},0 L${x},-160 L${x + 26},0" stroke="#2a2550" stroke-width="14" fill="none" stroke-linejoin="round"/><path d="M${x - 26},0 L${x},-160 L${x + 26},0" stroke="#e04848" stroke-width="8" fill="none" stroke-linejoin="round"/>`;
-    const swing = (x, c, cls = "") => `<g class="${cls}" style="transform-origin:${x}px -156px"><path d="M${x - 16},-156 V-44 M${x + 16},-156 V-44" stroke="#6b7080" stroke-width="3" stroke-dasharray="6 3"/><rect x="${x - 24}" y="-48" width="48" height="10" rx="4" fill="${c}" ${ol(undefined, 3)}/></g>`;
-    return `<ellipse cx="80" cy="4" rx="140" ry="18" fill="#0002"/><ellipse cx="-100" cy="4" rx="100" ry="14" fill="#0002"/>
-    <ellipse cx="-104" cy="-4" rx="88" ry="16" fill="#ecd9a0" stroke="#c9b27a" stroke-width="3"/>
-    ${frame(-176)}${frame(-30)}<rect x="-182" y="-166" width="158" height="12" rx="5" fill="#3f7be0" ${ol(undefined, 3)}/>
-    ${swing(-140, "#ffd54a", "swing")}${swing(-66, "#2ee6c5")}
-    <path d="M40,0 V-124 M64,0 V-124" stroke="#2a2550" stroke-width="10"/><path d="M40,0 V-124 M64,0 V-124" stroke="#3f7be0" stroke-width="5"/>
-    <path d="M40,-24 H64 M40,-50 H64 M40,-76 H64 M40,-102 H64" stroke="#2a2550" stroke-width="5"/>
-    <path d="M110,0 V-120" stroke="#2a2550" stroke-width="9"/><path d="M110,0 V-120" stroke="#3f7be0" stroke-width="4"/>
-    <rect x="34" y="-130" width="84" height="14" rx="3" fill="#ff9a3c" ${ol(undefined, 3)}/>
-    <path d="M38,-130 V-178 M114,-130 V-178" stroke="#2a2550" stroke-width="4"/><path d="M28,-176 L76,-210 L124,-176Z" fill="#e04848" ${ol(undefined, 3)}/>
-    <path d="M110,-122 C160,-120 166,-30 214,-10 L214,6" stroke="#2a2550" stroke-width="30" fill="none" stroke-linejoin="round"/>
-    <path d="M110,-122 C160,-120 166,-30 214,-10 L214,6" stroke="#ffd54a" stroke-width="22" fill="none" stroke-linejoin="round"/>
-    <path d="M112,-118 C158,-114 162,-30 212,-8" stroke="#fff3a0" stroke-width="6" fill="none"/>
-    <path d="M154,-60 v56 M190,-20 v20" stroke="#2a2550" stroke-width="5"/>`;
-  },
   stones: () => [[-150, 10, 70], [-90, -50, 90], [0, -70, 100], [90, -50, 86], [150, 10, 72], [-60, 40, 60], [60, 40, 64]].map(([x, y, h]) =>
     `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="2" rx="28" ry="7" fill="#0003"/><path d="M-20,0 L-16,${-h} Q0,${-h - 14} 16,${-h} L20,0Z" fill="#8a8f9a" ${ol(undefined, 3)}/><path d="M-6,${-h + 20} l6,10 l-4,12" stroke="#7ff6ff" stroke-width="3" fill="none" opacity=".8"/></g>`).join(""),
   sign: (s, d) => `<rect x="-5" y="-120" width="10" height="122" fill="#8a5a36" ${ol(undefined, 2)}/>
@@ -531,9 +512,9 @@ const DECOR_ART = {
 };
 // Where each everyday building's windows light up at night.
 const DECOR_LIGHT = { townhall: [[0, -120]],
-  cinema: [[0, -230]], lighthouse: [[0, -347]], hut: [[-50, -90]], office: [[0, -240]], barn: [], windmill: [[0, -180]], playground: [], stones: [[0, -60]], sign: [] };
+  cinema: [[0, -230]], lighthouse: [[0, -347]], hut: [[-50, -90]], office: [[0, -240]], barn: [], windmill: [[0, -180]], stones: [[0, -60]], sign: [] };
 function decorArt(d) {
-  return `<g transform="translate(${d.x} ${d.y})"><g class="dec" data-d="${d.id}">${d.kind === "sign" || d.kind === "stones" || d.kind === "playground" ? "" : `<ellipse cx="0" cy="4" rx="${DECOR_SIZE[d.kind][0]}" ry="20" fill="#0002"/>`}${DECOR_ART[d.kind](d.seed, d)}</g></g>`;
+  return `<g transform="translate(${d.x} ${d.y})"><g class="dec" data-d="${d.id}">${d.kind === "sign" || d.kind === "stones" ? "" : `<ellipse cx="0" cy="4" rx="${DECOR_SIZE[d.kind][0]}" ry="20" fill="#0002"/>`}${DECOR_ART[d.kind](d.seed, d)}</g></g>`;
 }
 function tapDecor(id) {
   const d = DECOR.find(d => d.id === id); if (!d) return;
