@@ -103,6 +103,19 @@ const SECRET_KINDS = {
   rocket: { name: "a toy rocket", at: ["park", "meadow", "roof"] },
   bone: { name: "a dinosaur bone", at: ["hills", "beach"] },
   snail: { name: "a racing snail", at: ["park", "meadow"] },
+  // For the newer parts of town: the streets of houses, the school, Downtown, the shops' roofs and the sea.
+  football: { name: "the ball that went over the fence", at: ["garden", "school", "park"] },
+  flamingo: { name: "a flamingo that isn't plastic", at: ["garden"] },
+  mole: { name: "a mole with a map", at: ["garden", "school", "field"] },
+  homework: { name: "some homework a dog ate", at: ["school", "garden"] },
+  star: { name: "a ninja's lost star", at: ["garden", "roof", "city"] },
+  bin: { name: "an alien in a dustbin", at: ["city"] },
+  cape: { name: "a superhero's washing", at: ["city", "roof"] },
+  crab: { name: "a crab in a top hat", at: ["beach"] },
+  scoop: { name: "a dropped ice cream", at: ["beach", "park", "city"] },
+  tail: { name: "a whale's tail", at: ["sea"] },
+  periscope: { name: "somebody's periscope", at: ["sea", "water"] },
+  scarecrow: { name: "a scarecrow who waved", at: ["field"] },
 };
 // Hiding places: [x, y, kind of place, z]. z: drawn as if it stood that far down the map (a roof's building's door),
 // so something on a roof goes on top of its building.
@@ -114,7 +127,12 @@ const SPOTS = [
   [4990, 1050, "roof", 1460], [5640, 930, "roof", 1460], [6060, 990, "roof", 1460], [6130, 1830, "roof", 2060], [3150, 930, "roof", 1210],
   [6170, 3480, "swamp"], [5950, 4150, "swamp"], [6300, 4250, "swamp"], [5500, 4300, "swamp"], [6250, 3200, "swamp"],
   [4190, 4330, "beach"], [4080, 4060, "beach"], [5250, 4220, "beach"], [4000, 3900, "beach"],
-  [2150, 4200, "park"], [2640, 3680, "park"], [2470, 3960, "park"],
+  [2640, 3680, "park"], [2470, 3960, "park"], [1950, 3930, "park"],
+  [420, 3610, "garden"], [610, 3600, "garden"], [1230, 3600, "garden"], [1640, 3620, "garden"], [430, 4240, "garden"], [1000, 4230, "garden"], [1600, 4260, "garden"], [2150, 4200, "garden"],
+  [2850, 3190, "school"], [3600, 3230, "school"], [3170, 3590, "school"],
+  [5000, 1690, "city"], [5480, 1660, "city"], [6250, 1690, "city"], [5480, 1960, "city"],
+  [2390, 2530, "roof", 2750], [3910, 2510, "roof", 2750], [2450, 1800, "roof", 2050], [5100, 1780, "roof", 2050], [3390, 3090, "roof", 3330],
+  [4680, 4330, "sea"], [4900, 4400, "sea"],
   [130, 3090, "meadow"], [300, 2400, "meadow"], [420, 2820, "meadow"], [1250, 2860, "meadow"], [2760, 3130, "meadow"], [5300, 2560, "meadow"],
   [6100, 2700, "meadow"], [4250, 1760, "meadow"], [2450, 1450, "meadow"],
   [6060, 420, "hills"], [5380, 700, "hills"], [5600, 520, "hills"], [6280, 860, "hills"],
@@ -382,6 +400,18 @@ function woodsMagic(k) {
 
 // The secrets' drawings, each standing at its own (0, 0).
 const SECRET_ART = {
+  football: () => `<ellipse cx="0" cy="2" rx="30" ry="7" fill="#0003"/><circle cx="0" cy="-26" r="27" fill="#fff" ${ol(undefined, 3)}/><path d="M0,-38 l11,8 l-4,13 h-14 l-4,-13Z" fill="#2a2550"/><path d="M0,-38 V-53 M11,-30 L25,-35 M7,-17 L16,-5 M-7,-17 L-16,-5 M-11,-30 L-25,-35" stroke="#2a2550" stroke-width="3"/>`,
+  flamingo: () => `<ellipse cx="0" cy="2" rx="26" ry="6" fill="#0003"/><path d="M-4,0 V-40 M4,-18 L12,-28 L4,-40" stroke="#e0607a" stroke-width="4" fill="none"/><path d="M22,-54 C40,-70 14,-84 26,-100" stroke="#2a2550" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-52" rx="28" ry="17" fill="#ff8fa8" ${ol(undefined, 3)}/><path d="M22,-54 C40,-70 14,-84 26,-100" stroke="#ff8fa8" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="29" cy="-101" r="10" fill="#ff8fa8" ${ol(undefined, 3)}/><path d="M37,-104 l14,4 l-6,10 l-8,-6Z" fill="#2a2550"/><circle cx="31" cy="-104" r="2.500" fill="#2a2550"/><path d="M-16,-54 q14,12 28,0" stroke="#e0607a" stroke-width="3" fill="none"/>`,
+  mole: () => `<path d="M-48,4 q10,-30 48,-30 q38,0 48,30Z" fill="#7a5233" ${ol(undefined, 3)}/><path d="M-20,-20 v-24 a20,20 0 0,1 40,0 v24Z" fill="#4a4058" ${ol(undefined, 3)}/><circle cx="0" cy="-40" r="6" fill="#ff8fa8"/><circle cx="-9" cy="-49" r="6" fill="#cfeefa" ${ol(undefined, 2)}/><circle cx="9" cy="-49" r="6" fill="#cfeefa" ${ol(undefined, 2)}/><path d="M-30,-30 l20,5 l20,-5 l20,5 v20 l-20,-5 l-20,5 l-20,-5Z" fill="#f4e2b0" ${ol(undefined, 2.5)}/><path d="M-20,-16 q14,-8 26,2" stroke="#e04848" stroke-width="2.500" stroke-dasharray="4 3" fill="none"/>`,
+  homework: () => `<ellipse cx="0" cy="2" rx="34" ry="6" fill="#0002"/><path d="M-28,-2 L-22,-62 L24,-58 L27,-44 q-12,2 -8,10 q-8,4 -1,12 q-7,8 2,18Z" fill="#fff" ${ol(undefined, 3)}/><path d="M-15,-50 L15,-47 M-16,-39 L10,-37 M-17,-28 L8,-26" stroke="#7fa8d8" stroke-width="3"/><text x="-12" y="-6" font-size="20" font-weight="700" fill="#e04848">2/10</text>`,
+  star: () => `<path d="M0,-66 L8,-38 L36,-30 L8,-22 L0,6 L-8,-22 L-36,-30 L-8,-38Z" transform="rotate(14 0 -30)" fill="#aab4cc" ${ol(undefined, 3)}/><circle cx="0" cy="-30" r="6" fill="#2a2550"/>`,
+  bin: () => `<ellipse cx="0" cy="2" rx="32" ry="7" fill="#0003"/><path d="M-20,-46 q-4,-34 20,-36 q24,2 20,36Z" fill="#7fe05a" ${ol(undefined, 3)}/><path d="M-10,-78 l-6,-14 M10,-78 l6,-14" stroke="#2a2550" stroke-width="3"/><circle cx="-16" cy="-93" r="4" fill="#ff7ab8"/><circle cx="16" cy="-93" r="4" fill="#ff7ab8"/><ellipse cx="-8" cy="-60" rx="5" ry="8" fill="#2a2550"/><ellipse cx="8" cy="-60" rx="5" ry="8" fill="#2a2550"/><path d="M-26,-46 h52 l-5,48 h-42Z" fill="#8a94a8" ${ol(undefined, 3)}/><path d="M-10,-38 v32 M10,-38 v32" stroke="#5a6478" stroke-width="4"/><path d="M-32,-86 q32,-28 64,-2Z" fill="#8a94a8" transform="translate(4 -14) rotate(12)" ${ol(undefined, 3)}/>`,
+  cape: () => `<path d="M-54,2 V-74 M54,2 V-74" stroke="#7a5233" stroke-width="7" stroke-linecap="round"/><path d="M-54,-70 Q0,-58 54,-70" stroke="#2a2550" stroke-width="3" fill="none"/><path d="M-40,-67 Q-20,-62 -4,-62 L0,-14 Q-20,-24 -46,-12Z" fill="#e04848" ${ol(undefined, 3)}/><path d="M12,-62 h28 l-4,22 l-10,-8 l-10,8Z" fill="#3f7be0" ${ol(undefined, 3)}/>`,
+  crab: () => `<ellipse cx="0" cy="2" rx="40" ry="7" fill="#0002"/><path d="M-26,-10 l-16,10 M-28,-18 l-18,2 M26,-10 l16,10 M28,-18 l18,2" stroke="#c03a2a" stroke-width="5" stroke-linecap="round"/><path d="M-26,-26 q-20,-4 -18,-24 l9,9 l7,-10 q8,14 2,25Z M26,-26 q20,-4 18,-24 l-9,9 l-7,-10 q-8,14 -2,25Z" fill="#ff6a4a" ${ol(undefined, 3)}/><ellipse cx="0" cy="-18" rx="30" ry="18" fill="#ff6a4a" ${ol(undefined, 3)}/><circle cx="-9" cy="-22" r="5" fill="#fff"/><circle cx="9" cy="-22" r="5" fill="#fff"/><circle cx="-8" cy="-21" r="2.500" fill="#2a2550"/><circle cx="10" cy="-21" r="2.500" fill="#2a2550"/><path d="M-22,-36 h44 M-14,-36 v-28 h28 v28Z" fill="#2a2550" stroke="#2a2550" stroke-width="6" stroke-linejoin="round"/><path d="M-14,-42 h28" stroke="#e04848" stroke-width="6"/>`,
+  scoop: () => `<ellipse cx="4" cy="0" rx="46" ry="11" fill="#ffb8d0"/><circle cx="-4" cy="-16" r="21" fill="#ffb8d0" ${ol(undefined, 3)}/><path d="M-22,-28 L10,-34 L-20,-82Z" fill="#e0a050" ${ol(undefined, 3)}/><path d="M-18,-46 L2,-48 M-20,-62 L-8,-64" stroke="#a86a2a" stroke-width="2.500"/><circle cx="26" cy="-5" r="6" fill="#e04848" ${ol(undefined, 2)}/>`,
+  tail: () => `<g class="bob"><path d="M-12,4 Q-6,-30 -4,-46 Q-40,-44 -56,-78 Q-20,-84 0,-60 Q20,-84 56,-78 Q40,-44 4,-46 Q6,-30 12,4Z" fill="#4a6ab0" ${ol(undefined, 3)}/></g><ellipse cx="0" cy="4" rx="46" ry="11" fill="#e8f7ff" opacity=".8"/>`,
+  periscope: () => `<g class="bob"><path d="M-9,4 V-56 q0,-16 16,-16 h22 v24 h-20 V4Z" fill="#ffc83d" ${ol(undefined, 3)}/><circle cx="29" cy="-60" r="11" fill="#cfeefa" ${ol(undefined, 3)}/><circle cx="31" cy="-60" r="4" fill="#2a2550"/></g><ellipse cx="0" cy="4" rx="34" ry="9" fill="#e8f7ff" opacity=".7"/>`,
+  scarecrow: () => `<ellipse cx="0" cy="2" rx="22" ry="6" fill="#0003"/><path d="M0,0 V-70 M-44,-46 L30,-52 L48,-82" stroke="#7a5233" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M-32,-56 L30,-61 L27,-42 L17,-42 L20,-12 H-20 L-16,-40 L-32,-37Z" fill="#c05a3a" ${ol(undefined, 3)}/><circle cx="0" cy="-74" r="17" fill="#f0d090" ${ol(undefined, 3)}/><path d="M-8,-68 q8,7 16,0" stroke="#2a2550" stroke-width="2.500" fill="none"/><circle cx="-6" cy="-77" r="2.500" fill="#2a2550"/><circle cx="6" cy="-77" r="2.500" fill="#2a2550"/><path d="M-26,-86 H26 M-12,-88 L0,-114 L12,-88Z" fill="#8a5a36" stroke="#2a2550" stroke-width="5" stroke-linejoin="round"/>`,
   chest: () => `<ellipse cx="0" cy="2" rx="40" ry="9" fill="#0003"/><rect x="-34" y="-40" width="68" height="42" rx="4" fill="#8a5a36" ${ol(undefined, 3)}/><path d="M-34,-40 q34,-30 68,0Z" fill="#a0703a" ${ol(undefined, 3)}/><rect x="-6" y="-46" width="12" height="16" fill="#ffd23f" ${ol(undefined, 2)}/><path d="M-34,-20 h68" stroke="#ffd23f" stroke-width="4"/><circle cx="-20" cy="-48" r="4" fill="#ffd23f"/><circle cx="18" cy="-50" r="3" fill="#fff6b0"/>`,
   fairy: () => Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2, x = Math.round(Math.cos(a) * 70), y = Math.round(Math.sin(a) * 30);
     return `<g transform="translate(${x} ${y})"><path d="M0,0 v-14" stroke="#fff" stroke-width="5"/><path d="M-12,-12 a12,10 0 0,1 24,0Z" fill="#e04848" stroke="#2a2550" stroke-width="2"/><circle cx="-4" cy="-17" r="2" fill="#fff"/><circle cx="4" cy="-15" r="2" fill="#fff"/></g>`; }).join("") + `<text x="-10" y="-30" font-size="26">🧚</text>`,

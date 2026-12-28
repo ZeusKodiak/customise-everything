@@ -31,9 +31,10 @@ save.playgrounds ||= []; save.playground = pgTidy({ ...PG_START, ...save.playgro
 const pgSaved = () => save.playgrounds[save.editingPlayground], pgName = () => pgSaved()?.name || save.playground.pname || "";
 // --- Drawing ----------------------------------------------------------------------------------------------------------------------------------------------------
 const pgX = i => 172 + i * 344, PG_Y = 806;
-function pgItem(p, i) {
+// away: without whoever drops on to the other end of the see-saw (on the map).
+function pgItem(p, i, away = false) {
   const K = PG_KIND[p["k" + i]], tw = p["t" + i], c = BT_COL[p["c" + i]][1], d = BT_COL[p["d" + i]][1], mv = K.step(0, tw).mv || {}, [x, y] = K.top(tw);
-  return K.art(c, d, tw, n => ` data-mv="${n}" transform="${mv[n] || ""}"`) + (p["k" + i] === "none" ? "" : PG_BIT[p["b" + i]][1](x, y, c, d));
+  return K.art(c, d, tw, n => ` data-mv="${n}" transform="${mv[n] || ""}"${away && n === "b" && p["k" + i] === "seesaw" ? ` display="none"` : ""}`) + (p["k" + i] === "none" ? "" : PG_BIT[p["b" + i]][1](x, y, c, d));
 }
 const pgSpot = (p, i, extra = "") => `<g transform="translate(${pgX(i)} ${PG_Y}) scale(${PG_SIZE[p["s" + i]][1]})" data-pgspot="${i}"><rect x="-165" y="-440" width="330" height="460" fill="#0000"/>${p["k" + i] === "none" ? "" : `<ellipse rx="170" ry="17" fill="#0002"/>`}<g data-pgart>${pgItem(p, i)}</g>${extra}</g>`;
 let pgN = 0;
@@ -47,13 +48,13 @@ function pgGroundArt(p) {
   return `<rect y="640" width="1720" height="320" fill="${a}"/><path d="M0,640 H1720" stroke="${shade(a, .82)}" stroke-width="5"/>` + (g === "rubber" ? bits(33, i => i % 2 ? "" : `<path d="M${(i % 11) * 160 - 20},${650 + (i / 11 | 0) * 104} h160 l-10,104 h-160Z" fill="${b}" opacity=".22"/>`) : g === "lava" ? bits(9, i => `<path d="M${i * 210 - 40},${690 + i % 3 * 90} q50,-30 100,0 t100,0 q-50,34 -100,10 t-100,-10Z" fill="${b}"/>`) + bits(5, i => `<ellipse cx="${pgX(i)}" cy="${PG_Y}" rx="176" ry="34" fill="#8a7078" ${mkO(4, "#6a5058")}/>`)
     : g === "moon" ? bits(12, i => `<ellipse cx="${60 + i * 150}" cy="${700 + i * 83 % 230}" rx="${34 + i % 3 * 14}" ry="${10 + i % 3 * 4}" fill="${b}" opacity=".6"/>`) : g === "candy" ? bits(26, i => `<circle cx="${40 + i * 67}" cy="${680 + i * 97 % 260}" r="12" fill="${RAINBOW[i % 6]}" opacity=".45"/>`) : bits(40, i => `<path d="M${20 + i * 43},${676 + i * 71 % 270} q8,-${g === "grass" ? 20 : 8} 16,0 q8,-${g === "grass" ? 24 : 8} 16,0" fill="none" ${mkO(5, b)}/>`));
 }
-// The whole playground. mark: with the arrow under the spot being changed.
-const pgScene = (p, { box = "0 0 1720 960", mark = false, w = 860, h = 480 } = {}) => `<svg viewBox="${box}" width="${w}" height="${h}">${pgSkyArt(p)}${pgHaze(PG_BACK[p.back][1](), p, .62)}${pgGroundArt(p)}${pgHaze(PG_FENCE[p.fence][1](), p, .42)}${pgHaze(PG_FUN[p.fun][1](), p, .18)}${bits(5, i => pgSpot(p, i))}${mark ? `<path class="pgmark" transform="translate(${pgX(pgAt)} 930)" d="M0,-34 L34,10 H-34Z" fill="#ffd54a" ${mkO(7)}/>` : ""}</svg>`;
-let pgAt = 2, pgAll = false; const pgGo = {};   // pgAt: the spot being changed. pgAll, pgGo: playtime.js's: everybody's playing, who's on what
+// The whole playground. mark: with arrows under the spots being coloured.
+const pgScene = (p, { box = "0 0 1720 960", mark = false, w = 860, h = 480 } = {}) => `<svg viewBox="${box}" width="${w}" height="${h}">${pgSkyArt(p)}${pgHaze(PG_BACK[p.back][1](), p, .62)}${pgGroundArt(p)}${pgHaze(PG_FENCE[p.fence][1](), p, .42)}${pgHaze(PG_FUN[p.fun][1](), p, .18)}${bits(5, i => pgSpot(p, i))}${mark ? pgUsed().filter(i => pgSel.has(i)).map(i => `<path class="pgmark" transform="translate(${pgX(i)} 930)" d="M0,-34 L34,10 H-34Z" fill="#ffd54a" ${mkO(7)}/>`).join("") : ""}</svg>`;
+let pgAll = false; const pgGo = {}, pgSel = new Set();   // pgSel: which spots' colours are being changed (none: all of them). pgAll, pgGo: playtime.js's: everybody's playing, who's on what
 const pgTab = () => AREAS.Playground.tabs[tab], pgOn = () => area === "Playground", pgRest = () => { if (!pgOn()) { pgStop(); $("pgart").innerHTML = ""; } };   // game.js's draw
 function drawPlayground() {
   $("stage").style.background = "#8fd8ff"; $("nametag").textContent = pyLive() ? "" : pgName() || "New playground"; if (pyLive()) return pyDraw();
-  pgStop(); $("pgart").innerHTML = pgScene(save.playground, { mark: ["pgkit", "pglook"].includes(pgTab()) });
+  pgStop(); $("pgart").innerHTML = pgScene(save.playground, { mark: pgTab() === "pglook" && pgSel.size > 0 });
 }
 // --- The tabs -----------------------------------------------------------------------------------------------------------------------------------------------------
 function pgThumb(key, v) {
@@ -64,17 +65,39 @@ function pgThumb(key, v) {
   const [, y] = PG_KIND[p["k" + i]].top(p["t" + i]), tall = Math.max(260, -y + 60), z = f === "s" ? PG_SIZE[v][1] : 1; return `<svg viewBox="${f === "s" ? "-220 -760 440 780" : `-180 ${-tall} 360 ${tall + 20}`}"><g transform="scale(${z})">${pgItem(p, i)}</g></svg>`;
 }
 const pgPanel = keys => keys.map(key => { const list = pgList(save.playground, key); return Object.keys(list).length < 2 ? "" : `<h3>${(PG_PLACE[key] || PG_SPOT[key[0]])[0]}</h3><div class="opts sopts">${Object.entries(list).map(([v, x]) => { const n = typeof x === "string" ? x : x.name || x[0]; return `<button class="opt sopt${save.playground[key] === v ? " on" : ""}" data-pg="${key}:${v}" aria-label="${n}"><span class="pthumb sthumb gbthumb mkthumb">${pgThumb(key, v)}</span><span class="scenename">${n}</span></button>`; }).join("")}</div>`; }).join("");
-const pgSpots = () => `<h3>Which spot?</h3><div class="opts sopts">${bits(5, i => `<button class="opt sopt${pgAt === i ? " on" : ""}" data-pgat="${i}" aria-label="Spot ${i + 1}"><span class="pthumb sthumb gbthumb mkthumb">${save.playground["k" + i] === "none" ? `<span class="fotough">🌱</span>` : pgThumb("t" + i, save.playground["t" + i])}</span><span class="scenename">${i + 1}. ${PG_KIND[save.playground["k" + i]].name}</span></button>`)}</div>`;
-const pgKitPanel = () => pgSpots() + pgPanel(["k" + pgAt, "t" + pgAt]) + `<p class="ptip">Tap anything in the playground and somebody has a go on it.</p>`, pgLookPanel = () => pgSpots() + (save.playground["k" + pgAt] === "none" ? `<div class="empty">There's nothing on this spot yet.</div>` : pgPanel(["c", "d", "s", "b"].map(k => k + pgAt)));
+// What's in it: every kind of thing, and as many as five of them on. Then how silly each one is, and moving it along.
+const pgUsed = () => [0, 1, 2, 3, 4].filter(i => save.playground["k" + i] !== "none");
+const pgOpt = (on, data, name, pic) => `<button class="opt sopt${on ? " on" : ""}" ${data} aria-label="${name}"><span class="pthumb sthumb gbthumb mkthumb">${pic}</span><span class="scenename">${name}</span></button>`;
+const pgKitPanel = () => {
+  const L = save.playground, used = pgUsed(), free = [0, 1, 2, 3, 4].find(i => L["k" + i] === "none") ?? 0;
+  return `<h3>What's in it? (${used.length} of 5)</h3><div class="opts sopts">${Object.entries(PG_KIND).filter(([k]) => k !== "none").map(([k, K]) => { const i = used.find(j => L["k" + j] === k); return pgOpt(i != null, `data-pgkind="${k}"`, K.name, i == null ? pgThumb("k" + free, k) : pgThumb("t" + i, L["t" + i])); }).join("")}</div>` +
+    used.map(i => { const K = PG_KIND[L["k" + i]]; return `<div class="pgrow"><h3>${K.name}: how silly?</h3><button class="tbtn" data-pgmove="${i}:-1" aria-label="Move the ${K.name} left"${i ? "" : " disabled"}>◀</button><button class="tbtn" data-pgmove="${i}:1" aria-label="Move the ${K.name} right"${i < 4 ? "" : " disabled"}>▶</button></div><div class="opts sopts">${Object.entries(K.tw).map(([v, n]) => pgOpt(L["t" + i] === v, `data-pg="t${i}:${v}"`, n, pgThumb("t" + i, v))).join("")}</div>`; }).join("");
+};
+// The colours: for as many of them at once as are picked (all of them to start with).
+const pgPicked = () => { const used = pgUsed(), on = used.filter(i => pgSel.has(i)); return on.length ? on : used; };
+const pgLookPanel = () => {
+  const L = save.playground, used = pgUsed(), on = pgPicked(); if (!used.length) return `<div class="empty">There's nothing in the playground yet.</div>`;
+  return `<h3>What are you changing?</h3><div class="opts sopts">${pgOpt(on.length === used.length, "data-pgsel=\"all\"", "Everything", `<span class="fotough">🎨</span>`)}${used.map(i => pgOpt(pgSel.has(i), `data-pgsel="${i}"`, PG_KIND[L["k" + i]].name, pgThumb("t" + i, L["t" + i]))).join("")}</div>` +
+    ["c", "d", "s", "b"].map(k => `<h3>${PG_SPOT[k][0]}</h3><div class="opts sopts">${Object.entries(PG_SPOT[k][1]).map(([v, x]) => pgOpt(on.every(i => L[k + i] === v), `data-pgset="${k}:${v}"`, x.name || x[0], pgThumb(k + on[0], v))).join("")}</div>`).join("");
+};
 const pgPlacePanel = () => `<h3>What's it called?</h3><div class="brow"><button class="big" data-pgname>✏️ ${esc(pgName() || "Give it a name")}</button><button class="big" data-pgdice title="Make up a name">🎲</button></div>` + pgPanel(["ground", "back", "sky", "fence", "fun"]);
 function playgroundClick(e) {
   const t = e.target.closest("button"); if (!t || t.disabled) return; const d = t.dataset, L = save.playground; if (pyClick(d)) return;
   const named = n => { if (pgSaved()) pgSaved().name = n; else L.pname = n; store(); render(); };
   if ("pgdice" in d) return named(randomName("playground"));
   if ("pgname" in d) return void ask("What's it called?", "💾 Save", "Cancel", pgName(), NAME_MAX, () => randomName("playground")).then(n => { if (n !== null && n.trim()) named(n.trim()); });
-  if (d.pgat) { pgAt = +d.pgat; return render(); } if (d.pgride) return pgRide(+d.pgride);
-  if (!d.pg) return; const [k, v] = d.pg.split(":"); L[k] = v; if (k[0] === "k" && k !== "k") L["t" + k[1]] = Object.keys(PG_KIND[v].tw)[0];
-  pgTidy(L); store(); render(); if (k === "k" + pgAt || k === "t" + pgAt) pgRide(pgAt); else tune([[523, .5], [698, 1]], .07, "triangle", .05);
+  if (d.pgride) return pgRide(+d.pgride);
+  const KEY = ["k", "t", "c", "d", "b", "s"], beep = () => tune([[523, .5], [698, 1]], .07, "triangle", .05);
+  if (d.pgkind) {   // in or out
+    const i = pgUsed().find(j => L["k" + j] === d.pgkind), free = [0, 1, 2, 3, 4].find(j => L["k" + j] === "none");
+    if (i != null) { L["k" + i] = "none"; pgSel.delete(i); } else if (free == null) return toast("That's five! Tap something to take it away first.", 2600); else { L["k" + free] = d.pgkind; L["t" + free] = Object.keys(PG_KIND[d.pgkind].tw)[0]; }
+    pgTidy(L); store(); render(); beep(); if (i == null) pgRide(free); return;
+  }
+  if (d.pgmove) { const [i, by] = d.pgmove.split(":").map(Number), j = i + by; for (const k of KEY) [L[k + i], L[k + j]] = [L[k + j], L[k + i]]; const a = pgSel.has(i), b = pgSel.has(j); pgSel[a ? "add" : "delete"](j); pgSel[b ? "add" : "delete"](i); pgTidy(L); store(); render(); return beep(); }
+  if (d.pgsel) { if (d.pgsel === "all") pgSel.clear(); else if (!pgSel.delete(+d.pgsel)) pgSel.add(+d.pgsel); return render(); }
+  if (d.pgset) { const [k, v] = d.pgset.split(":"); for (const i of pgPicked()) L[k + i] = v; pgTidy(L); store(); render(); return beep(); }
+  if (!d.pg) return; const [k, v] = d.pg.split(":"); L[k] = v;
+  pgTidy(L); store(); render(); if (k[0] === "t") pgRide(+k[1]); else beep();
 }
 function pgSurprise() {
   const L = save.playground, kinds = shuffle(Object.keys(PG_KIND).filter(k => k !== "none")); for (let i = 0; i < 5; i++) { L["k" + i] = kinds[i]; for (const k of ["t", "c", "d", "b", "s"]) L[k + i] = lbAny(Object.keys(pgList(L, k + i))); while (L["c" + i] === L["d" + i]) L["d" + i] = lbAny(Object.keys(BT_COL)); if (Math.random() < .6) L["s" + i] = "normal"; }
@@ -84,6 +107,6 @@ const PG_NAME_A = ["Wobbly", "Bonkers", "Sky High", "Topsy-Turvy", "Muddy Knees"
 // On the map: whatever's on the middle three spots of the playground being made, inside a gate.
 BUILDING_ART.playground = () => {
   const p = save.playground, gate = bc("playground", "roof", "#e0444a"), post = bc("playground", "wall", "#ffcf3a");
-  return `<ellipse cx="0" cy="-2" rx="196" ry="24" fill="#ecd9a0" stroke="#c9b27a" stroke-width="3"/>${[1, 2, 3].map(i => `<g transform="translate(${(i - 2) * 112} -10) scale(${(.31 * PG_SIZE[p["s" + i]][1]).toFixed(3)})">${pgItem(p, i)}</g>`).join("")}
+  return `<ellipse cx="0" cy="-2" rx="196" ry="24" fill="#ecd9a0" stroke="#c9b27a" stroke-width="3"/>${[1, 2, 3].map(i => `<g transform="translate(${(i - 2) * 112} -10) scale(${(.31 * PG_SIZE[p["s" + i]][1]).toFixed(3)})">${pgItem(p, i, true)}</g>`).join("")}
     ${[-182, 182].map(x => `<rect x="${x - 7}" y="-226" width="14" height="230" rx="5" fill="${post}" ${ol(undefined, 3)}/><circle cx="${x}" cy="-230" r="11" fill="${gate}" ${ol(undefined, 3)}/>`).join("")}<path d="M-182,-186 Q0,-250 182,-186 V-212 Q0,-276 -182,-212Z" fill="${gate}" ${ol()}/>${[..."PLAYGROUND"].map((c, i) => { const x = -135 + i * 30, u = (x + 182) / 364; return `<text x="${x}" y="${(-190 - 128 * u * (1 - u)).toFixed(0)}" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" transform="rotate(${(x * .08).toFixed(1)} ${x} ${(-190 - 128 * u * (1 - u)).toFixed(0)})">${c}</text>`; }).join("")}`;
 };

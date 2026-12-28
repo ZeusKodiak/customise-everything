@@ -103,7 +103,7 @@ function mkScene(p, name) {
     <path d="M250,18 V0 M610,18 V0" ${mkO(5)}/><rect x="222" y="14" width="416" height="52" rx="12" fill="${A[2]}" ${mkO(5)}/><circle cx="256" cy="40" r="20" fill="#fff" ${mkO(4)}/><text x="256" y="49" text-anchor="middle" font-size="26" font-weight="900" fill="${A[2]}">${mkNo(p.aisle)}</text>${mkText(A[0] + " " + A[1], 446, 41, 330, 28, "#fff")}
     <ellipse cx="430" cy="440" rx="176" ry="22" fill="#0002"/><path d="M286,418 H574 L592,436 V466 H268 V436Z" fill="#fffaf0" ${mkO(5)}/><path d="M268,436 H592" ${mkO(4)}/><rect x="268" y="446" width="324" height="12" fill="${A[2]}"/>
     <g class="mkbig" data-mkbig transform="translate(430 428) scale(${z})"><g class="mkhop">${mkArt(p, name)}</g></g>
-    <g transform="translate(596 434) rotate(4)"><path d="M-54,-26 H50 L68,0 L50,26 H-54Z" fill="#ffd54a" ${mkO(5)}/><circle cx="50" r="5" fill="#fff" ${mkO(3)}/>${mkText(MK_PRICE[p.price][1], -4, 0, 92, 30, "#2a2550")}</g></svg>`;
+    <g transform="translate(628 430) rotate(-4)"><path d="M-52,0 q-20,-22 -40,-12" fill="none" ${mkO(4)}/><path d="M56,-26 H-50 L-70,0 L-50,26 H56Z" fill="#ffd54a" ${mkO(5)}/><circle cx="-50" r="5" fill="#fff" ${mkO(3)}/>${mkText(MK_PRICE[p.price][1], 6, 0, 92, 30, "#2a2550")}</g></svg>`;
 }
 function drawMarket() {
   $("stage").style.background = "#f3ead8";

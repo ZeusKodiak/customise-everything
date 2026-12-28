@@ -144,12 +144,14 @@ $("stage").addEventListener("pointerup", () => { if (partyDrag) { partyDrag = nu
 
 // Party music: a bouncy little tune made by the browser, round and round while Music is on and you're at the party.
 let musicTimer = null, musicAC = null;
-function partyMusic(on) {
-  const own = on && save.records.find(r => r.id === save.party.record);   // one of your own records (records.js)
+// record: which saved record, instead of the party's (0: the usual tune).
+function partyMusic(on, record = save.party.record) {
+  const own = on && save.records.find(r => r.id === record);   // one of your own records (records.js)
   if (!own && rec?.party) recStop();
   if (!on || own) { clearInterval(musicTimer); musicTimer = null; if (own && rec?.party !== own.id) recPlay(() => own.pick, own.id); return; }
   if (musicTimer || location.search.includes("check")) return;
   try { musicAC = musicAC || new AudioContext(); } catch (e) { return; }
+  musicAC.resume?.();   // some browsers start it paused
   const ac = musicAC, beat = .25, bass = [131, 131, 175, 196], tune = [523, 659, 784, 659, 698, 880, 784, 659, 587, 698, 880, 698, 784, 659, 523, 587];
   let n = 0, next = ac.currentTime + .05;
   const note = (f, t, len, type, vol) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;

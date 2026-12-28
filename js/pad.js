@@ -34,6 +34,7 @@ function padItems() {
     if (town ? el.closest("main") : el.closest("#town")) return false;
     if (townEdit && world === "monster" && el.closest("#townmap")) return false;   // only the town's buildings can be picked
     if (el.id === "pgpad" ? !pyLive() : el.closest("#pgpad") && (pyLive() || !el.dataset.pgspot)) return false;
+    if (el.closest("#pyhud")) return false;   // B and Y do those
     const r = el.getBoundingClientRect();
     return r.width > 2 && r.height > 2 && getComputedStyle(el).visibility !== "hidden";
   });
@@ -141,10 +142,10 @@ function padCarry(dx, dy) {
   padPointer("pointermove", $("stage"), padHold.x, padHold.y);
 }
 // The hand in the Playground's Playtime (playtime.js), in stage pixels: the stick moves it, and A is a finger: a tap, or held down and moved, a drag.
-// Somebody standing about stays picked up when A's let go, till it's pressed again, as in a room. Pushing on past the right or the bottom, or B, goes
-// back to the buttons.
+// Somebody standing about stays picked up when A's let go, till it's pressed again, as in a room. It can't leave the stage by
+// accident: only B does that (first stopping a game, if there's one on), so nobody gets lost in the buttons.
 let padHand = null;
-const padHandOn = () => { document.activeElement?.blur?.(); padHand = { x: 430, y: 330, edge: 0, down: false, stuck: false }; const h = document.createElement("div"); h.id = "pyhand"; h.innerHTML = "<i></i>"; $("pyhand")?.remove(); $("pgpad").append(h); padHandAim(); };
+const padHandOn = () => { document.activeElement?.blur?.(); padHand = { x: 430, y: 330, down: false, stuck: false }; const h = document.createElement("div"); h.id = "pyhand"; h.innerHTML = "<i></i>"; $("pyhand")?.remove(); $("pgpad").append(h); padHandAim(); };
 function padHandOff() { if (!padHand) return; const H = padHand; padHand = null; if (H.down || H.stuck) padPointer("pointerup", $("stage"), ...padHandAt(H)); $("pyhand")?.remove(); document.querySelectorAll(".padfocus").forEach(e => e.classList.remove("padfocus")); }
 const padHandAt = H => { const r = $("stage").getBoundingClientRect(), z = r.width / PARTY_W; return [r.left + H.x * z, r.top + H.y * z]; };
 // What the hand's on: somebody or something right under it or close by, or else a ride.
@@ -153,16 +154,16 @@ function padHandAim() {
   const near = (q, far) => { let best = far * $("stage").getBoundingClientRect().width / PARTY_W, got = null; for (const c of $("pgpad").querySelectorAll(q)) { if (pyKids.some(k => k.el === c && k.do.n === "hide")) continue; const m = padMid(c), d = Math.hypot(m.x - x, m.y - y); if (d < best) { best = d; got = c; } } return got; };
   if (!under?.dataset.py) el = near("[data-py]", 45) || (under?.dataset.g ? under : near("[data-g]", 62)) || under;   // a ball or a bubble before anybody standing in the way
   if (H.down || H.stuck) el = null; if (el !== H.el) { document.querySelectorAll(".padfocus").forEach(e => e.classList.remove("padfocus")); H.el = el; el?.classList.add("padfocus"); }
-  const h = $("pyhand"); h.firstElementChild.style.cssText = `left:${H.x.toFixed(1)}px;top:${H.y.toFixed(1)}px`; h.className = H.down || H.stuck ? "grab" : ""; h.dataset.say = H.stuck ? "A: put down" : `A: tap or pick up   B: buttons${pyGame?.n === "dance" ? `   ${padName("y")}: music` : ""}`;
+  const h = $("pyhand"); h.firstElementChild.style.cssText = `left:${H.x.toFixed(1)}px;top:${H.y.toFixed(1)}px`; h.className = H.down || H.stuck ? "grab" : ""; h.dataset.say = H.stuck ? "A: put down" : "A: tap or pick up";
 }
+const padHandOut = () => padShow(padItems().find(el => el.matches("#options [data-pgall]")) || padStart(padItems().filter(el => el.id !== "pgpad")));
 function padHandTick(held, vx, vy) {
   const H = padHand, now = k => held[k] && !padWas[k];
-  if (now("lb") || now("rb")) { padHandOff(); return PAD_DO[now("lb") ? "lb" : "rb"](); } if (now("start")) PAD_DO.start(); if (now("y") && pyGame?.n === "dance") { pyMusic(); $("options").innerHTML = pgPlayPanel(); }
-  const out = () => padShow(padItems().find(el => el.matches("#options .spell.on")) || padStart(padItems().filter(el => el.id !== "pgpad")));
-  if (now("b")) { if (H.stuck || H.down) { padPointer("pointerup", $("stage"), ...padHandAt(H)); H.stuck = H.down = false; } else return out(); }
+  if (now("start")) PAD_DO.start(); if (now("y") && pyGame?.n === "dance") { pyMusic(); $("options").innerHTML = pgPlayPanel(); pyHud(); }
+  if (now("b")) { if (H.stuck || H.down) { padPointer("pointerup", $("stage"), ...padHandAt(H)); H.stuck = H.down = false; } else return pyClick({ pyquit: "" }); }
   const x = H.x + vx * 10, y = H.y + vy * 10; H.x = Math.max(12, Math.min(PARTY_W - 12, x)); H.y = Math.max(12, Math.min(468, y));
-  H.edge = !H.stuck && !H.down && ((x > H.x && vx > .5) || (y > H.y && vy > .5)) ? H.edge + 1 : 0; if (H.edge > 14) return y > H.y && vy > .5 ? padShow(padVisible("saveBtn") || padStart(padItems())) : out();
   if ((vx || vy) && (H.down || H.stuck)) padPointer("pointermove", $("stage"), ...padHandAt(H));
+  const hud = !H.down && !H.stuck && document.elementFromPoint(...padHandAt(H))?.closest("#pyhud button"); if (now("a") && hud) return hud.click();
   if (now("a")) { if (H.stuck) { H.stuck = false; padPointer("pointerup", $("stage"), ...padHandAt(H)); } else if (H.el?.isConnected) { padPointer("pointerdown", H.el, ...padHandAt(H)); H.down = !!pyHold; } }
   else if (!held.a && H.down) { H.down = false; const k = pyHold?.k; if (k && !pyHold.moved && ["stand", "walk", "trick"].includes(k.do.n)) H.stuck = true; else padPointer("pointerup", $("stage"), ...padHandAt(H)); }
   if (H.stuck && !pyHold) H.stuck = false; padHandAim();

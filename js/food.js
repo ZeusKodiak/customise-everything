@@ -92,9 +92,10 @@ function foodArt(p, size = "100%", full = 1) {
   return `<svg viewBox="14 18 172 172" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${grad}${F.sip && full < 1 ? "" : plate}<g transform="${F.sip === "cold" ? "translate(16 27.8) scale(.84)" : `translate(0 ${F.dy || 0})`}">${F.draw(c, full)}${p.ftop !== "none" && TOPS[p.ftop] ? `<g class="ftop">${TOPS[p.ftop](F.top)}</g>` : ""}</g></svg>`;
 }
 // The option buttons show the food on the stage with that one choice changed.
+const FTOP_NAME = { none: "Nothing", sprinkles: "Sprinkles", cherries: "Cherries", strawberries: "Strawberries", chocchips: "Chocolate chips", sweets: "Sweets", candles: "Candles", stars: "Stars", cream: "Cream", marshmallows: "Marshmallows", umbrella: "Umbrella", lemon: "Lemon", choccystick: "Chocolate stick", gummyworm: "Gummy worm" };
 function foodThumb(k, v) {
   if (k === "fsize") return sizeWord(v === "big" ? "giant" : v);
-  return `<span class="athumb">${foodArt({ ...save.pick, [k]: v })}</span>`;
+  return `<span class="athumb">${foodArt({ ...save.pick, [k]: v })}</span><span class="scenename">${k === "food" ? FOOD_NAME[v] : k === "ftop" ? FTOP_NAME[v] : v === "natural" ? "Its own" : FCOL[v][1]}</span>`;
 }
 const foodWord = p => (p.fcolour !== "natural" ? FCOL[p.fcolour][1].toLowerCase() + " " : "") + FOOD_NAME[p.food].toLowerCase();
 
