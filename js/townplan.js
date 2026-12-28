@@ -312,12 +312,9 @@ function roadsArt(P) {
   const list = [...L.roads.map(r => [r.d, r.w]), ...L.drives.map(([a, b]) => [`M${rp(a)} L${rp(b)}`, 44])];
   return pathArt(list, P) + squareArt(P) + BRIDGES.map(([x, y]) => bridgeArt(x, y, save.town.f.bridge)).join("");
 }
-// The Town Square: round paving in the path's own style, with a ring of stones round the middle.
+// The Town Square's round paving: the path's own style, or whatever's been chosen in the square (square.js).
 function squareArt(P) {
-  const [x, y, r] = SQUARE, layers = P.rainbow ? P.rainbow.map((c, i) => [c, 30 - i * 5]) : [[P.edge, 16], [P.fill, 0]];
-  return layers.map(([c, w]) => `<circle cx="${x}" cy="${y}" r="${r + w}" fill="${c}"/>`).join("") +
-    `<circle cx="${x}" cy="${y}" r="${r - 40}" fill="none" stroke="${P.rainbow ? "#fff" : P.edge}" stroke-width="5" stroke-dasharray="16 10"/>` +
-    `<circle cx="${x}" cy="${y}" r="${r - 90}" fill="none" stroke="${P.rainbow ? "#fff" : P.edge}" stroke-width="4" stroke-dasharray="10 10" opacity=".7"/>`;
+  const [x, y, r] = SQUARE; return `<g transform="translate(${x} ${y})">${tqPaveArt(save.square.pave, r, P)}</g>`;
 }
 // A bridge over the river: a deck and railings on both sides (the road itself runs over it). A town feature.
 const BRIDGE_STYLES = { stone: { name: "Stone", icon: "🪨" }, wood: { name: "Wooden", icon: "🪵" }, rainbow: { name: "Rainbow", icon: "🌈" }, gold: { name: "Golden", icon: "👑" } };
@@ -357,7 +354,7 @@ function lampArt(x, y, k) {
 }
 const lampLight = (x, y, k) => k === "none" ? null : k === "lantern" ? [x + 30, y - 90] : k === "neon" ? [x, y - 144] : [x, y - 130];
 
-// The middle of the Town Square: a town feature. The statue is of the first person you saved.
+// The middle of the Town Square: the first ones there were (square.js has the rest, and chooses). The statue is of the first person you saved.
 const SQUARE_STYLES = { fountain: { name: "Fountain", icon: "⛲" }, statue: { name: "Statue of you", icon: "🗿" }, clock: { name: "Clock tower", icon: "🕰️" },
   bandstand: { name: "Bandstand", icon: "🎺" }, tree: { name: "Giant tree", icon: "🌳" }, xmas: { name: "Christmas tree", icon: "🎄" } };
 function squareMiddle(k, T) {

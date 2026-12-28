@@ -15,7 +15,7 @@ const sameData = (a, b) => {
   return ka.length === kb.length && ka.every(k => k in b && sameData(a[k], b[k]));
 };
 const EDITING = { editing: "people", editingPet: "pets", editingMonster: "monsters", editingCritter: "critters", editingAlien: "aliens", editingDroid: "droids",
-  editingFlag: "flags", editingFood: "foods", editingProduct: "products", editingPlayground: "playgrounds", editingShip: "ships", editingBeast: "beasts", editingGribbly: "gribblies", editingOldie: "oldies", editingIce: "icecreams", editingRelic: "relics", editingWall: "walls", editingFort: "forts", editingToy: "toys", editingRecord: "records", editingKing: "kings", editingSchool: "schools", editingBoat: "boats", editingFish: "fishes", editingCity: "cities", editingTeam: "teams", editingBase: "seahqs" };
+  editingFlag: "flags", editingFood: "foods", editingProduct: "products", editingPlayground: "playgrounds", editingSquare: "squares", editingShip: "ships", editingBeast: "beasts", editingGribbly: "gribblies", editingOldie: "oldies", editingIce: "icecreams", editingRelic: "relics", editingWall: "walls", editingFort: "forts", editingToy: "toys", editingRecord: "records", editingKing: "kings", editingSchool: "schools", editingBoat: "boats", editingFish: "fishes", editingCity: "cities", editingTeam: "teams", editingBase: "seahqs" };
 
 function mergeSaves(mine, theirs, base) {
   const known = base !== undefined && base !== null;

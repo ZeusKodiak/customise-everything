@@ -1,5 +1,5 @@
 // Customising the town: the season (ground and trees), the paths, the time of day, the town's features, and each
-// building's walls, roof and an extra. Saved in save.town: { season, paths, time, f: { square, lamps, lake, bridge, woods },
+// building's walls, roof and an extra. Saved in save.town: { season, paths, time, f: { lamps, lake, bridge, woods },
 // b: { [building id]: { wall, roof, extra } }, found: [secret ids] }. The features' drawings are in townplan.js.
 // town.js draws with these; this file holds the choices, their drawings and the 🎨 panel over the map.
 save.town = save.town || {};
@@ -60,12 +60,13 @@ const BSHAPE = { pets: [140, -226, 0, -226], troll: [140, -250, 18, -276],
   wizard: [60, -300, 0, -460], get hero() { return hqShape(); }, party: [160, -120, 0, -310], market: [180, -200, 0, -252], cafe: [150, -190, 0, -292], lab: [170, -232, 0, -328], hypno: [170, -218, 0, -322], chapel: [136, -200, 0, -440],
   rocket: [150, -92, -134, -580], cinema: [150, -210, 0, -290], hall: [190, -230, 0, -410],
   castle: [270, -150, 0, -420], library: [145, -230, 0, -292],
-  bakery: [152, -190, 0, -378], toys: [145, -220, 0, -290], oldies: [160, -180, 0, -290], ices: [150, -186, 0, -344], records: [148, -210, 0, -338], school: [205, -190, 0, -385], boat: [112, -126, 0, -206], clothes: [152, -226, 0, -336], playground: [190, -200, 0, -244] };
+  bakery: [152, -190, 0, -378], toys: [145, -220, 0, -290], oldies: [160, -180, 0, -290], ices: [150, -186, 0, -344], records: [148, -210, 0, -338], school: [205, -190, 0, -385], boat: [112, -126, 0, -206], clothes: [152, -226, 0, -336], playground: [190, -200, 0, -244], square: [186, -150, 0, -236] };
 for (const h of HOUSES) Object.defineProperty(BSHAPE, h.id, { enumerable: true, get: () => hoShape(h.id) });   // a house's shape goes with the kind of house chosen (houses.js)
 
 function extraArt(id) {
   const ex = save.town.b[id]?.extra, [w, top, px, py] = BSHAPE[id];
   const C = ["#ff6b8a", "#ffd54a", "#2ee6c5", "#a78bfa", "#ff9a3c"];
+  if (id === "square") return "";
   if (ex === "flowers") return [-1, 1].map(s => `<g transform="translate(${s * (w - 26)} 0)"><rect x="-26" y="-22" width="52" height="24" rx="4" fill="#a0522d" ${ol("#2a2550", 3)}/>` +
     [-14, 0, 14].map((x, i) => `<path d="M${x},-22 v-18" stroke="#3f9a4a" stroke-width="4"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${(x + Math.cos(a * Math.PI / 180) * 6).toFixed(1)}" cy="${(-44 + Math.sin(a * Math.PI / 180) * 6).toFixed(1)}" r="5" fill="${C[(i + (s > 0 ? 2 : 0)) % 5]}"/>`).join("")}<circle cx="${x}" cy="-44" r="3.5" fill="#fff3b0"/>`).join("") + `</g>`).join("");
   if (ex === "lights") { const n = Math.max(6, Math.round(w / 22)), sag = i => Math.sin(i / n * Math.PI) * 18;
@@ -123,7 +124,7 @@ $("townpanel").onclick = e => {
   const t = e.target.closest("button"); if (!t) return;
   if ("tdone" in t.dataset) { townEdit = false; townSel = null; }
   else if (world === "monster") return monsterWorldClick(t);   // monstercustom.js
-  else if (t.dataset.ts) { const [k, v] = t.dataset.ts.split(":"); if (k === "season" && v === "christmas" && save.town.season !== v) save.town.f.square = "xmas"; save.town[k] = v; store(); }   // Christmas puts up the tree; it can still be changed
+  else if (t.dataset.ts) { const [k, v] = t.dataset.ts.split(":"); if (k === "season" && v === "christmas" && save.town.season !== v) save.square.mid = "xmas"; save.town[k] = v; store(); }   // Christmas puts up the tree; it can still be changed
   else if (t.dataset.tf) { const [k, v] = t.dataset.tf.split(":"); save.town.f[k] = v; store(); }
   drawTown(true);
 };
@@ -144,6 +145,7 @@ function buildingPopup(id) {
 // Picks a building (or none) while customising, and brings it and its pop-up into view.
 function pickBuilding(id) {
   if (houseOf(id)) { remark(`🏡 To change how ${houseName(id)} looks, go in and choose Outside.`, 3200); id = null; }
+  if (id === "square") { remark(`⛲ To change ${tqName()}, press Done, then go in.`, 3200); id = null; }
   if (!BUILDINGS.some(b => b.id === id)) id = null;   // a quest's building can't be customised
   townSel = id;
   drawTown(true);
@@ -165,10 +167,10 @@ $("townmap").addEventListener("click", e => {
 if (!SEASONS[save.town.season]) save.town.season = "summer";
 if (!PATHS[save.town.paths]) save.town.paths = "sand";
 if (!TIMES[save.town.time]) save.town.time = "day";
-// The town's features: the middle of the square, street lamps, the lake, the bridges and Misty Woods (townplan.js).
+// The town's features: street lamps, the lake, the bridges and Misty Woods (townplan.js).
 const LAKE_STYLES = { ducks: { name: "Ducks", icon: "🦆" }, swans: { name: "Swans", icon: "🦢" }, boats: { name: "Sailing boats", icon: "⛵" }, lilies: { name: "Lily pads", icon: "🪷" }, none: { name: "Nothing", icon: "🚫" } };
-const FEATURES = { square: ["Middle of the square", SQUARE_STYLES], lamps: ["Street lamps", LAMP_STYLES], lake: ["On the lake", LAKE_STYLES],
+const FEATURES = { lamps: ["Street lamps", LAMP_STYLES], lake: ["On the lake", LAKE_STYLES],
   bridge: ["Bridges", BRIDGE_STYLES], woods: ["Misty Woods", WOODS_STYLES] };
-const FEATURE_START = { square: "fountain", lamps: "classic", lake: "ducks", bridge: "stone", woods: "mist" };
+const FEATURE_START = { lamps: "classic", lake: "ducks", bridge: "stone", woods: "mist" };
 save.town.f = save.town.f || {};
 for (const k in FEATURES) if (!FEATURES[k][1][save.town.f[k]]) save.town.f[k] = FEATURE_START[k];

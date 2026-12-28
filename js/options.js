@@ -194,6 +194,8 @@ const AREAS = {
   // The Playground (playground.js, playkit.js), and playing in it (playtime.js).
   Playground: { groups: { "🛝 Playground": ["Things to play on", "Colours and extras", "The place"], "🎉 Play": ["Playtime", "Who's coming?"] },
     tabs: { "Things to play on": "pgkit", "Colours and extras": "pglook", "The place": "pgplace", Playtime: "pgplay", "Who's coming?": "pgwho" } },
+  // The Town Square (square.js).
+  Square: { tabs: { "In the middle": "tqmid", "The town's power": "tqheart", "Round the edge": "tqplace", "Name and ground": "tqname" } },
   // The Café (food.js, drinks.js): make a food or a drink, then serve it to someone. FOOD_TABS says which are in which tab.
   Food: { tabs: { Food: { food: "Food", fsize: "Size" }, "Hot drinks": { food: "Hot drinks", fsize: "Size" }, "Cold drinks": { food: "Cold drinks", fsize: "Size" }, Colour: { fcolour: "Colour or flavour" }, "On top": { ftop: "On top" }, "Serve it": "feed" } },
   // The Biomedical Research Institute (critters.js): weird creatures made by joining body parts.

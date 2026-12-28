@@ -65,7 +65,8 @@ if (location.search.includes("check")) (async () => {
     save.town.f = { ...FEATURE_START };
     drawTown(true); if (!$("townpanel").querySelector("[data-tdone]")) problems.push("the town's customise panel didn't open");
     for (const h of HOUSES) { pickBuilding(h.id); if (townSel || $("bpop")) problems.push("a house can be changed from the town's menu"); }
-    for (const b of BUILDINGS.filter(b => b.area !== "Home")) { townSel = b.id; drawTown(true); if (!$("bpop")?.querySelector("[data-tb]")) problems.push(`the ${b.name}'s pop-up didn't open`); }
+    pickBuilding("square"); if (townSel || $("bpop")) problems.push("the square can be changed from the town's menu");
+    for (const b of BUILDINGS.filter(b => b.area !== "Home" && b.id !== "square")) { townSel = b.id; drawTown(true); if (!$("bpop")?.querySelector("[data-tb]")) problems.push(`the ${b.name}'s pop-up didn't open`); }
     townSel = null;
   } catch (e) { problems.push(`customising the town: ${e.message}`); }
   townEdit = false; save.town = { season: "summer", paths: "sand", time: "day", b: {}, f: { ...FEATURE_START } }; drawTown();
@@ -76,7 +77,7 @@ if (location.search.includes("check")) (async () => {
       for (const [m, x2, y2, w2, h2] of boxes) if (n < m && Math.abs(x - x2) < w + w2 - 10 && y > y2 - h2 + 10 && y2 > y - h + 10) problems.push(`on the map, ${n} and ${m} overlap`);
       if (inEllipse(x, y, LAKE, 1.05) || near(x, y, L.river, 100)) problems.push(`on the map, ${n} is in the water`);
     }
-    for (const b of BUILDINGS) if (!L.drives.some(([a]) => a[0] === b.x && a[1] === b.y + 6)) problems.push(`the ${b.name} has no path to its door`);
+    for (const b of BUILDINGS) if (b.id !== "square" && !L.drives.some(([a]) => a[0] === b.x && a[1] === b.y + 6)) problems.push(`the ${b.name} has no path to its door`);
     // Every kind of secret draws, and every hiding place is somewhere sensible: on dry land off the roads and
     // buildings, in the water for water ones, on top of a building for roof ones.
     for (const k in SECRET_KINDS) { SECRET_ART[k](); if (!SECRET_KINDS[k].at.some(t => SPOTS.some(s => s[2] === t))) problems.push(`${SECRET_KINDS[k].name} has nowhere to hide`); }
@@ -284,7 +285,8 @@ if (location.search.includes("check")) (async () => {
     }
     // Whatever is put in the middle of the square, in any season, the town's sign stands clear of it.
     { const f = save.town.f, season = save.town.season, right = MAP_SIGNS.town.at[0] + 104, svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); document.body.append(svg);
-      for (const s in SEASONS) for (const k in SQUARE_STYLES) { svg.innerHTML = `<g>${squareMiddle(k, SEASONS[s])}</g>`; const b = svg.firstChild.getBBox(); if (b.x < right) problems.push(`the map sign is in the way of the square's ${SQUARE_STYLES[k].name} (${s}, ${Math.round(right - b.x)} too far)`); }
+      const see = (o, s, n) => { svg.innerHTML = `<g>${tqOnMap({ ...TQ_START, ...o }, SEASONS[s])}</g>`; const b = svg.firstChild.getBBox(), x = b.x + 3000; if (x < right - 2) problems.push(`the map sign is in the way of the square's ${n} (${s}, ${Math.round(right - x)} too far)`); };
+      for (const s in SEASONS) for (const k in TQ_MID) see({ mid: k }, s, k); for (const k in TQ_HEART) see({ mid: "none", heart: k, hs: "big", pow: "hum" }, "summer", k); for (const k in TQ_EDGE) for (const l of ["none", "lanterns"]) see({ edge: k, lit: l }, "summer", k + " and " + l); for (const k of ["tree", "chess", "bandstand"]) see({ mid: k, heart: "stones", side: "left" }, "summer", k);
       svg.remove(); Object.assign(save.town, { f, season }); }
     [world, area, tab, quest, townEdit] = was; render();
   } catch (e) { problems.push(`map signs: ${e.message}`); $("mapbox")?.close(); }
@@ -1253,6 +1255,18 @@ if (location.search.includes("check")) (async () => {
     const m = mergeSaves?.({ trolley: { best: { big: 90 } } }, { trolley: { best: { big: 60 } } }); if (m && m.trolley.best.big !== 60) problems.push("trolley records from two devices aren't put together");
     for (const k of KEYS) save[k] = old[k]; save.pick.food = food0; lastBuilding = lb; queue.splice(0); clearTimeout(toastTimer); go("Town", "");
   } catch (e) { problems.push(`shops: ${e.message} ${e.stack?.split("\n")[1]}`); }
+  // The Town Square: every choice drawn on the stage, the map and its button, names, saving one, its lamps, and what used to be in the middle kept.
+  try {
+    const KEYS = ["people", "square", "squares", "editingSquare"], old = Object.fromEntries(KEYS.map(k => [k, structuredClone(save[k])])), town = structuredClone(save.town), lb = lastBuilding, bad = s => /undefined|NaN|Infinity/.test(s), tap = q => { const b = $("options").querySelector(q); if (!b) problems.push(`the Town Square has no ${q}`); else b.click(); };
+    save.people = [5, 6].map(id => ({ id, name: "P" + id, pick: lookOf(DEFAULT, PERSON) })); save.squares = []; save.editingSquare = -1; save.square = { ...TQ_START }; area = "Town"; tab = ""; render(); enterBuilding("square"); if (area !== "Square" || !$("tqpad").querySelector('[data-sq="mid"]')) problems.push("the Town Square doesn't open");
+    for (const k in TQ_ROWS) { const seen = new Set(); for (const v in TQ_ROWS[k][1]) { const p = { ...TQ_START, mid: k === "metal" ? "statue" : k.startsWith("col") ? "carousel" : "fountain", heart: ["hc", "hd", "hs", "side"].includes(k) ? "tower" : k === "pow" ? "orb" : "none", [k]: v }, a = tqScene(p).replace(/pgs\d+/g, ""), m = tqOnMap(p, SEASONS.summer); if (bad(a + m)) problems.push(`the Town Square's ${k} ${v} isn't drawn properly`); if (!(k === "pow" && ["hum", "lamps"].includes(v))) { if (seen.has(a)) problems.push(`the Town Square's ${k} ${v} looks like another one`); seen.add(a); } } }
+    for (const t in AREAS.Square.tabs) { tab = t; render(); if (!$("options").querySelector("button") || bad($("options").innerHTML)) problems.push(`the Town Square's ${t} tab isn't right`); }
+    tab = "In the middle"; render(); tap('[data-tqset="mid:statue"]'); tap('[data-tqwho="6"]'); if (!$("tqpad").textContent.includes("P6")) problems.push("the statue isn't of who was chosen"); tab = "The town's power"; render(); tap('[data-tqset="heart:crystals"]'); tap('[data-tqdice="power"]'); if (!save.square.hname || !$("tqpad").textContent.includes(save.square.hname)) problems.push("the town's power can't be given a name");
+    tap('[data-tqset="pow:lamps"]'); tap('[data-tqset="hc:pink"]'); if (!tqLamps(lampArt(0, 0, "classic")).includes(BT_COL.pink[1])) problems.push("the town's power doesn't change the lamps"); for (const w of ["mid", "heart"]) { const g = $("tqpad").querySelector(`[data-sq="${w}"]`); g.dispatchEvent(new MouseEvent("click", { bubbles: true })); if (!g.classList.contains("sqhop")) problems.push(`nothing happens when the square's ${w} is tapped`); if (!padItems().includes(g)) problems.push(`the controller can't get to the square's ${w}`); } flashScan("the Town Square");
+    save.square.pname = "Test Plaza"; $("saveBtn").click(); if ($("nameIn").value !== "Test Plaza") problems.push("saving a square forgets its name"); $("nameBox").close("ok"); await new Promise(r => setTimeout(r, 30)); if (save.squares.length !== 1 || tqName() !== "Test Plaza" || !BUILDINGS.find(b => b.id === "square").name.includes("Plaza")) problems.push("a square isn't saved, or its name isn't on the map"); if (save.square.heart !== "crystals") problems.push("saving the square takes it off the map"); tab = "In the middle"; render(); tap('[data-tqset="mid:well"]'); if (save.squares[0].pick.mid !== "well") problems.push("changing a saved square isn't kept"); for (let i = 0; i < 8; i++) { tqSurprise(); if (bad($("tqpad").innerHTML)) problems.push("the dice makes a broken square"); }
+    area = "Town"; tab = ""; townEdit = true; render(); $("townpanel").querySelector('[data-ts="season:christmas"]').click(); if (save.square.mid !== "xmas") problems.push("Christmas doesn't put up the tree in the square"); if ($("townpanel").querySelector('[data-tf^="square"]')) problems.push("the square is still in the town's menu"); townEdit = false;
+    Object.assign(save, old); save.town = town; lastBuilding = lb; area = "Town"; tab = ""; render();
+  } catch (e) { problems.push(`the Town Square: ${e.message} ${e.stack?.split("\n")[1]}`); townEdit = false; }
   // The Café's food stays where it is when it's served. The Playground: everything on it drawn, coloured and ridden from start to finish, one saved, and
   // Playtime: who's coming, picking somebody up and dropping them on something, pushing them till they fly off, and every game played to its end.
   try {

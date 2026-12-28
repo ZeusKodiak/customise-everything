@@ -26,7 +26,7 @@ function padScope() {
   return [...document.querySelectorAll("dialog[open]")].pop() || (document.documentElement.classList.contains("intro") && $("intro")) || document.body;
 }
 // In Playtime the whole stage is one thing to go to: a hand takes over there (padHand).
-const PAD_ITEMS = "button:not([disabled]), a[href], input:not([type=hidden]), select, .card, [data-b], [data-d], [data-sp], #stage .it, [data-go], [data-act], [data-g], [data-gx], #pgpad, #pgpad [data-pgspot]";
+const PAD_ITEMS = "button:not([disabled]), a[href], input:not([type=hidden]), select, .card, [data-b], [data-d], [data-sp], #stage .it, [data-go], [data-act], [data-g], [data-gx], #tqpad [data-sq], #pgpad, #pgpad [data-pgspot]";
 function padItems() {
   const sc = padScope(), town = document.body.classList.contains("intown");
   return [...sc.querySelectorAll(PAD_ITEMS)].filter(el => {
