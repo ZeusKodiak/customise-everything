@@ -364,7 +364,7 @@ function squareMiddle(k, T) {
     const who = save.people?.[0]?.pick || DEFAULT;
     return `<g transform="translate(${x} ${y + 40})"><defs><filter id="stone" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".3 .5 .2 0 .08  .3 .5 .2 0 .08  .3 .5 .2 0 .12  0 0 0 1 0"/></filter></defs>
       <ellipse cx="0" cy="4" rx="96" ry="20" fill="#0003"/><rect x="-80" y="-60" width="160" height="62" rx="6" fill="#b4b9c4" ${ol()}/><rect x="-92" y="-74" width="184" height="18" rx="5" fill="#cfd3dc" ${ol()}/>
-      <text x="0" y="-18" text-anchor="middle" font-size="22" font-weight="900" fill="#4a4f5c">${esc(save.people?.[0]?.name || "Our hero")}</text>
+      <text x="0" y="-18" text-anchor="middle" ${plateSize(save.people?.[0]?.name || "Our hero", 150, 22)} font-weight="900" fill="#4a4f5c">${esc(plateName(save.people?.[0]?.name || "Our hero"))}</text>
       <g filter="url(#stone)">${nest(personArt(who), -120, -360, 240, 288)}</g></g>`;
   }
   if (k === "clock") return `<g transform="translate(${x} ${y + 30})"><ellipse cx="0" cy="4" rx="70" ry="16" fill="#0003"/><rect x="-44" y="-300" width="88" height="300" fill="#d9c9a8" ${ol()}/>
@@ -476,6 +476,8 @@ function secretParty() {
 
 // --- The everyday buildings. ---------------------------------------------------------------------------------------
 const win = (x, y, w = 44, h = 44, glass = "#9fd8f0") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${glass}" ${ol(undefined, 3)}/><path d="M${x + w / 2},${y} v${h} M${x},${y + h / 2} h${w}" stroke="#2a2550" stroke-width="2.5"/>`;
+// A name on something small: a long one is cut to its first word, and made to fit.
+const plateName = s => s.length > 16 ? s.split(" ")[0].slice(0, 18) : s, plateSize = (s, w, most) => `font-size="${Math.min(most, w / (plateName(s).length * .58)).toFixed(1)}"`;
 const signBoard = (y, w, text, bg, fg = "#fff", size = 24) => `<rect x="${-w / 2}" y="${y}" width="${w}" height="40" rx="8" fill="${bg}" ${ol(undefined, 3)}/><text x="0" y="${y + 28}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fg}" letter-spacing="2">${text}</text>`;
 const doorArt = (w, h, c) => `<rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="5" fill="${c}" ${ol()}/><circle cx="${w / 2 - 10}" cy="${-h / 2}" r="4" fill="#ffd23f"/>`;
 const DECOR_ART = {

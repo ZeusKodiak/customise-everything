@@ -159,7 +159,7 @@ function padHandAim() {
 const padHandOut = () => padShow(padItems().find(el => el.matches("#options [data-pgall]")) || padStart(padItems().filter(el => el.id !== "pgpad")));
 function padHandTick(held, vx, vy) {
   const H = padHand, now = k => held[k] && !padWas[k];
-  if (now("start")) PAD_DO.start(); if (now("y") && pyGame?.n === "dance") { pyMusic(); $("options").innerHTML = pgPlayPanel(); pyHud(); }
+  if (now("start")) PAD_DO.start(); if (now("x") && pyGame?.n === "dance") pyClick({ pynext: "" }); if (now("y") && pyGame?.n === "dance") { pyMusic(); $("options").innerHTML = pgPlayPanel(); pyHud(); }
   if (now("b")) { if (H.stuck || H.down) { padPointer("pointerup", $("stage"), ...padHandAt(H)); H.stuck = H.down = false; } else return pyClick({ pyquit: "" }); }
   const x = H.x + vx * 10, y = H.y + vy * 10; H.x = Math.max(12, Math.min(PARTY_W - 12, x)); H.y = Math.max(12, Math.min(468, y));
   if ((vx || vy) && (H.down || H.stuck)) padPointer("pointermove", $("stage"), ...padHandAt(H));

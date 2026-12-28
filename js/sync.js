@@ -70,7 +70,7 @@ addEventListener("visibilitychange", () => { if (document.visibilityState === "h
 function takeOnline(L, r) {
   try { localStorage.setItem(BACKUP, localStorage.getItem(KEY) || ""); localStorage.setItem(KEY, JSON.stringify(r.save)); } catch (e) {}
   L.ver = r.ver; L.sum = syncSum(JSON.stringify(r.save)); delete L.dirty; storeLinks();
-  if (!profile.test && r.name) { profile.name = String(r.name).slice(0, NAME_MAX); storeProfiles(); }
+  if (!profile.test && r.name) { profile.name = String(r.name).slice(0, PLAYER_MAX); storeProfiles(); }
 }
 async function startSync() {
   if (document.readyState === "loading") await new Promise(r => addEventListener("DOMContentLoaded", r, { once: true }));   // every file has run
@@ -92,7 +92,7 @@ async function startSync() {
         L.ver = r.ver; L.sum = syncSum(both); L.dirty = true; setBase(JSON.stringify(r.save)); storeLinks();
       }
       location.reload(); return;
-    } else { syncState = "on"; if (r.name && !profile.test && r.name !== profile.name) { profile.name = String(r.name).slice(0, NAME_MAX); storeProfiles(); if (typeof showPlayers === "function") showPlayers(); } }   // renamed on another computer
+    } else { syncState = "on"; if (r.name && !profile.test && r.name !== profile.name) { profile.name = String(r.name).slice(0, PLAYER_MAX); storeProfiles(); if (typeof showPlayers === "function") showPlayers(); } }   // renamed on another computer
   } catch (e) { syncState = "offline"; }
   syncReady = true;
   if (L.dirty && syncState === "on") return sendSave();

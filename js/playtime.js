@@ -162,9 +162,11 @@ const PY_YUM = ["YUM!", "BRAIN FREEZE!", "Mmmmm!", "It's all down my chin!", "SL
 const pyTune = on => partyMusic(on, save.playtime.record || 0);
 // On the stage while there's a game: stop it, and stop and start the music. The controller's B and Y do the same.
 function pyHud() {
-  const G = pyLive() && pyGame, on = pyLive() && (G || pgAll || padHand), key = k => padHere() ? `<kbd>${padName(k)}</kbd>` : "", html = !on ? "" : (G?.n === "dance" ? `<button class="big go" data-pymusic>${G.go ? "✋ Stop the music!" : "🎵 Start the music!"}${key("y")}</button>` : "") + `<button class="big" data-pyquit>✕ ${G || pgAll ? "Stop playing" : "Back to the buttons"}${key("b")}</button>`;
+  const G = pyLive() && pyGame, on = pyLive() && (G || pgAll || padHand), key = k => padHere() ? `<kbd>${padName(k)}</kbd>` : "", html = !on ? "" : (G?.n === "dance" ? `<button class="big go" data-pymusic>${G.go ? "✋ Stop the music!" : "🎵 Start the music!"}${key("y")}</button><button class="big pysong" data-pynext title="Next song"><span>💿 ${esc(pyRecord()?.name || "The usual tune")}</span>${key("x")}</button>` : "") + `<button class="big" data-pyquit>✕ ${G || pgAll ? "Stop playing" : "Back to the buttons"}${key("b")}</button>`;
   const h = $("pyhud"); if (h.pyWas !== html) { h.innerHTML = html; h.pyWas = html; }
 }
+// The next song: the usual tune, then every record that's been saved, then round again.
+function pyNext() { const L = [0, ...save.records.map(r => r.id)], S = save.playtime; if (L.length < 2) return toast("💿 Save a record at the Record Store, and they can dance to it here!", 3000); S.record = L[(L.indexOf(pyRecord()?.id || 0) + 1) % L.length]; store(); if (pyGame?.go) pyTune(true); }
 const pyStatue = k => pyDo(k, "statue", { r: lbAny([-22, 14, 24, -10, 0]), dy: 0, sx: lbAny([1, 1, -1, 1.15]), wob: pyAny(2, 9) });
 function pyMusic() {
   const G = pyGame; if (G?.n !== "dance") return; G.go = !G.go; pyTune(G.go); for (const k of pyKids) if (["dance", "statue"].includes(k.do.n) || (G.go && k.do.n === "stand")) G.go ? pyDo(k, "dance") : pyStatue(k);
@@ -247,7 +249,7 @@ function pyTap(thing, k) {
 const pyRecord = () => save.records.find(r => r.id === save.playtime.record);
 const pgPlayPanel = () => `<div class="spells pygames"><button class="spell${pgAll ? " on" : ""}" data-pgall><span>🎉</span>${pgAll ? "Have a rest" : "Everybody play!"}</button>${Object.entries(PY_GAMES).map(([n, [icon, name]]) => `<button class="spell${pyGame?.n === n ? " on" : ""}" data-pygame="${n}"><span>${icon}</span>${name}</button>`).join("")}</div>
   <p class="ptip">${pyGame ? PY_TIP[pyGame.n] : "Pick anyone up and drop them on something. Then tap it to push them, faster and faster!"}</p>
-  ${pyGame?.n === "dance" ? `<h3>Dance to</h3><div class="strow"><button class="tbtn tbig${pyRecord() ? "" : " on"}" data-pyrecord="0"><span class="tpic">🎵</span>The usual tune</button>${save.records.map(r => `<button class="tbtn tbig${pyRecord() === r ? " on" : ""}" data-pyrecord="${r.id}"><span class="tpic recpic">${recCover(r.pick, r.name)}</span>${esc(r.name)}</button>`).join("")}</div>${save.records.length ? "" : `<p class="ptip">Save a record at the Record Store, and they can dance to it here.</p>`}` : ""}
+  ${!pyGame || pyGame.n === "dance" ? `<h3>Music for musical statues</h3><div class="strow"><button class="tbtn tbig${pyRecord() ? "" : " on"}" data-pyrecord="0"><span class="tpic">🎵</span>The usual tune</button>${save.records.map(r => `<button class="tbtn tbig${pyRecord() === r ? " on" : ""}" data-pyrecord="${r.id}"><span class="tpic recpic">${recCover(r.pick, r.name)}</span>${esc(r.name)}</button>`).join("")}</div>${save.records.length ? "" : `<p class="ptip">Save a record at the Record Store, and they can dance to it here.</p>`}` : ""}
   <h3>Get on, or push!</h3><div class="opts sopts">${bits(5, i => { const K = PG_KIND[save.playground["k" + i]], none = save.playground["k" + i] === "none"; return `<button class="opt sopt" data-pgride="${i}" aria-label="${K.name}"><span class="pthumb sthumb gbthumb mkthumb">${none ? `<span class="fotough">🌱</span>` : pgThumb("t" + i, save.playground["t" + i])}</span><span class="scenename">${K.name}</span></button>`; })}</div>`;
 const PY_TIP = { hide: "They're all behind something. Tap where you think somebody is!", ball: "Tap the ball to give it a big kick.", ice: "Tap anyone with an ice cream to add another scoop. How many before it topples?", bubble: "Tap the bubbles to pop them, especially the ones with somebody inside!", dance: "Stop the music and they all freeze. Tap a statue to tickle it!" };
 function pgWhoPanel() {
@@ -258,7 +260,7 @@ function pgWhoPanel() {
 }
 function pyClick(d) {
   if ("pgall" in d) { if (!pgAll && ["hide", "ice", "dance"].includes(pyGame?.n)) pyEnd(); pgAll = !pgAll; if (pgAll) for (const k of pyKids) if (k.do.n === "stand") k.do.wait = 0; if (!pgAll) for (const i in pgGo) pyOffRide(+i); render(); return true; }
-  if (d.pygame) { pyPlay(d.pygame); render(); return true; } if ("pymusic" in d) { pyMusic(); render(); return true; } if ("pyquit" in d) { if (pgAll) { pgAll = false; for (const i in pgGo) pyOffRide(+i, true); } pyEnd(); render(); if (padHand) padHandOut(); pyHud(); return true; }
+  if (d.pygame) { pyPlay(d.pygame); render(); return true; } if ("pynext" in d) { pyNext(); render(); return true; } if ("pymusic" in d) { pyMusic(); render(); return true; } if ("pyquit" in d) { if (pgAll) { pgAll = false; for (const i in pgGo) pyOffRide(+i, true); } pyEnd(); render(); if (padHand) padHandOut(); pyHud(); return true; }
   if ("pyrecord" in d) { save.playtime.record = +d.pyrecord; store(); if (pyGame?.go) pyTune(true); render(); return true; }
   if (d.pywho) { const now = pyWho().map(w => w.key).filter(k => k !== "me"), i = now.indexOf(d.pywho); if (i >= 0) now.splice(i, 1); else if (now.length >= PY_MAX) { toast("The playground's full! Send someone home to make room.", 2800); return true; } else now.push(d.pywho); save.playtime.who = now; if (pyGame) pyEnd(); store(); render(); return true; }
   return false;

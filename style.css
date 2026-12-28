@@ -2412,3 +2412,4 @@ html.upright .bktext .advbtn { flex-direction: column; align-items: flex-start; 
 .tpic.ozbig { width: 66px; height: 52px; border: 0; } .ozbig svg { width: 66px; height: 52px; } #townpanel small { display: block; font-size: 11px; color: var(--dim); font-weight: 600; } #townpanel .tbig { overflow-wrap: anywhere; } #townpanel .big:disabled { opacity: .4; cursor: default; } .tpic .ocweed, .tpic .ocspark { animation: none; }
 #town.inocean.editing #ocgauge { justify-content: flex-start; padding-left: 14px; } #town.inocean.editing #ocgauge button { display: none; } #townpanel .tp-tip + .tp-row { margin-top: 8px; }
 @media (max-width: 1300px) { #town.inocean #townEditBtn { top: auto; bottom: 16px; } }
+.tbtn.tbig, .clfit { overflow-wrap: anywhere; } #pyhud .pysong span { display: inline-block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }

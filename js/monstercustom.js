@@ -1,7 +1,7 @@
 // Customising the Monster Dimension (monsterworld.js): its name and how it looks. save.monsterWorld holds the name ("" for
 // the ordinary one) and one choice from each list in MW_LOOKS. mwName() is the name, used everywhere the place is mentioned.
 save.monsterWorld = { name: "", land: "night", trees: "scream", lake: "fire", sky: "broken", weather: "clear", portal: "green", trip: "swirl", tripsound: "spooky", tripspeed: "normal", loose: "out", ...save.monsterWorld };
-const MW_NAME_MAX = 30;
+const MW_NAME_MAX = NAME_MAX;
 // The name as a title, or (with `mid`) in the middle of a sentence.
 const mwName = mid => (mid ? save.monsterWorld.name.replace(/^The /, "the ") : save.monsterWorld.name) || (mid ? "the Monster Dimension" : "The Monster Dimension");
 const MW_NAME_A = ["The Realm of", "The Land of", "The Pits of", "The Kingdom of", "The Caves of", "The World of", "The Swamps of"];

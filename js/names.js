@@ -116,7 +116,7 @@ function randomName(word = "person") {
       : word === "food" ? fromBag("food", () => NAME_YUM.flatMap(a => NAME_MUNCH.map(b => a + " " + b)))
       : word === "pet" && r < .5 ? fromBag("pet", () => [...NAME_PET])
       : r < (word === "pet" ? .75 : word === "troll" ? .3 : .6) ? fromBag("first", () => [...NAME_FIRST]) : fromBag("titled", titled);
-    if (name.length <= (["monster", "resident", "ice cream", "artefact", "fortress", "wall", "toy", "record", "king", "classroom", "boat", "sea creature", "city", "hero", "team", "base", "hq", "product", "playground", "square", "power"].includes(word) ? NAME_MAX : 14) && !taken.has(name.toLowerCase())) return name;   // made-up names stay short, though a typed one can be longer
+    if (name.length <= (["monster", "resident", "ice cream", "artefact", "fortress", "wall", "toy", "record", "king", "classroom", "boat", "sea creature", "city", "hero", "team", "base", "hq", "product", "playground", "square", "power"].includes(word) ? 24 : 14) && !taken.has(name.toLowerCase())) return name;   // made-up names stay short, though a typed one can be longer
   }
   return fromBag("first", () => [...NAME_FIRST]);
 }
