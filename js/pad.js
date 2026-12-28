@@ -150,7 +150,8 @@ const padHandAt = H => { const r = $("stage").getBoundingClientRect(), z = r.wid
 // What the hand's on: somebody or something right under it or close by, or else a ride.
 function padHandAim() {
   const H = padHand, [x, y] = padHandAt(H), under = document.elementFromPoint(x, y)?.closest("#pgpad [data-g], #pgpad [data-py], #pgpad [data-pgspot]"); let el = under;
-  if (!under || under.dataset.pgspot) { let best = 62 * $("stage").getBoundingClientRect().width / PARTY_W; for (const c of $("pgpad").querySelectorAll("[data-g], [data-py]")) { if (pyKids.some(k => k.el === c && k.do.n === "hide")) continue; const m = padMid(c), d = Math.hypot(m.x - x, m.y - y); if (d < best) { best = d; el = c; } } }
+  const near = (q, far) => { let best = far * $("stage").getBoundingClientRect().width / PARTY_W, got = null; for (const c of $("pgpad").querySelectorAll(q)) { if (pyKids.some(k => k.el === c && k.do.n === "hide")) continue; const m = padMid(c), d = Math.hypot(m.x - x, m.y - y); if (d < best) { best = d; got = c; } } return got; };
+  if (!under?.dataset.py) el = near("[data-py]", 45) || (under?.dataset.g ? under : near("[data-g]", 62)) || under;   // a ball or a bubble before anybody standing in the way
   if (H.down || H.stuck) el = null; if (el !== H.el) { document.querySelectorAll(".padfocus").forEach(e => e.classList.remove("padfocus")); H.el = el; el?.classList.add("padfocus"); }
   const h = $("pyhand"); h.firstElementChild.style.cssText = `left:${H.x.toFixed(1)}px;top:${H.y.toFixed(1)}px`; h.className = H.down || H.stuck ? "grab" : ""; h.dataset.say = H.stuck ? "A: put down" : `A: tap or pick up   B: buttons${pyGame?.n === "dance" ? `   ${padName("y")}: music` : ""}`;
 }
