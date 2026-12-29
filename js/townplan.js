@@ -43,13 +43,13 @@ const SEA = [...SHORE, [6480, 5120], [-80, 5120]];
 const inSea = (x, y, m = 0) => y > 3900 && inPoly(x, y + m, SEA);
 const PARK = [[1880, 3560], [1960, 3530], [2560, 3530], [2650, 3570], [2760, 3720], [3010, 3860], [3010, 3920], [2840, 3975], [2430, 4030], [2300, 4022], [1960, 3985], [1880, 3950]];   // between the roads, all the way round
 const POND = [2670, 3862, 180, 78];
-const FIELDS = [[2520, 260, 3200, 820, "wheat"], [3260, 260, 4150, 820, "green"], [2520, 880, 2940, 1180, "plough"], [3420, 1420, 4080, 1720, "pen"]];   // the farm's (farm.js): its three crops, and where the animals are
+const FIELDS = [[2790, 650, 3120, 870, "wheat"], [3165, 650, 3495, 870, "green"], [3540, 650, 3870, 870, "plough"], [3490, 965, 3950, 1215, "pen"]];   // the farm's (farm.js): its three crops, and where the animals are
 const HILLS = [[5100, 700, 520, 300], [5800, 560, 640, 360], [6250, 900, 380, 260]];
 
 // The buildings you can't go into. Each is drawn by DECOR_ART[kind] with its front door at (0, 0), like the others;
 // w is half its width and h its height (for keeping trees and lamps off it), and a tap on it says one of its lines.
 const DECOR = [
-  { id: "mill", kind: "windmill", x: 3720, y: 1200 },
+  { id: "mill", kind: "windmill", x: 5110, y: 480 },
   { id: "o1", kind: "office", x: 5000, y: 1450, seed: 1 }, { id: "o2", kind: "office", x: 5680, y: 1450, seed: 2 },
   { id: "o3", kind: "office", x: 6060, y: 1450, seed: 3 },
   { id: "lighthouse", kind: "lighthouse", x: 4120, y: 3480 },
@@ -120,7 +120,7 @@ const SECRET_KINDS = {
 const SPOTS = [
   [300, 520, "woods"], [1560, 720, "woods"], [1000, 400, "woods"], [1900, 300, "woods"], [200, 1300, "woods"], [850, 1450, "woods"],
   [1400, 1000, "woods"], [2000, 850, "woods"],
-  [2860, 540, "field"], [3700, 540, "field"], [2730, 1030, "field"], [3750, 1570, "field"],
+  [2880, 780, "field"], [3330, 780, "field"], [3780, 780, "field"], [3900, 1130, "field"],
   [4470, 460, "water"], [4500, 1000, "water"], [4530, 1750, "water"], [4900, 3900, "water"], [4480, 3720, "water"], [5150, 3760, "water"], [2670, 3880, "water"],
   [4990, 1050, "roof", 1460], [5640, 930, "roof", 1460], [6060, 990, "roof", 1460], [6130, 1830, "roof", 2060], [3150, 930, "roof", 1210],
   [6170, 3480, "swamp"], [5950, 4150, "swamp"], [6300, 4250, "swamp"], [5500, 4300, "swamp"], [6250, 3200, "swamp"],

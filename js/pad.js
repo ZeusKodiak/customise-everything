@@ -60,7 +60,7 @@ function padStart(items) {
     const m = $("townmap").getBoundingClientRect(), cx = m.left + m.width / 2, cy = m.top + m.height / 2, B = items.filter(el => el.matches("[data-b]"));
     return B.sort((p, q) => { const a = padMid(p), b = padMid(q); return Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy); })[0] || items[0];
   }
-  return items.find(el => el.matches("#options .on")) || items.find(el => el.matches("#options button")) || items[0];
+  return (fjTab() && items.find(el => el.matches("#fjcard .go"))) || items.find(el => el.matches("#options .on")) || items.find(el => el.matches("#options button")) || items[0];
 }
 // Move the highlight to the nearest thing in a direction: mostly along it, a little to the side.
 function padMove(dx, dy) {
