@@ -26,7 +26,7 @@ function padScope() {
   return [...document.querySelectorAll("dialog[open]")].pop() || (document.documentElement.classList.contains("intro") && $("intro")) || document.body;
 }
 // In Playtime the whole stage is one thing to go to: a hand takes over there (padHand).
-const PAD_ITEMS = "button:not([disabled]), a[href], input:not([type=hidden]), select, .card, [data-b], [data-d], [data-sp], #stage .it, [data-go], [data-act], [data-g], [data-gx], #tqpad [data-sq], #pgpad, #pgpad [data-pgspot]";
+const PAD_ITEMS = "button:not([disabled]), a[href], input:not([type=hidden]), select, .card, [data-b], [data-d], [data-sp], #stage .it, [data-go], [data-act], [data-g], [data-gx], #tqpad [data-sq], #gmpad [data-gmsq], #pgpad, #pgpad [data-pgspot]";
 function padItems() {
   const sc = padScope(), town = document.body.classList.contains("intown");
   return [...sc.querySelectorAll(PAD_ITEMS)].filter(el => {
@@ -60,7 +60,7 @@ function padStart(items) {
     const m = $("townmap").getBoundingClientRect(), cx = m.left + m.width / 2, cy = m.top + m.height / 2, B = items.filter(el => el.matches("[data-b]"));
     return B.sort((p, q) => { const a = padMid(p), b = padMid(q); return Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy); })[0] || items[0];
   }
-  return (fjTab() && items.find(el => el.matches("#fjcard .go"))) || items.find(el => el.matches("#options .on")) || items.find(el => el.matches("#options button")) || items[0];
+  return (fjTab() && items.find(el => el.matches("#fjcard .go"))) || (gmPlayTab() && items.find(el => el.matches("#bqcard .go"))) || items.find(el => el.matches("#options .on")) || items.find(el => el.matches("#options button")) || items[0];
 }
 // Move the highlight to the nearest thing in a direction: mostly along it, a little to the side.
 function padMove(dx, dy) {
@@ -330,6 +330,18 @@ function padTick(gp) {
   if (padSet.on && area === "Market" && td?.padLock) {
     const go = $("tdcard")?.querySelector(".go"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
     if (!busy && go && !go.disabled) { td.padLock = false; padShow(go); }
+    padWas = held; return;
+  }
+  // The Board Games Shop's games (boardplay.js): A rolls, shouts or puts a mark, the stick or D-pad chooses a square, X is the bomb. Two people at snap: LB is the left one, A the right.
+  if (padSet.on && area === "Games" && bqLive()) {
+    const down = k => held[k] && !padWas[k], way = Math.max(Math.abs(lx), Math.abs(ly)) > .55 ? Math.abs(lx) > Math.abs(ly) ? lx > 0 ? "right" : "left" : ly > 0 ? "down" : "up" : "", two = bq.type === "snap" && bq.pl.every(P => !P.bot);
+    if (down("a")) bqIn.press = two ? "p1" : "go"; else if (two && (down("lb") || down("left"))) bqIn.press = "p0"; else if (bq.type === "ox") { const d = ["left", "right", "up", "down"].find(down) || (way !== bqIn.way ? way : ""); if (d) bqIn.press = d; else if (down("x")) bqIn.press = "bomb"; }
+    bqIn.way = way; if (down("b")) { bqStop(); render(); const go = $("bqcard").querySelector(".go"); if (go) padShow(go); }
+    padWas = held; return;
+  }
+  if (padSet.on && area === "Games" && bq?.padLock) {
+    const go = $("bqcard")?.querySelector(".go"), busy = Object.values(held).some(Boolean) || Math.abs(lx) > .2 || Math.abs(ly) > .2;
+    if (!busy && go && !go.disabled) { bq.padLock = false; padShow(go); }
     padWas = held; return;
   }
   // The Farm's jobs (farmwork.js): the stick or D-pad moves, A does it, LB and RB milk each side, Y is "That'll do!".

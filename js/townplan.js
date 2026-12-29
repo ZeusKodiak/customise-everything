@@ -58,7 +58,7 @@ const DECOR = [
   { id: "s-woods", kind: "sign", x: 1580, y: 2060, text: "Misty Woods", dir: -1 },
   { id: "s-farm", kind: "sign", x: 2580, y: 1650, text: "The Farm", dir: 1 },
   { id: "s-down", kind: "sign", x: 4720, y: 2060, text: "Downtown", dir: 1 },
-  { id: "s-marsh", kind: "sign", x: 5000, y: 2830, text: "Boggy Marsh", dir: 1 },
+  { id: "s-marsh", kind: "sign", x: 5360, y: 2890, text: "Boggy Marsh", dir: 1 },
   { id: "s-beach", kind: "sign", x: 4240, y: 3010, text: "Beach", dir: -1 },
   { id: "s-maple", kind: "sign", x: 1600, y: 2990, text: "Maple Lane", dir: -1 },
 ];

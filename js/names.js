@@ -83,7 +83,7 @@ const NAME_ICE_B = ["Avalanche", "Mountain", "Melter", "Whopper", "Sundae", "Bli
 const NAME_OLD_A = ["Grandma", "Grandad", "Nana", "Old", "Auntie", "Uncle", "Great-Gran", "Sergeant", "Professor", "Madame"];
 const NAME_OLD_B = ["Doris", "Stan", "Mabel", "Wilf", "Edna", "Norman", "Ethel", "Reg", "Gladys", "Bert", "Agnes", "Cyril", "Dot", "Harold", "Winnie", "Sid", "Pearl", "Ernie", "Ivy", "Alf", "Maud", "Percy"];
 function randomName(word = "person") {
-  const taken = new Set([...save.people, ...(save.fishes || []), ...(save.cities || []), ...(save.teams || []), ...(save.seahqs || []), ...save.people.filter(p => p.hero).map(p => ({ name: p.hero })), ...save.pets, ...save.monsters, ...(save.foods || []), ...(save.products || []), ...(save.playgrounds || []), ...(save.squares || []), ...(save.farms || []), ...(save.critters || []), ...(save.aliens || []), ...(save.droids || []), ...(save.flags || []), ...(save.ships || []), ...(save.beasts || []), ...(save.gribblies || []), ...(save.relics || []), ...(save.oldies || []), ...(save.icecreams || []), ...(save.forts || []), ...(save.walls || []), ...(save.toys || []), ...(save.records || []), ...(save.kings || []), ...(save.schools || []), ...(save.boats || [])].map(pp => pp.name.toLowerCase()));
+  const taken = new Set([...save.people, ...(save.fishes || []), ...(save.cities || []), ...(save.teams || []), ...(save.seahqs || []), ...save.people.filter(p => p.hero).map(p => ({ name: p.hero })), ...save.pets, ...save.monsters, ...(save.foods || []), ...(save.products || []), ...(save.playgrounds || []), ...(save.squares || []), ...(save.farms || []), ...(save.boardgames || []), ...(save.critters || []), ...(save.aliens || []), ...(save.droids || []), ...(save.flags || []), ...(save.ships || []), ...(save.beasts || []), ...(save.gribblies || []), ...(save.relics || []), ...(save.oldies || []), ...(save.icecreams || []), ...(save.forts || []), ...(save.walls || []), ...(save.toys || []), ...(save.records || []), ...(save.kings || []), ...(save.schools || []), ...(save.boats || [])].map(pp => pp.name.toLowerCase()));
   for (let tries = 0; tries < 50; tries++) {
     const r = Math.random();
     const name = word === "ship" ? fromBag("ship", () => NAME_SHIP_A.flatMap(a => NAME_SHIP_B.map(b => a + " " + b)))
@@ -98,6 +98,7 @@ function randomName(word = "person") {
       : word === "team" ? fromBag("team", () => TM_NAME_A.flatMap(a => TM_NAME_B.map(b => a + " " + b)))
       : word === "hq" ? fromBag("hq", () => HQ_NAME_A.flatMap(a => HQ_NAME_B.map(b => a + " " + b)))
       : word === "product" ? fromBag("product", () => MK_NAME_A.flatMap(a => MK_NAME_B.map(b => a + " " + b)))
+      : word === "board game" ? fromBag("board game " + save.boardgame.type + save.boardgame.theme, gmNames)
       : word === "farm" ? fromBag("farm", () => FM_NAME_A.flatMap(a => FM_NAME_B.map(b => a + " " + b)))
       : word === "square" ? fromBag("square", () => TQ_NAME_A.flatMap(a => TQ_NAME_B.map(b => a + " " + b)))
       : word === "power" ? fromBag("power", () => TQ_POW_A.flatMap(a => TQ_POW_B.map(b => "The " + a + b)))
@@ -117,7 +118,7 @@ function randomName(word = "person") {
       : word === "food" ? fromBag("food", () => NAME_YUM.flatMap(a => NAME_MUNCH.map(b => a + " " + b)))
       : word === "pet" && r < .5 ? fromBag("pet", () => [...NAME_PET])
       : r < (word === "pet" ? .75 : word === "troll" ? .3 : .6) ? fromBag("first", () => [...NAME_FIRST]) : fromBag("titled", titled);
-    if (name.length <= (["monster", "resident", "ice cream", "artefact", "fortress", "wall", "toy", "record", "king", "classroom", "boat", "sea creature", "city", "hero", "team", "base", "hq", "product", "playground", "square", "farm", "power"].includes(word) ? 24 : 14) && !taken.has(name.toLowerCase())) return name;   // made-up names stay short, though a typed one can be longer
+    if (name.length <= (["monster", "resident", "ice cream", "artefact", "fortress", "wall", "toy", "record", "king", "classroom", "boat", "sea creature", "city", "hero", "team", "base", "hq", "product", "playground", "square", "farm", "board game", "power"].includes(word) ? 24 : 14) && !taken.has(name.toLowerCase())) return name;   // made-up names stay short, though a typed one can be longer
   }
   return fromBag("first", () => [...NAME_FIRST]);
 }

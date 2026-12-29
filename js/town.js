@@ -29,6 +29,7 @@ const BUILDINGS = [
   { id: "playground", name: "Playground", icon: "🛝", area: "Playground", x: 2200, y: 3858 },     // in the park (playground.js)
   { id: "square", get name() { return tqName(); }, icon: "⛲", area: "Square", x: 3000, y: 2190 },   // in the middle of town, in front of the Town Hall (square.js)
   { id: "farm", get name() { return fmName(); }, icon: "🚜", area: "Farm", x: 3150, y: 1200 },       // among its fields (farm.js, farmwork.js)
+  { id: "games", name: "Board Games Shop", icon: "🎲", area: "Games", x: 5060, y: 2838 },     // over the river, at the end of Market Street (boardgames.js, boardplay.js)
   { id: "school", name: "School", icon: "🏫", area: "School", x: 3240, y: 3330 },     // School Lane (school.js)
   { id: "boat", name: "Harbour", icon: "⛵", area: "Boat", x: 3560, y: 4390 },           // at the harbour (boat.js)
   { id: "records", name: "Record Store", icon: "🎸", area: "Records", x: 1960, y: 2750 },     // Market Street (records.js)

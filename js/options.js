@@ -196,6 +196,8 @@ const AREAS = {
     tabs: { "Things to play on": "pgkit", "Colours and extras": "pglook", "The place": "pgplace", Playtime: "pgplay", "Who's coming?": "pgwho" } },
   // The Town Square (square.js).
   Square: { tabs: { "In the middle": "tqmid", "The town's power": "tqheart", "Round the edge": "tqplace", "Name and ground": "tqname" } },
+  // The Board Games Shop (boardgames.js), and playing the games (boardplay.js).
+  Games: { groups: { "🎲 The game": ["Which game?", "Look", "Pieces"], "📜 Rules": ["Twists", "Rules"], "🎉 Play": ["Play it!"] }, tabs: { "Which game?": "gmkind", Look: "gmlook", Pieces: "gmparts", Twists: "gmsquares", Rules: "gmrules", "Play it!": "bqplay" } },
   // The Farm (farm.js), and the jobs to do there (farmwork.js).
   Farm: { groups: { "🏡 The farm": ["Farm", "Crops"], "🐄 Animals": ["Cows", "Sheep", "Hens", "Friends"], "👩‍🌾 Jobs": ["Grow crops", "Milk the cows", "Shear the sheep", "Collect the eggs"] },
     tabs: { Farm: "fmfarm", Crops: "fmcrops", Cows: "fmcow", Sheep: "fmsheep", Hens: "fmhen", Friends: "fmpals", "Grow crops": "fjcrop", "Milk the cows": "fjmilk", "Shear the sheep": "fjshear", "Collect the eggs": "fjegg" } },
