@@ -34,7 +34,7 @@ const GM_ROWS = {
   spec: ["Special cards", { none: ["None", "🚫"], wild: ["Rainbows: always shout", "🌈"], bomb: ["Bombs: never shout", "💣"], both: ["Rainbows and bombs", "🌈💣"] }],
   wrong: ["What if you shout at the wrong time?", { none: ["Nothing", "😅"], give: ["You lose out by 3 cards", "🃏"], stop: ["You can't shout for 3 cards", "🤐"] }],
   pace: ["How fast do the cards come?", { slow: ["Slow", "🐌"], normal: ["Normal", "🐇"], fast: ["Fast", "🚀"] }], win: ["Who wins?", { most: ["Whoever has the most cards", "🏆"], least: ["Whoever has the fewest", "🪶"] }],
-  grid: ["How big is the grid?", { 3: ["3 by 3", ""], 4: ["4 by 4", ""], 5: ["5 by 5", ""], 6: ["6 by 6", ""] }], row: ["How many in a line?", { 3: ["Three", "3"], 4: ["Four", "4"], 5: ["Five", "5"] }], m1: ["Player one's mark", GM_MARK], m2: ["Player two's mark", GM_MARK],
+  grid: ["How big is the grid?", { 3: ["3 by 3", ""], 4: ["4 by 4", ""], 5: ["5 by 5", ""], 6: ["6 by 6", ""] }], row: ["How many in a line?", { 3: ["Three", "3"], 4: ["Four", "4"], 5: ["Five", "5"], 6: ["Six", "6"] }], m1: ["Player one's mark", GM_MARK], m2: ["Player two's mark", GM_MARK],
   twist: ["Is there a twist?", { none: ["No twist", "🙂"], vanish: ["Old marks disappear", "👻"], drop: ["Marks drop to the bottom", "⬇️"], rocks: ["Rocks in the way", "🪨"], bomb: ["One bomb each", "💣"] }],
   goal: ["What happens when you make a line?", { win: ["You win!", "🏆"], lose: ["You lose!", "🙈"] }], first: ["Who goes first?", { turns: ["Take turns", "🔁"], loser: ["Whoever lost last time", "🥈"], luck: ["Pot luck", "🍀"] }], best: ["How many rounds?", { 1: ["Just one", "1"], 3: ["First to win 2", "3"], 5: ["First to win 3", "5"] }] };
 const GM_SHOUT_MAX = 12;
@@ -56,6 +56,7 @@ function gmCells(p) {
   return out.map(([x, y]) => [+x.toFixed(1), +y.toFixed(1)]);
 }
 const gmSquareSize = p => ({ 20: 80, 30: 70, 40: 60 })[p.len], gmLast = p => +p.len - 1, gmAt = (p, i) => i <= 0 || i >= gmLast(p) ? "." : p.sq[i - 1];
+const gmDark = c => { const n = parseInt(c.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 < 105; };
 const gmFill = (pat, c) => { const id = "gmp" + ++gmN; return pat === "plain" ? ["", "none"] : [`<pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse">${GM_PATS[pat][1](c)}</pattern>`, `url(#${id})`]; };
 // What everything lies on: the board, in the theme's colours with its pictures faintly on it.
 function gmBase(p, w, h) {
@@ -66,7 +67,7 @@ function gmRaceArt(p, tap = false) {
   const L = gmCells(p), z = gmSquareSize(p), n = L.length, h = z / 2, path = `M${L.map(q => q.join(",")).join(" L")}`;
   return gmBase(p, 620, 440) + `<path d="${path}" fill="none" ${gmO(z * .42 + 7)}/><path d="${path}" fill="none" stroke="${gmC(p.c2)}" stroke-width="${z * .42}" stroke-linejoin="round" stroke-linecap="round"/>` + L.map(([x, y], i) => {
     const k = gmAt(p, i), S = GM_SQ[k], end = i === n - 1, c = !i ? "#7ae07a" : end ? "#ffd54a" : S ? S[2] : i % 2 ? "#fffaf0" : shade(gmC(p.c2), 1.250);
-    const inside = !i ? `<text y="6" text-anchor="middle" font-size="${z * .25}" font-weight="700" fill="#1b1848">START</text>` : end ? `<text y="${z * .18}" text-anchor="middle" font-size="${z * .56}">🏁</text>` : S ? `<text y="${z * .19}" text-anchor="middle" font-size="${z * .5}">${S[0]}</text><text x="${-h + 5}" y="${-h + 14}" font-size="12" font-weight="700" fill="#1b1848">${i}</text>` : `<text y="6" text-anchor="middle" font-size="${z * .3}" font-weight="700" fill="#1b1848" opacity=".55">${i}</text>`;
+    const inside = !i ? `<text y="6" text-anchor="middle" font-size="${z * .25}" font-weight="700" fill="#1b1848">START</text>` : end ? `<text y="${z * .18}" text-anchor="middle" font-size="${z * .56}">🏁</text>` : S ? `<text y="${z * .19}" text-anchor="middle" font-size="${z * .5}">${S[0]}</text><text x="${-h + 5}" y="${-h + 14}" font-size="12" font-weight="700" fill="#1b1848">${i}</text>` : `<text y="6" text-anchor="middle" font-size="${z * .3}" font-weight="700" fill="${gmDark(c) ? "#fff" : "#1b1848"}" opacity="${gmDark(c) ? .9 : .6}">${i}</text>`;
     return `<g transform="translate(${x} ${y})" data-cell="${i}"${tap && i && !end ? ` data-gmsq="${i}"` : ""}><rect x="${-h}" y="${-h}" width="${z}" height="${z}" rx="13" fill="${c}" ${gmO(4)}/>${inside}</g>`; }).join("");
 }
 // What the squares on this board mean, down the side.
@@ -80,12 +81,13 @@ function gmPiece(p, i) {
   const top = p.pc === "pics" ? gmPic(p.theme, i) : p.pc === "people" ? gmPic("mine", i) : ""; if (top) return `${base}<path d="M-17,0 Q-17,-9 0,-9 Q17,-9 17,0 Q17,7 0,7 Q-17,7 -17,0Z" fill="${c}" ${gmO()}/><circle cy="-31" r="24" fill="${c}" ${gmO()}/><circle cy="-31" r="20" fill="#fff"/><g transform="translate(0 -31) scale(.45)">${top}</g>`;
   return `${base}<path d="M-17,0 Q-15,-10 -7,-14 L-4,-32 H4 L7,-14 Q15,-10 17,0 Q0,8 -17,0Z" fill="${c}" ${gmO()}/><circle cy="-40" r="12" fill="${c}" ${gmO()}/><circle cx="-4" cy="-44" r="3.500" fill="#fff" opacity=".7"/>`;
 }
+const gmBomb = `<circle cy="6" r="25" fill="#3a3658" ${gmO()}/><path d="M14,-14 q6,-18 18,-12" fill="none" ${gmO(5, "#c8902a")}/><g transform="translate(32 -28)">${ozStar(9, "#ffb02a", 2)}</g><circle cx="-9" cy="-3" r="5" fill="#fff" opacity=".6"/>`, gmBombIcon = `<svg class="gmbomb" viewBox="-30 -42 78 78"><circle cy="6" r="29" fill="#fff"/>${gmBomb}</svg>`;
 const GM_CCOL = ["#ff8a8a", "#8ac8ff", "#a8e08a", "#ffd97a", "#d0a8ff"];
 function gmCard(p, i, col = 0, special = "") {   // i: which picture; -1 is the back
   const box = (f, c = "#fff") => `<rect x="-42" y="-59" width="90" height="124" rx="11" fill="#0003"/><rect x="-45" y="-62" width="90" height="124" rx="11" fill="${c}" ${gmO(4)}/>${f}`;
   if (i < 0) { const [def, fill] = gmFill(p.back, gmC(p.c2)); return box(`<defs>${def}</defs><rect x="-37" y="-54" width="74" height="108" rx="6" fill="${gmC(p.c1)}"/><rect x="-37" y="-54" width="74" height="108" rx="6" fill="${fill}"/><circle r="22" fill="#fff" ${gmO()}/><g transform="scale(.42)">${gmPic(p.theme, 0)}</g>`); }
   if (special === "wild") return box(`${RAINBOW.map((c, j) => `<path d="M${-34 + j * 5},22 A${34 - j * 5},${34 - j * 5} 0 0,1 ${34 - j * 5},22" fill="none" stroke="${c}" stroke-width="5.500"/>`).join("")}<text y="46" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1848">RAINBOW</text>`, "#eaf6ff");
-  if (special === "bomb") return box(`<circle cy="6" r="25" fill="#2e2a48" ${gmO()}/><path d="M14,-14 q6,-18 18,-12" fill="none" ${gmO(5, "#c8902a")}/><g transform="translate(32 -28)">${ozStar(9, "#ffb02a", 2)}</g><circle cx="-9" cy="-3" r="5" fill="#fff" opacity=".6"/><text y="50" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1848">DON'T!</text>`, "#ffe0d0");
+  if (special === "bomb") return box(`${gmBomb}<text y="50" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1848">DON'T!</text>`, "#ffe0d0");
   return box(`<rect x="-37" y="-54" width="74" height="108" rx="6" fill="${GM_CCOL[col % 5]}"/><circle r="35" fill="#fff" opacity=".75"/><g transform="scale(.78)">${gmPic(p.theme, i)}</g>`);
 }
 const gmMark = (p, n) => GM_MARK[p[n]][1](p);
@@ -98,8 +100,9 @@ const gmOxAt = (p, i) => { const n = +p.grid, z = 404 / n; return [18 + z * (i %
 const gmLines = (t, most) => { const W = t.split(" "), out = [""]; for (const w of W) if (out.at(-1) && (out.at(-1) + " " + w).length > most) out.push(w); else out[out.length - 1] += (out.at(-1) ? " " : "") + w; return out.slice(0, 3); };
 function gmBox(p, name) {
   const [a, b] = GM_THEME[p.theme][1], id = "gmx" + ++gmN, L = gmLines(name, name.length > 26 ? 15 : 13), fs = Math.min(L.length > 2 ? 34 : 44, 420 / Math.max(...L.map(l => l.length))), [def, fill] = gmFill(p.pat, "#fff"), pic = (i, x, y, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${gmPic(p.theme, i)}</g>`, c = gmC(p.c1);
+  const room = 222 - (L.length * fs * 1.020 + 18) - 6, big = Math.min(2.200, room / 86), small = Math.min(1.150, big * .7);   // the pictures fill what the name leaves
   return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient>${def}</defs><path d="M146,-296 L176,-274 V-16 L146,0Z" fill="${shade(c, .6)}" ${gmO(5)}/><rect x="-150" y="-300" width="298" height="300" rx="6" fill="${c}" ${gmO(5)}/><rect x="-137" y="-287" width="272" height="274" rx="4" fill="url(#${id})"/><rect x="-137" y="-287" width="272" height="274" rx="4" fill="${fill}" opacity=".16"/>
-    ${pic(1, -84, -98, 1.050, -10)}${pic(2, 84, -98, 1.050, 10)}${pic(0, 0, -106, 1.600)}<rect x="-128" y="-278" width="254" height="${(L.length * fs * 1.020 + 18).toFixed(0)}" rx="12" fill="${gmC(p.c2)}" ${gmO(4)}/>${L.map((l, i) => `<text y="${(-278 + 7 + fs * (.92 + i * 1.020)).toFixed(1)}" text-anchor="middle" font-family="Bangers" font-size="${fs.toFixed(1)}" fill="#fff" stroke="#1b1848" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${esc(l)}</text>`).join("")}
+    ${pic(1, -90, -52 - 43 * small, small, -10)}${pic(2, 88, -52 - 43 * small, small, 10)}${pic(0, 0, -52 - 43 * big, big)}<rect x="-128" y="-278" width="254" height="${(L.length * fs * 1.020 + 18).toFixed(0)}" rx="12" fill="${gmC(p.c2)}" ${gmO(4)}/>${L.map((l, i) => `<text y="${(-278 + 7 + fs * (.92 + i * 1.020)).toFixed(1)}" text-anchor="middle" font-family="Bangers" font-size="${fs.toFixed(1)}" fill="#fff" stroke="#1b1848" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${esc(l)}</text>`).join("")}
     <rect x="-104" y="-46" width="206" height="28" rx="14" fill="#1b1848"/><text y="-26" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${GM_TYPE[p.type][1]} ${GM_TYPE[p.type][0]}</text>`;
 }
 const gmBoxSvg = (p, name) => `<svg viewBox="-164 -314 350 326">${gmBox(p, name)}</svg>`;
@@ -166,7 +169,7 @@ function gamesClick(e) {
   const keep = () => { gmTidy(p); if (gmSaved()) gmSaved().pick = lookNow(kind()); store(); render(); }, named = n => { if (gmSaved()) gmSaved().name = n; else p.gname = n; keep(); };
   if ("gmdice" in d) return named(randomName("board game")); if ("gmname" in d) return void ask("What's the game called?", "💾 Save", "Cancel", gmSaved()?.name || p.gname, NAME_MAX, () => randomName("board game")).then(n => { if (n !== null && n.trim()) named(n.trim()); });
   if ("gmshout" in d) return void ask("What do you shout?", "OK", "Cancel", p.shout, GM_SHOUT_MAX).then(n => { if (n !== null && n.trim()) { p.shout = n.trim().toUpperCase(); keep(); } });
-  if (d.gmbrush) { gmBrush = d.gmbrush; render(); return; } if (d.gmmix) p.sq = gmMix(+d.gmmix); else if (d.gmset) { const i = d.gmset.indexOf(":"), k = d.gmset.slice(0, i), v = d.gmset.slice(i + 1), was = p[k]; p[k] = v; if (k === "m1" && p.m2 === v) p.m2 = was; if (k === "m2" && p.m1 === v) p.m1 = was; if (k === "grid") p.row = v === "3" ? "3" : was === "3" ? "4" : p.row; } else return;
+  if (d.gmbrush) { gmBrush = d.gmbrush; render(); return; } if (d.gmmix) p.sq = gmMix(+d.gmmix); else if (d.gmset) { const i = d.gmset.indexOf(":"), k = d.gmset.slice(0, i), v = d.gmset.slice(i + 1), was = p[k]; p[k] = v; if (k === "m1" && p.m2 === v) p.m2 = was; if (k === "m2" && p.m1 === v) p.m1 = was; if (k === "grid") p.row = v;   /* a line goes right across, until it is changed */ } else return;
   keep(); tune([[523, .5], [698, 1]], .07, "triangle", .05);
 }
 $("gmpad").addEventListener("click", e => {   // putting squares on the board

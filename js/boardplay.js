@@ -27,8 +27,8 @@ function bqStep(dt) {
 }
 const bqPause = (secs, then) => { bq.wait = secs; bq.waited = 0; bq.then = then; };
 // A message in the middle, for a while (or until the button's pressed), and then what's next.
-function bqTell(icon, text, then, secs = 1.900) { bq.tell = { icon, text }; bqTold(); bqPause(secs, then); }
-const bqTold = () => { if (bq.blind) return; const T = bq.tell; $("bqfx").querySelector(".bqtell")?.remove(); if (T) $("bqfx").insertAdjacentHTML("beforeend", `<div class="bqtell bq${bq.type}"><i>${T.icon}</i><b>${esc(T.text)}</b></div>`); };
+function bqTell(icon, text, then, secs = 1.900, card = "") { bq.tell = { icon, text, card }; bqTold(); bqPause(secs, then); }
+const bqTold = () => { if (bq.blind) return; const T = bq.tell; $("bqfx").querySelector(".bqtell")?.remove(); if (T) $("bqfx").insertAdjacentHTML("beforeend", `<div class="bqtell bq${bq.type}${T.card ? " bqbonus bq" + T.card : ""}" style="${bq.type === "race" ? `top:${bqSpot(bq, bq.turn)[1] < 240 ? 350 : 130}px` : ""}">${T.card ? "<em>BONUS CARD</em>" : ""}<i>${T.icon}</i><b>${esc(T.text)}</b></div>`); };
 function bqPop(text, x = 430, y = 240, cls = "") { if (bq?.blind) return; const e = document.createElement("b"); e.className = "fopop " + cls; e.style.cssText = `left:${x}px;top:${y}px`; e.textContent = text; $("bqfx").append(e); setTimeout(() => e.remove(), cls ? 1700 : 1300); }
 const bqPaint = () => { $("gmart").innerHTML = `<svg viewBox="0 0 860 480" width="860" height="480">${gmTable(bq.p)}${BQ_ART[bq.type](bq)}</svg>`; };
 const bqGoText = () => bqLive() ? "🏳️ Stop" : "▶️ Play!", bqButtons = () => document.querySelectorAll("#options [data-bqgo]").forEach(b => { b.textContent = bqGoText(); b.classList.toggle("fofire", bqLive()); });
@@ -58,7 +58,7 @@ function bqCard(P, then) {
   const G = bq, K = { good: ["good"], bad: ["bad"], both: ["good", "bad"], silly: ["silly"], all: ["good", "bad", "silly"] }[G.p.bonus]; if (!G.deck.length) G.deck = shuffle(K.flatMap(k => BQ_CARD[k].map(c => [k, ...c]))); const [kind, text, what, n] = G.deck.pop(), others = G.pl.filter(o => o !== P);
   const more = what === "go" ? ` ${n > 0 ? "Go forward" : "Go back"} ${Math.abs(n)}.` : what === "again" ? " Roll again." : what === "miss" ? " Miss a turn." : what === "rest" ? " They miss a turn." : what === "others" ? ` They go back ${n}.` : "";
   tune(kind === "bad" ? [[330, 1], [262, 2]] : [[659, 1], [880, 2]], .1, "triangle", .08); G.cards = (G.cards || 0) + 1;
-  bqTell({ good: "😀", bad: "😈", silly: "🤪" }[kind], text + more, () => { if (what === "go") return bqWalk(P, n, () => bqSquare(P, 1, then)); if (what === "again") P.again = true; else if (what === "miss") P.miss++; else if (what === "rest") for (const o of others) o.miss++; else if (what === "others") bqBack(others, n); else if (what === "all") bqBack(G.pl, 1); else if (what === "swap") bqSwap(P, lbAny(others)); then(); }, 2.800);
+  bqTell({ good: "😀", bad: "😈", silly: "🤪" }[kind], text + more, () => { if (what === "go") return bqWalk(P, n, () => bqSquare(P, 1, then)); if (what === "again") P.again = true; else if (what === "miss") P.miss++; else if (what === "rest") for (const o of others) o.miss++; else if (what === "others") bqBack(others, n); else if (what === "all") bqBack(G.pl, 1); else if (what === "swap") bqSwap(P, lbAny(others)); then(); }, 2.800, kind);
 }
 const bqSwap = (P, o) => { if (!o) return; [P.pos, o.pos] = [o.pos, P.pos]; P.stuck = o.stuck = false; };
 function bqSquare(P, depth, then) {   // what the square does. depth: how many have been set off already
@@ -78,7 +78,7 @@ function bqWhat(P, w, then) {   // what a 6, or a 1, does
 }
 function bqRoll() {
   const G = bq, P = G.pl[G.turn], p = G.p, N = BQ_DICE[p.die], D = G.dice = G.dice.map(() => 1 + Math.random() * N | 0), sum = D.reduce((a, b) => a + b), what = (p.die === "two" ? D[0] === D[1] : sum === N) ? p.six : sum === 1 ? p.one : "none"; G.rolling = .8; G.rolls = (G.rolls || 0) + 1; tune([[196, .4], [247, .4], [220, .4], [294, .4], [262, .4], [392, 1]], .11, "square", .03);
-  bqPause(1.150, () => { if (P.stuck) { if (sum < 3) return bqTell("🍯", "Still stuck!", bqNext, 1.300); P.stuck = false; bqPop("Schlurp! Free!", 330, 220); } bqWalk(P, sum * (what === "double" ? 2 : 1), () => bqSquare(P, 0, () => bqLand(P, () => bqWhat(P, what, bqNext)))); }); bqHud();
+  bqPause(1.150, () => { if (D.length > 1) bqPop(`${sum}!`, 748, 280); if (P.stuck) { if (sum < 3) return bqTell("🍯", "Still stuck!", bqNext, 1.300); P.stuck = false; bqPop("Schlurp! Free!", 330, 220); } bqWalk(P, sum * (what === "double" ? 2 : 1), () => bqSquare(P, 0, () => bqLand(P, () => bqWhat(P, what, bqNext)))); }); bqHud();
 }
 BQ_STEP.race = G => { const P = G.pl[G.turn]; if (P.miss) { P.miss--; return bqTell("💤", `${bqV(P, "miss", "misses")} this turn.`, bqNext, 1.300); } if (P.bot ? G.t - (G.ready || 0) > .7 : bqIn.press === "go") bqRoll(); };
 BQ_ART.race = G => bqAt(16, 18, 1, gmRaceArt(G.p)) + gmPanelBack(650, 18, 196, 446) + `<g data-m="dice"></g><g data-m="men">${G.pl.map((P, i) => `<g data-man="${i}">${gmPiece(G.p, i)}</g>`).join("")}</g>`;
@@ -114,7 +114,7 @@ BQ_DRAW.snap = G => {
     const k = s === G.side && c ? Math.min(1, (G.t - G.dealt) / .16) : 1; e.setAttribute("transform", `translate(${345 + s * 170} ${(190 + (1 - k) * -90).toFixed(1)}) scale(${(1.250 * (.8 + k * .2)).toFixed(3)}) rotate(${s ? 3 : -3})`); }
   const e = bqQ('[data-m="shout"]'); if (e && e.was !== G.shout) { e.was = G.shout; e.innerHTML = G.shout ? gmShoutArt(G.p.shout, G.shout.i ? 730 : 130, 170, Math.min(1.350, 11 / G.p.shout.length)) : ""; }
 };
-BQ_HUD.snap = G => { const two = G.pl.every(P => !P.bot); return `<div class="bqleft">🃏 ${G.left} left</div>` + G.pl.map((P, i) => `<div class="bqside" style="left:${i ? 640 : 20}px"><b>${esc(P.name)}</b><span>${P.cards} card${P.cards === 1 ? "" : "s"} ${P.quiet ? "🤐" : ""}</span>${P.bot ? `<em>🤖</em>` : `<button class="big go" data-bqpress="p${i}">${esc(G.p.shout)}${padHere() ? ` <kbd>${two ? i ? padName("a") : padName("lb") : padName("a")}</kbd>` : ""}</button>`}</div>`).join(""); };
+BQ_HUD.snap = G => { const two = G.pl.every(P => !P.bot); return `<div class="bqleft">🃏 ${G.left} left</div>` + G.pl.map((P, i) => `<div class="bqside" style="left:${i ? 640 : 20}px"><b>${esc(P.name)}</b><span>${P.cards} card${P.cards === 1 ? "" : "s"} ${P.quiet ? "🤐" : ""}</span>${P.bot ? `<em>🤖</em>` : `<button class="big go" data-bqpress="p${i}">${esc(G.p.shout)}${two && !padHere() && matchMedia("(pointer: fine)").matches ? ` <kbd>${i ? "L" : "A"}</kbd>` : ""}${padHere() ? ` <kbd>${two ? i ? padName("a") : padName("lb") : padName("a")}</kbd>` : ""}</button>`}</div>`).join(""); };
 
 // --- Noughts and crosses. press at:N puts a mark in square N --------------------------------------------------------------------------------------------------------------------------------
 const bqNeed = p => ({ 1: 1, 3: 2, 5: 3 })[p.best];
@@ -127,6 +127,10 @@ const bqDrop = (G, i) => { if (G.p.twist !== "drop") return i; const n = +G.p.gr
 const bqFree = G => { const L = []; G.cells.forEach((c, i) => { if (c < 0 && bqDrop(G, i) === i) L.push(i); }); return L; };
 function bqLine(G, i, who, need = +G.p.row) {   // the longest line through square i, if it's long enough
   const n = +G.p.grid, x = i % n, y = i / n | 0; for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const L = [i]; for (const s of [1, -1]) for (let a = x + dx * s, b = y + dy * s; a >= 0 && b >= 0 && a < n && b < n && G.cells[b * n + a] === who; a += dx * s, b += dy * s) L.push(b * n + a); if (L.length >= need) return L; } return null;
+}
+// Can nobody make a line any more? Not asked when marks can come off again.
+function bqStuck(G) {
+  const n = +G.p.grid, R = +G.p.row; if (G.p.twist === "vanish" || G.bomb.some(Boolean)) return false; for (let i = 0; i < n * n; i++) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) { const x = i % n + dx * (R - 1), y = (i / n | 0) + dy * (R - 1); if (x < 0 || x >= n || y >= n) continue; const L = [...Array(R)].map((_, j) => G.cells[i + j * (dy * n + dx)]); if (!L.includes(9) && !(L.includes(0) && L.includes(1))) return false; } return true;
 }
 // How good a square is for a player: every line it could be part of, more for lines that are nearly there.
 function bqWorth(G, i, me) {
@@ -143,8 +147,8 @@ function bqPut(i) {
   const G = bq, me = G.turn, P = G.pl[me], you = 1 - me, go = () => { G.turn = you; G.ready = G.t; bqHud(); }; G.bad = null;
   if (G.bombing) { if (G.cells[i] !== you) return bqPop("Choose one of theirs!", 430, 240); G.cells[i] = -1; G.order[you] = G.order[you].filter(j => j !== i); G.bomb[me] = G.bombing = false; G.boom = { i, at: G.t }; tune([[147, 1], [98, 3]], .1, "sawtooth", .06); bqPause(.7, go); return; }
   i = bqDrop(G, i); if (G.cells[i] >= 0) return bqPop(G.cells[i] === 9 ? "That's a rock!" : "That one's taken!", 430, 240); G.cells[i] = me; G.order[me].push(i); G.moves++; G.put = { i, at: G.t }; tune([[me ? 392 : 523, .6], [me ? 494 : 659, 1]], .07, "triangle", .08); if (G.p.twist === "vanish" && G.order[me].length > gmKeep(G.p)) G.cells[G.order[me].shift()] = -1;
-  const line = bqLine(G, i, me), none = !line && (!bqFree(G).length || G.moves >= 80); if (!line && !none) return go(); G.line = line; const w = !line ? -1 : G.p.goal === "win" ? me : you; if (w >= 0) { G.pl[w].wins++; G.lost = 1 - w; } G.round++; bqHud();
-  const done = w >= 0 && G.pl[w].wins >= bqNeed(G.p) || G.p.best === "1" || G.round >= 9, [a, b] = G.pl.map(P => P.wins); if (done) return bqPause(1.500, () => bqEnd(a === b ? -1 : a > b ? 0 : 1)); tune([[523, 1], [659, 1], [784, 2]], .1, "triangle", .08); bqPause(1.200, () => bqTell(w < 0 ? "🤝" : "⭐", w < 0 ? "Nobody wins that one." : `${bqV(G.pl[w], "win", "wins")} that round!`, () => { bqRound(G); bqPaint(); bqHud(); }, 1.800));   // time to look at the line first
+  const line = bqLine(G, i, me), none = !line && (!bqFree(G).length || G.moves >= 80 || bqStuck(G)); if (!line && !none) return go(); G.line = line; const w = !line ? -1 : G.p.goal === "win" ? me : you; if (w >= 0) { G.pl[w].wins++; G.lost = 1 - w; } G.round++; bqHud();
+  const done = w >= 0 && G.pl[w].wins >= bqNeed(G.p) || G.p.best === "1" || G.round >= 9, [a, b] = G.pl.map(P => P.wins); if (done) return bqPause(1.500, () => bqEnd(a === b ? -1 : a > b ? 0 : 1)); tune([[523, 1], [659, 1], [784, 2]], .1, "triangle", .08); bqPause(1.200, () => bqTell(w < 0 ? "🤝" : "⭐", w < 0 ? "Nobody can make a line now." : `${bqV(G.pl[w], "win", "wins")} that round!`, () => { bqRound(G); bqPaint(); bqHud(); }, 1.800));   // time to look at the line first
 }
 BQ_STEP.ox = G => {
   const P = G.pl[G.turn], n = +G.p.grid, k = bqIn.press; if (P.bot) { if (G.t - G.ready < .75) return; if (G.bomb[G.turn] && G.p.goal === "win") { const you = 1 - G.turn, near = bqFree(G).filter(i => { G.cells[i] = you; const L = bqLine(G, i, you); G.cells[i] = -1; return L; }); if (near.length > 1 && G.order[you].length) { G.cells[near[0]] = you; const L = bqLine(G, near[0], you); G.cells[near[0]] = -1; G.bombing = true; return bqPut(L.find(i => i !== near[0])); } } return bqPut(bqThink(G)); }
@@ -157,7 +161,7 @@ BQ_DRAW.ox = G => {
   if (G.put && G.t - G.put.at < .4) { const [x, y] = gmOxAt(G.p, G.put.i), k = Math.min(1, (G.t - G.put.at) / .2), up = G.p.twist === "drop" ? (1 - k) * -y : 0; bqQ(`[data-at="${G.put.i}"]`)?.setAttribute("transform", `translate(${x} ${(y + up).toFixed(1)}) scale(${G.p.twist === "drop" ? 1 : (.4 + k * .6).toFixed(2)})`); }
   const c = bqQ('[data-m="cur"]'), hot = G.keys && !G.pl[G.turn].bot && !G.wait, ck = hot ? G.cur + ":" + G.bombing : G.boom && G.t - G.boom.at < .6 ? "boom" : ""; if (c && c.was !== ck) { c.was = ck; const [x, y, s] = gmOxAt(G.p, ck === "boom" ? G.boom.i : G.cur); c.innerHTML = ck === "boom" ? bqAt(x, y, s, gmStar(48, "#ffb02a", 5) + `<g transform="scale(.6)">${gmStar(44, "#ff5a3a", 3)}</g>`) : ck ? `<rect x="${x - z / 2}" y="${y - z / 2}" width="${z}" height="${z}" rx="15" fill="none" stroke="${G.bombing ? "#ff4a3a" : "#ffe04a"}" stroke-width="8"/>` : ""; }
 };
-BQ_HUD.ox = G => G.pl.map((P, i) => { const on = i === G.turn && !G.line; return `<div class="bqox${on ? " on" : ""}" style="left:${i ? 664 : 14}px"><svg viewBox="-46 -46 92 92">${gmMark(G.p, i ? "m2" : "m1")}</svg><b>${esc(P.name)}</b><span>${G.p.best === "1" ? on ? P.bot ? "Thinking…" : P.name === "You" ? "Your go" : "Go on, then" : "" : "⭐".repeat(P.wins) + "☆".repeat(bqNeed(G.p) - P.wins)}</span>${G.bomb[i] ? P.bot ? "<em>💣</em>" : `<button class="big${G.bombing && on ? " fofire" : ""}" data-bqpress="bomb" ${on ? "" : "disabled"}>💣 ${G.bombing && on ? "Not now" : "Bomb"}${padHere() ? ` <kbd>${padName("x")}</kbd>` : ""}</button>` : ""}</div>`; }).join("");
+BQ_HUD.ox = G => G.pl.map((P, i) => { const on = i === G.turn && !G.line; return `<div class="bqox${on ? " on" : ""}" style="left:${i ? 664 : 14}px"><svg viewBox="-46 -46 92 92">${gmMark(G.p, i ? "m2" : "m1")}</svg><b>${esc(P.name)}</b><span>${G.p.best === "1" ? on ? P.bot ? "Thinking…" : "Your go!" : "" : "⭐".repeat(P.wins) + "☆".repeat(bqNeed(G.p) - P.wins)}</span>${G.bomb[i] ? P.bot ? `<em>${gmBombIcon}</em>` : `<button class="big${G.bombing && on ? " fofire" : ""}" data-bqpress="bomb" ${on ? "" : "disabled"}>${gmBombIcon} ${G.bombing && on ? "Not now" : "Bomb"}${padHere() ? ` <kbd>${padName("x")}</kbd>` : ""}</button>` : ""}</div>`; }).join("");
 
 // --- The end of a game, and the Play tab ----------------------------------------------------------------------------------------------------------------------------------------------------
 const bqHud = () => { if (bq && !bq.blind && !bq.over) $("bqhud").innerHTML = BQ_HUD[bq.type](bq); };
